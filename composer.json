@@ -1,0 +1,40 @@
+{
+    "name": "maruf/admin-bundle",
+    "description": "Modern Symfony admin bundle — CRUD auto-generated from Resource classes",
+    "type": "symfony-bundle",
+    "license": "MIT",
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "require": {
+        "php": ">=8.3",
+        "symfony/framework-bundle": "^7.0",
+        "symfony/twig-bundle": "^7.0",
+        "symfony/form": "^7.0",
+        "symfony/security-bundle": "^7.0",
+        "symfony/validator": "^7.0",
+        "doctrine/orm": "^3.0",
+        "doctrine/doctrine-bundle": "^2.11"
+    },
+    "require-dev": {
+        "symfony/maker-bundle": "^1.58",
+        "phpunit/phpunit": "^11.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Maruf\\AdminBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Maruf\\AdminBundle\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "extra": {
+        "symfony": {
+            "require": "^7.0"
+        }
+    }
+}

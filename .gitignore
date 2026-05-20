@@ -1,0 +1,10 @@
+# Docker
+.env.local
+
+# Application de test
+app/vendor/
+app/var/
+app/.env.local
+
+# PHP
+*.cache

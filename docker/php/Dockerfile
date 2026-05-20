@@ -1,0 +1,26 @@
+# syntax=docker/dockerfile:1
+FROM php:8.3-fpm-alpine
+
+RUN --mount=type=cache,target=/var/cache/apk \
+    apk add \
+        git \
+        icu-dev \
+        libpq-dev \
+        libzip-dev \
+        unzip \
+        zip \
+    && docker-php-ext-configure intl \
+    && docker-php-ext-install \
+        intl \
+        opcache \
+        pdo \
+        pdo_pgsql \
+        zip
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+COPY docker/php/php.ini /usr/local/etc/php/conf.d/app.ini
+
+ENV COMPOSER_ALLOW_SUPERUSER=1
+
+WORKDIR /srv/app

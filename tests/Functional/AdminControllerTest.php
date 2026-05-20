@@ -1,0 +1,292 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Maruf\AdminBundle\Tests\Functional;
+
+use App\Entity\Product;
+use App\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Tools\SchemaTool;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+
+final class AdminControllerTest extends WebTestCase
+{
+    private KernelBrowser $client;
+    private EntityManagerInterface $em;
+
+    public static function setUpBeforeClass(): void
+    {
+        static::bootKernel();
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $meta = $em->getMetadataFactory()->getAllMetadata();
+        $tool = new SchemaTool($em);
+        $tool->dropSchema($meta);
+        $tool->createSchema($meta);
+        static::ensureKernelShutdown();
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->client = static::createClient();
+        $this->em = static::getContainer()->get(EntityManagerInterface::class);
+        $conn = $this->em->getConnection();
+        $conn->executeStatement('TRUNCATE TABLE "user", product RESTART IDENTITY CASCADE');
+        $this->em->clear();
+    }
+
+    // --- Security ---
+
+    public function testDashboardRedirectsWhenUnauthenticated(): void
+    {
+        $this->client->request('GET', '/admin');
+        $this->assertResponseRedirects();
+    }
+
+    public function testResourceListRedirectsWhenUnauthenticated(): void
+    {
+        $this->client->request('GET', '/admin/product');
+        $this->assertResponseRedirects();
+    }
+
+    // --- Dashboard ---
+
+    public function testDashboard(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('h1');
+    }
+
+    // --- Product list ---
+
+    public function testProductList(): void
+    {
+        $this->createProduct('Laptop');
+        $this->createProduct('Mouse');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'Laptop');
+    }
+
+    public function testProductListSearch(): void
+    {
+        $this->createProduct('Laptop');
+        $this->createProduct('Mouse');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product?q=Laptop');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'Laptop');
+        $this->assertSelectorTextNotContains('body', 'Mouse');
+    }
+
+    // --- Product create ---
+
+    public function testProductNewForm(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product/new');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('form');
+        $this->assertSelectorExists('input[name="form[name]"]');
+    }
+
+    public function testProductCreate(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/product/new');
+
+        $form = $crawler->selectButton('Créer')->form([
+            'form[name]' => 'New Laptop',
+            'form[price]' => '999.99',
+            'form[description]' => 'A great laptop',
+            'form[inStock]' => '1',
+        ]);
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/product');
+
+        $this->em->clear();
+        $product = $this->em->getRepository(Product::class)->findOneBy(['name' => 'New Laptop']);
+        $this->assertNotNull($product);
+        $this->assertSame('A great laptop', $product->getDescription());
+    }
+
+    // --- Product edit ---
+
+    public function testProductEditForm(): void
+    {
+        $product = $this->createProduct('Old Name');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', "/admin/product/{$product->getId()}/edit");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('form');
+        $this->assertInputValueSame('form[name]', 'Old Name');
+    }
+
+    public function testProductUpdate(): void
+    {
+        $product = $this->createProduct('Old Name');
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', "/admin/product/{$product->getId()}/edit");
+
+        $form = $crawler->selectButton('Enregistrer')->form([
+            'form[name]' => 'Updated Name',
+            'form[price]' => '49.99',
+        ]);
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/product');
+
+        $this->em->clear();
+        $updated = $this->em->getRepository(Product::class)->find($product->getId());
+        $this->assertSame('Updated Name', $updated->getName());
+    }
+
+    public function testProductEditNotFound(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product/99999/edit');
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    // --- Product delete ---
+
+    public function testProductDelete(): void
+    {
+        $product = $this->createProduct('To Delete');
+        $id = $product->getId();
+        $this->client->loginUser($this->createAdminUser());
+
+        $crawler = $this->client->request('GET', "/admin/product/{$id}/edit");
+        $form = $crawler->selectButton('Supprimer')->form();
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/product');
+
+        $this->em->clear();
+        $this->assertNull($this->em->getRepository(Product::class)->find($id));
+    }
+
+    // --- User list ---
+
+    public function testUserList(): void
+    {
+        $this->createAdminUser('Alice', 'alice@test.com');
+        $this->client->loginUser($this->createAdminUser('Admin', 'admin@test.com'));
+        $this->client->request('GET', '/admin/user');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'Alice');
+    }
+
+    // --- User create ---
+
+    public function testUserNewForm(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/user/new');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('form');
+        $this->assertSelectorExists('input[name="form[name]"]');
+        $this->assertSelectorNotExists('input[name="form[password]"]');
+    }
+
+    public function testUserCreate(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/user/new');
+
+        $form = $crawler->selectButton('Créer')->form([
+            'form[name]' => 'New User',
+            'form[email]' => 'new@test.com',
+            'form[isActive]' => '1',
+        ]);
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/user');
+
+        $this->em->clear();
+        $user = $this->em->getRepository(User::class)->findOneBy(['email' => 'new@test.com']);
+        $this->assertNotNull($user);
+        $this->assertSame('New User', $user->getName());
+    }
+
+    // --- User edit ---
+
+    public function testUserEdit(): void
+    {
+        $user = $this->createAdminUser('Old Name', 'edit@test.com', ['ROLE_ADMIN']);
+        $admin = $this->createAdminUser('Admin', 'admin@test.com');
+        $this->client->loginUser($admin);
+        $crawler = $this->client->request('GET', "/admin/user/{$user->getId()}/edit");
+
+        $form = $crawler->selectButton('Enregistrer')->form([
+            'form[name]' => 'New Name',
+            'form[email]' => 'edit@test.com',
+        ]);
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/user');
+
+        $this->em->clear();
+        $updated = $this->em->getRepository(User::class)->find($user->getId());
+        $this->assertSame('New Name', $updated->getName());
+    }
+
+    // --- User delete (ROLE_SUPER_ADMIN required) ---
+
+    public function testUserDeleteDeniedWithoutSuperAdmin(): void
+    {
+        $target = $this->createAdminUser('Target', 'target@test.com', ['ROLE_ADMIN']);
+        $editor = $this->createAdminUser('Editor', 'editor@test.com', ['ROLE_ADMIN']);
+        $id = $target->getId();
+
+        $this->client->loginUser($editor);
+        $crawler = $this->client->request('GET', "/admin/user/{$id}/edit");
+        $form = $crawler->selectButton('Supprimer')->form();
+        $this->client->submit($form);
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testUserDeleteWithSuperAdmin(): void
+    {
+        $target = $this->createAdminUser('Target', 'target@test.com', ['ROLE_ADMIN']);
+        $superAdmin = $this->createAdminUser('Super', 'super@test.com', ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN']);
+        $id = $target->getId();
+
+        $this->client->loginUser($superAdmin);
+        $crawler = $this->client->request('GET', "/admin/user/{$id}/edit");
+        $form = $crawler->selectButton('Supprimer')->form();
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/user');
+
+        $this->em->clear();
+        $this->assertNull($this->em->getRepository(User::class)->find($id));
+    }
+
+    // --- Helpers ---
+
+    private function createAdminUser(
+        string $name = 'Admin',
+        string $email = 'admin@test.com',
+        array $roles = ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN'],
+    ): User {
+        $user = (new User())
+            ->setName($name)
+            ->setEmail($email)
+            ->setRoles($roles)
+            ->setPassword('admin');
+        $this->em->persist($user);
+        $this->em->flush();
+        return $user;
+    }
+
+    private function createProduct(string $name = 'Test Product', string $price = '9.99'): Product
+    {
+        $product = (new Product())
+            ->setName($name)
+            ->setPrice($price);
+        $this->em->persist($product);
+        $this->em->flush();
+        return $product;
+    }
+}

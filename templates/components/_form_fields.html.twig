@@ -1,0 +1,25 @@
+{% for field in form %}
+    {% if not field.rendered %}
+        {% if 'hidden' in field.vars.block_prefixes %}
+            {{- form_widget(field) -}}
+        {% elseif 'checkbox' in field.vars.block_prefixes %}
+            <div class="flex items-start gap-3">
+                {{ form_widget(field, {attr: {
+                    class: 'mt-0.5 h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500 cursor-pointer'
+                }}) }}
+                <div>
+                    {{ form_label(field, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer'}}) }}
+                    {{ form_errors(field) }}
+                </div>
+            </div>
+        {% else %}
+            <div>
+                {{ form_label(field, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5'}}) }}
+                {{ form_widget(field, {attr: {
+                    class: 'block w-full rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm text-gray-900 dark:text-white placeholder-gray-400 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition'
+                }}) }}
+                {{ form_errors(field) }}
+            </div>
+        {% endif %}
+    {% endif %}
+{% endfor %}

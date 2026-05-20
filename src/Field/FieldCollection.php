@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Maruf\AdminBundle\Field;
+
+final class FieldCollection implements \IteratorAggregate, \Countable
+{
+    /** @var FieldInterface[] */
+    private array $fields = [];
+
+    private function __construct() {}
+
+    /** @param FieldInterface[] $fields */
+    public static function make(array $fields = []): self
+    {
+        $collection = new self();
+        foreach ($fields as $field) {
+            $collection->add($field);
+        }
+        return $collection;
+    }
+
+    public function add(FieldInterface $field): self
+    {
+        $this->fields[$field->getName()] = $field;
+        return $this;
+    }
+
+    /** @return FieldInterface[] */
+    public function getListFields(): array
+    {
+        return array_values(array_filter($this->fields, fn (FieldInterface $f) => $f->isVisibleInList()));
+    }
+
+    /** @return FieldInterface[] */
+    public function getFormFields(): array
+    {
+        return array_values(array_filter($this->fields, fn (FieldInterface $f) => $f->isVisibleInForm()));
+    }
+
+    /** @return FieldInterface[] */
+    public function getSearchableFields(): array
+    {
+        return array_values(array_filter($this->fields, fn (FieldInterface $f) => $f->isSearchable()));
+    }
+
+    /** @return FieldInterface[] */
+    public function getSortableFields(): array
+    {
+        return array_values(array_filter($this->fields, fn (FieldInterface $f) => $f->isSortable()));
+    }
+
+    public function has(string $name): bool
+    {
+        return isset($this->fields[$name]);
+    }
+
+    public function get(string $name): FieldInterface
+    {
+        return $this->fields[$name] ?? throw new \InvalidArgumentException(sprintf('Field "%s" not found.', $name));
+    }
+
+    public function getIterator(): \ArrayIterator
+    {
+        return new \ArrayIterator($this->fields);
+    }
+
+    public function count(): int
+    {
+        return \count($this->fields);
+    }
+}

@@ -1,0 +1,2 @@
+_admin:
+    resource: '@AdminBundle/config/routes.yaml'

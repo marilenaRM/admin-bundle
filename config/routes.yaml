@@ -1,0 +1,5 @@
+_admin_bundle:
+    resource:
+        path: '../src/Controller/'
+        namespace: Maruf\AdminBundle\Controller
+    type: attribute

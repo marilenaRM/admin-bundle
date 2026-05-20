@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Maruf\AdminBundle\Resource;
+
+use Maruf\AdminBundle\Action\ActionCollection;
+use Maruf\AdminBundle\Attribute\AsAdminResource;
+use Maruf\AdminBundle\Field\FieldCollection;
+
+abstract class AbstractResource
+{
+    abstract public function getEntityClass(): string;
+    abstract public function configureFields(): FieldCollection;
+    abstract public function configureActions(): ActionCollection;
+
+    public function getLabel(): string
+    {
+        $attr = $this->readAttribute();
+        if ($attr !== null && $attr->label !== '') {
+            return $attr->label;
+        }
+
+        $shortName = (new \ReflectionClass($this))->getShortName();
+        $name = preg_replace('/Resource$/', '', $shortName) ?? $shortName;
+        return $name . 's';
+    }
+
+    public function getSlug(): string
+    {
+        $attr = $this->readAttribute();
+        if ($attr !== null && $attr->slug !== '') {
+            return $attr->slug;
+        }
+
+        $entityShortName = (new \ReflectionClass($this->getEntityClass()))->getShortName();
+        return strtolower($entityShortName);
+    }
+
+    public function getIcon(): string
+    {
+        return $this->readAttribute()?->icon ?? 'squares-2x2';
+    }
+
+    public function getOrder(): int
+    {
+        return $this->readAttribute()?->order ?? 0;
+    }
+
+    private function readAttribute(): ?AsAdminResource
+    {
+        $attrs = (new \ReflectionClass($this))->getAttributes(AsAdminResource::class);
+        return $attrs !== [] ? $attrs[0]->newInstance() : null;
+    }
+}

@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Maruf\AdminBundle\Registry;
+
+use Maruf\AdminBundle\Resource\AbstractResource;
+
+final class ResourceRegistry
+{
+    /** @var AbstractResource[] */
+    private array $resources = [];
+    private bool $initialized = false;
+
+    /**
+     * @param iterable<AbstractResource> $tagged
+     */
+    public function __construct(private readonly iterable $tagged) {}
+
+    private function initialize(): void
+    {
+        if ($this->initialized) {
+            return;
+        }
+
+        foreach ($this->tagged as $resource) {
+            $this->resources[$resource->getSlug()] = $resource;
+        }
+
+        uasort($this->resources, fn (AbstractResource $a, AbstractResource $b) => $a->getOrder() <=> $b->getOrder());
+
+        $this->initialized = true;
+    }
+
+    /** @return AbstractResource[] */
+    public function all(): array
+    {
+        $this->initialize();
+        return $this->resources;
+    }
+
+    public function getBySlug(string $slug): AbstractResource
+    {
+        $this->initialize();
+
+        return $this->resources[$slug]
+            ?? throw new \InvalidArgumentException(sprintf('Resource with slug "%s" not found.', $slug));
+    }
+
+    public function has(string $slug): bool
+    {
+        $this->initialize();
+        return isset($this->resources[$slug]);
+    }
+}

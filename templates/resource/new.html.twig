@@ -1,0 +1,58 @@
+{% extends '@Admin/layout.html.twig' %}
+
+{% block title %}Nouveau — {{ resource.label }} — {{ admin.title }}{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{{ path('admin_dashboard') }}" class="hover:text-gray-700 dark:hover:text-gray-200">{{ admin.title }}</a>
+    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+    </svg>
+    <a href="{{ path('admin_resource_list', {resourceSlug: resource.slug}) }}" class="hover:text-gray-700 dark:hover:text-gray-200">
+        {{ resource.label }}
+    </a>
+    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+    </svg>
+    <span class="text-gray-700 dark:text-gray-200 font-medium">Nouveau</span>
+{% endblock %}
+
+{% block content %}
+    <div class="mb-6 flex items-center gap-4">
+        <a href="{{ path('admin_resource_list', {resourceSlug: resource.slug}) }}"
+           class="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+            </svg>
+            Retour
+        </a>
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+            Nouveau — {{ resource.label }}
+        </h1>
+    </div>
+
+    <div class="mx-auto max-w-2xl">
+        <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
+            {{ form_start(form, {attr: {class: 'divide-y divide-gray-100 dark:divide-gray-700'}}) }}
+
+            <div class="space-y-5 p-6">
+                {% include '@Admin/components/_form_fields.html.twig' %}
+            </div>
+
+            <div class="flex items-center justify-end gap-3 px-6 py-4 bg-gray-50 dark:bg-gray-900/30 rounded-b-xl">
+                <a href="{{ path('admin_resource_list', {resourceSlug: resource.slug}) }}"
+                   class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                    Annuler
+                </a>
+                <button type="submit"
+                        class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    Créer
+                </button>
+            </div>
+
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}

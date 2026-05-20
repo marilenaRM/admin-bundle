@@ -1,0 +1,12 @@
+services:
+    Maruf\AdminBundle\:
+        resource: '../src/'
+        exclude:
+            - '../src/AdminBundle.php'
+            - '../src/Attribute/'
+        autoconfigure: true
+        autowire: true
+
+    Maruf\AdminBundle\Registry\ResourceRegistry:
+        arguments:
+            $tagged: !tagged_iterator admin.resource
