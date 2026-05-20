@@ -10,3 +10,8 @@ services:
     Maruf\AdminBundle\Registry\ResourceRegistry:
         arguments:
             $tagged: !tagged_iterator admin.resource
+
+    Maruf\AdminBundle\Routing\AdminRouteLoader:
+        autowire: true
+        tags:
+            - { name: routing.route_loader }

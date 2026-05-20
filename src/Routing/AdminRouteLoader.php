@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Maruf\AdminBundle\Routing;
+
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Routing\Route;
+use Symfony\Component\Routing\RouteCollection;
+
+final class AdminRouteLoader
+{
+    public function __construct(
+        #[Autowire(param: 'admin.route_prefix')]
+        private readonly string $routePrefix,
+    ) {}
+
+    public function __invoke(): RouteCollection
+    {
+        $routes = new RouteCollection();
+        $prefix = rtrim($this->routePrefix, '/');
+        $ctrl = 'Maruf\AdminBundle\Controller\AdminController';
+
+        $routes->add('admin_dashboard', new Route(
+            $prefix ?: '/',
+            ['_controller' => $ctrl . '::dashboard'],
+        ));
+        $routes->add('admin_resource_list', new Route(
+            $prefix . '/{resourceSlug}',
+            ['_controller' => $ctrl . '::list'],
+        ));
+        $routes->add('admin_resource_new', new Route(
+            $prefix . '/{resourceSlug}/new',
+            ['_controller' => $ctrl . '::new'],
+        ));
+        $routes->add('admin_resource_edit', new Route(
+            $prefix . '/{resourceSlug}/{id}/edit',
+            ['_controller' => $ctrl . '::edit'],
+        ));
+        $routes->add('admin_resource_delete', new Route(
+            $prefix . '/{resourceSlug}/{id}/delete',
+            ['_controller' => $ctrl . '::delete'],
+            methods: ['POST'],
+        ));
+
+        return $routes;
+    }
+}

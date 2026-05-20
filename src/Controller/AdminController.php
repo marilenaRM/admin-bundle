@@ -12,13 +12,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
-use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/admin', name: 'admin_')]
 final class AdminController extends AbstractController
 {
-    private const int PER_PAGE = 15;
-
     public function __construct(
         private readonly ResourceRegistry $registry,
         private readonly EntityManagerInterface $em,
@@ -27,7 +23,6 @@ final class AdminController extends AbstractController
         private readonly array $security,
     ) {}
 
-    #[Route('', name: 'dashboard')]
     public function dashboard(): Response
     {
         $this->denyAccessUnlessGranted($this->security['guard_role']);
@@ -45,63 +40,16 @@ final class AdminController extends AbstractController
         ]);
     }
 
-    #[Route('/{resourceSlug}', name: 'resource_list')]
     public function list(string $resourceSlug, Request $request): Response
     {
         $this->denyAccessUnlessGranted($this->security['guard_role']);
 
-        $resource = $this->getResource($resourceSlug);
-
-        $fields = $resource->configureFields();
-        $actions = $resource->configureActions();
-        $entityClass = $resource->getEntityClass();
-        $idField = $this->em->getClassMetadata($entityClass)->getSingleIdentifierFieldName();
-
-        $page = max(1, $request->query->getInt('page', 1));
-        $sort = $request->query->getString('sort');
-        $dir = strtoupper($request->query->getString('dir', 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
-        $search = trim($request->query->getString('q'));
-
-        $qb = $this->em->getRepository($entityClass)->createQueryBuilder('e');
-
-        if ($search !== '' && $fields->getSearchableFields() !== []) {
-            $conditions = [];
-            foreach ($fields->getSearchableFields() as $field) {
-                $conditions[] = sprintf('e.%s LIKE :search', $field->getName());
-            }
-            $qb->andWhere(implode(' OR ', $conditions))->setParameter('search', '%' . $search . '%');
-        }
-
-        if ($sort !== '' && $fields->has($sort) && $fields->get($sort)->isSortable()) {
-            $qb->orderBy('e.' . $sort, $dir);
-        } else {
-            $qb->orderBy('e.' . $idField, 'DESC');
-        }
-
-        $total = (int) (clone $qb)->select('COUNT(e)')->resetDQLPart('orderBy')->getQuery()->getSingleScalarResult();
-        $entities = $qb
-            ->setMaxResults(self::PER_PAGE)
-            ->setFirstResult(($page - 1) * self::PER_PAGE)
-            ->getQuery()
-            ->getResult();
-
         return $this->render('@Admin/resource/list.html.twig', [
-            'resource' => $resource,
+            'resource' => $this->getResource($resourceSlug),
             'resources' => $this->registry->all(),
-            'fields' => $fields->getListFields(),
-            'actions' => $actions,
-            'rows' => $this->buildRows($entities, $fields->getListFields(), $idField),
-            'id_field' => $idField,
-            'page' => $page,
-            'per_page' => self::PER_PAGE,
-            'total' => $total,
-            'sort' => $sort,
-            'dir' => $dir,
-            'search' => $search,
         ]);
     }
 
-    #[Route('/{resourceSlug}/new', name: 'resource_new')]
     public function new(string $resourceSlug, Request $request): Response
     {
         $this->denyAccessUnlessGranted($this->security['guard_role']);
@@ -129,7 +77,6 @@ final class AdminController extends AbstractController
         ]);
     }
 
-    #[Route('/{resourceSlug}/{id}/edit', name: 'resource_edit')]
     public function edit(string $resourceSlug, int|string $id, Request $request): Response
     {
         $this->denyAccessUnlessGranted($this->security['guard_role']);
@@ -156,7 +103,6 @@ final class AdminController extends AbstractController
         ]);
     }
 
-    #[Route('/{resourceSlug}/{id}/delete', name: 'resource_delete', methods: ['POST'])]
     public function delete(string $resourceSlug, int|string $id, Request $request): Response
     {
         $this->denyAccessUnlessGranted($this->security['guard_role']);

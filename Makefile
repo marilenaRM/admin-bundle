@@ -24,11 +24,12 @@ down: ## Arrête et supprime les conteneurs
 
 restart: down up ## Redémarre les conteneurs
 
-install: ## Installation complète : build → up → composer (avec cache) → schema → fixtures
+install: ## Installation complète : build → up → composer (avec cache) → schema → fixtures → tailwind
 install: build up vendor-install
 	$(PHP) php bin/console doctrine:database:create --if-not-exists
 	$(PHP) php bin/console doctrine:schema:update --force
 	$(PHP) php bin/console doctrine:fixtures:load --no-interaction
+	$(PHP) sh -c "cd /srv/app && php bin/console tailwind:build"
 	@echo ""
 	@echo "\033[32m✓ AdminBundle est prêt !\033[0m"
 	@echo "\033[36m→ http://localhost:8081/login\033[0m"
@@ -61,6 +62,12 @@ fixtures: ## Recharge les fixtures (recrée la base, conserve vendor/)
 
 cc: ## Vide le cache Symfony
 	$(PHP) php bin/console cache:clear
+
+tailwind: ## Compile Tailwind CSS (une fois, sans watch)
+	$(PHP) sh -c "cd /srv/app && php bin/console tailwind:build"
+
+tailwind-watch: ## Compile Tailwind CSS en mode watch
+	$(PHP) sh -c "cd /srv/app && php bin/console tailwind:build --watch"
 
 ##
 ## Utilitaires
