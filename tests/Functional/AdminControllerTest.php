@@ -263,6 +263,19 @@ final class AdminControllerTest extends WebTestCase
         $this->assertNull($this->em->getRepository(User::class)->find($id));
     }
 
+    // --- findDataCollection() override ---
+
+    public function testFindDataCollectionOverrideFiltersResults(): void
+    {
+        $this->createProduct('InStock Item', '10.00', true);
+        $this->createProduct('OutOfStock Item', '5.00', false);
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product-instock');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'InStock Item');
+        $this->assertSelectorTextNotContains('body', 'OutOfStock Item');
+    }
+
     // --- Sort ---
 
     public function testProductListSortByNameAsc(): void
@@ -323,11 +336,12 @@ final class AdminControllerTest extends WebTestCase
         return $user;
     }
 
-    private function createProduct(string $name = 'Test Product', string $price = '9.99'): Product
+    private function createProduct(string $name = 'Test Product', string $price = '9.99', bool $inStock = true): Product
     {
         $product = (new Product())
             ->setName($name)
-            ->setPrice($price);
+            ->setPrice($price)
+            ->setInStock($inStock);
         $this->em->persist($product);
         $this->em->flush();
         return $product;

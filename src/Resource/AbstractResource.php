@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Maruf\AdminBundle\Resource;
 
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\QueryBuilder;
 use Maruf\AdminBundle\Action\ActionCollection;
 use Maruf\AdminBundle\Attribute\AsAdminResource;
 use Maruf\AdminBundle\Field\FieldCollection;
@@ -13,6 +15,11 @@ abstract class AbstractResource
     abstract public function getEntityClass(): string;
     abstract public function configureFields(): FieldCollection;
     abstract public function configureActions(): ActionCollection;
+
+    public function findDataCollection(EntityManagerInterface $em): QueryBuilder
+    {
+        return $em->getRepository($this->getEntityClass())->createQueryBuilder('e');
+    }
 
     public function getLabel(): string
     {

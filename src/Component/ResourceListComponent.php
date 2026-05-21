@@ -111,11 +111,10 @@ final class ResourceListComponent
     private function buildQueryBuilder(): \Doctrine\ORM\QueryBuilder
     {
         $resource = $this->getResource();
-        $entityClass = $resource->getEntityClass();
         $fields = $resource->configureFields();
         $idField = $this->getIdField();
 
-        $qb = $this->em->getRepository($entityClass)->createQueryBuilder('e');
+        $qb = $resource->findDataCollection($this->em);
 
         $search = trim($this->q);
         if ($search !== '' && $fields->getSearchableFields() !== []) {
