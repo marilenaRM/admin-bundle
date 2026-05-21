@@ -29,7 +29,7 @@
                                 {% endif %}
                             </th>
                         {% endfor %}
-                        {% if actions.has('edit') or actions.has('delete') %}
+                        {% if actions.has('show') or actions.has('edit') or actions.has('delete') %}
                             <th scope="col" class="relative px-4 py-3"><span class="sr-only">Actions</span></th>
                         {% endif %}
                     </tr>
@@ -42,9 +42,15 @@
                                     {{ row.values[field.name]|raw }}
                                 </td>
                             {% endfor %}
-                            {% if actions.has('edit') or actions.has('delete') %}
+                            {% if actions.has('show') or actions.has('edit') or actions.has('delete') %}
                                 <td class="px-4 py-3 text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1">
+                                        {% if actions.has('show') %}
+                                            <a href="{{ path('admin_resource_show', {resourceSlug: resourceSlug, id: row.id}) }}"
+                                               class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
+                                                Voir
+                                            </a>
+                                        {% endif %}
                                         {% if actions.has('edit') %}
                                             <a href="{{ path('admin_resource_edit', {resourceSlug: resourceSlug, id: row.id}) }}"
                                                class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">

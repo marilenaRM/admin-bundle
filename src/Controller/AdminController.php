@@ -77,6 +77,35 @@ final class AdminController extends AbstractController
         ]);
     }
 
+    public function show(string $resourceSlug, int|string $id): Response
+    {
+        $this->denyAccessUnlessGranted($this->security['guard_role']);
+
+        $resource = $this->getResource($resourceSlug);
+        $this->denyUnauthorizedAction($resource, 'show');
+
+        $entity = $this->findEntityOrThrow($resource->getEntityClass(), $id);
+        $fields = iterator_to_array($resource->configureFields());
+
+        $values = [];
+        foreach ($fields as $field) {
+            try {
+                $raw = $this->accessor->getValue($entity, $field->getName());
+            } catch (\Throwable) {
+                $raw = null;
+            }
+            $values[$field->getName()] = $field->renderValue($raw);
+        }
+
+        return $this->render('@Admin/resource/show.html.twig', [
+            'resource' => $resource,
+            'resources' => $this->registry->all(),
+            'entity' => $entity,
+            'fields' => $fields,
+            'values' => $values,
+        ]);
+    }
+
     public function edit(string $resourceSlug, int|string $id, Request $request): Response
     {
         $this->denyAccessUnlessGranted($this->security['guard_role']);

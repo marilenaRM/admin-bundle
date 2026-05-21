@@ -33,6 +33,11 @@ final class AdminRouteLoader
             $prefix . '/{resourceSlug}/new',
             ['_controller' => $ctrl . '::new'],
         ));
+        $routes->add('admin_resource_show', new Route(
+            $prefix . '/{resourceSlug}/{id}',
+            ['_controller' => $ctrl . '::show'],
+            requirements: ['id' => '\d+'],
+        ));
         $routes->add('admin_resource_edit', new Route(
             $prefix . '/{resourceSlug}/{id}/edit',
             ['_controller' => $ctrl . '::edit'],
