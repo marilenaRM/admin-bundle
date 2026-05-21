@@ -1,6 +1,6 @@
 # AdminBundle — Backlog
 
-**Global status:** MVP (E1–E5) + partial Phase 2 (E6 ✅, E7 ❌) · 20 tests · PHP 8.3 / Symfony 7.x
+**Global status:** MVP (E1–E6 ✅, E7 ❌) · i18n EN+FR · 20 tests · PHP 8.3 / Symfony 7.x
 
 Reference for work sessions. Read at the start of a session, not the full codebase.
 Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
@@ -19,21 +19,14 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
 ## E2 — CRUD Engine (extension hooks)
 
-- [ ] **US-009 — `findDataCollection()` override**
+- [x] **US-009 — `findDataCollection()` override** ✅ (commit ff760e0)
 
-  Currently: `ResourceListComponent` calls `createQueryBuilder('e')` directly.
-  Target: overridable method in `AbstractResource` for custom queries.
+  `AbstractResource::findDataCollection(EntityManagerInterface $em): QueryBuilder` — returns QB
+  with alias `e`. `ResourceListComponent::buildQueryBuilder()` delegates to it.
+  Note: returns `QueryBuilder` (not `Query`) — necessary for clone/COUNT and search/sort layering.
+  Test fixture: `app/src/Admin/InStockProductResource` + `testFindDataCollectionOverrideFiltersResults`.
 
-  ```php
-  // AbstractResource.php
-  public function findDataCollection(EntityManagerInterface $em, array $criteria = []): Query
-  {
-      return $em->getRepository($this->getEntityClass())->createQueryBuilder('e')->getQuery();
-  }
-  ```
-  The component calls `$resource->findDataCollection($em)` instead of its own QB.
-
-- [ ] **US-010 — `findDataItem()` override**
+- [x] **US-010 — `findDataItem()` override** ✅ (commit 3062592)
 
   Currently: `AdminController` calls `$em->getRepository($class)->find($id)`.
   Target: overridable method in `AbstractResource`.
@@ -50,14 +43,11 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
 ## E3 — Field System (LayoutTag compliance)
 
-- [ ] **US-016 — LayoutTag enum**
+- [x] **US-016 — LayoutTag enum** ✅ (commit 275b086)
 
-  Currently: `hideInList()` / `hideInForm()` booleans in `AbstractField`.
-  Backlog target: `LayoutTag` enum + API `->hideOnIndex()`, `->hideOnForm()`, `->onlyOnDetail()`.
-
-  **Decision needed:** current API is functional but names differ from the brief.
-  - Option A: rename `hideInList()` → `hideOnIndex()`, `hideInForm()` → `hideOnForm()` (breaking)
-  - Option B: keep current API, add aliases
+  `LayoutTag` enum (HIDE_ON_INDEX, HIDE_ON_FORM, ONLY_ON_DETAIL) remplace les booleans.
+  API: `->hideOnIndex()`, `->hideOnForm()`, `->onlyOnDetail()`.
+  `FieldInterface`: `isShownOnIndex()` / `isShownOnForm()`. Breaking rename — Option A.
 
 ---
 
@@ -69,7 +59,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
   `AdminController::show()`, `templates/resource/show.html.twig`.
   Activate per resource by adding `ShowAction::make()` in `configureActions()`.
 
-- [ ] **US-022 — Runtime dark mode toggle**
+- [x] **US-022 — Runtime dark mode toggle** ✅
 
   Currently: configurable via `admin.yaml` (static).
   Target: toggle button in the navbar + `localStorage` persistence.
@@ -189,22 +179,13 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
 ## E1 — i18n
 
-- [ ] **Internationalisation**
+- [x] **Internationalisation** ✅ (commit feab5d8)
 
-  UI labels hardcoded in French. Dedicated translation domain (like EasyAdminBundle).
-
-  ```yaml
-  # translations/AdminBundle.fr.yaml
-  action.save: Save
-  action.delete: Delete
-  action.cancel: Cancel
-  action.new: New
-  flash.created: '"%s" created successfully.'
-  flash.updated: '"%s" updated successfully.'
-  flash.deleted: Entry deleted successfully.
-  ```
-  Inject `TranslatorInterface` in `AdminController` + `ResourceListComponent`.
-  Templates: `{{ 'action.save'|trans({}, 'AdminBundle') }}`.
+  `translations/AdminBundle.{en,fr}.yaml` — 30+ keys (actions, nav, flash, pagination, modal…).
+  `TranslatorInterface` injected in `AdminController`, flash messages via `trans()`.
+  All template strings replaced with `|trans({}, 'AdminBundle')`.
+  Translation path registered via `prependExtension()` (not `loadExtension()`).
+  `symfony/translation ^7.0` added as bundle dependency.
 
 ---
 
