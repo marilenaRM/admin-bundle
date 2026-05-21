@@ -1,0 +1,170 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Maruf\AdminBundle\Tests\Component;
+
+use App\Entity\Product;
+use App\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Tools\SchemaTool;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
+
+final class ResourceListComponentTest extends KernelTestCase
+{
+    use InteractsWithLiveComponents;
+
+    private EntityManagerInterface $em;
+
+    public static function setUpBeforeClass(): void
+    {
+        static::bootKernel();
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $meta = $em->getMetadataFactory()->getAllMetadata();
+        $tool = new SchemaTool($em);
+        $tool->dropSchema($meta);
+        $tool->createSchema($meta);
+        static::ensureKernelShutdown();
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->em = static::getContainer()->get(EntityManagerInterface::class);
+        $conn = $this->em->getConnection();
+        $conn->executeStatement('TRUNCATE TABLE "user", product RESTART IDENTITY CASCADE');
+        $this->em->clear();
+    }
+
+    public function testLiveSearch(): void
+    {
+        $this->createProduct('Laptop');
+        $this->createProduct('Mouse');
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product'],
+        )->actingAs($this->createAdminUser());
+
+        $component->set('q', 'Laptop');
+        $html = $component->render()->toString();
+
+        $this->assertStringContainsString('Laptop', $html);
+        $this->assertStringNotContainsString('Mouse', $html);
+    }
+
+    public function testLiveSearchNoMatch(): void
+    {
+        $this->createProduct('Laptop');
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product'],
+        )->actingAs($this->createAdminUser());
+
+        $component->set('q', 'zzznomatch');
+        $html = $component->render()->toString();
+
+        $this->assertStringNotContainsString('Laptop', $html);
+    }
+
+    public function testLiveSortAsc(): void
+    {
+        $this->createProduct('Zebra');
+        $this->createProduct('Apple');
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product'],
+        )->actingAs($this->createAdminUser());
+
+        $component->set('sort', 'name');
+        $component->set('dir', 'ASC');
+        $html = $component->render()->toString();
+
+        $this->assertStringContainsString('Apple', $html);
+        $this->assertStringContainsString('Zebra', $html);
+        $this->assertLessThan(strpos($html, 'Zebra'), strpos($html, 'Apple'));
+    }
+
+    public function testLiveSortDesc(): void
+    {
+        $this->createProduct('Apple');
+        $this->createProduct('Zebra');
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product'],
+        )->actingAs($this->createAdminUser());
+
+        $component->set('sort', 'name');
+        $component->set('dir', 'DESC');
+        $html = $component->render()->toString();
+
+        $this->assertStringContainsString('Apple', $html);
+        $this->assertStringContainsString('Zebra', $html);
+        $this->assertLessThan(strpos($html, 'Apple'), strpos($html, 'Zebra'));
+    }
+
+    public function testLivePaginationFirstPage(): void
+    {
+        // ID DESC order: AlphaFirst gets the lowest ID → lands on page 2
+        $this->createProduct('AlphaFirst');
+        for ($i = 1; $i <= 15; $i++) {
+            $this->createProduct("Beta-$i");
+        }
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product'],
+        )->actingAs($this->createAdminUser());
+
+        $html = $component->render()->toString();
+
+        $this->assertStringNotContainsString('AlphaFirst', $html);
+    }
+
+    public function testLivePaginationSecondPage(): void
+    {
+        $this->createProduct('AlphaFirst');
+        for ($i = 1; $i <= 15; $i++) {
+            $this->createProduct("Beta-$i");
+        }
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product'],
+        )->actingAs($this->createAdminUser());
+
+        $component->set('page', 2);
+        $html = $component->render()->toString();
+
+        $this->assertStringContainsString('AlphaFirst', $html);
+    }
+
+    private function createAdminUser(): User
+    {
+        $user = (new User())
+            ->setName('Admin')
+            ->setEmail('admin@test.com')
+            ->setRoles(['ROLE_ADMIN', 'ROLE_SUPER_ADMIN'])
+            ->setPassword('admin');
+        $this->em->persist($user);
+        $this->em->flush();
+
+        return $user;
+    }
+
+    private function createProduct(string $name, string $price = '9.99', bool $inStock = true): Product
+    {
+        $product = (new Product())
+            ->setName($name)
+            ->setPrice($price)
+            ->setInStock($inStock);
+        $this->em->persist($product);
+        $this->em->flush();
+
+        return $product;
+    }
+}
