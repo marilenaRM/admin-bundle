@@ -74,55 +74,23 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
 ## E6 — Live Components (missing tests)
 
-- [ ] **Reactive behavior (search AJAX, sort, pagination)**
+- [x] **Reactive behavior (search AJAX, sort, pagination)** ✅ (commit e1fd803)
 
-  Use the official trait — not Panther.
-
-  ```php
-  // tests/Component/ResourceListComponentTest.php
-  use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
-
-  final class ResourceListComponentTest extends KernelTestCase
-  {
-      use InteractsWithLiveComponents;
-
-      public function testLiveSearch(): void
-      {
-          // create products in DB via $this->em
-          $component = $this->createLiveComponent(
-              name: 'Admin:ResourceList',
-              data: ['resourceSlug' => 'product'],
-          );
-          $component->set('q', 'Laptop');
-          $html = $component->render()->toString();
-          $this->assertStringContainsString('Laptop', $html);
-          $this->assertStringNotContainsString('Mouse', $html);
-      }
-
-      public function testLiveSort(): void { ... }
-      public function testLivePagination(): void { ... }
-  }
-  ```
+  `tests/Component/ResourceListComponentTest.php` — 6 tests via `InteractsWithLiveComponents`:
+  live search (match + no match), sort ASC/DESC, pagination pages 1 et 2.
 
 ---
 
 ## E7 — Charts & Dashboard *(entire epic missing)*
 
-- [ ] **US-033 — Configurable DashboardResource**
+- [x] **US-033 — Configurable DashboardResource** ✅ (commit 63eb395)
 
-  Currently: dashboard = simple stats cards list from `ResourceRegistry`.
-  Target: injectable `AbstractDashboard` with `configureDashboard()` → widgets.
+  `AbstractDashboard::configureWidgets(): WidgetInterface[]` — enregistré via tag `admin.dashboard`.
+  `DashboardRegistry` collecte le dashboard, retourne `null` si aucun.
+  `AdminController::dashboard()` délègue au dashboard ou fallback stats-cards.
+  `WidgetInterface::getType()` — contrat pour les widgets concrets (US-034+).
 
-  ```php
-  // src/Resource/AbstractDashboard.php
-  abstract class AbstractDashboard
-  {
-      abstract public function configureWidgets(): array; // [StatsCard, PieChart, ...]
-  }
-  ```
-  Registered via `admin.dashboard` tag, rendered in `dashboard.html.twig`.
-
-- [ ] **US-034 — StatsCard + PieChart** (Medium)
+- [x] **US-034 — StatsCard + PieChart** ✅ (commit a588256)
 - [ ] **US-035 — LineChart** (Low)
 - [ ] **US-036 — BarChart** (Low)
 
