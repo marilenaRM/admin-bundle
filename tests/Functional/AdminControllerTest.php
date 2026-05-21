@@ -100,7 +100,7 @@ final class AdminControllerTest extends WebTestCase
         $this->client->loginUser($this->createAdminUser());
         $crawler = $this->client->request('GET', '/admin/product/new');
 
-        $form = $crawler->selectButton('Créer')->form([
+        $form = $crawler->selectButton('Create')->form([
             'form[name]' => 'New Laptop',
             'form[price]' => '999.99',
             'form[description]' => 'A great laptop',
@@ -133,7 +133,7 @@ final class AdminControllerTest extends WebTestCase
         $this->client->loginUser($this->createAdminUser());
         $crawler = $this->client->request('GET', "/admin/product/{$product->getId()}/edit");
 
-        $form = $crawler->selectButton('Enregistrer')->form([
+        $form = $crawler->selectButton('Save')->form([
             'form[name]' => 'Updated Name',
             'form[price]' => '49.99',
         ]);
@@ -161,7 +161,7 @@ final class AdminControllerTest extends WebTestCase
         $this->client->loginUser($this->createAdminUser());
 
         $crawler = $this->client->request('GET', "/admin/product/{$id}/edit");
-        $form = $crawler->selectButton('Supprimer')->form();
+        $form = $crawler->selectButton('Delete')->form();
         $this->client->submit($form);
         $this->assertResponseRedirects('/admin/product');
 
@@ -197,7 +197,7 @@ final class AdminControllerTest extends WebTestCase
         $this->client->loginUser($this->createAdminUser());
         $crawler = $this->client->request('GET', '/admin/user/new');
 
-        $form = $crawler->selectButton('Créer')->form([
+        $form = $crawler->selectButton('Create')->form([
             'form[name]' => 'New User',
             'form[email]' => 'new@test.com',
             'form[isActive]' => '1',
@@ -220,7 +220,7 @@ final class AdminControllerTest extends WebTestCase
         $this->client->loginUser($admin);
         $crawler = $this->client->request('GET', "/admin/user/{$user->getId()}/edit");
 
-        $form = $crawler->selectButton('Enregistrer')->form([
+        $form = $crawler->selectButton('Save')->form([
             'form[name]' => 'New Name',
             'form[email]' => 'edit@test.com',
         ]);
@@ -242,7 +242,7 @@ final class AdminControllerTest extends WebTestCase
 
         $this->client->loginUser($editor);
         $crawler = $this->client->request('GET', "/admin/user/{$id}/edit");
-        $form = $crawler->selectButton('Supprimer')->form();
+        $form = $crawler->selectButton('Delete')->form();
         $this->client->submit($form);
         $this->assertResponseStatusCodeSame(403);
     }
@@ -255,7 +255,7 @@ final class AdminControllerTest extends WebTestCase
 
         $this->client->loginUser($superAdmin);
         $crawler = $this->client->request('GET', "/admin/user/{$id}/edit");
-        $form = $crawler->selectButton('Supprimer')->form();
+        $form = $crawler->selectButton('Delete')->form();
         $this->client->submit($form);
         $this->assertResponseRedirects('/admin/user');
 

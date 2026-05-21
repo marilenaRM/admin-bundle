@@ -1,0 +1,42 @@
+action.new: New
+action.create: Create
+action.edit: Edit
+action.save: Save
+action.delete: Delete
+action.cancel: Cancel
+action.reset: Reset
+action.back: Back
+action.show: View
+
+nav.dashboard: Dashboard
+nav.resources: Resources
+nav.logout: Logout
+
+dashboard.subtitle: 'Overview of your resources'
+dashboard.no_resource: 'No resource configured'
+dashboard.run_command: Run
+dashboard.run_command_suffix: 'to get started.'
+
+resource.count_singular: '%count% entry total'
+resource.count_plural: '%count% entries total'
+
+placeholder.search: 'Search…'
+
+table.empty: 'No entries yet'
+table.no_results: 'No results for "%query%"'
+
+pagination.page: Page
+pagination.of: of
+pagination.previous: '← Previous'
+pagination.next: 'Next →'
+
+modal.confirm_deletion: 'Confirm deletion'
+modal.delete_warning: 'This action is irreversible. The entry will be permanently deleted.'
+
+status.loading: 'Loading…'
+
+page.detail: Detail
+
+flash.created: '"%label%" created successfully.'
+flash.updated: '"%label%" updated successfully.'
+flash.deleted: 'Entry deleted successfully.'

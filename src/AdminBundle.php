@@ -44,6 +44,13 @@ class AdminBundle extends AbstractBundle
         ;
     }
 
+    public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
+    {
+        $container->extension('framework', [
+            'translator' => ['paths' => [\dirname(__DIR__) . '/translations']],
+        ]);
+    }
+
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         $container->import('../config/services.yaml');

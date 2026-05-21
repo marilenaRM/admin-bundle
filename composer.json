@@ -8,6 +8,7 @@
     "require": {
         "php": ">=8.3",
         "symfony/framework-bundle": "^7.0",
+        "symfony/translation": "^7.0",
         "symfony/twig-bundle": "^7.0",
         "symfony/form": "^7.0",
         "symfony/security-bundle": "^7.0",

@@ -1,0 +1,42 @@
+action.new: Nouveau
+action.create: Créer
+action.edit: Modifier
+action.save: Enregistrer
+action.delete: Supprimer
+action.cancel: Annuler
+action.reset: Réinitialiser
+action.back: Retour
+action.show: Voir
+
+nav.dashboard: 'Tableau de bord'
+nav.resources: Ressources
+nav.logout: Déconnexion
+
+dashboard.subtitle: "Vue d'ensemble de vos ressources"
+dashboard.no_resource: 'Aucune ressource configurée'
+dashboard.run_command: Lancez
+dashboard.run_command_suffix: 'pour commencer.'
+
+resource.count_singular: '%count% entrée au total'
+resource.count_plural: '%count% entrées au total'
+
+placeholder.search: 'Rechercher…'
+
+table.empty: 'Aucune entrée pour le moment'
+table.no_results: 'Aucun résultat pour "%query%"'
+
+pagination.page: Page
+pagination.of: sur
+pagination.previous: '← Précédent'
+pagination.next: 'Suivant →'
+
+modal.confirm_deletion: 'Confirmer la suppression'
+modal.delete_warning: "Cette action est irréversible. L'entrée sera définitivement supprimée."
+
+status.loading: 'Chargement…'
+
+page.detail: Détail
+
+flash.created: '"%label%" créé avec succès.'
+flash.updated: '"%label%" modifié avec succès.'
+flash.deleted: 'Entrée supprimée avec succès.'

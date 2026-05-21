@@ -30,20 +30,20 @@
                 </svg>
             </div>
             <div>
-                <h3 class="text-base font-semibold text-gray-900 dark:text-white">Confirmer la suppression</h3>
+                <h3 class="text-base font-semibold text-gray-900 dark:text-white">{{ 'modal.confirm_deletion'|trans({}, 'AdminBundle') }}</h3>
                 <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                    Cette action est irréversible. L'entrée sera définitivement supprimée.
+                    {{ 'modal.delete_warning'|trans({}, 'AdminBundle') }}
                 </p>
             </div>
         </div>
         <div class="mt-6 flex justify-end gap-3">
             <button type="button" @click="cancel()"
                     class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
-                Annuler
+                {{ 'action.cancel'|trans({}, 'AdminBundle') }}
             </button>
             <button type="button" @click="confirm()"
                     class="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition">
-                Supprimer
+                {{ 'action.delete'|trans({}, 'AdminBundle') }}
             </button>
         </div>
     </div>

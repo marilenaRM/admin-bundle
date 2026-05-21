@@ -12,6 +12,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class AdminController extends AbstractController
 {
@@ -19,6 +20,7 @@ final class AdminController extends AbstractController
         private readonly ResourceRegistry $registry,
         private readonly EntityManagerInterface $em,
         private readonly PropertyAccessorInterface $accessor,
+        private readonly TranslatorInterface $translator,
         #[Autowire(param: 'admin.security')]
         private readonly array $security,
     ) {}
@@ -65,7 +67,7 @@ final class AdminController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $this->em->persist($entity);
             $this->em->flush();
-            $this->addFlash('success', sprintf('"%s" créé avec succès.', $resource->getLabel()));
+            $this->addFlash('success', $this->translator->trans('flash.created', ['%label%' => $resource->getLabel()], 'AdminBundle'));
 
             return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
         }
@@ -119,7 +121,7 @@ final class AdminController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->em->flush();
-            $this->addFlash('success', sprintf('"%s" modifié avec succès.', $resource->getLabel()));
+            $this->addFlash('success', $this->translator->trans('flash.updated', ['%label%' => $resource->getLabel()], 'AdminBundle'));
 
             return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
         }
@@ -140,12 +142,12 @@ final class AdminController extends AbstractController
         $this->denyUnauthorizedAction($resource, 'delete');
 
         if (!$this->isCsrfTokenValid('delete_' . $id, $request->request->getString('_token'))) {
-            throw $this->createAccessDeniedException('CSRF token invalide.');
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
 
         $this->em->remove($this->findEntityOrThrow($resource->getEntityClass(), $id));
         $this->em->flush();
-        $this->addFlash('success', sprintf('Entrée supprimée avec succès.'));
+        $this->addFlash('success', $this->translator->trans('flash.deleted', [], 'AdminBundle'));
 
         return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
     }
@@ -153,7 +155,7 @@ final class AdminController extends AbstractController
     private function getResource(string $slug): AbstractResource
     {
         if (!$this->registry->has($slug)) {
-            throw $this->createNotFoundException(sprintf('Resource "%s" introuvable.', $slug));
+            throw $this->createNotFoundException(sprintf('Resource "%s" not found.', $slug));
         }
 
         return $this->registry->getBySlug($slug);
@@ -170,7 +172,7 @@ final class AdminController extends AbstractController
         $actions = $resource->configureActions();
 
         if (!$actions->has($actionName)) {
-            throw $this->createAccessDeniedException(sprintf('Action "%s" non configurée pour cette ressource.', $actionName));
+            throw $this->createAccessDeniedException(sprintf('Action "%s" is not configured for this resource.', $actionName));
         }
 
         $requiredRole = $actions->get($actionName)->getRequiredRole();

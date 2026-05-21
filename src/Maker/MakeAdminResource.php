@@ -26,12 +26,12 @@ final class MakeAdminResource extends AbstractMaker
 
     public static function getCommandDescription(): string
     {
-        return 'Crée une classe AdminResource pour une entité Doctrine';
+        return 'Create an AdminResource class for a Doctrine entity';
     }
 
     public function configureCommand(Command $command, InputConfiguration $inputConfig): void
     {
-        $command->addArgument('entity-class', InputArgument::REQUIRED, 'Nom court de l\'entité (ex: User)');
+        $command->addArgument('entity-class', InputArgument::REQUIRED, 'Short entity class name (e.g. User)');
     }
 
     public function generate(InputInterface $input, ConsoleStyle $io, Generator $generator): void
@@ -40,7 +40,7 @@ final class MakeAdminResource extends AbstractMaker
 
         $metadata = $this->findEntityMetadata($entityShortName);
         if ($metadata === null) {
-            $io->error(sprintf('Entité "%s" introuvable dans les métadonnées Doctrine.', $entityShortName));
+            $io->error(sprintf('Entity "%s" not found in Doctrine metadata.', $entityShortName));
             return;
         }
 
@@ -66,9 +66,9 @@ final class MakeAdminResource extends AbstractMaker
 
         $generator->writeChanges();
 
-        $io->success(sprintf('%s créé avec succès !', $classNameDetails->getFullName()));
+        $io->success(sprintf('%s created successfully!', $classNameDetails->getFullName()));
         $io->text([
-            'Prochaine étape : activez l\'autoconfiguration dans services.yaml :',
+            'Next step: enable autoconfiguration in services.yaml:',
             '',
             '    App\\Admin\\:',
             '        resource: \'../src/Admin/\'',
