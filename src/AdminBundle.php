@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Maruf\AdminBundle;
 
+use Maruf\AdminBundle\Dashboard\AbstractDashboard;
 use Maruf\AdminBundle\Resource\AbstractResource;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -23,6 +24,9 @@ class AdminBundle extends AbstractBundle
 
         $container->registerForAutoconfiguration(AbstractResource::class)
             ->addTag('admin.resource');
+
+        $container->registerForAutoconfiguration(AbstractDashboard::class)
+            ->addTag('admin.dashboard');
     }
 
     public function configure(DefinitionConfigurator $definition): void

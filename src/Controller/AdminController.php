@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Maruf\AdminBundle\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Maruf\AdminBundle\Dashboard\DashboardRegistry;
 use Maruf\AdminBundle\Registry\ResourceRegistry;
 use Maruf\AdminBundle\Resource\AbstractResource;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -18,6 +19,7 @@ final class AdminController extends AbstractController
 {
     public function __construct(
         private readonly ResourceRegistry $registry,
+        private readonly DashboardRegistry $dashboardRegistry,
         private readonly EntityManagerInterface $em,
         private readonly PropertyAccessorInterface $accessor,
         private readonly TranslatorInterface $translator,
@@ -29,8 +31,15 @@ final class AdminController extends AbstractController
     {
         $this->denyAccessUnlessGranted($this->security['guard_role']);
 
-        $resources = $this->registry->all();
+        $dashboard = $this->dashboardRegistry->get();
 
+        if ($dashboard !== null) {
+            return $this->render('@Admin/dashboard.html.twig', [
+                'widgets' => $dashboard->configureWidgets(),
+            ]);
+        }
+
+        $resources = $this->registry->all();
         $stats = [];
         foreach ($resources as $resource) {
             $stats[$resource->getSlug()] = $this->em->getRepository($resource->getEntityClass())->count([]);

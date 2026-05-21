@@ -16,6 +16,7 @@ dashboard.subtitle: "Vue d'ensemble de vos ressources"
 dashboard.no_resource: 'Aucune ressource configurée'
 dashboard.run_command: Lancez
 dashboard.run_command_suffix: 'pour commencer.'
+dashboard.no_widget: 'Aucun widget configuré dans votre tableau de bord.'
 
 resource.count_singular: '%count% entrée au total'
 resource.count_plural: '%count% entrées au total'

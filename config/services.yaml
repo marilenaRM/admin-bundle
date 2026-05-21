@@ -11,6 +11,10 @@ services:
         arguments:
             $tagged: !tagged_iterator admin.resource
 
+    Maruf\AdminBundle\Dashboard\DashboardRegistry:
+        arguments:
+            $dashboards: !tagged_iterator admin.dashboard
+
     Maruf\AdminBundle\Routing\AdminRouteLoader:
         autowire: true
         tags:
