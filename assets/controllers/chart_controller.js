@@ -9,19 +9,41 @@ export default class extends Controller {
         labels: Array,
         data: Array,
         colors: Array,
+        datasetLabel: { type: String, default: '' },
     };
 
     connect() {
+        const colors = this.colorsValue.length
+            ? this.colorsValue
+            : this.labelsValue.map((_, i) => DEFAULT_COLORS[i % DEFAULT_COLORS.length]);
+
+        let dataset;
+        if (this.typeValue === 'line') {
+            dataset = {
+                label: this.datasetLabelValue,
+                data: this.dataValue,
+                borderColor: colors[0],
+                backgroundColor: 'transparent',
+                tension: 0.3,
+            };
+        } else if (this.typeValue === 'bar') {
+            dataset = {
+                label: this.datasetLabelValue,
+                data: this.dataValue,
+                backgroundColor: colors,
+            };
+        } else {
+            dataset = {
+                data: this.dataValue,
+                backgroundColor: colors,
+            };
+        }
+
         new Chart(this.element, {
             type: this.typeValue,
             data: {
                 labels: this.labelsValue,
-                datasets: [{
-                    data: this.dataValue,
-                    backgroundColor: this.colorsValue.length
-                        ? this.colorsValue
-                        : this.labelsValue.map((_, i) => DEFAULT_COLORS[i % DEFAULT_COLORS.length]),
-                }],
+                datasets: [dataset],
             },
             options: {
                 responsive: true,

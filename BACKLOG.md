@@ -91,8 +91,8 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
   `WidgetInterface::getType()` — contrat pour les widgets concrets (US-034+).
 
 - [x] **US-034 — StatsCard + PieChart** ✅ (commit a588256)
-- [ ] **US-035 — LineChart** (Low)
-- [ ] **US-036 — BarChart** (Low)
+- [x] **US-035 — LineChart** (Low)
+- [x] **US-036 — BarChart** (Low)
 
   Library: Chart.js via AssetMapper importmap (no external bundle).
   ```php
