@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Maruf\AdminBundle\Dashboard\Widget;
+
+final class PieChart implements WidgetInterface
+{
+    private array $data = [];
+    private array $colors = [];
+
+    private function __construct(
+        private readonly string $label,
+    ) {}
+
+    public static function new(string $label): self
+    {
+        return new self($label);
+    }
+
+    public function data(array $data): self
+    {
+        $this->data = $data;
+
+        return $this;
+    }
+
+    public function colors(array $colors): self
+    {
+        $this->colors = $colors;
+
+        return $this;
+    }
+
+    public function getType(): string
+    {
+        return 'pie_chart';
+    }
+
+    public function getLabel(): string
+    {
+        return $this->label;
+    }
+
+    public function getLabels(): array
+    {
+        return array_keys($this->data);
+    }
+
+    public function getValues(): array
+    {
+        return array_values($this->data);
+    }
+
+    public function getColors(): array
+    {
+        return $this->colors;
+    }
+}

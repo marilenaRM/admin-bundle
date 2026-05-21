@@ -52,6 +52,7 @@ class AdminBundle extends AbstractBundle
     {
         $container->extension('framework', [
             'translator' => ['paths' => [\dirname(__DIR__) . '/translations']],
+            'asset_mapper' => ['paths' => [\dirname(__DIR__) . '/assets']],
         ]);
     }
 
