@@ -276,6 +276,24 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorTextNotContains('body', 'OutOfStock Item');
     }
 
+    // --- findDataItem() override ---
+
+    public function testFindDataItemOverrideAllowsInStockProduct(): void
+    {
+        $product = $this->createProduct('InStock Featured', '20.00', true);
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', "/admin/product-featured/{$product->getId()}/edit");
+        $this->assertResponseIsSuccessful();
+    }
+
+    public function testFindDataItemOverrideReturns404ForOutOfStockProduct(): void
+    {
+        $product = $this->createProduct('OutOfStock Featured', '5.00', false);
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', "/admin/product-featured/{$product->getId()}/edit");
+        $this->assertResponseStatusCodeSame(404);
+    }
+
     // --- Sort ---
 
     public function testProductListSortByNameAsc(): void

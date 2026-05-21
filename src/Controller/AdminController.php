@@ -86,7 +86,7 @@ final class AdminController extends AbstractController
         $resource = $this->getResource($resourceSlug);
         $this->denyUnauthorizedAction($resource, 'show');
 
-        $entity = $this->findEntityOrThrow($resource->getEntityClass(), $id);
+        $entity = $this->findEntityOrThrow($resource, $id);
         $fields = iterator_to_array($resource->configureFields());
 
         $values = [];
@@ -115,7 +115,7 @@ final class AdminController extends AbstractController
         $resource = $this->getResource($resourceSlug);
         $this->denyUnauthorizedAction($resource, 'edit');
 
-        $entity = $this->findEntityOrThrow($resource->getEntityClass(), $id);
+        $entity = $this->findEntityOrThrow($resource, $id);
         $form = $this->buildEntityForm($resource, $entity);
         $form->handleRequest($request);
 
@@ -145,7 +145,7 @@ final class AdminController extends AbstractController
             throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
 
-        $this->em->remove($this->findEntityOrThrow($resource->getEntityClass(), $id));
+        $this->em->remove($this->findEntityOrThrow($resource, $id));
         $this->em->flush();
         $this->addFlash('success', $this->translator->trans('flash.deleted', [], 'AdminBundle'));
 
@@ -161,9 +161,9 @@ final class AdminController extends AbstractController
         return $this->registry->getBySlug($slug);
     }
 
-    private function findEntityOrThrow(string $entityClass, int|string $id): object
+    private function findEntityOrThrow(AbstractResource $resource, int|string $id): object
     {
-        return $this->em->getRepository($entityClass)->find($id)
+        return $resource->findDataItem($this->em, $id)
             ?? throw $this->createNotFoundException();
     }
 

@@ -21,6 +21,11 @@ abstract class AbstractResource
         return $em->getRepository($this->getEntityClass())->createQueryBuilder('e');
     }
 
+    public function findDataItem(EntityManagerInterface $em, int|string $id): ?object
+    {
+        return $em->getRepository($this->getEntityClass())->find($id);
+    }
+
     public function getLabel(): string
     {
         $attr = $this->readAttribute();
