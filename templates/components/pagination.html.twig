@@ -1,0 +1,30 @@
+{% set lastPage = (total / perPage)|round(0, 'ceil') %}
+{% if lastPage > 1 %}
+    <div class="flex items-center justify-between border-t border-gray-200 dark:border-gray-700 px-4 py-3">
+        <p class="text-sm text-gray-500 dark:text-gray-400">
+            Page <span class="font-medium text-gray-700 dark:text-gray-200">{{ page }}</span>
+            sur <span class="font-medium text-gray-700 dark:text-gray-200">{{ lastPage }}</span>
+        </p>
+        <div class="flex items-center gap-1">
+            {% if page > 1 %}
+                <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, page: page - 1, sort: sort, dir: dir, q: q}) }}"
+                   class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-1.5 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                    ← Précédent
+                </a>
+            {% endif %}
+            {% for p in max(1, page - 2)..min(lastPage, page + 2) %}
+                <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, page: p, sort: sort, dir: dir, q: q}) }}"
+                   class="rounded-md px-3 py-1.5 text-sm font-medium transition
+                          {{ p == page ? 'bg-primary-600 text-white' : 'border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700' }}">
+                    {{ p }}
+                </a>
+            {% endfor %}
+            {% if page < lastPage %}
+                <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, page: page + 1, sort: sort, dir: dir, q: q}) }}"
+                   class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-1.5 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                    Suivant →
+                </a>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}

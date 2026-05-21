@@ -263,6 +263,49 @@ final class AdminControllerTest extends WebTestCase
         $this->assertNull($this->em->getRepository(User::class)->find($id));
     }
 
+    // --- Sort ---
+
+    public function testProductListSortByNameAsc(): void
+    {
+        $this->createProduct('Zebra');
+        $this->createProduct('Apple');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product?sort=name&dir=ASC');
+        $this->assertResponseIsSuccessful();
+        $content = (string) $this->client->getResponse()->getContent();
+        $this->assertLessThan(strpos($content, 'Zebra'), strpos($content, 'Apple'));
+    }
+
+    public function testProductListSortByNameDesc(): void
+    {
+        $this->createProduct('Apple');
+        $this->createProduct('Zebra');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product?sort=name&dir=DESC');
+        $this->assertResponseIsSuccessful();
+        $content = (string) $this->client->getResponse()->getContent();
+        $this->assertLessThan(strpos($content, 'Apple'), strpos($content, 'Zebra'));
+    }
+
+    // --- Pagination ---
+
+    public function testProductListPaginationSecondPage(): void
+    {
+        $this->createProduct('AlphaFirst'); // lowest ID → page 2 (default sort: ID DESC)
+        for ($i = 1; $i <= 15; $i++) {
+            $this->createProduct("Beta-$i");
+        }
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('GET', '/admin/product?page=2');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'AlphaFirst');
+
+        $this->client->request('GET', '/admin/product?page=1');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextNotContains('body', 'AlphaFirst');
+    }
+
     // --- Helpers ---
 
     private function createAdminUser(
