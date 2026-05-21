@@ -118,7 +118,7 @@ final class MakeAdminResource extends AbstractMaker
             }
 
             if (in_array($fieldName, ['createdAt', 'updatedAt', 'deletedAt'], true)) {
-                $suffix = "->hideInForm()";
+                $suffix = "->hideOnForm()";
             }
 
             $lines[] = sprintf("%s::new('%s')%s,", $fieldClass, $fieldName, $suffix);

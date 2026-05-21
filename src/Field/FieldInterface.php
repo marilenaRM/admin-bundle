@@ -10,8 +10,8 @@ interface FieldInterface
     public function getLabel(): string;
     public function isSortable(): bool;
     public function isSearchable(): bool;
-    public function isVisibleInList(): bool;
-    public function isVisibleInForm(): bool;
+    public function isShownOnIndex(): bool;
+    public function isShownOnForm(): bool;
     public function getFormType(): string;
     public function getFormOptions(): array;
     public function renderValue(mixed $value): string;

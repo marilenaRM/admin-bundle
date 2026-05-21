@@ -30,13 +30,13 @@ final class FieldCollection implements \IteratorAggregate, \Countable
     /** @return FieldInterface[] */
     public function getListFields(): array
     {
-        return array_values(array_filter($this->fields, fn (FieldInterface $f) => $f->isVisibleInList()));
+        return array_values(array_filter($this->fields, fn (FieldInterface $f) => $f->isShownOnIndex()));
     }
 
     /** @return FieldInterface[] */
     public function getFormFields(): array
     {
-        return array_values(array_filter($this->fields, fn (FieldInterface $f) => $f->isVisibleInForm()));
+        return array_values(array_filter($this->fields, fn (FieldInterface $f) => $f->isShownOnForm()));
     }
 
     /** @return FieldInterface[] */

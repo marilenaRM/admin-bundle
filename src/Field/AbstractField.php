@@ -9,8 +9,8 @@ abstract class AbstractField implements FieldInterface
     protected ?string $label = null;
     protected bool $sortable = false;
     protected bool $searchable = false;
-    protected bool $visibleInList = true;
-    protected bool $visibleInForm = true;
+    /** @var LayoutTag[] */
+    private array $layoutTags = [];
 
     final public function __construct(protected readonly string $name) {}
 
@@ -37,15 +37,21 @@ abstract class AbstractField implements FieldInterface
         return $this;
     }
 
-    public function hideInList(): static
+    public function hideOnIndex(): static
     {
-        $this->visibleInList = false;
+        $this->layoutTags[] = LayoutTag::HIDE_ON_INDEX;
         return $this;
     }
 
-    public function hideInForm(): static
+    public function hideOnForm(): static
     {
-        $this->visibleInForm = false;
+        $this->layoutTags[] = LayoutTag::HIDE_ON_FORM;
+        return $this;
+    }
+
+    public function onlyOnDetail(): static
+    {
+        $this->layoutTags[] = LayoutTag::ONLY_ON_DETAIL;
         return $this;
     }
 
@@ -69,14 +75,16 @@ abstract class AbstractField implements FieldInterface
         return $this->searchable;
     }
 
-    public function isVisibleInList(): bool
+    public function isShownOnIndex(): bool
     {
-        return $this->visibleInList;
+        return !in_array(LayoutTag::HIDE_ON_INDEX, $this->layoutTags, true)
+            && !in_array(LayoutTag::ONLY_ON_DETAIL, $this->layoutTags, true);
     }
 
-    public function isVisibleInForm(): bool
+    public function isShownOnForm(): bool
     {
-        return $this->visibleInForm;
+        return !in_array(LayoutTag::HIDE_ON_FORM, $this->layoutTags, true)
+            && !in_array(LayoutTag::ONLY_ON_DETAIL, $this->layoutTags, true);
     }
 
     public function getFormOptions(): array

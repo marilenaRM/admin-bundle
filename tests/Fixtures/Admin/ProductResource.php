@@ -37,13 +37,13 @@ final class ProductResource extends AbstractResource
                 ->setSortable(),
             TextField::new('description')
                 ->setLabel('Description')
-                ->hideInList(),
+                ->hideOnIndex(),
             BooleanField::new('inStock')
                 ->setLabel('En stock'),
             DateTimeField::new('createdAt')
                 ->setLabel('Créé le')
                 ->setSortable()
-                ->hideInForm(),
+                ->hideOnForm(),
         ]);
     }
 

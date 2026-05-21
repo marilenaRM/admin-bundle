@@ -40,7 +40,7 @@ final class UserResource extends AbstractResource
             DateTimeField::new('createdAt')
                 ->setLabel('Créé le')
                 ->setSortable()
-                ->hideInForm(),
+                ->hideOnForm(),
         ]);
     }
 
