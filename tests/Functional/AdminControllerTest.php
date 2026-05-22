@@ -289,6 +289,36 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseStatusCodeSame(403);
     }
 
+    // --- Edge cases ---
+
+    public function testUnknownResourceSlugReturns404(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/doesnotexist');
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    public function testEditActionDeniedWhenNotConfigured(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product-instock/1/edit');
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testNewFormInvalidSubmissionReturns200(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/product/new');
+
+        $form = $crawler->selectButton('Create')->form([
+            'form[name]' => '',
+            'form[price]' => '0',
+        ]);
+        $this->client->submit($form);
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSelectorExists('form');
+    }
+
     // --- findDataCollection() override ---
 
     public function testFindDataCollectionOverrideFiltersResults(): void
