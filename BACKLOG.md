@@ -103,7 +103,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
 ## E8 — Maker (interactive mode)
 
-- [ ] **US-039 — make:admin:resource interactive mode**
+- [x] **US-039 — make:admin:resource interactive mode** ✅ (commit 3a202a3)
 
   Currently: positional `entity-class` argument only.
   Target: guided questions with `SymfonyStyle`.
