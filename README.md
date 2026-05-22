@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/marilenaRM/admin-bundle/actions/workflows/ci.yml/badge.svg)](https://github.com/marilenaRM/admin-bundle/actions/workflows/ci.yml)
 [![PHP](https://img.shields.io/badge/PHP-%3E%3D8.3-8892BF)](https://php.net)
-[![Symfony](https://img.shields.io/badge/Symfony-%5E7.0-000000)](https://symfony.com)
+[![Symfony](https://img.shields.io/badge/Symfony-6.4%7C7.x-000000)](https://symfony.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 Modern Symfony admin panel — auto-generated CRUD from annotated Resource classes.

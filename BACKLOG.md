@@ -207,3 +207,395 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 | `config/services.yaml` | DI wiring: `tagged_iterator lumine_admin.resource` + route loader |
 | `tests/Functional/AdminControllerTest.php` | 26 functional tests |
 | `Backlog.html` | Source of truth — 47 US, 10 epics, 6 sprints |
+
+# LumineAdminBundle — Backlog (TODO)
+
+**Global status:** MVP delivered (E1–E9 ✅, E10 ✅) · Published as `sensiolabs/lumine-admin-bundle`
+**This file:** missing features identified post-MVP, sorted by priority.
+
+---
+
+## Priority levels
+
+| Level | Meaning |
+|---|---|
+| 🔴 Critical | Adoption blocker — must be addressed before wide release |
+| 🟠 Important | Community expectation — fills a clear gap |
+| 🟡 Nice to have | Differentiator vs EasyAdmin — adds value |
+| 🔵 Ecosystem | Publication, adoption, credibility |
+
+---
+
+## E11 — Symfony 6.4 LTS compatibility
+
+> 🔴 Critical — blocks ~60% of production projects
+
+- [x] **US-048 — Symfony 6.4 LTS support** ✅
+
+  The vast majority of active projects run on Symfony 6.4 (supported until November 2026).
+  The bundle is currently limited to `^7.0`.
+
+  Actions:
+  - Lower the `require` in `composer.json`: `symfony/* ^6.4 || ^7.0`
+  - Verify `AbstractBundle` compatibility (introduced in 6.1 — OK)
+  - Verify `registerForAutoconfiguration()` — available since 3.3 — OK
+  - Audit PHP attributes used (`#[AsLiveComponent]` etc.) — UX compatibility to verify
+  - Extend CI matrix: add `symfony: ['6.4', '7.0', '7.1']`
+  - Update the Symfony badge in the README
+
+---
+
+## E12 — Relation fields
+
+> 🔴 Critical — makes the bundle unusable on real-world entities
+
+- [ ] **US-049 — RelationField ManyToOne**
+
+  Use case: `Article` entity with a `category` field (ManyToOne → `Category`).
+
+  Expected behaviour:
+  - Index: displays the related entity's `__toString()` or a configurable field
+  - Form: Symfony `EntityType` — select with available entities
+  - Configurable: `->setChoiceLabel('name')`, `->setQueryBuilder(fn($repo) => ...)`
+
+  ```php
+  RelationField::new('category')
+      ->setChoiceLabel('name')
+      ->setQueryBuilder(fn($repo) => $repo->createQueryBuilder('c')->orderBy('c.name'));
+  ```
+
+- [ ] **US-050 — RelationField ManyToMany**
+
+  Use case: `Article` entity with a `tags` field (ManyToMany → `Tag`).
+
+  Expected behaviour:
+  - Index: displays labels separated by commas (or as badges)
+  - Form: `EntityType` with `multiple: true` — checkboxes or select2-like
+  - Configurable: `->setChoiceLabel('name')`, `->expanded(true|false)`
+
+- [ ] **US-051 — RelationField OneToMany (read-only)**
+
+  Use case: display the list of `Comment` entries for an `Article` on the detail view.
+  Read-only only (no inline editing for this iteration).
+  Rendering: embedded table in `show.html.twig`.
+
+---
+
+## E13 — Column filters
+
+> 🔴 Critical — expected in every admin panel
+
+- [ ] **US-052 — Filter infrastructure**
+
+  Add `configureFilters(): FilterCollection` to `AbstractResource`.
+  `ResourceListComponent` applies active filters to the `QueryBuilder`.
+  Filter state persisted in the URL via `#[LiveProp(url: true)]`.
+
+  ```php
+  public function configureFilters(): FilterCollection
+  {
+      return FilterCollection::make([
+          TextFilter::new('name')->setLabel('Name'),
+          BooleanFilter::new('isActive')->setLabel('Active'),
+          DateRangeFilter::new('createdAt')->setLabel('Created between'),
+          EntityFilter::new('category')->setChoiceLabel('name'),
+      ]);
+  }
+  ```
+
+- [ ] **US-053 — TextFilter**
+
+  Text filter on a field — appends `WHERE e.field LIKE :val` to the QB.
+
+- [ ] **US-054 — BooleanFilter**
+
+  Yes / No / All filter — select with 3 options.
+
+- [ ] **US-055 — DateRangeFilter**
+
+  Two date inputs (from/to) — `WHERE e.field BETWEEN :from AND :to`.
+
+- [ ] **US-056 — EntityFilter (ManyToOne)**
+
+  Related entity select — `WHERE e.relation = :id`.
+
+- [ ] **US-057 — Filter UI**
+
+  Filter bar above the table in `ResourceList.html.twig`.
+  "Reset filters" button. Visual indicator showing the number of active filters.
+  URL persistence for sharing and back-navigation.
+
+---
+
+## E14 — Missing form fields
+
+> 🟠 Important — covers common use cases
+
+- [ ] **US-058 — TextareaField**
+
+  `Symfony\Component\Form\Extension\Core\Type\TextareaType`.
+  `->setRows(int)` option to control height.
+
+- [ ] **US-059 — EnumField (PHP 8.1+ BackedEnum)**
+
+  Automatically detects whether the property is a `BackedEnum`.
+  Index: calls `->label()` if defined, otherwise `->value`.
+  Form: Symfony `EnumType` — select generated from the enum cases.
+
+  ```php
+  EnumField::new('status')   // where status is of type StatusEnum
+  ```
+
+- [ ] **US-060 — ChoiceField**
+
+  Symfony `ChoiceType` with configurable options.
+  `->setChoices(['Active' => 'active', 'Inactive' => 'inactive'])`.
+  `->expanded(true)` option for radio buttons.
+
+- [ ] **US-061 — MoneyField**
+
+  Displays the value with a currency symbol.
+  `->setCurrency('EUR')`, formatted according to locale.
+  Form: Symfony `MoneyType`.
+
+- [ ] **US-062 — CollectionField (inline OneToMany)**
+
+  Edit a collection of related entities directly within the parent form.
+  Dynamic "Add" / "Remove" buttons via Live Component.
+  Based on Symfony `CollectionType`.
+
+---
+
+## E15 — Advanced actions
+
+> 🟠 Important — standard feature in any admin panel
+
+- [ ] **US-063 — Bulk actions**
+
+  Checkboxes on each row + "select all".
+  Bulk action bar appears at the bottom when rows are selected.
+  Default bulk action: mass delete.
+  API for custom bulk actions:
+
+  ```php
+  public function configureBulkActions(): BulkActionCollection
+  {
+      return BulkActionCollection::make([
+          BulkDeleteAction::make()->requireRole('ROLE_ADMIN'),
+          BulkAction::make('publish', fn(array $ids, EntityManagerInterface $em) => ...)
+              ->setLabel('Publish selection')
+              ->setIcon('check'),
+      ]);
+  }
+  ```
+
+- [ ] **US-064 — Custom row actions**
+
+  Add business-logic action buttons on each row beyond Show / Edit / Delete.
+
+  ```php
+  RowAction::make('send_email')
+      ->setLabel('Send email')
+      ->setIcon('mail')
+      ->setRoute('app_user_send_email', fn($entity) => ['id' => $entity->getId()])
+      ->requireRole('ROLE_ADMIN')
+  ```
+
+  Rendering: buttons or an "Actions" dropdown on each row.
+
+---
+
+## E16 — File uploads
+
+> 🟠 Important — highly requested
+
+- [ ] **US-065 — FileField (native upload)**
+
+  File upload with no required external dependency.
+  Configurable storage: local (`public/uploads/`) or via a `StorageInterface`.
+  Form: Symfony `FileType` with MIME and max-size validation.
+  Index: download link.
+
+- [ ] **US-066 — ImageField**
+
+  Extends `FileField` — image-only MIME validation.
+  Index: `<img>` thumbnail with configurable dimensions.
+  Form: preview of the current image + replacement button.
+  `->setUploadDir('images/products')` option.
+
+- [ ] **US-067 — Optional VichUploaderBundle integration**
+
+  If `oneup/vich-uploader-bundle` is installed, `ImageField` and `FileField`
+  delegate to VichUploader automatically.
+  Detection via `class_exists()` — no required dependency.
+
+---
+
+## E17 — Configurable navigation
+
+> 🟡 Nice to have — significantly improves admin UX
+
+- [ ] **US-068 — Navigation groups in the sidebar**
+
+  Allow resources to be grouped into labelled sections.
+
+  ```php
+  // In AbstractDashboard::configureNavigation()
+  NavigationGroup::make('Catalogue')
+      ->setIcon('package')
+      ->add(ProductResource::class)
+      ->add(CategoryResource::class),
+  NavigationGroup::make('Users')
+      ->setIcon('users')
+      ->add(UserResource::class),
+  ```
+
+- [ ] **US-069 — External links and separators in the sidebar**
+
+  `NavigationLink::make('Documentation', 'https://...')` — external link with `target="_blank"`.
+  `NavigationSeparator::make()` — visual divider line.
+
+- [ ] **US-070 — Counter badge on navigation items**
+
+  `->setBadge(fn(EntityManagerInterface $em) => $em->getRepository(Order::class)->countPending())`.
+  Refreshed on every page load. Displayed conditionally when > 0.
+
+---
+
+## E18 — Granular permissions
+
+> 🟡 Nice to have — differentiator vs EasyAdmin
+
+- [ ] **US-071 — Per-field permissions**
+
+  Hide or make a field read-only based on a role or a callable.
+
+  ```php
+  TextField::new('internalNote')
+      ->hideWhen(fn(Security $s) => !$s->isGranted('ROLE_SUPER_ADMIN')),
+
+  TextField::new('email')
+      ->readOnlyWhen(fn(Security $s) => !$s->isGranted('ROLE_ADMIN')),
+  ```
+
+  `hideWhen`: the field does not appear at all (index and form).
+  `readOnlyWhen`: the field is displayed but not editable (form → `attr: [disabled]`).
+
+- [ ] **US-072 — Per-action permissions on the resource**
+
+  Action-level granularity: `canCreate()`, `canEdit()`, `canDelete()`, `canShow()`.
+  Accepts a role (string) or a callable with injected `Security`.
+
+  ```php
+  public function canDelete(): bool|string
+  {
+      return 'ROLE_SUPER_ADMIN';
+  }
+
+  public function canEdit(): bool
+  {
+      return $this->security->isGranted('ROLE_ADMIN')
+          && $this->security->isGranted('IS_AUTHENTICATED_FULLY');
+  }
+  ```
+
+---
+
+## E19 — Export
+
+> 🟡 Nice to have — recurring community request
+
+- [ ] **US-073 — CSV export**
+
+  "Export" button in the list toolbar.
+  Exports the current dataset **with active filters applied** (reuses the LiveComponent QB).
+  Columns = fields marked with `->showOnIndex()`.
+  Direct download via `StreamedResponse`.
+  No external dependency — native PHP `fputcsv`.
+
+- [ ] **US-074 — Excel export (optional)**
+
+  If `phpoffice/phpspreadsheet` is installed, adds an `.xlsx` export option.
+  Detection via `class_exists()` — no required entry in `composer.json`.
+
+---
+
+## E20 — Soft delete
+
+> 🟡 Nice to have
+
+- [ ] **US-075 — Soft delete support**
+
+  Automatic detection if the entity implements a `SoftDeletableInterface`
+  or has a `deletedAt: ?\DateTimeImmutable` field.
+
+  Behaviour:
+  - Index: default filter on `deletedAt IS NULL`
+  - "Show deleted" toggle in the filters
+  - "Restore" button on deleted entities (replaces "Delete")
+  - Compatible with `gedmo/doctrine-extensions` (SoftDeleteable)
+
+---
+
+## E21 — Symfony Flex recipe
+
+> 🔵 Ecosystem — lowers the barrier to adoption
+
+- [ ] **US-076 — `symfony/recipes-contrib` recipe**
+
+  Create and submit an official recipe to `symfony/recipes-contrib`.
+
+  Files generated on install (`composer require sensiolabs/lumine-admin-bundle`):
+  - `config/packages/lumine_admin.yaml` — commented base configuration
+  - `config/routes/lumine_admin.yaml` — bundle route import
+  - `src/Admin/.gitkeep` — target directory for Resource classes
+
+  `config/bundles.php` update — handled automatically by Flex.
+
+---
+
+## E22 — Documentation website
+
+> 🔵 Ecosystem — credibility and adoption
+
+- [ ] **US-077 — Dedicated documentation website**
+
+  Reference bundles (EasyAdmin, API Platform) all have a dedicated site.
+  The existing `docs/` files are a good foundation — needs to be transformed.
+
+  Recommended stack: **Starlight (Astro)** or **Docusaurus** — deployed on GitHub Pages.
+
+  Minimum sections:
+  - Getting Started (5 min)
+  - Configuration reference
+  - Fields reference (with visual examples)
+  - Dashboard & Widgets
+  - Security
+  - Extending (hooks, custom fields)
+  - Cookbook (common recipes)
+
+- [ ] **US-078 — Interactive demos**
+
+  Online demo environment (StackBlitz or hosted instance) with a sample dataset —
+  allows a developer to evaluate the bundle without a local install.
+
+---
+
+## Summary
+
+| Epic | User Stories | Priority |
+|---|---|---|
+| E11 — Symfony 6.4 LTS | US-048 | 🔴 |
+| E12 — Relation fields | US-049, 050, 051 | 🔴 |
+| E13 — Column filters | US-052 → 057 | 🔴 |
+| E14 — Missing fields | US-058 → 062 | 🟠 |
+| E15 — Advanced actions | US-063, 064 | 🟠 |
+| E16 — File uploads | US-065 → 067 | 🟠 |
+| E17 — Configurable navigation | US-068 → 070 | 🟡 |
+| E18 — Granular permissions | US-071, 072 | 🟡 |
+| E19 — Export | US-073, 074 | 🟡 |
+| E20 — Soft delete | US-075 | 🟡 |
+| E21 — Symfony Flex recipe | US-076 | 🔵 |
+| E22 — Documentation website | US-077, 078 | 🔵 |
+
+**Total: 31 user stories · 12 epics**
