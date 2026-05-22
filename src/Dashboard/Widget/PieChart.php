@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Maruf\AdminBundle\Dashboard\Widget;
 
-final class PieChart implements WidgetInterface
+final class PieChart implements ChartWidgetInterface
 {
     private array $data = [];
     private array $colors = [];
@@ -18,14 +18,14 @@ final class PieChart implements WidgetInterface
         return new self($label);
     }
 
-    public function data(array $data): self
+    public function withData(array $data): self
     {
         $this->data = $data;
 
         return $this;
     }
 
-    public function colors(array $colors): self
+    public function withColors(array $colors): self
     {
         $this->colors = $colors;
 

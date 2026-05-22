@@ -20,6 +20,7 @@ final class MakeAdminResource extends AbstractMaker
 {
     private bool $includeDelete = true;
     private ?string $requiredRole = 'ROLE_ADMIN';
+    private bool $cancelled = false;
 
     public function __construct(private readonly EntityManagerInterface $em) {}
 
@@ -67,13 +68,16 @@ final class MakeAdminResource extends AbstractMaker
             ['Role' => $this->requiredRole ?? 'none'],
         );
 
-        if (!$io->confirm('Generate?', true)) {
-            throw new \RuntimeException('Generation cancelled.');
-        }
+        $this->cancelled = !$io->confirm('Generate?', true);
     }
 
     public function generate(InputInterface $input, ConsoleStyle $io, Generator $generator): void
     {
+        if ($this->cancelled) {
+            $io->warning('Generation cancelled.');
+            return;
+        }
+
         $entityShortName = $input->getArgument('entity-class');
 
         $metadata = $this->findEntityMetadata($entityShortName);

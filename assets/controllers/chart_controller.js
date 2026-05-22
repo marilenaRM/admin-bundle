@@ -39,7 +39,7 @@ export default class extends Controller {
             };
         }
 
-        new Chart(this.element, {
+        this._chart = new Chart(this.element, {
             type: this.typeValue,
             data: {
                 labels: this.labelsValue,
@@ -52,5 +52,10 @@ export default class extends Controller {
                 },
             },
         });
+    }
+
+    disconnect() {
+        this._chart?.destroy();
+        this._chart = null;
     }
 }

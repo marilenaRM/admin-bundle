@@ -18,7 +18,7 @@ final class StatsCard implements WidgetInterface
         return new self($label, $value);
     }
 
-    public function description(string $description): self
+    public function withDescription(string $description): self
     {
         $this->description = $description;
 
