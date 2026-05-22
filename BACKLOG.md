@@ -160,56 +160,50 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
 ## E10 — Documentation & Publication
 
-- [ ] **US-044 — README Quick Start (5 min)**
+- [x] **US-044 — README Quick Start (5 min)** ✅ (commit 36a67be)
 
-  Sections: Install → Config → First AdminResource → Screenshot.
-  Badges: Packagist version, CI, coverage, MIT license.
+  Install → Config → First Resource → Features table. Badges: CI, PHP, Symfony, MIT.
 
-- [ ] **US-045 — Field + configuration reference**
+- [x] **US-045 — Field + configuration reference** ✅ (commit 36a67be)
 
-  `docs/fields.md` (table per field: options, default, description).
-  `docs/configuration.md` (all `admin.yaml` keys).
+  `docs/fields.md` — LayoutTag table, all field types with modifiers.
+  `docs/configuration.md` — all `lumine_admin.yaml` keys, route table, dashboard example.
 
-- [ ] **US-046 — Annotated examples**
+- [x] **US-046 — Annotated examples** ✅ (commit 36a67be)
 
-  `examples/`: simple CRUD, role-based security, RelationField, Dashboard with charts.
+  `examples/simple-crud.php`, `role-security.php`, `relation-field.php`, `dashboard.php`.
 
-- [ ] **US-047 — CHANGELOG + CONTRIBUTING**
+- [x] **US-047 — CHANGELOG + CONTRIBUTING** ✅ (commit 36a67be)
 
-  Keep a Changelog format. `CONTRIBUTING.md` + GitHub issue templates.
+  Keep a Changelog format (Unreleased / 0.9.0 / 0.1.0). `CONTRIBUTING.md` with Docker setup, test commands, coding standards.
 
-- [ ] **CI/CD `.github/workflows/ci.yml`**
+- [x] **CI/CD `.github/workflows/ci.yml`** ✅ (commit 36a67be)
 
-  Matrix: PHP 8.2/8.3 × Symfony 6.4/7.x.
-  Steps: `composer install`, `phpunit`, `php-cs-fixer check`.
+  PHP 8.3, PostgreSQL 16 service, Codecov upload. DB host override via `sed` on `phpunit.xml.dist`.
 
-- [ ] **Final namespace**
+- [x] **Final namespace** ✅ (commit 36a67be)
 
-  `Maruf\AdminBundle` → rename before Packagist publication.
-  Impact: all `src/`, `config/`, alias `@Admin`, `tests/`, `composer.json`.
+  `Maruf\AdminBundle` → `Sensiolabs\LumineAdminBundle`. Bundle class: `LumineAdminBundle`. Twig alias: `@LumineAdmin`. Config key: `lumine_admin`. Package: `sensiolabs/lumine-admin-bundle`.
 
-- [ ] **Symfony 6.4 compatibility**
+- [ ] **Symfony 6.4 compatibility** (post-publication)
 
-  Backlog targets PHP 8.1+ / Symfony 6.4/7.x.
-  Currently: PHP 8.3+ / Symfony 7.x only.
-  Check: `AbstractBundle::configure()` available since Symfony 6.1 ✅.
-  Risk: other Symfony 7-specific usages to identify.
+  Currently PHP 8.3+ / Symfony ^7.0 only. To be addressed before widening the matrix.
 
 ---
 
-## Key files
+## Key files (post-rename)
 
 | File | Role |
 |---|---|
-| `src/AdminBundle.php` | Inline DI config (`configure` + `loadExtension`) |
-| `src/Resource/AbstractResource.php` | Injectable base — to be enriched with `findDataCollection/Item` |
-| `src/Registry/ResourceRegistry.php` | Collects `admin.resource` tagged services |
-| `src/Controller/AdminController.php` | CRUD: new, edit, delete (list → LiveComponent) |
+| `src/LumineAdminBundle.php` | Inline DI config (`configure` + `loadExtension`) |
+| `src/Resource/AbstractResource.php` | Injectable base — `findDataCollection/Item` overridable |
+| `src/Registry/ResourceRegistry.php` | Collects `lumine_admin.resource` tagged services |
+| `src/Controller/AdminController.php` | CRUD: new, show, edit, delete (list → LiveComponent) |
 | `src/Component/ResourceListComponent.php` | LiveComponent: search, sort, pagination |
-| `src/Routing/AdminRouteLoader.php` | 5 dynamic routes from `%admin.route_prefix%` |
+| `src/Routing/AdminRouteLoader.php` | 6 dynamic routes from `%lumine_admin.route_prefix%` |
 | `templates/layout.html.twig` | Main layout (includes sidebar, flash, modal) |
 | `templates/components/ResourceList.html.twig` | LiveComponent template (includes table) |
 | `templates/components/table.html.twig` | Table + empty state (includes pagination) |
-| `config/services.yaml` | DI wiring: `tagged_iterator` + `routing.route_loader` |
-| `tests/Functional/AdminControllerTest.php` | 20 functional tests |
+| `config/services.yaml` | DI wiring: `tagged_iterator lumine_admin.resource` + route loader |
+| `tests/Functional/AdminControllerTest.php` | 26 functional tests |
 | `Backlog.html` | Source of truth — 47 US, 10 epics, 6 sprints |
