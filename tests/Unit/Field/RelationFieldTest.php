@@ -44,6 +44,26 @@ final class RelationFieldTest extends TestCase
         self::assertSame($closure, $field->getFormOptions()['choice_label']);
     }
 
+    public function testSetChoiceLabel(): void
+    {
+        $this->field->setChoiceLabel('label');
+
+        self::assertSame('label', $this->field->getFormOptions()['choice_label']);
+    }
+
+    public function testSetQueryBuilderAddsOptionToFormOptions(): void
+    {
+        $qb = static fn ($repo) => $repo->createQueryBuilder('c');
+        $this->field->setQueryBuilder($qb);
+
+        self::assertSame($qb, $this->field->getFormOptions()['query_builder']);
+    }
+
+    public function testNoQueryBuilderByDefault(): void
+    {
+        self::assertArrayNotHasKey('query_builder', $this->field->getFormOptions());
+    }
+
     public function testRenderValueNull(): void
     {
         self::assertSame(

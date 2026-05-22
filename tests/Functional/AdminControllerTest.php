@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Functional;
 
+use App\Entity\Category;
 use App\Entity\Product;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
@@ -33,7 +34,7 @@ final class AdminControllerTest extends WebTestCase
         $this->client = static::createClient();
         $this->em = static::getContainer()->get(EntityManagerInterface::class);
         $conn = $this->em->getConnection();
-        $conn->executeStatement('TRUNCATE TABLE "user", product RESTART IDENTITY CASCADE');
+        $conn->executeStatement('TRUNCATE TABLE "user", product, category RESTART IDENTITY CASCADE');
         $this->em->clear();
     }
 
@@ -393,6 +394,90 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorTextNotContains('body', 'AlphaFirst');
     }
 
+    // --- Category resource ---
+
+    public function testCategoryList(): void
+    {
+        $this->createCategory('Informatique');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/category');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'Informatique');
+    }
+
+    public function testCategoryCreate(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/category/new');
+        $this->assertResponseIsSuccessful();
+
+        $form = $crawler->selectButton('Create')->form(['form[name]' => 'Audio']);
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/category');
+
+        $this->em->clear();
+        $cat = $this->em->getRepository(Category::class)->findOneBy(['name' => 'Audio']);
+        $this->assertNotNull($cat);
+    }
+
+    // --- Product with RelationField (ManyToOne) ---
+
+    public function testProductListShowsCategoryName(): void
+    {
+        $cat = $this->createCategory('Périphériques');
+        $product = $this->createProduct('Souris');
+        $product->setCategory($cat);
+        $this->em->flush();
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'Périphériques');
+    }
+
+    public function testProductFormContainsCategorySelect(): void
+    {
+        $this->createCategory('Informatique');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product/new');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('select[name="form[category]"]');
+    }
+
+    public function testProductCreateWithCategory(): void
+    {
+        $cat = $this->createCategory('Informatique');
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/product/new');
+
+        $form = $crawler->selectButton('Create')->form([
+            'form[name]' => 'Laptop Pro',
+            'form[price]' => '1299.99',
+            'form[category]' => (string) $cat->getId(),
+            'form[inStock]' => '1',
+        ]);
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/product');
+
+        $this->em->clear();
+        $product = $this->em->getRepository(Product::class)->findOneBy(['name' => 'Laptop Pro']);
+        $this->assertNotNull($product);
+        $this->assertSame('Informatique', $product->getCategory()?->getName());
+    }
+
+    public function testProductShowDisplaysCategoryName(): void
+    {
+        $cat = $this->createCategory('Audio');
+        $product = $this->createProduct('Casque');
+        $product->setCategory($cat);
+        $this->em->flush();
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', "/admin/product/{$product->getId()}");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'Audio');
+    }
+
     // --- Helpers ---
 
     private function createAdminUser(
@@ -419,5 +504,13 @@ final class AdminControllerTest extends WebTestCase
         $this->em->persist($product);
         $this->em->flush();
         return $product;
+    }
+
+    private function createCategory(string $name): Category
+    {
+        $cat = (new Category())->setName($name);
+        $this->em->persist($cat);
+        $this->em->flush();
+        return $cat;
     }
 }

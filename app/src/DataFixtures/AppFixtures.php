@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\DataFixtures;
 
+use App\Entity\Category;
 use App\Entity\Product;
 use App\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -41,21 +42,32 @@ final class AppFixtures extends Fixture
             $manager->persist($user);
         }
 
+        $categories = [];
+        foreach (['Informatique', 'Périphériques', 'Audio'] as $name) {
+            $cat = new Category();
+            $cat->setName($name);
+            $manager->persist($cat);
+            $categories[$name] = $cat;
+        }
+
         $products = [
-            ['Laptop Pro 15"', '1299.99', 'Ultrabook haute performance, i7, 16 Go RAM', true],
-            ['Souris ergonomique', '49.90', 'Souris sans fil verticale, anti-douleur', true],
-            ['Clavier mécanique', '129.00', 'Switches Cherry MX Red, rétroéclairage RGB', true],
-            ['Moniteur 27" 4K', '449.00', 'Dalle IPS, 144 Hz, HDR400', false],
-            ['Webcam HD 1080p', '79.99', 'Autofocus, micro intégré, USB-C', true],
-            ['Hub USB-C 7 ports', '34.50', 'HDMI 4K, USB 3.0 x3, SD, microSD', true],
-            ['Casque audio', '189.00', 'Réduction de bruit active, 30h autonomie', true],
+            ['Laptop Pro 15"', '1299.99', 'Ultrabook haute performance, i7, 16 Go RAM', true, 'Informatique'],
+            ['Souris ergonomique', '49.90', 'Souris sans fil verticale, anti-douleur', true, 'Périphériques'],
+            ['Clavier mécanique', '129.00', 'Switches Cherry MX Red, rétroéclairage RGB', true, 'Périphériques'],
+            ['Moniteur 27" 4K', '449.00', 'Dalle IPS, 144 Hz, HDR400', false, 'Périphériques'],
+            ['Webcam HD 1080p', '79.99', 'Autofocus, micro intégré, USB-C', true, null],
+            ['Hub USB-C 7 ports', '34.50', 'HDMI 4K, USB 3.0 x3, SD, microSD', true, 'Informatique'],
+            ['Casque audio', '189.00', 'Réduction de bruit active, 30h autonomie', true, 'Audio'],
         ];
-        foreach ($products as [$name, $price, $description, $inStock]) {
+        foreach ($products as [$name, $price, $description, $inStock, $category]) {
             $product = new Product();
             $product->setName($name);
             $product->setPrice($price);
             $product->setDescription($description);
             $product->setInStock($inStock);
+            if ($category !== null) {
+                $product->setCategory($categories[$category]);
+            }
             $manager->persist($product);
         }
 

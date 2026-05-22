@@ -11,6 +11,7 @@ final class RelationField extends AbstractField
     /** @var class-string */
     private string $entityClass;
     private string|\Closure $choiceLabel;
+    private ?\Closure $queryBuilder = null;
 
     public static function forEntity(string $name, string $entityClass, string|\Closure $choiceLabel = '__toString'): static
     {
@@ -19,6 +20,18 @@ final class RelationField extends AbstractField
         $field->choiceLabel = $choiceLabel;
 
         return $field;
+    }
+
+    public function setChoiceLabel(string|\Closure $choiceLabel): static
+    {
+        $this->choiceLabel = $choiceLabel;
+        return $this;
+    }
+
+    public function setQueryBuilder(\Closure $queryBuilder): static
+    {
+        $this->queryBuilder = $queryBuilder;
+        return $this;
     }
 
     public function getFormType(): string
@@ -32,10 +45,16 @@ final class RelationField extends AbstractField
             throw new \LogicException(sprintf('Call %s::forEntity() instead of new() to build a RelationField.', self::class));
         }
 
-        return array_merge(parent::getFormOptions(), [
+        $options = array_merge(parent::getFormOptions(), [
             'class' => $this->entityClass,
             'choice_label' => $this->choiceLabel,
         ]);
+
+        if ($this->queryBuilder !== null) {
+            $options['query_builder'] = $this->queryBuilder;
+        }
+
+        return $options;
     }
 
     public function renderValue(mixed $value): string

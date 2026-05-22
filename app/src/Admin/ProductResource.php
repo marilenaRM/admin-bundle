@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
+use App\Entity\Category;
 use App\Entity\Product;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
@@ -15,6 +16,7 @@ use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\NumberField;
+use Sensiolabs\LumineAdminBundle\Field\RelationField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
@@ -39,6 +41,9 @@ final class ProductResource extends AbstractResource
             TextField::new('description')
                 ->setLabel('Description')
                 ->hideOnIndex(),
+            RelationField::forEntity('category', Category::class, 'name')
+                ->setLabel('Catégorie')
+                ->setQueryBuilder(fn ($repo) => $repo->createQueryBuilder('c')->orderBy('c.name', 'ASC')),
             BooleanField::new('inStock')
                 ->setLabel('En stock'),
             DateTimeField::new('createdAt')

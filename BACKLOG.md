@@ -249,7 +249,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
 > 🔴 Critical — makes the bundle unusable on real-world entities
 
-- [ ] **US-049 — RelationField ManyToOne**
+- [x] **US-049 — RelationField ManyToOne** ✅
 
   Use case: `Article` entity with a `category` field (ManyToOne → `Category`).
 
