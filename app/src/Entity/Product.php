@@ -10,13 +10,13 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity]
 class Product
 {
-    #[ORM\ManyToOne(targetEntity: Category::class, inversedBy: 'products')]
-    #[ORM\JoinColumn(nullable: true)]
-    private ?Category $category = null;
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
+
+    #[ORM\ManyToOne(targetEntity: Category::class, inversedBy: 'products')]
+    private ?Category $category = null;
 
     #[ORM\Column(length: 200)]
     #[Assert\NotBlank]

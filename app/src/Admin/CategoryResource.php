@@ -14,7 +14,7 @@ use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
-#[AsAdminResource(label: 'Catégories', icon: 'tag', order: 1)]
+#[AsAdminResource(label: 'Catégories', icon: 'tag', order: 5)]
 final class CategoryResource extends AbstractResource
 {
     public function getEntityClass(): string

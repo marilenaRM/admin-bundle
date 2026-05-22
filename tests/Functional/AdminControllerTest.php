@@ -422,6 +422,14 @@ final class AdminControllerTest extends WebTestCase
 
     // --- Product with RelationField (ManyToOne) ---
 
+    public function testProductListWithNullCategoryDoesNotCrash(): void
+    {
+        $this->createProduct('Sans catégorie');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product');
+        $this->assertResponseIsSuccessful();
+    }
+
     public function testProductListShowsCategoryName(): void
     {
         $cat = $this->createCategory('Périphériques');
