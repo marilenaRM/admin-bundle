@@ -6,7 +6,9 @@ namespace <?= $namespace ?>;
 
 use Maruf\AdminBundle\Action\ActionCollection;
 use Maruf\AdminBundle\Action\CreateAction;
+<?php if ($include_delete): ?>
 use Maruf\AdminBundle\Action\DeleteAction;
+<?php endif; ?>
 use Maruf\AdminBundle\Action\EditAction;
 use Maruf\AdminBundle\Attribute\AsAdminResource;
 use Maruf\AdminBundle\Field\FieldCollection;
@@ -37,9 +39,11 @@ final class <?= $class_name ?> extends AbstractResource
     public function configureActions(): ActionCollection
     {
         return ActionCollection::make([
-            CreateAction::make(),
-            EditAction::make(),
-            DeleteAction::make(),
+            CreateAction::make()<?= $required_role ? "->requireRole('" . $required_role . "')" : '' ?>,
+            EditAction::make()<?= $required_role ? "->requireRole('" . $required_role . "')" : '' ?>,
+<?php if ($include_delete): ?>
+            DeleteAction::make()<?= $required_role ? "->requireRole('" . $required_role . "')" : '' ?>,
+<?php endif; ?>
         ]);
     }
 }
