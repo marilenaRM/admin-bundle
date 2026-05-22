@@ -138,7 +138,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
   `CommandTester` + verify generated file (fields detected from ClassMetadata).
 
-- [ ] **US-043 — Coverage > 80%**
+- [x] **US-043 — Coverage > 80%** ✅
 
   Add Xdebug/PCOV config in `phpunit.xml.dist` + HTML report.
   Codecov badge in README.

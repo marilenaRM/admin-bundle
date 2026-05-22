@@ -263,6 +263,32 @@ final class AdminControllerTest extends WebTestCase
         $this->assertNull($this->em->getRepository(User::class)->find($id));
     }
 
+    // --- Product show ---
+
+    public function testProductShow(): void
+    {
+        $product = $this->createProduct('Visible Product');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', "/admin/product/{$product->getId()}");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'Visible Product');
+    }
+
+    public function testProductShowNotFound(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product/99999');
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    public function testShowActionDeniedWhenNotConfigured(): void
+    {
+        $admin = $this->createAdminUser();
+        $this->client->loginUser($admin);
+        $this->client->request('GET', "/admin/user/{$admin->getId()}");
+        $this->assertResponseStatusCodeSame(403);
+    }
+
     // --- findDataCollection() override ---
 
     public function testFindDataCollectionOverrideFiltersResults(): void

@@ -8,6 +8,7 @@ use Maruf\AdminBundle\Action\ActionCollection;
 use Maruf\AdminBundle\Action\CreateAction;
 use Maruf\AdminBundle\Action\DeleteAction;
 use Maruf\AdminBundle\Action\EditAction;
+use Maruf\AdminBundle\Action\ShowAction;
 use Maruf\AdminBundle\Attribute\AsAdminResource;
 use Maruf\AdminBundle\Field\BooleanField;
 use Maruf\AdminBundle\Field\DateTimeField;
@@ -51,6 +52,7 @@ final class ProductResource extends AbstractResource
     {
         return ActionCollection::make([
             CreateAction::make(),
+            ShowAction::make(),
             EditAction::make(),
             DeleteAction::make(),
         ]);

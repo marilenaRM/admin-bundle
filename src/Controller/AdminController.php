@@ -201,26 +201,4 @@ final class AdminController extends AbstractController
         return $builder->getForm();
     }
 
-    private function buildRows(array $entities, array $listFields, string $idField): array
-    {
-        $rows = [];
-        foreach ($entities as $entity) {
-            $values = [];
-            foreach ($listFields as $field) {
-                try {
-                    $value = $this->accessor->getValue($entity, $field->getName());
-                } catch (\Throwable) {
-                    $value = null;
-                }
-                $values[$field->getName()] = $field->renderValue($value);
-            }
-
-            $rows[] = [
-                'id' => $this->accessor->getValue($entity, $idField),
-                'values' => $values,
-            ];
-        }
-
-        return $rows;
-    }
 }

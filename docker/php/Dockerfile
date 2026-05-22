@@ -17,6 +17,11 @@ RUN --mount=type=cache,target=/var/cache/apk \
         pdo_pgsql \
         zip
 
+RUN --mount=type=cache,target=/var/cache/apk \
+    apk add $PHPIZE_DEPS \
+    && pecl install pcov \
+    && docker-php-ext-enable pcov
+
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 COPY docker/php/php.ini /usr/local/etc/php/conf.d/app.ini
