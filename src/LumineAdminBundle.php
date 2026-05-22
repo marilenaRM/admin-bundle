@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Maruf\AdminBundle;
+namespace Sensiolabs\LumineAdminBundle;
 
-use Maruf\AdminBundle\Dashboard\AbstractDashboard;
-use Maruf\AdminBundle\Resource\AbstractResource;
+use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
+use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 
-class AdminBundle extends AbstractBundle
+class LumineAdminBundle extends AbstractBundle
 {
     public function getPath(): string
     {
@@ -23,10 +23,10 @@ class AdminBundle extends AbstractBundle
         parent::build($container);
 
         $container->registerForAutoconfiguration(AbstractResource::class)
-            ->addTag('admin.resource');
+            ->addTag('lumine_admin.resource');
 
         $container->registerForAutoconfiguration(AbstractDashboard::class)
-            ->addTag('admin.dashboard');
+            ->addTag('lumine_admin.dashboard');
     }
 
     public function configure(DefinitionConfigurator $definition): void
@@ -60,10 +60,10 @@ class AdminBundle extends AbstractBundle
     {
         $container->import('../config/services.yaml');
 
-        $builder->setParameter('admin.title', $config['title']);
-        $builder->setParameter('admin.route_prefix', $config['route_prefix']);
-        $builder->setParameter('admin.primary_color', $config['primary_color']);
-        $builder->setParameter('admin.dark_mode', $config['dark_mode']);
-        $builder->setParameter('admin.security', $config['security']);
+        $builder->setParameter('lumine_admin.title', $config['title']);
+        $builder->setParameter('lumine_admin.route_prefix', $config['route_prefix']);
+        $builder->setParameter('lumine_admin.primary_color', $config['primary_color']);
+        $builder->setParameter('lumine_admin.dark_mode', $config['dark_mode']);
+        $builder->setParameter('lumine_admin.security', $config['security']);
     }
 }

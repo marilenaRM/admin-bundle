@@ -1,5 +1,5 @@
 {
-    "name": "maruf/admin-bundle",
+    "name": "sensiolabs/lumine-admin-bundle",
     "description": "Modern Symfony admin bundle — CRUD auto-generated from Resource classes",
     "type": "symfony-bundle",
     "license": "MIT",
@@ -22,12 +22,12 @@
     },
     "autoload": {
         "psr-4": {
-            "Maruf\\AdminBundle\\": "src/"
+            "Sensiolabs\\LumineAdminBundle\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Maruf\\AdminBundle\\Tests\\": "tests/"
+            "Sensiolabs\\LumineAdminBundle\\Tests\\": "tests/"
         }
     },
     "config": {

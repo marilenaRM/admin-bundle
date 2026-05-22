@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Maruf\AdminBundle\Field;
+namespace Sensiolabs\LumineAdminBundle\Field;
 
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 

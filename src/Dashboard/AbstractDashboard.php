@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Maruf\AdminBundle\Dashboard;
+namespace Sensiolabs\LumineAdminBundle\Dashboard;
 
-use Maruf\AdminBundle\Dashboard\Widget\WidgetInterface;
+use Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface;
 
 abstract class AbstractDashboard
 {

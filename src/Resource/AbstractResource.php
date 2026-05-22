@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Maruf\AdminBundle\Resource;
+namespace Sensiolabs\LumineAdminBundle\Resource;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
-use Maruf\AdminBundle\Action\ActionCollection;
-use Maruf\AdminBundle\Attribute\AsAdminResource;
-use Maruf\AdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
+use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 
 abstract class AbstractResource
 {

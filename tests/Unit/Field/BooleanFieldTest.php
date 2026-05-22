@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Maruf\AdminBundle\Tests\Unit\Field;
+namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
 
-use Maruf\AdminBundle\Field\BooleanField;
+use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;

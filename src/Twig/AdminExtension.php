@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Maruf\AdminBundle\Twig;
+namespace Sensiolabs\LumineAdminBundle\Twig;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Twig\Extension\AbstractExtension;
@@ -11,11 +11,11 @@ use Twig\Extension\GlobalsInterface;
 final class AdminExtension extends AbstractExtension implements GlobalsInterface
 {
     public function __construct(
-        #[Autowire(param: 'admin.title')]
+        #[Autowire(param: 'lumine_admin.title')]
         private readonly string $title,
-        #[Autowire(param: 'admin.primary_color')]
+        #[Autowire(param: 'lumine_admin.primary_color')]
         private readonly string $primaryColor,
-        #[Autowire(param: 'admin.dark_mode')]
+        #[Autowire(param: 'lumine_admin.dark_mode')]
         private readonly bool $darkMode,
     ) {}
 

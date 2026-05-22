@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Maruf\AdminBundle\Controller;
+namespace Sensiolabs\LumineAdminBundle\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Maruf\AdminBundle\Dashboard\DashboardRegistry;
-use Maruf\AdminBundle\Registry\ResourceRegistry;
-use Maruf\AdminBundle\Resource\AbstractResource;
+use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
+use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
+use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
@@ -23,7 +23,7 @@ final class AdminController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly PropertyAccessorInterface $accessor,
         private readonly TranslatorInterface $translator,
-        #[Autowire(param: 'admin.security')]
+        #[Autowire(param: 'lumine_admin.security')]
         private readonly array $security,
     ) {}
 
@@ -34,7 +34,7 @@ final class AdminController extends AbstractController
         $dashboard = $this->dashboardRegistry->get();
 
         if ($dashboard !== null) {
-            return $this->render('@Admin/dashboard.html.twig', [
+            return $this->render('@LumineAdmin/dashboard.html.twig', [
                 'widgets' => $dashboard->configureWidgets(),
             ]);
         }
@@ -45,7 +45,7 @@ final class AdminController extends AbstractController
             $stats[$resource->getSlug()] = $this->em->getRepository($resource->getEntityClass())->count([]);
         }
 
-        return $this->render('@Admin/dashboard.html.twig', [
+        return $this->render('@LumineAdmin/dashboard.html.twig', [
             'resources' => $resources,
             'stats' => $stats,
         ]);
@@ -55,7 +55,7 @@ final class AdminController extends AbstractController
     {
         $this->denyAccessUnlessGranted($this->security['guard_role']);
 
-        return $this->render('@Admin/resource/list.html.twig', [
+        return $this->render('@LumineAdmin/resource/list.html.twig', [
             'resource' => $this->getResource($resourceSlug),
             'resources' => $this->registry->all(),
         ]);
@@ -81,7 +81,7 @@ final class AdminController extends AbstractController
             return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
         }
 
-        return $this->render('@Admin/resource/new.html.twig', [
+        return $this->render('@LumineAdmin/resource/new.html.twig', [
             'resource' => $resource,
             'resources' => $this->registry->all(),
             'form' => $form,
@@ -108,7 +108,7 @@ final class AdminController extends AbstractController
             $values[$field->getName()] = $field->renderValue($raw);
         }
 
-        return $this->render('@Admin/resource/show.html.twig', [
+        return $this->render('@LumineAdmin/resource/show.html.twig', [
             'resource' => $resource,
             'resources' => $this->registry->all(),
             'entity' => $entity,
@@ -135,7 +135,7 @@ final class AdminController extends AbstractController
             return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
         }
 
-        return $this->render('@Admin/resource/edit.html.twig', [
+        return $this->render('@LumineAdmin/resource/edit.html.twig', [
             'resource' => $resource,
             'resources' => $this->registry->all(),
             'form' => $form,

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "953ee95fa46bacd779f7411bcc19e321",
+    "content-hash": "215a660dfee33e693bbfd3d06a740e3d",
     "packages": [
         {
             "name": "composer/semver",
@@ -1010,54 +1010,6 @@
             "time": "2026-02-08T16:21:46+00:00"
         },
         {
-            "name": "maruf/admin-bundle",
-            "version": "dev-main",
-            "dist": {
-                "type": "path",
-                "url": "..",
-                "reference": "e6dccf457144594caa9806fe4ce342d7e8dca367"
-            },
-            "require": {
-                "doctrine/doctrine-bundle": "^2.11",
-                "doctrine/orm": "^3.0",
-                "php": ">=8.3",
-                "symfony/form": "^7.0",
-                "symfony/framework-bundle": "^7.0",
-                "symfony/security-bundle": "^7.0",
-                "symfony/translation": "^7.0",
-                "symfony/twig-bundle": "^7.0",
-                "symfony/validator": "^7.0"
-            },
-            "require-dev": {
-                "phpunit/phpunit": "^11.0",
-                "symfony/maker-bundle": "^1.58"
-            },
-            "type": "symfony-bundle",
-            "extra": {
-                "symfony": {
-                    "require": "^7.0"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Maruf\\AdminBundle\\": "src/"
-                }
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "Maruf\\AdminBundle\\Tests\\": "tests/"
-                }
-            },
-            "license": [
-                "MIT"
-            ],
-            "description": "Modern Symfony admin bundle — CRUD auto-generated from Resource classes",
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
-        },
-        {
             "name": "psr/cache",
             "version": "3.0.0",
             "source": {
@@ -1306,6 +1258,54 @@
                 "source": "https://github.com/php-fig/log/tree/3.0.2"
             },
             "time": "2024-09-11T13:17:53+00:00"
+        },
+        {
+            "name": "sensiolabs/lumine-admin-bundle",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "..",
+                "reference": "5d3e01cf00c16f2b1f7aabb12bd8d0f5027c174e"
+            },
+            "require": {
+                "doctrine/doctrine-bundle": "^2.11",
+                "doctrine/orm": "^3.0",
+                "php": ">=8.3",
+                "symfony/form": "^7.0",
+                "symfony/framework-bundle": "^7.0",
+                "symfony/security-bundle": "^7.0",
+                "symfony/translation": "^7.0",
+                "symfony/twig-bundle": "^7.0",
+                "symfony/validator": "^7.0"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^11.0",
+                "symfony/maker-bundle": "^1.58"
+            },
+            "type": "symfony-bundle",
+            "extra": {
+                "symfony": {
+                    "require": "^7.0"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Sensiolabs\\LumineAdminBundle\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Sensiolabs\\LumineAdminBundle\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Modern Symfony admin bundle — CRUD auto-generated from Resource classes",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
         },
         {
             "name": "symfony/asset",

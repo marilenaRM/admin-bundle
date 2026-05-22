@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Maruf\AdminBundle\Tests\Unit\Action;
+namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
 
-use Maruf\AdminBundle\Action\ActionCollection;
-use Maruf\AdminBundle\Action\CreateAction;
-use Maruf\AdminBundle\Action\DeleteAction;
-use Maruf\AdminBundle\Action\EditAction;
-use Maruf\AdminBundle\Action\ShowAction;
+use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\CreateAction;
+use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
+use Sensiolabs\LumineAdminBundle\Action\EditAction;
+use Sensiolabs\LumineAdminBundle\Action\ShowAction;
 use PHPUnit\Framework\TestCase;
 
 final class ActionTest extends TestCase

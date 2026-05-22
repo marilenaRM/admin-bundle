@@ -6,12 +6,12 @@ namespace App\Admin;
 
 use App\Entity\Product;
 use Doctrine\ORM\EntityManagerInterface;
-use Maruf\AdminBundle\Action\ActionCollection;
-use Maruf\AdminBundle\Action\EditAction;
-use Maruf\AdminBundle\Attribute\AsAdminResource;
-use Maruf\AdminBundle\Field\FieldCollection;
-use Maruf\AdminBundle\Field\TextField;
-use Maruf\AdminBundle\Resource\AbstractResource;
+use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\EditAction;
+use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
+use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Field\TextField;
+use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
 #[AsAdminResource(label: 'Produits vedettes', slug: 'product-featured', order: 4)]
 final class FeaturedProductResource extends AbstractResource

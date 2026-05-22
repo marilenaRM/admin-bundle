@@ -1,21 +1,21 @@
 services:
-    Maruf\AdminBundle\:
+    Sensiolabs\LumineAdminBundle\:
         resource: '../src/'
         exclude:
-            - '../src/AdminBundle.php'
+            - '../src/LumineAdminBundle.php'
             - '../src/Attribute/'
         autoconfigure: true
         autowire: true
 
-    Maruf\AdminBundle\Registry\ResourceRegistry:
+    Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry:
         arguments:
-            $tagged: !tagged_iterator admin.resource
+            $tagged: !tagged_iterator lumine_admin.resource
 
-    Maruf\AdminBundle\Dashboard\DashboardRegistry:
+    Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry:
         arguments:
-            $dashboards: !tagged_iterator admin.dashboard
+            $dashboards: !tagged_iterator lumine_admin.dashboard
 
-    Maruf\AdminBundle\Routing\AdminRouteLoader:
+    Sensiolabs\LumineAdminBundle\Routing\AdminRouteLoader:
         autowire: true
         tags:
             - { name: routing.route_loader }

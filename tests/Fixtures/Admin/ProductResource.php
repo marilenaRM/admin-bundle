@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Maruf\AdminBundle\Tests\Fixtures\Admin;
+namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin;
 
-use Maruf\AdminBundle\Action\ActionCollection;
-use Maruf\AdminBundle\Action\CreateAction;
-use Maruf\AdminBundle\Action\DeleteAction;
-use Maruf\AdminBundle\Action\EditAction;
-use Maruf\AdminBundle\Action\ShowAction;
-use Maruf\AdminBundle\Attribute\AsAdminResource;
-use Maruf\AdminBundle\Field\BooleanField;
-use Maruf\AdminBundle\Field\DateTimeField;
-use Maruf\AdminBundle\Field\FieldCollection;
-use Maruf\AdminBundle\Field\NumberField;
-use Maruf\AdminBundle\Field\TextField;
-use Maruf\AdminBundle\Resource\AbstractResource;
-use Maruf\AdminBundle\Tests\Fixtures\Entity\Product;
+use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\CreateAction;
+use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
+use Sensiolabs\LumineAdminBundle\Action\EditAction;
+use Sensiolabs\LumineAdminBundle\Action\ShowAction;
+use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
+use Sensiolabs\LumineAdminBundle\Field\BooleanField;
+use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
+use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Field\NumberField;
+use Sensiolabs\LumineAdminBundle\Field\TextField;
+use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use Sensiolabs\LumineAdminBundle\Tests\Fixtures\Entity\Product;
 
 #[AsAdminResource(label: 'Produits', icon: 'shopping-bag', order: 2)]
 final class ProductResource extends AbstractResource

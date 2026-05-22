@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Maruf\AdminBundle\Dashboard\Widget;
+namespace Sensiolabs\LumineAdminBundle\Dashboard\Widget;
 
 interface ChartWidgetInterface extends WidgetInterface
 {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Maruf\AdminBundle\Maker;
+namespace Sensiolabs\LumineAdminBundle\Maker;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;

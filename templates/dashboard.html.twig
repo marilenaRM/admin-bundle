@@ -1,4 +1,4 @@
-{% extends '@Admin/layout.html.twig' %}
+{% extends '@LumineAdmin/layout.html.twig' %}
 
 {% block title %}{{ 'nav.dashboard'|trans({}, 'AdminBundle') }} — {{ admin.title }}{% endblock %}
 
@@ -15,7 +15,7 @@
     {% if widgets is defined %}
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {% for widget in widgets %}
-                {% include '@Admin/components/widgets/' ~ widget.type ~ '.html.twig' with { widget: widget } %}
+                {% include '@LumineAdmin/components/widgets/' ~ widget.type ~ '.html.twig' with { widget: widget } %}
             {% else %}
                 <div class="col-span-full rounded-xl border border-dashed border-gray-300 dark:border-gray-600 p-12 text-center">
                     <p class="text-sm text-gray-500 dark:text-gray-400">{{ 'dashboard.no_widget'|trans({}, 'AdminBundle') }}</p>
@@ -25,7 +25,7 @@
     {% else %}
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {% for resource in resources %}
-                {% include '@Admin/components/stats_card.html.twig' %}
+                {% include '@LumineAdmin/components/stats_card.html.twig' %}
             {% else %}
                 <div class="col-span-full rounded-xl border border-dashed border-gray-300 dark:border-gray-600 p-12 text-center">
                     <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor">

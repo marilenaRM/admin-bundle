@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Maruf\AdminBundle\Component;
+namespace Sensiolabs\LumineAdminBundle\Component;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Maruf\AdminBundle\Action\ActionCollection;
-use Maruf\AdminBundle\Field\FieldInterface;
-use Maruf\AdminBundle\Registry\ResourceRegistry;
-use Maruf\AdminBundle\Resource\AbstractResource;
+use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
+use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
+use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
-#[AsLiveComponent(name: 'Admin:ResourceList', template: '@Admin/components/ResourceList.html.twig')]
+#[AsLiveComponent(name: 'Admin:ResourceList', template: '@LumineAdmin/components/ResourceList.html.twig')]
 final class ResourceListComponent
 {
     use DefaultActionTrait;

@@ -8,3 +8,4 @@ app/.env.local
 
 # PHP
 *.cache
+phpunit.xml

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Maruf\AdminBundle\Tests\Component;
+namespace Sensiolabs\LumineAdminBundle\Tests\Component;
 
 use App\Entity\Product;
 use App\Entity\User;

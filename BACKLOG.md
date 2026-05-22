@@ -128,15 +128,16 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
   // DataProvider for null / empty value / normal value cases
   ```
 
-- [ ] **Controller edge case tests**
+- [x] **Controller edge case tests** ✅ (commit a0d0e0d)
 
   - 404 on unknown resource slug: `GET /admin/doesnotexist`
-  - 403 on unconfigured action: resource without `EditAction` → `GET /admin/x/1/edit`
-  - Invalid form: empty submission → 200 + validation errors
+  - 403 on unconfigured action: `product-instock` (no actions) → `GET /admin/product-instock/1/edit`
+  - Invalid form: empty name → 422 + form re-rendered (Symfony 6.3+ returns 422 on validation failure)
 
-- [ ] **Maker test (US-037/038)**
+- [x] **Maker test (US-037/038)** ✅ (commit ac3210d)
 
-  `CommandTester` + verify generated file (fields detected from ClassMetadata).
+  `CommandTester` — 4 tests: fields from ClassMetadata, DeleteAction default, requireRole default, unknown entity → error + no file.
+  MakerBundle enabled in `test` env. setUp deletes pre-existing file (Generator refuses to overwrite).
 
 - [x] **US-043 — Coverage > 80%** ✅
 

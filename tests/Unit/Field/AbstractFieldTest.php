@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Maruf\AdminBundle\Tests\Unit\Field;
+namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
 
-use Maruf\AdminBundle\Field\LayoutTag;
-use Maruf\AdminBundle\Field\TextField;
+use Sensiolabs\LumineAdminBundle\Field\LayoutTag;
+use Sensiolabs\LumineAdminBundle\Field\TextField;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

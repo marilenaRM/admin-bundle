@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Maruf\AdminBundle\Tests\Unit\Field;
+namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
 
-use Maruf\AdminBundle\Field\EmailField;
+use Sensiolabs\LumineAdminBundle\Field\EmailField;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 

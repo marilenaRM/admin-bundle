@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
-use Maruf\AdminBundle\Dashboard\AbstractDashboard;
-use Maruf\AdminBundle\Dashboard\Widget\PieChart;
-use Maruf\AdminBundle\Dashboard\Widget\StatsCard;
+use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
+use Sensiolabs\LumineAdminBundle\Dashboard\Widget\PieChart;
+use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
 
 final class AppDashboard extends AbstractDashboard
 {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Maruf\AdminBundle\Action;
+namespace Sensiolabs\LumineAdminBundle\Action;
 
 final class ActionCollection
 {

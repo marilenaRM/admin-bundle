@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Maruf\AdminBundle\Tests\Unit\Field;
+namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
 
-use Maruf\AdminBundle\Field\TextField;
+use Sensiolabs\LumineAdminBundle\Field\TextField;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 

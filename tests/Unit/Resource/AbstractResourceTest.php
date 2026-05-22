@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Maruf\AdminBundle\Tests\Unit\Resource;
+namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Resource;
 
-use Maruf\AdminBundle\Action\ActionCollection;
-use Maruf\AdminBundle\Attribute\AsAdminResource;
-use Maruf\AdminBundle\Field\FieldCollection;
-use Maruf\AdminBundle\Resource\AbstractResource;
+use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
+use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use PHPUnit\Framework\TestCase;
 
 final class AbstractResourceTest extends TestCase

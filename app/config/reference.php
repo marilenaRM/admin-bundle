@@ -1268,7 +1268,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     generate_final_classes?: bool|Param, // Default: true
  *     generate_final_entities?: bool|Param, // Default: false
  * }
- * @psalm-type AdminConfig = array{
+ * @psalm-type LumineAdminConfig = array{
  *     title?: scalar|Param|null, // Default: "Administration"
  *     route_prefix?: scalar|Param|null, // Default: "/admin"
  *     primary_color?: scalar|Param|null, // Default: "indigo"
@@ -1315,7 +1315,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     twig?: TwigConfig,
  *     security?: SecurityConfig,
  *     doctrine?: DoctrineConfig,
- *     admin?: AdminConfig,
+ *     lumine_admin?: LumineAdminConfig,
  *     symfonycasts_tailwind?: SymfonycastsTailwindConfig,
  *     twig_component?: TwigComponentConfig,
  *     stimulus?: StimulusConfig,
@@ -1329,7 +1329,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         security?: SecurityConfig,
  *         doctrine?: DoctrineConfig,
  *         maker?: MakerConfig,
- *         admin?: AdminConfig,
+ *         lumine_admin?: LumineAdminConfig,
  *         symfonycasts_tailwind?: SymfonycastsTailwindConfig,
  *         twig_component?: TwigComponentConfig,
  *         stimulus?: StimulusConfig,
@@ -1343,7 +1343,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         twig?: TwigConfig,
  *         security?: SecurityConfig,
  *         doctrine?: DoctrineConfig,
- *         admin?: AdminConfig,
+ *         lumine_admin?: LumineAdminConfig,
  *         symfonycasts_tailwind?: SymfonycastsTailwindConfig,
  *         twig_component?: TwigComponentConfig,
  *         stimulus?: StimulusConfig,
@@ -1357,7 +1357,8 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         twig?: TwigConfig,
  *         security?: SecurityConfig,
  *         doctrine?: DoctrineConfig,
- *         admin?: AdminConfig,
+ *         maker?: MakerConfig,
+ *         lumine_admin?: LumineAdminConfig,
  *         symfonycasts_tailwind?: SymfonycastsTailwindConfig,
  *         twig_component?: TwigComponentConfig,
  *         stimulus?: StimulusConfig,

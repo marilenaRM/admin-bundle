@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Maruf\AdminBundle\Registry;
+namespace Sensiolabs\LumineAdminBundle\Registry;
 
-use Maruf\AdminBundle\Resource\AbstractResource;
+use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
 final class ResourceRegistry
 {

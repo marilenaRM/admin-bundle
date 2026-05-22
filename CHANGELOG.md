@@ -1,0 +1,76 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+---
+
+## [Unreleased]
+
+### Added
+
+- CI/CD workflow (GitHub Actions, PHP 8.3, PostgreSQL 16)
+- `docs/fields.md` — field reference
+- `docs/configuration.md` — configuration reference
+- `examples/` — annotated usage examples
+
+---
+
+## [0.9.0] — 2026-05-22
+
+### Added
+
+- **E9 — Tests & Quality**
+  - Controller edge case tests: 404 (unknown slug), 403 (unconfigured action), 422 (invalid form)
+  - Maker tests via `CommandTester`: field detection from ClassMetadata, default options, unknown entity guard
+  - Lines coverage: 80.72% (PCOV)
+
+- **E8 — Maker interactive mode**
+  - `make:admin:resource` guided wizard: entity autocomplete, delete toggle, role prompt, summary before generate
+
+- **E7 — Charts & Dashboard**
+  - `AbstractDashboard` + `DashboardRegistry` — pluggable dashboard via tagged service
+  - `StatsCard`, `PieChart`, `LineChart`, `BarChart` widgets
+  - Stimulus `chart_controller.js` + Chart.js v4 via AssetMapper importmap
+
+- **E6 — LiveComponent tests**
+  - `ResourceListComponentTest`: live search, sort ASC/DESC, pagination pages 1 & 2
+
+- **E4 — Missing views**
+  - `ShowAction` + `show.html.twig` detail view
+  - Runtime dark mode toggle (navbar button + `localStorage`)
+
+- **E3 — Field system**
+  - `LayoutTag` enum: `HIDE_ON_INDEX`, `HIDE_ON_FORM`, `ONLY_ON_DETAIL`
+  - API: `hideOnIndex()`, `hideOnForm()`, `onlyOnDetail()`
+
+- **E2 — CRUD hooks**
+  - `AbstractResource::findDataCollection()` — overridable QueryBuilder
+  - `AbstractResource::findDataItem()` — overridable entity lookup
+
+- **E1 — i18n**
+  - EN + FR translations (`translations/AdminBundle.{en,fr}.yaml`)
+  - 30+ keys: actions, nav, flash messages, pagination, modal
+
+### Changed
+
+- Widget fluent setters renamed to `with*` prefix (`withData()`, `withColors()`, `withDescription()`)
+
+---
+
+## [0.1.0] — Initial
+
+### Added
+
+- `AbstractResource` + `#[AsAdminResource]` attribute
+- `ResourceRegistry` with auto-tagging via `registerForAutoconfiguration()`
+- `AdminController` — dynamic CRUD (list, new, edit, delete)
+- `ResourceListComponent` — LiveComponent with live search, sort, pagination
+- Fields: `TextField`, `EmailField`, `NumberField`, `BooleanField`, `DateTimeField`, `RelationField`
+- Actions: `CreateAction`, `EditAction`, `DeleteAction`, `ShowAction` + `requireRole()`
+- `AdminRouteLoader` — dynamic routes from `%admin.route_prefix%`
+- Tailwind CSS v4 layout with Alpine.js sidebar, flash toasts, confirm delete modal
+- `make:admin:resource` Maker command
+- Docker dev stack (PHP 8.3-FPM, Nginx, PostgreSQL 16)

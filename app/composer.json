@@ -18,7 +18,7 @@
         "php": ">=8.3",
         "doctrine/doctrine-bundle": "^2.11",
         "doctrine/orm": "^3.0",
-        "maruf/admin-bundle": "*",
+        "sensiolabs/lumine-admin-bundle": "*",
         "symfony/asset": "^7.0",
         "symfony/asset-mapper": "^7.0",
         "symfony/console": "^7.0",
@@ -50,7 +50,7 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Maruf\\AdminBundle\\Tests\\": "../tests/"
+            "Sensiolabs\\LumineAdminBundle\\Tests\\": "../tests/"
         }
     },
     "scripts": {

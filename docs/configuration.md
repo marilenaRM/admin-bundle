@@ -1,0 +1,119 @@
+# Configuration Reference
+
+## `admin.yaml` keys
+
+```yaml
+# config/packages/admin.yaml
+admin:
+    title: 'Administration'      # Displayed in the navbar and browser <title>
+    route_prefix: '/admin'       # URL prefix for all admin routes
+    primary_color: 'indigo'      # Tailwind color name for buttons and accents
+    dark_mode: false             # Static default — users can toggle at runtime
+
+    security:
+        guard_role: 'ROLE_ADMIN'   # Role required to access any admin page
+        login_route: 'app_login'   # Route name for the login page redirect
+```
+
+### `title`
+
+| Key | Default | Type |
+|---|---|---|
+| `admin.title` | `'Administration'` | `string` |
+
+Displayed in the sidebar header, page `<title>`, and flash messages.
+
+### `route_prefix`
+
+| Key | Default | Type |
+|---|---|---|
+| `admin.route_prefix` | `'/admin'` | `string` |
+
+Prefix for all auto-generated routes (`admin_dashboard`, `admin_resource_list`, etc.). Change it if `/admin` conflicts with an existing route.
+
+### `primary_color`
+
+| Key | Default | Type |
+|---|---|---|
+| `admin.primary_color` | `'indigo'` | `string` |
+
+Any Tailwind v4 color name: `blue`, `violet`, `emerald`, `rose`, etc. Used for primary buttons and focus rings.
+
+### `dark_mode`
+
+| Key | Default | Type |
+|---|---|---|
+| `admin.dark_mode` | `false` | `bool` |
+
+Static default loaded on first visit. Users can toggle dark mode at runtime; the choice is stored in `localStorage`.
+
+### `security.guard_role`
+
+| Key | Default | Type |
+|---|---|---|
+| `admin.security.guard_role` | `'ROLE_ADMIN'` | `string` |
+
+Minimum role required to access **any** admin page. Individual actions can require a stricter role via `->requireRole()`.
+
+### `security.login_route`
+
+| Key | Default | Type |
+|---|---|---|
+| `admin.security.login_route` | `'app_login'` | `string` |
+
+Route name used for the "Back to login" link and the access-denied redirect.
+
+---
+
+## Routes
+
+Six routes are generated automatically from `route_prefix`:
+
+| Name | Path | Method | Action |
+|---|---|---|---|
+| `admin_dashboard` | `/admin` | GET | Dashboard |
+| `admin_resource_list` | `/admin/{resourceSlug}` | GET | List (LiveComponent) |
+| `admin_resource_new` | `/admin/{resourceSlug}/new` | GET/POST | Create |
+| `admin_resource_show` | `/admin/{resourceSlug}/{id}` | GET | Detail |
+| `admin_resource_edit` | `/admin/{resourceSlug}/{id}/edit` | GET/POST | Edit |
+| `admin_resource_delete` | `/admin/{resourceSlug}/{id}/delete` | POST | Delete |
+
+Import them in your app:
+
+```yaml
+# config/routes/admin.yaml
+_admin:
+    resource: '@AdminBundle/config/routes.yaml'
+```
+
+---
+
+## Dashboard
+
+Extend `AbstractDashboard` and tag it with `#[AsService]` (autoconfiguration handles this automatically):
+
+```php
+use Maruf\AdminBundle\Dashboard\AbstractDashboard;
+use Maruf\AdminBundle\Dashboard\Widget\BarChart;
+use Maruf\AdminBundle\Dashboard\Widget\PieChart;
+use Maruf\AdminBundle\Dashboard\Widget\StatsCard;
+
+final class AppDashboard extends AbstractDashboard
+{
+    public function configureWidgets(): array
+    {
+        return [
+            StatsCard::new('Users', 142)->withDescription('Total registered'),
+            StatsCard::new('Orders', 38)->withDescription('This month'),
+            PieChart::new('Status')
+                ->withData(['Active' => 120, 'Inactive' => 22])
+                ->withColors(['#6366f1', '#e5e7eb']),
+            LineChart::new('Revenue')
+                ->withData(['Jan' => 4200, 'Feb' => 5800, 'Mar' => 7100])
+                ->withColors(['#6366f1']),
+        ];
+    }
+}
+```
+
+If no `AbstractDashboard` is registered, the dashboard falls back to a stats-cards grid (one card per resource with entity count).

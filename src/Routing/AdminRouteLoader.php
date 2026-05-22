@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Maruf\AdminBundle\Routing;
+namespace Sensiolabs\LumineAdminBundle\Routing;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Routing\Route;
@@ -11,7 +11,7 @@ use Symfony\Component\Routing\RouteCollection;
 final class AdminRouteLoader
 {
     public function __construct(
-        #[Autowire(param: 'admin.route_prefix')]
+        #[Autowire(param: 'lumine_admin.route_prefix')]
         private readonly string $routePrefix,
     ) {}
 
@@ -19,7 +19,7 @@ final class AdminRouteLoader
     {
         $routes = new RouteCollection();
         $prefix = rtrim($this->routePrefix, '/');
-        $ctrl = 'Maruf\AdminBundle\Controller\AdminController';
+        $ctrl = 'Sensiolabs\LumineAdminBundle\Controller\AdminController';
 
         $routes->add('admin_dashboard', new Route(
             $prefix ?: '/',

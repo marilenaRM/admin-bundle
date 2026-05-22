@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Maruf\AdminBundle\Dashboard;
+namespace Sensiolabs\LumineAdminBundle\Dashboard;
 
 final class DashboardRegistry
 {

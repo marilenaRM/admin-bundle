@@ -1,4 +1,4 @@
-{% extends '@Admin/layout.html.twig' %}
+{% extends '@LumineAdmin/layout.html.twig' %}
 
 {% block title %}{{ 'action.edit'|trans({}, 'AdminBundle') }} — {{ resource.label }} — {{ admin.title }}{% endblock %}
 
@@ -52,7 +52,7 @@
             {{ form_start(form, {attr: {class: 'divide-y divide-gray-100 dark:divide-gray-700'}}) }}
 
             <div class="space-y-5 p-6">
-                {% include '@Admin/components/_form_fields.html.twig' %}
+                {% include '@LumineAdmin/components/_form_fields.html.twig' %}
             </div>
 
             <div class="flex items-center justify-end gap-3 px-6 py-4 bg-gray-50 dark:bg-gray-900/30 rounded-b-xl">

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Maruf\AdminBundle\Field;
+namespace Sensiolabs\LumineAdminBundle\Field;
 
 interface FieldInterface
 {

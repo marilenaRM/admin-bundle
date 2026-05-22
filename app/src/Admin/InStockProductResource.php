@@ -7,11 +7,11 @@ namespace App\Admin;
 use App\Entity\Product;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
-use Maruf\AdminBundle\Action\ActionCollection;
-use Maruf\AdminBundle\Attribute\AsAdminResource;
-use Maruf\AdminBundle\Field\FieldCollection;
-use Maruf\AdminBundle\Field\TextField;
-use Maruf\AdminBundle\Resource\AbstractResource;
+use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
+use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Field\TextField;
+use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
 #[AsAdminResource(label: 'Produits en stock', slug: 'product-instock', order: 3)]
 final class InStockProductResource extends AbstractResource

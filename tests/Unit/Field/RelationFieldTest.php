@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Maruf\AdminBundle\Tests\Unit\Field;
+namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
 
-use Maruf\AdminBundle\Field\RelationField;
+use Sensiolabs\LumineAdminBundle\Field\RelationField;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 

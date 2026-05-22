@@ -1,0 +1,105 @@
+# Field Reference
+
+## Available Fields
+
+| Class | Form Type | Rendered value | Notes |
+|---|---|---|---|
+| `TextField` | `TextType` | Escaped string | Default field type |
+| `EmailField` | `EmailType` | Escaped string | Same as TextField, semantic |
+| `NumberField` | `NumberType` | Number (monospace) | Handles null, int, float, string |
+| `BooleanField` | `CheckboxType` | `Oui` / `Non` badge | Handles null as `Non` |
+| `DateTimeField` | `DateTimeType` | `dd/mm/yyyy HH:mm` | Configurable format |
+| `RelationField` | `EntityType` | `__toString()` of related entity | Use `forEntity()` factory |
+
+---
+
+## Common Modifiers
+
+All fields extend `AbstractField` and share these modifiers:
+
+```php
+TextField::new('name')
+    ->setLabel('Full name')      // override auto-generated label
+    ->setSortable()               // enable column sorting on index
+    ->setSearchable()             // include in full-text search
+    ->hideOnIndex()               // show on form/detail only
+    ->hideOnForm()                // show on index/detail only
+    ->onlyOnDetail()              // show on detail view only, hidden on index and form
+```
+
+---
+
+## Field Details
+
+### TextField
+
+```php
+TextField::new('name')
+    ->setLabel('Product name')
+    ->setSortable()
+    ->setSearchable()
+```
+
+### EmailField
+
+```php
+EmailField::new('email')
+    ->setSortable()
+    ->setSearchable()
+```
+
+### NumberField
+
+```php
+NumberField::new('price')
+    ->setLabel('Price (€)')
+    ->setSortable()
+```
+
+Renders `null` as `—`, integers and floats as-is.
+
+### BooleanField
+
+```php
+BooleanField::new('isActive')
+    ->setLabel('Active')
+```
+
+Renders `true` as **Oui**, `false`/`null`/`0` as **Non**.
+
+### DateTimeField
+
+```php
+DateTimeField::new('createdAt')
+    ->setLabel('Created at')
+    ->setSortable()
+    ->hideOnForm()           // audit field — no form input
+```
+
+Default format: `d/m/Y H:i`. Pass a custom format to `renderValue()` if needed.
+
+### RelationField
+
+```php
+// Use forEntity() — not new()
+RelationField::forEntity('category', Category::class, 'name')
+```
+
+| Parameter | Type | Description |
+|---|---|---|
+| `$name` | `string` | Property name on the parent entity |
+| `$entityClass` | `class-string` | Target entity FQCN |
+| `$choiceLabel` | `string\|Closure` | Property or callable for the dropdown label |
+
+Renders the related object via `__toString()`. Falls back to class name if `__toString()` not defined.
+
+---
+
+## LayoutTag Summary
+
+| Method | Index | Form | Detail |
+|---|---|---|---|
+| *(none)* | ✓ | ✓ | ✓ |
+| `hideOnIndex()` | ✗ | ✓ | ✓ |
+| `hideOnForm()` | ✓ | ✗ | ✓ |
+| `onlyOnDetail()` | ✗ | ✗ | ✓ |

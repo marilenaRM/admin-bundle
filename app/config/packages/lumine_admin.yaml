@@ -1,4 +1,4 @@
-admin:
+lumine_admin:
     title: 'AdminBundle Demo'
     primary_color: 'indigo'
     dark_mode: false

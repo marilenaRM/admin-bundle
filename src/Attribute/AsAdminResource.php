@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Maruf\AdminBundle\Attribute;
+namespace Sensiolabs\LumineAdminBundle\Attribute;
 
 #[\Attribute(\Attribute::TARGET_CLASS)]
 final class AsAdminResource

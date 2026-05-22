@@ -34,9 +34,6 @@
             "src/DataFixtures/AppFixtures.php"
         ]
     },
-    "maruf/admin-bundle": {
-        "version": "dev-main"
-    },
     "phpunit/phpunit": {
         "version": "11.5",
         "recipe": {
@@ -51,6 +48,9 @@
             "tests/bootstrap.php",
             "bin/phpunit"
         ]
+    },
+    "sensiolabs/lumine-admin-bundle": {
+        "version": "dev-main"
     },
     "symfony/asset-mapper": {
         "version": "7.4",
