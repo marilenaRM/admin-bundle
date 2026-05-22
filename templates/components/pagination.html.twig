@@ -2,14 +2,14 @@
 {% if lastPage > 1 %}
     <div class="flex items-center justify-between border-t border-gray-200 dark:border-gray-700 px-4 py-3">
         <p class="text-sm text-gray-500 dark:text-gray-400">
-            {{ 'pagination.page'|trans({}, 'AdminBundle') }} <span class="font-medium text-gray-700 dark:text-gray-200">{{ page }}</span>
-            {{ 'pagination.of'|trans({}, 'AdminBundle') }} <span class="font-medium text-gray-700 dark:text-gray-200">{{ lastPage }}</span>
+            {{ 'pagination.page'|trans({}, 'LumineAdminBundle') }} <span class="font-medium text-gray-700 dark:text-gray-200">{{ page }}</span>
+            {{ 'pagination.of'|trans({}, 'LumineAdminBundle') }} <span class="font-medium text-gray-700 dark:text-gray-200">{{ lastPage }}</span>
         </p>
         <div class="flex items-center gap-1">
             {% if page > 1 %}
                 <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, page: page - 1, sort: sort, dir: dir, q: q}) }}"
                    class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-1.5 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
-                    {{ 'pagination.previous'|trans({}, 'AdminBundle') }}
+                    {{ 'pagination.previous'|trans({}, 'LumineAdminBundle') }}
                 </a>
             {% endif %}
             {% for p in max(1, page - 2)..min(lastPage, page + 2) %}
@@ -22,7 +22,7 @@
             {% if page < lastPage %}
                 <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, page: page + 1, sort: sort, dir: dir, q: q}) }}"
                    class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-1.5 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
-                    {{ 'pagination.next'|trans({}, 'AdminBundle') }}
+                    {{ 'pagination.next'|trans({}, 'LumineAdminBundle') }}
                 </a>
             {% endif %}
         </div>

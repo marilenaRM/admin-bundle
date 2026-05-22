@@ -83,10 +83,11 @@ final class ResourceListComponent
             ->getQuery()
             ->getResult();
 
+        $fields = $this->getFields();
         $rows = [];
         foreach ($entities as $entity) {
             $values = [];
-            foreach ($resource->configureFields()->getListFields() as $field) {
+            foreach ($fields as $field) {
                 try {
                     $value = $this->accessor->getValue($entity, $field->getName());
                 } catch (\Throwable) {

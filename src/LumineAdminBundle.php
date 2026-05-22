@@ -60,6 +60,13 @@ class LumineAdminBundle extends AbstractBundle
     {
         $container->import('../config/services.yaml');
 
+        if (class_exists(\Symfony\Bundle\MakerBundle\Maker\AbstractMaker::class)) {
+            $container->services()
+                ->set(\Sensiolabs\LumineAdminBundle\Maker\MakeAdminResource::class)
+                ->autowire()
+                ->autoconfigure();
+        }
+
         $builder->setParameter('lumine_admin.title', $config['title']);
         $builder->setParameter('lumine_admin.route_prefix', $config['route_prefix']);
         $builder->setParameter('lumine_admin.primary_color', $config['primary_color']);

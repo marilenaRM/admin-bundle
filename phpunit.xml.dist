@@ -23,7 +23,7 @@
             <directory>src</directory>
         </include>
         <exclude>
-            <file>src/AdminBundle.php</file>
+            <file>src/LumineAdminBundle.php</file>
             <directory>src/Maker</directory>
         </exclude>
     </source>

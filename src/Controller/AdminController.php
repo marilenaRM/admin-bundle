@@ -76,7 +76,7 @@ final class AdminController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $this->em->persist($entity);
             $this->em->flush();
-            $this->addFlash('success', $this->translator->trans('flash.created', ['%label%' => $resource->getLabel()], 'AdminBundle'));
+            $this->addFlash('success', $this->translator->trans('flash.created', ['%label%' => $resource->getLabel()], 'LumineAdminBundle'));
 
             return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
         }
@@ -130,7 +130,7 @@ final class AdminController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->em->flush();
-            $this->addFlash('success', $this->translator->trans('flash.updated', ['%label%' => $resource->getLabel()], 'AdminBundle'));
+            $this->addFlash('success', $this->translator->trans('flash.updated', ['%label%' => $resource->getLabel()], 'LumineAdminBundle'));
 
             return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
         }
@@ -156,7 +156,7 @@ final class AdminController extends AbstractController
 
         $this->em->remove($this->findEntityOrThrow($resource, $id));
         $this->em->flush();
-        $this->addFlash('success', $this->translator->trans('flash.deleted', [], 'AdminBundle'));
+        $this->addFlash('success', $this->translator->trans('flash.deleted', [], 'LumineAdminBundle'));
 
         return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
     }

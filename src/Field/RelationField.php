@@ -28,6 +28,10 @@ final class RelationField extends AbstractField
 
     public function getFormOptions(): array
     {
+        if (!isset($this->entityClass)) {
+            throw new \LogicException(sprintf('Call %s::forEntity() instead of new() to build a RelationField.', self::class));
+        }
+
         return array_merge(parent::getFormOptions(), [
             'class' => $this->entityClass,
             'choice_label' => $this->choiceLabel,
