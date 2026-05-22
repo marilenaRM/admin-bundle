@@ -119,7 +119,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
 ## E9 — Tests & Quality
 
-- [ ] **US-040 — Field unit tests**
+- [x] **US-040 — Field unit tests** ✅
 
   No unit tests on `TextField`, `NumberField`, `BooleanField`, `DateTimeField`, `RelationField`.
   ```php

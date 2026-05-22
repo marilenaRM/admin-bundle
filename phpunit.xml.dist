@@ -15,6 +15,7 @@
         <testsuite name="AdminBundle">
             <directory>tests/Functional</directory>
             <directory>tests/Component</directory>
+            <directory>tests/Unit</directory>
         </testsuite>
     </testsuites>
     <source>

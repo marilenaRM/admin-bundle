@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Maruf\AdminBundle\Tests\Unit\Field;
+
+use Maruf\AdminBundle\Field\NumberField;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Form\Extension\Core\Type\NumberType;
+
+final class NumberFieldTest extends TestCase
+{
+    public function testGetFormType(): void
+    {
+        self::assertSame(NumberType::class, NumberField::new('price')->getFormType());
+    }
+
+    public function testGetFormOptions(): void
+    {
+        $options = NumberField::new('price')->setLabel('Prix')->getFormOptions();
+
+        self::assertSame('Prix', $options['label']);
+        self::assertFalse($options['required']);
+    }
+
+    #[DataProvider('renderValueProvider')]
+    public function testRenderValue(mixed $value, string $expected): void
+    {
+        self::assertSame($expected, NumberField::new('price')->renderValue($value));
+    }
+
+    public static function renderValueProvider(): array
+    {
+        return [
+            'null'    => [null, '<span class="text-gray-400">—</span>'],
+            'zero'    => [0, '<span class="font-mono">0.00</span>'],
+            'integer' => [42, '<span class="font-mono">42.00</span>'],
+            'float'   => [42.5, '<span class="font-mono">42.50</span>'],
+            'string'  => ['9.99', '<span class="font-mono">9.99</span>'],
+        ];
+    }
+}
