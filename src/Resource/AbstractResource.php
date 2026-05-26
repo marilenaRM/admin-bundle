@@ -9,12 +9,18 @@ use Doctrine\ORM\QueryBuilder;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
 
 abstract class AbstractResource
 {
     abstract public function getEntityClass(): string;
     abstract public function configureFields(): FieldCollection;
     abstract public function configureActions(): ActionCollection;
+
+    public function configureFilters(): FilterCollection
+    {
+        return FilterCollection::make();
+    }
 
     public function findDataCollection(EntityManagerInterface $em): QueryBuilder
     {

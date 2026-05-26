@@ -273,7 +273,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
   - Form: `EntityType` with `multiple: true` — checkboxes or select2-like
   - Configurable: `->setChoiceLabel('name')`, `->expanded(true|false)`
 
-- [ ] **US-051 — RelationField OneToMany (read-only)**
+- [x] **US-051 — RelationField OneToMany (read-only)** ✅
 
   Use case: display the list of `Comment` entries for an `Article` on the detail view.
   Read-only only (no inline editing for this iteration).
@@ -285,7 +285,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
 > 🔴 Critical — expected in every admin panel
 
-- [ ] **US-052 — Filter infrastructure**
+- [x] **US-052 — Filter infrastructure** ✅
 
   Add `configureFilters(): FilterCollection` to `AbstractResource`.
   `ResourceListComponent` applies active filters to the `QueryBuilder`.

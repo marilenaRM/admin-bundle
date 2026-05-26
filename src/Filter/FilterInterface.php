@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sensiolabs\LumineAdminBundle\Filter;
+
+use Doctrine\ORM\QueryBuilder;
+
+interface FilterInterface
+{
+    public function getName(): string;
+
+    public function getLabel(): string;
+
+    public function apply(QueryBuilder $qb, mixed $value): void;
+
+    public function isEmpty(mixed $value): bool;
+}

@@ -36,6 +36,10 @@ final class ResourceListComponent
     #[LiveProp(writable: true, url: true)]
     public string $dir = 'ASC';
 
+    /** @var array<string, mixed> */
+    #[LiveProp(writable: true, url: true)]
+    public array $filters = [];
+
     public function __construct(
         private readonly ResourceRegistry $registry,
         private readonly EntityManagerInterface $em,
@@ -124,6 +128,13 @@ final class ResourceListComponent
                 $conditions[] = sprintf('e.%s LIKE :q', $field->getName());
             }
             $qb->andWhere(implode(' OR ', $conditions))->setParameter('q', '%' . $search . '%');
+        }
+
+        foreach ($resource->configureFilters()->all() as $filter) {
+            $value = $this->filters[$filter->getName()] ?? null;
+            if (!$filter->isEmpty($value)) {
+                $filter->apply($qb, $value);
+            }
         }
 
         $dir = strtoupper($this->dir) === 'DESC' ? 'DESC' : 'ASC';

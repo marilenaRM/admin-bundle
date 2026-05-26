@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Filter;
+
+use Doctrine\ORM\QueryBuilder;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Sensiolabs\LumineAdminBundle\Filter\AbstractFilter;
+
+final class AbstractFilterTest extends TestCase
+{
+    public function testGetName(): void
+    {
+        self::assertSame('myField', $this->stub('myField')->getName());
+    }
+
+    public function testGetLabelGeneratedFromCamelCase(): void
+    {
+        self::assertSame('My Field', $this->stub('myField')->getLabel());
+        self::assertSame('Created At', $this->stub('createdAt')->getLabel());
+    }
+
+    public function testSetLabelOverridesGenerated(): void
+    {
+        self::assertSame('Mon filtre', $this->stub('myField')->setLabel('Mon filtre')->getLabel());
+    }
+
+    /** @return array<string, array{mixed, bool}> */
+    public static function isEmptyProvider(): array
+    {
+        return [
+            'null'         => [null, true],
+            'empty string' => ['', true],
+            'empty array'  => [[], true],
+            'string value' => ['foo', false],
+            'zero'         => [0, false],
+            'false'        => [false, false],
+        ];
+    }
+
+    #[DataProvider('isEmptyProvider')]
+    public function testIsEmpty(mixed $value, bool $expected): void
+    {
+        self::assertSame($expected, $this->stub('field')->isEmpty($value));
+    }
+
+    private function stub(string $name): AbstractFilter
+    {
+        return new class ($name) extends AbstractFilter {
+            public function apply(QueryBuilder $qb, mixed $value): void {}
+        };
+    }
+}
