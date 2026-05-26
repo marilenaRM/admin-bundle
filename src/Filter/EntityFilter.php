@@ -27,6 +27,11 @@ final class EntityFilter extends AbstractFilter
         $param = 'filter_' . $this->getName();
         $qb
             ->andWhere(sprintf('IDENTITY(%s.%s) = :%s', $this->getAlias(), $this->getName(), $param))
-            ->setParameter($param, (int) $value);
+            ->setParameter($param, $value);
+    }
+
+    public function isEmpty(mixed $value): bool
+    {
+        return parent::isEmpty($value) || $value === 0 || $value === '0';
     }
 }

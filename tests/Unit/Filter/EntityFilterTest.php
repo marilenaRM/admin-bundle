@@ -24,9 +24,10 @@ final class EntityFilterTest extends TestCase
             ->willReturnSelf();
 
         EntityFilter::new('category')->apply($qb, 3);
+
     }
 
-    public function testApplyConvertsStringIdToInt(): void
+    public function testApplyPassesValueAsIs(): void
     {
         $qb = $this->createMock(QueryBuilder::class);
         $qb->expects(self::once())
@@ -35,10 +36,26 @@ final class EntityFilterTest extends TestCase
             ->willReturnSelf();
         $qb->expects(self::once())
             ->method('setParameter')
-            ->with('filter_category', 5)
+            ->with('filter_category', '5')
             ->willReturnSelf();
 
         EntityFilter::new('category')->apply($qb, '5');
+    }
+
+    public function testApplyPassesUuidAsIs(): void
+    {
+        $uuid = '550e8400-e29b-41d4-a716-446655440000';
+        $qb = $this->createMock(QueryBuilder::class);
+        $qb->expects(self::once())
+            ->method('andWhere')
+            ->with('IDENTITY(e.owner) = :filter_owner')
+            ->willReturnSelf();
+        $qb->expects(self::once())
+            ->method('setParameter')
+            ->with('filter_owner', $uuid)
+            ->willReturnSelf();
+
+        EntityFilter::new('owner')->apply($qb, $uuid);
     }
 
     public function testApplyUsesCustomAlias(): void
@@ -71,7 +88,8 @@ final class EntityFilterTest extends TestCase
         return [
             'null'         => [null, true],
             'empty string' => ['', true],
-            'integer zero' => [0, false],
+            'integer zero' => [0, true],
+            'string zero'  => ['0', true],
             'string id'    => ['3', false],
             'integer id'   => [7, false],
         ];
