@@ -16,7 +16,7 @@ Modern Symfony admin panel — auto-generated CRUD from annotated Resource class
 ### 1. Install
 
 ```bash
-composer require maruf/admin-bundle
+composer require sensiolabs/lumine-admin-bundle
 composer require symfony/ux-live-component symfonycasts/tailwind-bundle
 ```
 
@@ -25,14 +25,14 @@ composer require symfony/ux-live-component symfonycasts/tailwind-bundle
 ```yaml
 # config/routes/admin.yaml
 _admin:
-    resource: '@AdminBundle/config/routes.yaml'
+    resource: '@LumineAdmin/config/routes.yaml'
 ```
 
 ### 3. Configure
 
 ```yaml
-# config/packages/admin.yaml
-admin:
+# config/packages/lumine_admin.yaml
+lumine_admin:
     title: 'My Administration'
     route_prefix: '/admin'
     primary_color: 'indigo'
@@ -46,7 +46,7 @@ admin:
 ```css
 /* assets/styles/app.css */
 @import "tailwindcss";
-@source "../vendor/maruf/admin-bundle/templates/**/*.twig";
+@source "../vendor/sensiolabs/lumine-admin-bundle/templates/**/*.twig";
 ```
 
 ```bash
@@ -110,8 +110,9 @@ Open **`/admin`** — done.
 | CRUD | Auto-generated list, create, edit, delete, show |
 | Live search | Debounced AJAX via Symfony UX LiveComponent |
 | Sorting & pagination | Column sort, configurable per page |
-| Fields | TextField, EmailField, NumberField, BooleanField, DateTimeField, RelationField |
+| Fields | TextField, EmailField, NumberField, BooleanField, DateTimeField, RelationField (ManyToOne, ManyToMany, OneToMany) |
 | Actions | CreateAction, EditAction, DeleteAction, ShowAction + per-action role |
+| Column filters | TextFilter, BooleanFilter, DateRangeFilter — URL-persisted via LiveComponent |
 | Dashboard | StatsCard, PieChart, LineChart, BarChart via Chart.js |
 | Maker | `make:admin:resource` — interactive, autocomplete entity names |
 | Dark mode | Toggle in navbar, persisted to `localStorage` |
@@ -123,8 +124,8 @@ Open **`/admin`** — done.
 ## Requirements
 
 - PHP 8.3+
-- Symfony 7.x
-- Doctrine ORM 3.x
+- Symfony 6.4 | 7.x
+- Doctrine ORM 2.x | 3.x
 - `symfony/ux-live-component`
 - `symfonycasts/tailwind-bundle`
 - `symfony/asset-mapper` + `symfony/asset`

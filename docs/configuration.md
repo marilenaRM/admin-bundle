@@ -3,8 +3,8 @@
 ## `admin.yaml` keys
 
 ```yaml
-# config/packages/admin.yaml
-admin:
+# config/packages/lumine_admin.yaml
+lumine_admin:
     title: 'Administration'      # Displayed in the navbar and browser <title>
     route_prefix: '/admin'       # URL prefix for all admin routes
     primary_color: 'indigo'      # Tailwind color name for buttons and accents
@@ -19,7 +19,7 @@ admin:
 
 | Key | Default | Type |
 |---|---|---|
-| `admin.title` | `'Administration'` | `string` |
+| `lumine_admin.title` | `'Administration'` | `string` |
 
 Displayed in the sidebar header, page `<title>`, and flash messages.
 
@@ -27,7 +27,7 @@ Displayed in the sidebar header, page `<title>`, and flash messages.
 
 | Key | Default | Type |
 |---|---|---|
-| `admin.route_prefix` | `'/admin'` | `string` |
+| `lumine_admin.route_prefix` | `'/admin'` | `string` |
 
 Prefix for all auto-generated routes (`admin_dashboard`, `admin_resource_list`, etc.). Change it if `/admin` conflicts with an existing route.
 
@@ -35,7 +35,7 @@ Prefix for all auto-generated routes (`admin_dashboard`, `admin_resource_list`, 
 
 | Key | Default | Type |
 |---|---|---|
-| `admin.primary_color` | `'indigo'` | `string` |
+| `lumine_admin.primary_color` | `'indigo'` | `string` |
 
 Any Tailwind v4 color name: `blue`, `violet`, `emerald`, `rose`, etc. Used for primary buttons and focus rings.
 
@@ -43,7 +43,7 @@ Any Tailwind v4 color name: `blue`, `violet`, `emerald`, `rose`, etc. Used for p
 
 | Key | Default | Type |
 |---|---|---|
-| `admin.dark_mode` | `false` | `bool` |
+| `lumine_admin.dark_mode` | `false` | `bool` |
 
 Static default loaded on first visit. Users can toggle dark mode at runtime; the choice is stored in `localStorage`.
 
@@ -51,7 +51,7 @@ Static default loaded on first visit. Users can toggle dark mode at runtime; the
 
 | Key | Default | Type |
 |---|---|---|
-| `admin.security.guard_role` | `'ROLE_ADMIN'` | `string` |
+| `lumine_admin.security.guard_role` | `'ROLE_ADMIN'` | `string` |
 
 Minimum role required to access **any** admin page. Individual actions can require a stricter role via `->requireRole()`.
 
@@ -59,7 +59,7 @@ Minimum role required to access **any** admin page. Individual actions can requi
 
 | Key | Default | Type |
 |---|---|---|
-| `admin.security.login_route` | `'app_login'` | `string` |
+| `lumine_admin.security.login_route` | `'app_login'` | `string` |
 
 Route name used for the "Back to login" link and the access-denied redirect.
 
@@ -83,7 +83,7 @@ Import them in your app:
 ```yaml
 # config/routes/admin.yaml
 _admin:
-    resource: '@AdminBundle/config/routes.yaml'
+    resource: '@LumineAdmin/config/routes.yaml'
 ```
 
 ---
@@ -93,10 +93,11 @@ _admin:
 Extend `AbstractDashboard` and tag it with `#[AsService]` (autoconfiguration handles this automatically):
 
 ```php
-use Maruf\AdminBundle\Dashboard\AbstractDashboard;
-use Maruf\AdminBundle\Dashboard\Widget\BarChart;
-use Maruf\AdminBundle\Dashboard\Widget\PieChart;
-use Maruf\AdminBundle\Dashboard\Widget\StatsCard;
+use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
+use Sensiolabs\LumineAdminBundle\Dashboard\Widget\BarChart;
+use Sensiolabs\LumineAdminBundle\Dashboard\Widget\LineChart;
+use Sensiolabs\LumineAdminBundle\Dashboard\Widget\PieChart;
+use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
 
 final class AppDashboard extends AbstractDashboard
 {
