@@ -40,6 +40,11 @@ abstract class AbstractFilter implements FilterInterface
         return $this->name;
     }
 
+    public function getType(): string
+    {
+        return 'text';
+    }
+
     public function getLabel(): string
     {
         if ($this->label !== '') {

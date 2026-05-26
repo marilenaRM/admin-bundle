@@ -22,6 +22,11 @@ final class EntityFilter extends AbstractFilter
         return $this->choiceLabel;
     }
 
+    public function getType(): string
+    {
+        return 'entity';
+    }
+
     public function apply(QueryBuilder $qb, mixed $value): void
     {
         $param = 'filter_' . $this->getName();

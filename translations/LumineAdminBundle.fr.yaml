@@ -41,3 +41,9 @@ page.detail: Détail
 flash.created: '"%label%" créé avec succès.'
 flash.updated: '"%label%" modifié avec succès.'
 flash.deleted: 'Entrée supprimée avec succès.'
+
+filter.label: Filtres
+filter.any: Tous
+filter.yes: 'Oui'
+filter.no: 'Non'
+filter.reset: 'Réinitialiser les filtres'

@@ -143,6 +143,82 @@ final class ResourceListComponentTest extends KernelTestCase
         $this->assertStringContainsString('AlphaFirst', $html);
     }
 
+    public function testFilterBarRenderedWhenFiltersConfigured(): void
+    {
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product'],
+        )->actingAs($this->createAdminUser());
+
+        $html = $component->render()->toString();
+
+        $this->assertStringContainsString('data-lumine-filter-bar', $html);
+    }
+
+    public function testFilterBarHiddenWhenNoFiltersConfigured(): void
+    {
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'user'],
+        )->actingAs($this->createAdminUser());
+
+        $html = $component->render()->toString();
+
+        $this->assertStringNotContainsString('data-lumine-filter-bar', $html);
+    }
+
+    public function testTextFilterFiltersResults(): void
+    {
+        $this->createProduct('Laptop');
+        $this->createProduct('Mouse');
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product'],
+        )->actingAs($this->createAdminUser());
+
+        $component->set('filters', ['name' => 'Laptop']);
+        $html = $component->render()->toString();
+
+        $this->assertStringContainsString('Laptop', $html);
+        $this->assertStringNotContainsString('Mouse', $html);
+    }
+
+    public function testBooleanFilterFiltersResults(): void
+    {
+        $this->createProduct('InStockProduct', '9.99', true);
+        $this->createProduct('OutOfStockProduct', '9.99', false);
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product'],
+        )->actingAs($this->createAdminUser());
+
+        $component->set('filters', ['inStock' => '0']);
+        $html = $component->render()->toString();
+
+        $this->assertStringContainsString('OutOfStockProduct', $html);
+        $this->assertStringNotContainsString('InStockProduct', $html);
+    }
+
+    public function testResetFiltersAction(): void
+    {
+        $this->createProduct('Laptop');
+        $this->createProduct('Mouse');
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product'],
+        )->actingAs($this->createAdminUser());
+
+        $component->set('filters', ['name' => 'Laptop']);
+        $component->call('resetFilters');
+        $html = $component->render()->toString();
+
+        $this->assertStringContainsString('Laptop', $html);
+        $this->assertStringContainsString('Mouse', $html);
+    }
+
     private function createAdminUser(): User
     {
         $user = (new User())

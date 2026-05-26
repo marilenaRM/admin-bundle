@@ -19,6 +19,11 @@ use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\NumberField;
 use Sensiolabs\LumineAdminBundle\Field\RelationField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
+use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
+use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
+use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
+use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
+use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
 #[AsAdminResource(label: 'Produits', icon: 'shopping-bag', order: 2)]
@@ -55,6 +60,16 @@ final class ProductResource extends AbstractResource
                 ->setLabel('Créé le')
                 ->setSortable()
                 ->hideOnForm(),
+        ]);
+    }
+
+    public function configureFilters(): FilterCollection
+    {
+        return FilterCollection::make([
+            TextFilter::new('name')->setLabel('Nom'),
+            BooleanFilter::new('inStock')->setLabel('En stock'),
+            DateRangeFilter::new('createdAt')->setLabel('Créé entre'),
+            EntityFilter::new('category')->setLabel('Catégorie'),
         ]);
     }
 

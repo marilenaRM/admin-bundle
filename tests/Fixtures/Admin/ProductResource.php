@@ -15,6 +15,9 @@ use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\NumberField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
+use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
+use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
+use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Sensiolabs\LumineAdminBundle\Tests\Fixtures\Entity\Product;
 
@@ -45,6 +48,14 @@ final class ProductResource extends AbstractResource
                 ->setLabel('Créé le')
                 ->setSortable()
                 ->hideOnForm(),
+        ]);
+    }
+
+    public function configureFilters(): FilterCollection
+    {
+        return FilterCollection::make([
+            TextFilter::new('name')->setLabel('Name'),
+            BooleanFilter::new('inStock')->setLabel('In Stock'),
         ]);
     }
 

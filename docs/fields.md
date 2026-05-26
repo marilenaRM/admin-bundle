@@ -153,6 +153,26 @@ Two date inputs (from / to). Generates:
 DateRangeFilter::new('createdAt')->setLabel('Created between')
 ```
 
+### EntityFilter
+
+Select populated with all entities of the associated class. Generates `WHERE IDENTITY(e.relation) = :id`. The choice label defaults to `__toString()`.
+
+```php
+EntityFilter::new('category')->setLabel('Category')
+EntityFilter::new('category')->setChoiceLabel('name')
+```
+
+---
+
+## Filter UI
+
+When `configureFilters()` returns at least one filter, a filter bar is automatically rendered above the table:
+
+- Each filter type renders its appropriate input (text input, select, or date range picker).
+- An active filter count badge appears next to the "Filters" label when filters are active.
+- A **Reset filters** button appears when at least one filter is active.
+- Filter state is persisted in the URL via LiveComponent (`url: true` LiveProp).
+
 ---
 
 ## LayoutTag Summary

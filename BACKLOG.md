@@ -319,7 +319,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
   Related entity select — `WHERE e.relation = :id`.
 
-- [ ] **US-057 — Filter UI**
+- [x] **US-057 — Filter UI** ✅
 
   Filter bar above the table in `ResourceList.html.twig`.
   "Reset filters" button. Visual indicator showing the number of active filters.

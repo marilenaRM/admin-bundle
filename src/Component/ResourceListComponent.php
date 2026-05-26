@@ -10,7 +10,10 @@ use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
+use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
+use Sensiolabs\LumineAdminBundle\Filter\FilterInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
+use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
@@ -111,6 +114,62 @@ final class ResourceListComponent
     public function getPerPage(): int
     {
         return self::PER_PAGE;
+    }
+
+    /** @return FilterInterface[] */
+    public function getFilterDefinitions(): array
+    {
+        return $this->getResource()->configureFilters()->all();
+    }
+
+    public function getActiveFiltersCount(): int
+    {
+        $count = 0;
+        foreach ($this->getResource()->configureFilters()->all() as $filter) {
+            if (!$filter->isEmpty($this->filters[$filter->getName()] ?? null)) {
+                ++$count;
+            }
+        }
+
+        return $count;
+    }
+
+    /** @return array<string, array{choices: object[], idField: string}> */
+    public function getEntityFilterChoicesMap(): array
+    {
+        $result = [];
+        $resource = $this->getResource();
+        $meta = $this->em->getClassMetadata($resource->getEntityClass());
+
+        foreach ($resource->configureFilters()->all() as $filter) {
+            if (!$filter instanceof EntityFilter) {
+                continue;
+            }
+            try {
+                $targetClass = $meta->getAssociationTargetClass($filter->getName());
+            } catch (\Exception) {
+                continue;
+            }
+            $targetMeta = $this->em->getClassMetadata($targetClass);
+            try {
+                $idField = $targetMeta->getSingleIdentifierFieldName();
+            } catch (\Exception) {
+                $idField = 'id';
+            }
+            $result[$filter->getName()] = [
+                'choices' => $this->em->getRepository($targetClass)->findAll(),
+                'idField' => $idField,
+            ];
+        }
+
+        return $result;
+    }
+
+    #[LiveAction]
+    public function resetFilters(): void
+    {
+        $this->filters = [];
+        $this->page = 1;
     }
 
     private function buildQueryBuilder(): \Doctrine\ORM\QueryBuilder

@@ -50,5 +50,81 @@
         {% endif %}
     </div>
 
+    {% set filterDefs = this.filterDefinitions %}
+    {% if filterDefs|length > 0 %}
+        {% set entityChoices = this.entityFilterChoicesMap %}
+        {% set activeCount = this.activeFiltersCount %}
+        <div data-lumine-filter-bar class="mb-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
+            <div class="flex flex-wrap items-end gap-3">
+                <div class="flex items-center gap-2 mr-1 self-end pb-1.5">
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                        {{ 'filter.label'|trans({}, 'LumineAdminBundle') }}
+                    </span>
+                    {% if activeCount > 0 %}
+                        <span class="inline-flex items-center justify-center rounded-full bg-primary-100 dark:bg-primary-900 px-2 py-0.5 text-xs font-semibold text-primary-700 dark:text-primary-300">
+                            {{ activeCount }}
+                        </span>
+                    {% endif %}
+                </div>
+
+                {% for filter in filterDefs %}
+                    <div class="flex flex-col gap-1">
+                        <label class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ filter.label }}</label>
+
+                        {% if filter.type == 'boolean' %}
+                            <select data-model="filters.{{ filter.name }}"
+                                    class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 pl-3 pr-8 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                                <option value="">{{ 'filter.any'|trans({}, 'LumineAdminBundle') }}</option>
+                                <option value="1" {% if (filters[filter.name] ?? '') == '1' %}selected{% endif %}>{{ 'filter.yes'|trans({}, 'LumineAdminBundle') }}</option>
+                                <option value="0" {% if (filters[filter.name] ?? '') == '0' %}selected{% endif %}>{{ 'filter.no'|trans({}, 'LumineAdminBundle') }}</option>
+                            </select>
+
+                        {% elseif filter.type == 'entity' %}
+                            {% set choiceData = entityChoices[filter.name] ?? {choices: [], idField: 'id'} %}
+                            <select data-model="filters.{{ filter.name }}"
+                                    class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 pl-3 pr-8 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                                <option value="">{{ 'filter.any'|trans({}, 'LumineAdminBundle') }}</option>
+                                {% for entity in choiceData.choices %}
+                                    {% set entityId = attribute(entity, choiceData.idField) %}
+                                    <option value="{{ entityId }}" {% if (filters[filter.name] ?? '') == entityId %}selected{% endif %}>
+                                        {% if filter.choiceLabel == '__toString' %}{{ entity }}{% else %}{{ attribute(entity, filter.choiceLabel) }}{% endif %}
+                                    </option>
+                                {% endfor %}
+                            </select>
+
+                        {% elseif filter.type == 'date_range' %}
+                            <div class="flex items-center gap-1">
+                                {% set rangeValue = filters[filter.name] is defined and filters[filter.name] is iterable ? filters[filter.name] : {} %}
+                                <input type="date"
+                                       data-model="on(change)|filters.{{ filter.name }}.from"
+                                       value="{{ rangeValue.from ?? '' }}"
+                                       class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 px-3 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                                <span class="text-xs text-gray-400">→</span>
+                                <input type="date"
+                                       data-model="on(change)|filters.{{ filter.name }}.to"
+                                       value="{{ rangeValue.to ?? '' }}"
+                                       class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 px-3 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                            </div>
+
+                        {% else %}
+                            <input type="text"
+                                   data-model="on(input)|debounce(300)|filters.{{ filter.name }}"
+                                   value="{{ filters[filter.name] ?? '' }}"
+                                   placeholder="{{ filter.label }}"
+                                   class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 px-3 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                {% if activeCount > 0 %}
+                    <button data-action="live#action" data-live-action-param="resetFilters"
+                            class="self-end rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-1.5 text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                        {{ 'filter.reset'|trans({}, 'LumineAdminBundle') }}
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+
     {% include '@LumineAdmin/components/table.html.twig' %}
 </div>

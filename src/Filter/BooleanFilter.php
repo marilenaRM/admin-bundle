@@ -8,6 +8,11 @@ use Doctrine\ORM\QueryBuilder;
 
 final class BooleanFilter extends AbstractFilter
 {
+    public function getType(): string
+    {
+        return 'boolean';
+    }
+
     public function apply(QueryBuilder $qb, mixed $value): void
     {
         $param = 'filter_' . $this->getName();

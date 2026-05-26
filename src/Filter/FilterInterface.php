@@ -12,6 +12,8 @@ interface FilterInterface
 
     public function getLabel(): string;
 
+    public function getType(): string;
+
     public function apply(QueryBuilder $qb, mixed $value): void;
 
     public function isEmpty(mixed $value): bool;
