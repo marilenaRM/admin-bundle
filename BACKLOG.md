@@ -311,11 +311,11 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
   Yes / No / All filter — select with 3 options.
 
-- [ ] **US-055 — DateRangeFilter**
+- [x] **US-055 — DateRangeFilter** ✅ (commit 0efeaac)
 
   Two date inputs (from/to) — `WHERE e.field BETWEEN :from AND :to`.
 
-- [ ] **US-056 — EntityFilter (ManyToOne)**
+- [x] **US-056 — EntityFilter (ManyToOne)** ✅ (commit 42acf4f)
 
   Related entity select — `WHERE e.relation = :id`.
 
