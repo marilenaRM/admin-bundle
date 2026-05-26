@@ -112,7 +112,7 @@ Open **`/admin`** — done.
 | Sorting & pagination | Column sort, configurable per page |
 | Fields | TextField, EmailField, NumberField, BooleanField, DateTimeField, RelationField (ManyToOne, ManyToMany, OneToMany) |
 | Actions | CreateAction, EditAction, DeleteAction, ShowAction + per-action role |
-| Column filters | TextFilter, BooleanFilter, DateRangeFilter — URL-persisted via LiveComponent |
+| Column filters | TextFilter, BooleanFilter, DateRangeFilter, EntityFilter — filter bar UI with active count badge, reset button, URL-persisted via LiveComponent |
 | Dashboard | StatsCard, PieChart, LineChart, BarChart via Chart.js |
 | Maker | `make:admin:resource` — interactive, autocomplete entity names |
 | Dark mode | Toggle in navbar, persisted to `localStorage` |
