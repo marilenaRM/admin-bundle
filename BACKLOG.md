@@ -307,7 +307,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
   Text filter on a field — appends `WHERE e.field LIKE :val` to the QB.
 
-- [ ] **US-054 — BooleanFilter**
+- [x] **US-054 — BooleanFilter**
 
   Yes / No / All filter — select with 3 options.
 

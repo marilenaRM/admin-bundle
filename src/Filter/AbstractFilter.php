@@ -7,12 +7,25 @@ namespace Sensiolabs\LumineAdminBundle\Filter;
 abstract class AbstractFilter implements FilterInterface
 {
     private string $label = '';
+    private string $alias = 'e';
 
     final public function __construct(private readonly string $name) {}
 
     public static function new(string $name): static
     {
         return new static($name);
+    }
+
+    public function setAlias(string $alias): static
+    {
+        $this->alias = $alias;
+
+        return $this;
+    }
+
+    public function getAlias(): string
+    {
+        return $this->alias;
     }
 
     public function setLabel(string $label): static
