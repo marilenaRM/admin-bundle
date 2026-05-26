@@ -1,6 +1,3 @@
-# Claude Code
-.claude/settings.json
-
 # Docker
 .env.local
 
