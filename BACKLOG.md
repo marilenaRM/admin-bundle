@@ -303,7 +303,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
   }
   ```
 
-- [ ] **US-053 — TextFilter**
+- [x] **US-053 — TextFilter**
 
   Text filter on a field — appends `WHERE e.field LIKE :val` to the QB.
 
