@@ -9,8 +9,10 @@ use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
 use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\EditAction;
+use Sensiolabs\LumineAdminBundle\Action\ShowAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Field\OneToManyField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
@@ -29,6 +31,9 @@ final class CategoryResource extends AbstractResource
                 ->setLabel('Nom')
                 ->setSortable()
                 ->setSearchable(),
+            OneToManyField::new('products')
+                ->setLabel('Produits')
+                ->setColumns(['name', 'price']),
         ]);
     }
 
@@ -36,6 +41,7 @@ final class CategoryResource extends AbstractResource
     {
         return ActionCollection::make([
             CreateAction::make(),
+            ShowAction::make(),
             EditAction::make(),
             DeleteAction::make(),
         ]);

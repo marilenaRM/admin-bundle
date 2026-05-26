@@ -421,6 +421,34 @@ final class AdminControllerTest extends WebTestCase
         $this->assertNotNull($cat);
     }
 
+    // --- Category show with OneToManyField ---
+
+    public function testCategoryShowRendersEmbeddedProductTable(): void
+    {
+        $cat = $this->createCategory('Informatique');
+        $product = $this->createProduct('Laptop');
+        $product->setCategory($cat);
+        $this->em->flush();
+        $catId = $cat->getId();
+        $this->em->clear(); // reload inverse side from DB
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', "/admin/category/{$catId}");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'Laptop');
+        $this->assertSelectorExists('table');
+    }
+
+    public function testCategoryShowWithNoProductsShowsPlaceholder(): void
+    {
+        $cat = $this->createCategory('Vide');
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', "/admin/category/{$cat->getId()}");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', '—');
+    }
+
     // --- Product with RelationField (ManyToOne) ---
 
     public function testProductListWithNullCategoryDoesNotCrash(): void
