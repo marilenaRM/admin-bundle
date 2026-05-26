@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sensiolabs\LumineAdminBundle\Filter;
+
+use Doctrine\ORM\QueryBuilder;
+
+final class DateRangeFilter extends AbstractFilter
+{
+    public function apply(QueryBuilder $qb, mixed $value): void
+    {
+        if (!\is_array($value)) {
+            return;
+        }
+
+        $fromRaw = isset($value['from']) && $value['from'] !== '' ? $value['from'] : null;
+        $toRaw = isset($value['to']) && $value['to'] !== '' ? $value['to'] : null;
+
+        $from = $fromRaw !== null ? new \DateTimeImmutable($fromRaw) : null;
+        $to = $toRaw !== null ? new \DateTimeImmutable($toRaw) : null;
+
+        $field = sprintf('%s.%s', $this->getAlias(), $this->getName());
+        $name = $this->getName();
+
+        if ($from !== null && $to !== null) {
+            $qb
+                ->andWhere(sprintf('%s BETWEEN :filter_%s_from AND :filter_%s_to', $field, $name, $name))
+                ->setParameter('filter_' . $name . '_from', $from)
+                ->setParameter('filter_' . $name . '_to', $to);
+        } elseif ($from !== null) {
+            $qb
+                ->andWhere(sprintf('%s >= :filter_%s_from', $field, $name))
+                ->setParameter('filter_' . $name . '_from', $from);
+        } elseif ($to !== null) {
+            $qb
+                ->andWhere(sprintf('%s <= :filter_%s_to', $field, $name))
+                ->setParameter('filter_' . $name . '_to', $to);
+        }
+    }
+
+    public function isEmpty(mixed $value): bool
+    {
+        if (!\is_array($value)) {
+            return true;
+        }
+
+        $from = $value['from'] ?? '';
+        $to = $value['to'] ?? '';
+
+        return ($from === '' || $from === null) && ($to === '' || $to === null);
+    }
+}
