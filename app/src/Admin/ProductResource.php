@@ -6,6 +6,7 @@ namespace App\Admin;
 
 use App\Entity\Category;
 use App\Entity\Product;
+use App\Entity\Tag;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
 use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
@@ -44,6 +45,10 @@ final class ProductResource extends AbstractResource
             RelationField::forEntity('category', Category::class, 'name')
                 ->setLabel('Catégorie')
                 ->setQueryBuilder(fn ($repo) => $repo->createQueryBuilder('c')->orderBy('c.name', 'ASC')),
+            RelationField::forEntity('tags', Tag::class, 'name')
+                ->setLabel('Tags')
+                ->multiple()
+                ->setQueryBuilder(fn ($repo) => $repo->createQueryBuilder('t')->orderBy('t.name', 'ASC')),
             BooleanField::new('inStock')
                 ->setLabel('En stock'),
             DateTimeField::new('createdAt')

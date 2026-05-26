@@ -6,6 +6,7 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Functional;
 
 use App\Entity\Category;
 use App\Entity\Product;
+use App\Entity\Tag;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
@@ -34,7 +35,7 @@ final class AdminControllerTest extends WebTestCase
         $this->client = static::createClient();
         $this->em = static::getContainer()->get(EntityManagerInterface::class);
         $conn = $this->em->getConnection();
-        $conn->executeStatement('TRUNCATE TABLE "user", product, category RESTART IDENTITY CASCADE');
+        $conn->executeStatement('TRUNCATE TABLE "user", product, category, tag RESTART IDENTITY CASCADE');
         $this->em->clear();
     }
 
@@ -486,6 +487,84 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorTextContains('body', 'Audio');
     }
 
+    // --- Product with RelationField (ManyToMany) ---
+
+    public function testProductListWithNoTagsDoesNotCrash(): void
+    {
+        $this->createProduct('Sans tags');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product');
+        $this->assertResponseIsSuccessful();
+    }
+
+    public function testProductListShowsTagLabels(): void
+    {
+        $tag = $this->createTag('Gaming');
+        $product = $this->createProduct('Laptop Gamer');
+        $product->addTag($tag);
+        $this->em->flush();
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'Gaming');
+    }
+
+    public function testProductFormContainsTagsMultiSelect(): void
+    {
+        $this->createTag('Promo');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product/new');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('select[name="form[tags][]"]');
+    }
+
+    public function testProductCreateWithTags(): void
+    {
+        $tag1 = $this->createTag('Nouveau');
+        $tag2 = $this->createTag('Pro');
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/product/new');
+
+        $form = $crawler->selectButton('Create')->form([
+            'form[name]' => 'Tagged Product',
+            'form[price]' => '99.99',
+            'form[inStock]' => '1',
+            'form[tags]' => [(string) $tag1->getId(), (string) $tag2->getId()],
+        ]);
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/product');
+
+        $this->em->clear();
+        $product = $this->em->getRepository(Product::class)->findOneBy(['name' => 'Tagged Product']);
+        $this->assertNotNull($product);
+        $this->assertCount(2, $product->getTags());
+    }
+
+    public function testTagList(): void
+    {
+        $this->createTag('Promo');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/tag');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'Promo');
+    }
+
+    public function testTagCreate(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/tag/new');
+        $this->assertResponseIsSuccessful();
+
+        $form = $crawler->selectButton('Create')->form(['form[name]' => 'Nouveau']);
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/tag');
+
+        $this->em->clear();
+        $tag = $this->em->getRepository(Tag::class)->findOneBy(['name' => 'Nouveau']);
+        $this->assertNotNull($tag);
+    }
+
     // --- Helpers ---
 
     private function createAdminUser(
@@ -520,5 +599,13 @@ final class AdminControllerTest extends WebTestCase
         $this->em->persist($cat);
         $this->em->flush();
         return $cat;
+    }
+
+    private function createTag(string $name): Tag
+    {
+        $tag = (new Tag())->setName($name);
+        $this->em->persist($tag);
+        $this->em->flush();
+        return $tag;
     }
 }

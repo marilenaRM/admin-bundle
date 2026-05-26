@@ -6,6 +6,7 @@ namespace App\DataFixtures;
 
 use App\Entity\Category;
 use App\Entity\Product;
+use App\Entity\Tag;
 use App\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
@@ -50,16 +51,24 @@ final class AppFixtures extends Fixture
             $categories[$name] = $cat;
         }
 
+        $tags = [];
+        foreach (['Nouveau', 'Promo', 'Pro', 'Gaming', 'Bureautique'] as $name) {
+            $tag = new Tag();
+            $tag->setName($name);
+            $manager->persist($tag);
+            $tags[$name] = $tag;
+        }
+
         $products = [
-            ['Laptop Pro 15"', '1299.99', 'Ultrabook haute performance, i7, 16 Go RAM', true, 'Informatique'],
-            ['Souris ergonomique', '49.90', 'Souris sans fil verticale, anti-douleur', true, 'Périphériques'],
-            ['Clavier mécanique', '129.00', 'Switches Cherry MX Red, rétroéclairage RGB', true, 'Périphériques'],
-            ['Moniteur 27" 4K', '449.00', 'Dalle IPS, 144 Hz, HDR400', false, 'Périphériques'],
-            ['Webcam HD 1080p', '79.99', 'Autofocus, micro intégré, USB-C', true, null],
-            ['Hub USB-C 7 ports', '34.50', 'HDMI 4K, USB 3.0 x3, SD, microSD', true, 'Informatique'],
-            ['Casque audio', '189.00', 'Réduction de bruit active, 30h autonomie', true, 'Audio'],
+            ['Laptop Pro 15"', '1299.99', 'Ultrabook haute performance, i7, 16 Go RAM', true, 'Informatique', ['Pro', 'Gaming']],
+            ['Souris ergonomique', '49.90', 'Souris sans fil verticale, anti-douleur', true, 'Périphériques', ['Pro', 'Bureautique']],
+            ['Clavier mécanique', '129.00', 'Switches Cherry MX Red, rétroéclairage RGB', true, 'Périphériques', ['Gaming', 'Nouveau']],
+            ['Moniteur 27" 4K', '449.00', 'Dalle IPS, 144 Hz, HDR400', false, 'Périphériques', ['Pro']],
+            ['Webcam HD 1080p', '79.99', 'Autofocus, micro intégré, USB-C', true, null, ['Nouveau', 'Promo']],
+            ['Hub USB-C 7 ports', '34.50', 'HDMI 4K, USB 3.0 x3, SD, microSD', true, 'Informatique', ['Bureautique']],
+            ['Casque audio', '189.00', 'Réduction de bruit active, 30h autonomie', true, 'Audio', []],
         ];
-        foreach ($products as [$name, $price, $description, $inStock, $category]) {
+        foreach ($products as [$name, $price, $description, $inStock, $category, $productTags]) {
             $product = new Product();
             $product->setName($name);
             $product->setPrice($price);
@@ -67,6 +76,9 @@ final class AppFixtures extends Fixture
             $product->setInStock($inStock);
             if ($category !== null) {
                 $product->setCategory($categories[$category]);
+            }
+            foreach ($productTags as $tagName) {
+                $product->addTag($tags[$tagName]);
             }
             $manager->persist($product);
         }

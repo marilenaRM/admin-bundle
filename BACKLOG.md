@@ -264,7 +264,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
       ->setQueryBuilder(fn($repo) => $repo->createQueryBuilder('c')->orderBy('c.name'));
   ```
 
-- [ ] **US-050 — RelationField ManyToMany**
+- [x] **US-050 — RelationField ManyToMany** ✅
 
   Use case: `Article` entity with a `tags` field (ManyToMany → `Tag`).
 
