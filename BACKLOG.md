@@ -464,6 +464,38 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
   `->setBadge(fn(EntityManagerInterface $em) => $em->getRepository(Order::class)->countPending())`.
   Refreshed on every page load. Displayed conditionally when > 0.
 
+- [ ] **US-079 — Request-scoped cache for navigation badge queries**
+
+  > 🟡 Nice to have — performance optimisation
+
+  Context: `resolveNavigation()` is called on every admin page render and issues one `COUNT` query per
+  resource that has a badge callback. With N badged resources and no caching, each page load triggers N
+  extra round-trips to the database.
+
+  Target behaviour:
+  - `resolveNavigation()` result is memoised for the duration of the HTTP request (one computation per
+    request, regardless of how many times the method is called in future refactors).
+  - Badge callbacks are never called more than once per request per resource.
+
+  Implementation sketch:
+  ```php
+  // AdminController
+  private ?array $resolvedNavigation = null;
+
+  private function resolveNavigation(): array
+  {
+      return $this->resolvedNavigation ??= $this->computeNavigation();
+  }
+
+  private function computeNavigation(): array { /* existing logic */ }
+  ```
+
+  Acceptance criteria:
+  - A controller action that calls `resolveNavigation()` twice in the same request issues badge queries
+    only once (covered by a unit test on `AdminController` with a mock registry).
+  - Existing functional navigation tests remain green.
+  - No change to the public `AbstractResource` API.
+
 ---
 
 ## E18 — Granular permissions

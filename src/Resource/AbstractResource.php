@@ -15,6 +15,10 @@ use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
 
 abstract class AbstractResource
 {
+    private ?\Closure $badgeCallback = null;
+
+    public function __construct() {}
+
     abstract public function getEntityClass(): string;
     abstract public function configureFields(): FieldCollection;
     abstract public function configureActions(): ActionCollection;
@@ -42,6 +46,26 @@ abstract class AbstractResource
     public function findDataItem(EntityManagerInterface $em, int|string $id): ?object
     {
         return $em->getRepository($this->getEntityClass())->find($id);
+    }
+
+    protected function setBadge(callable $callback): self
+    {
+        $this->badgeCallback = $callback(...);
+
+        return $this;
+    }
+
+    public function resolveBadge(EntityManagerInterface $em): int
+    {
+        if ($this->badgeCallback === null) {
+            return 0;
+        }
+
+        try {
+            return (int) ($this->badgeCallback)($em);
+        } catch (\Throwable) {
+            return 0;
+        }
     }
 
     public function getLabel(): string

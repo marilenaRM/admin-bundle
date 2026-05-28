@@ -635,6 +635,28 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorExists('hr');
     }
 
+    // --- Navigation badge ---
+
+    public function testNavigationBadgeShownWhenCountIsPositive(): void
+    {
+        $this->createProduct('Laptop');
+        $this->createProduct('Mouse');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product');
+        $this->assertResponseIsSuccessful();
+        $content = (string) $this->client->getResponse()->getContent();
+        $this->assertStringContainsString('>2<', $content);
+    }
+
+    public function testNavigationBadgeNotShownWhenCountIsZero(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product');
+        $this->assertResponseIsSuccessful();
+        $content = (string) $this->client->getResponse()->getContent();
+        $this->assertStringNotContainsString('rounded-full bg-primary-500', $content);
+    }
+
     // --- Bulk actions ---
 
     public function testBulkDeleteProducts(): void

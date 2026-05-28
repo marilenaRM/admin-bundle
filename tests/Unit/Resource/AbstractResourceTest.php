@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Resource;
 
+use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
@@ -54,5 +55,52 @@ final class AbstractResourceTest extends TestCase
     {
         $resource = $this->bareResource();
         self::assertSame(0, $resource->getOrder());
+    }
+
+    public function testResolveBadgeReturnsZeroWithoutCallback(): void
+    {
+        $resource = $this->bareResource();
+        $em = $this->createMock(EntityManagerInterface::class);
+
+        self::assertSame(0, $resource->resolveBadge($em));
+    }
+
+    public function testResolveBadgeCallsCallbackAndReturnsCount(): void
+    {
+        $em = $this->createMock(EntityManagerInterface::class);
+        $resource = new class extends AbstractResource {
+            public function __construct() { parent::__construct(); $this->setBadge(fn () => 7); }
+            public function getEntityClass(): string { return \stdClass::class; }
+            public function configureFields(): FieldCollection { return FieldCollection::make(); }
+            public function configureActions(): ActionCollection { return ActionCollection::make(); }
+        };
+
+        self::assertSame(7, $resource->resolveBadge($em));
+    }
+
+    public function testSetBadgeReturnsSelf(): void
+    {
+        $captured = null;
+        $resource = new class($captured) extends AbstractResource {
+            public function __construct(mixed &$ref) { parent::__construct(); $ref = $this->setBadge(fn () => 0); }
+            public function getEntityClass(): string { return \stdClass::class; }
+            public function configureFields(): FieldCollection { return FieldCollection::make(); }
+            public function configureActions(): ActionCollection { return ActionCollection::make(); }
+        };
+
+        self::assertSame($resource, $captured);
+    }
+
+    public function testResolveBadgeReturnsFallbackZeroOnException(): void
+    {
+        $em = $this->createMock(EntityManagerInterface::class);
+        $resource = new class extends AbstractResource {
+            public function __construct() { parent::__construct(); $this->setBadge(fn () => throw new \RuntimeException('db down')); }
+            public function getEntityClass(): string { return \stdClass::class; }
+            public function configureFields(): FieldCollection { return FieldCollection::make(); }
+            public function configureActions(): ActionCollection { return ActionCollection::make(); }
+        };
+
+        self::assertSame(0, $resource->resolveBadge($em));
     }
 }

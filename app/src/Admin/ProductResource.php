@@ -29,11 +29,18 @@ use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
 use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
+use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
 #[AsAdminResource(label: 'Produits', icon: 'shopping-bag', order: 2)]
 final class ProductResource extends AbstractResource
 {
+    public function __construct()
+    {
+        parent::__construct();
+        $this->setBadge(fn (EntityManagerInterface $em) => $em->getRepository(Product::class)->count([]));
+    }
+
     public function getEntityClass(): string
     {
         return Product::class;

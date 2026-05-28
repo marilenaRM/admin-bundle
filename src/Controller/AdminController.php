@@ -232,60 +232,67 @@ final class AdminController extends AbstractController
         }
     }
 
-    private function resolveNavigation(): ?array
+    private function resolveNavigation(): array
     {
         $dashboard = $this->dashboardRegistry->get();
-        if ($dashboard === null) {
-            return null;
-        }
+        if ($dashboard !== null) {
+            $items = $dashboard->configureNavigation();
+            if ($items !== []) {
+                $resolved = [];
+                $groupedSlugs = [];
+                $hasGroup = false;
 
-        $items = $dashboard->configureNavigation();
-        if ($items === []) {
-            return null;
-        }
-
-        $resolved = [];
-        $groupedSlugs = [];
-        $hasGroup = false;
-
-        foreach ($items as $item) {
-            if ($item instanceof NavigationGroup) {
-                $hasGroup = true;
-                $resources = array_values(array_filter(
-                    array_map(
-                        fn (string $class) => $this->registry->getByClass($class),
-                        array_unique($item->getResourceClasses())
-                    )
-                ));
-                $uniqueResources = [];
-                foreach ($resources as $resource) {
-                    if (!isset($groupedSlugs[$resource->getSlug()])) {
-                        $groupedSlugs[$resource->getSlug()] = true;
-                        $uniqueResources[] = $resource;
+                foreach ($items as $item) {
+                    if ($item instanceof NavigationGroup) {
+                        $hasGroup = true;
+                        $resources = array_values(array_filter(
+                            array_map(
+                                fn (string $class) => $this->registry->getByClass($class),
+                                array_unique($item->getResourceClasses())
+                            )
+                        ));
+                        $uniqueResources = [];
+                        foreach ($resources as $resource) {
+                            if (!isset($groupedSlugs[$resource->getSlug()])) {
+                                $groupedSlugs[$resource->getSlug()] = true;
+                                $uniqueResources[] = $resource;
+                            }
+                        }
+                        if ($uniqueResources !== []) {
+                            $resolved[] = ['type' => 'group', 'label' => $item->getLabel(), 'icon' => $item->getIcon(), 'resources' => array_map(
+                                fn (AbstractResource $r) => ['resource' => $r, 'badge' => $r->resolveBadge($this->em)],
+                                $uniqueResources,
+                            )];
+                        }
+                    } elseif ($item instanceof NavigationLink) {
+                        $resolved[] = ['type' => 'link', 'label' => $item->getLabel(), 'url' => $item->getUrl()];
+                    } elseif ($item instanceof NavigationSeparator) {
+                        $resolved[] = ['type' => 'separator'];
                     }
                 }
-                if ($uniqueResources !== []) {
-                    $resolved[] = ['type' => 'group', 'label' => $item->getLabel(), 'icon' => $item->getIcon(), 'resources' => $uniqueResources];
+
+                if ($hasGroup) {
+                    $ungrouped = array_values(array_filter(
+                        $this->registry->all(),
+                        fn (AbstractResource $r) => !isset($groupedSlugs[$r->getSlug()])
+                    ));
+
+                    if ($ungrouped !== []) {
+                        $resolved[] = ['type' => 'group', 'label' => '', 'icon' => '', 'resources' => array_map(
+                            fn (AbstractResource $r) => ['resource' => $r, 'badge' => $r->resolveBadge($this->em)],
+                            $ungrouped,
+                        )];
+                    }
                 }
-            } elseif ($item instanceof NavigationLink) {
-                $resolved[] = ['type' => 'link', 'label' => $item->getLabel(), 'url' => $item->getUrl()];
-            } elseif ($item instanceof NavigationSeparator) {
-                $resolved[] = ['type' => 'separator'];
+
+                return $resolved;
             }
         }
 
-        if ($hasGroup) {
-            $ungrouped = array_values(array_filter(
-                $this->registry->all(),
-                fn (AbstractResource $r) => !isset($groupedSlugs[$r->getSlug()])
-            ));
-
-            if ($ungrouped !== []) {
-                $resolved[] = ['type' => 'group', 'label' => '', 'icon' => '', 'resources' => $ungrouped];
-            }
-        }
-
-        return $resolved;
+        return [['type' => 'group', 'label' => '', 'icon' => '', 'resources' => array_map(
+            fn (AbstractResource $r) => ['resource' => $r, 'badge' => $r->resolveBadge($this->em)],
+            $this->registry->all(),
+        )]];
     }
 
     private function buildEntityForm(AbstractResource $resource, object $entity): \Symfony\Component\Form\FormInterface
