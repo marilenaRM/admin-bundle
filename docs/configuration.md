@@ -119,3 +119,29 @@ final class AppDashboard extends AbstractDashboard
 ```
 
 If no `AbstractDashboard` is registered, the dashboard falls back to a stats-cards grid (one card per resource with entity count).
+
+## Navigation groups
+
+Override `configureNavigation()` in your dashboard to group sidebar resources into labelled sections:
+
+```php
+use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
+
+final class AppDashboard extends AbstractDashboard
+{
+    public function configureNavigation(): array
+    {
+        return [
+            NavigationGroup::make('Catalogue')
+                ->setIcon('package')
+                ->add(ProductResource::class)
+                ->add(CategoryResource::class),
+            NavigationGroup::make('Users')
+                ->setIcon('users')
+                ->add(UserResource::class),
+        ];
+    }
+}
+```
+
+Resources not added to any group are automatically rendered at the bottom of the sidebar without a section header. If `configureNavigation()` returns `[]` (the default), all resources are displayed as a flat list.
