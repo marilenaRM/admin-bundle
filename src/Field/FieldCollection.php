@@ -48,15 +48,21 @@ final class FieldCollection implements \IteratorAggregate, \Countable
     }
 
     /** @return FieldInterface[] */
-    public function getSearchableFields(): array
+    public function getSearchableFields(?Security $security = null): array
     {
-        return array_values(array_filter($this->fields, fn (FieldInterface $f) => $f->isSearchable()));
+        return array_values(array_filter(
+            $this->fields,
+            fn (FieldInterface $f) => $f->isSearchable() && ($security === null || !$f->isHidden($security)),
+        ));
     }
 
     /** @return FieldInterface[] */
-    public function getSortableFields(): array
+    public function getSortableFields(?Security $security = null): array
     {
-        return array_values(array_filter($this->fields, fn (FieldInterface $f) => $f->isSortable()));
+        return array_values(array_filter(
+            $this->fields,
+            fn (FieldInterface $f) => $f->isSortable() && ($security === null || !$f->isHidden($security)),
+        ));
     }
 
     public function has(string $name): bool

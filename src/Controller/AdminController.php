@@ -314,7 +314,7 @@ final class AdminController extends AbstractController
         foreach ($resource->configureFields()->getFormFields($this->sfSecurity) as $field) {
             $options = $field->getFormOptions();
             if ($field->isReadOnly($this->sfSecurity)) {
-                $options['attr'] = array_merge($options['attr'] ?? [], ['disabled' => 'disabled']);
+                $options['disabled'] = true;
             }
             $builder->add($field->getName(), $field->getFormType(), $options);
         }

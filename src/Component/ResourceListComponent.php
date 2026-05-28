@@ -208,9 +208,10 @@ final class ResourceListComponent
         $qb = $resource->findDataCollection($this->em);
 
         $search = trim($this->q);
-        if ($search !== '' && $fields->getSearchableFields() !== []) {
+        $searchableFields = $fields->getSearchableFields($this->security);
+        if ($search !== '' && $searchableFields !== []) {
             $conditions = [];
-            foreach ($fields->getSearchableFields() as $field) {
+            foreach ($searchableFields as $field) {
                 $conditions[] = sprintf('e.%s LIKE :q', $field->getName());
             }
             $qb->andWhere(implode(' OR ', $conditions))->setParameter('q', '%' . $search . '%');
@@ -224,7 +225,8 @@ final class ResourceListComponent
         }
 
         $dir = strtoupper($this->dir) === 'DESC' ? 'DESC' : 'ASC';
-        if ($this->sort !== '' && $fields->has($this->sort) && $fields->get($this->sort)->isSortable()) {
+        $sortField = $this->sort !== '' && $fields->has($this->sort) ? $fields->get($this->sort) : null;
+        if ($sortField !== null && $sortField->isSortable() && !$sortField->isHidden($this->security)) {
             $qb->orderBy('e.' . $this->sort, $dir);
         } else {
             $qb->orderBy('e.' . $idField, 'DESC');
