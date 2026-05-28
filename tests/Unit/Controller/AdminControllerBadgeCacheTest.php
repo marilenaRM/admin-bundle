@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Controller;
+
+use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\TestCase;
+use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Controller\AdminController;
+use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
+use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
+use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use Symfony\Component\PropertyAccess\PropertyAccessor;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+final class AdminControllerBadgeCacheTest extends TestCase
+{
+    public function testBadgeCallbackInvokedOnceForTwoResolveNavigationCalls(): void
+    {
+        $em = $this->createMock(EntityManagerInterface::class);
+
+        $resource = new class extends AbstractResource {
+            public int $calls = 0;
+
+            public function __construct()
+            {
+                parent::__construct();
+                $this->setBadge(function (): int {
+                    ++$this->calls;
+                    return 5;
+                });
+            }
+
+            public function getEntityClass(): string { return \stdClass::class; }
+            public function configureFields(): FieldCollection { return FieldCollection::make(); }
+            public function configureActions(): ActionCollection { return ActionCollection::make(); }
+        };
+
+        $registry = new ResourceRegistry([$resource]);
+        $dashboardRegistry = new DashboardRegistry([]);
+
+        $controller = new AdminController(
+            $registry,
+            $dashboardRegistry,
+            $em,
+            new PropertyAccessor(),
+            $this->createMock(TranslatorInterface::class),
+            ['guard_role' => 'ROLE_ADMIN'],
+        );
+
+        $resolveNavigation = new \ReflectionMethod($controller, 'resolveNavigation');
+
+        $resolveNavigation->invoke($controller);
+        $resolveNavigation->invoke($controller);
+
+        self::assertSame(1, $resource->calls);
+    }
+}

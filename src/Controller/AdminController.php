@@ -232,7 +232,14 @@ final class AdminController extends AbstractController
         }
     }
 
+    private ?array $resolvedNavigation = null;
+
     private function resolveNavigation(): array
+    {
+        return $this->resolvedNavigation ??= $this->computeNavigation();
+    }
+
+    private function computeNavigation(): array
     {
         $dashboard = $this->dashboardRegistry->get();
         if ($dashboard !== null) {
