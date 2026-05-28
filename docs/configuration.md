@@ -124,6 +124,23 @@ If no `AbstractDashboard` is registered, the dashboard falls back to a stats-car
 
 Override `configureNavigation()` in your dashboard to customise the sidebar. Three item types are available: `NavigationGroup`, `NavigationLink`, and `NavigationSeparator`.
 
+Resources can also display a **counter badge** in the sidebar by calling `setBadge()` in their constructor:
+
+```php
+use Doctrine\ORM\EntityManagerInterface;
+
+final class OrderResource extends AbstractResource
+{
+    public function __construct()
+    {
+        parent::__construct();
+        $this->setBadge(fn (EntityManagerInterface $em) => $em->getRepository(Order::class)->count(['status' => 'pending']));
+    }
+}
+```
+
+The badge is resolved on every page load and displayed conditionally (hidden when the count is 0). If the callback throws an exception, the badge is silently omitted.
+
 ### NavigationGroup
 
 Groups sidebar resources under a labelled section header:
