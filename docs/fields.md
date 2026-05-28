@@ -15,6 +15,8 @@
 | `EnumField` | `EnumType` | `->label()` or `->value` | `forEnum(name, FQN)` — PHP 8.1+ BackedEnum |
 | `RelationField` | `EntityType` | `__toString()` of related entity | ManyToOne, ManyToMany, OneToMany |
 | `CollectionField` | `CollectionType` | Comma-separated labels | `forType(name, EntryType::class)` — inline editing |
+| `FileField` | `FileUploadType` | Download link | `->setUploadDir()`, `->setAllowedMimeTypes()`, `->setMaxSize()` |
+| `ImageField` | `ImageUploadType` | `<img>` thumbnail | Extends FileField — `->setThumbnailWidth()`, `->setThumbnailHeight()` |
 
 ---
 
@@ -183,6 +185,46 @@ CollectionField::forType('phoneNumbers', PhoneNumberType::class)
 ```
 
 The form uses Symfony's `CollectionType` with `by_reference=false`. The UI renders with Alpine.js: existing entries have inline remove buttons, the "Add entry" button clones Symfony's `data-prototype`. `entryType` must be a compound Symfony form type for multi-field entries.
+
+### FileField
+
+The entity property stores the **filename** (a plain string). The form handles upload and saves the file automatically.
+
+```php
+FileField::new('document')
+    ->setLabel('Contract')
+    ->setUploadDir('uploads/contracts')       // relative to public/, default: uploads/
+    ->setAllowedMimeTypes(['application/pdf'])
+    ->setMaxSize('10M')
+    ->hideOnIndex()
+```
+
+The index view renders a download link. The form shows the current filename and a replacement file input.
+
+### ImageField
+
+Extends `FileField`. Restricts MIME types to images and renders a thumbnail on index.
+
+```php
+ImageField::new('photo')
+    ->setLabel('Photo')
+    ->setUploadDir('uploads/images/products')  // default: uploads/images/
+    ->setMaxSize('5M')
+    ->setThumbnailWidth(64)   // default: 48
+    ->setThumbnailHeight(64)  // default: 48
+```
+
+The form shows the current image preview + a replacement file input.
+
+### VichUploaderBundle integration (optional)
+
+If `vich/uploader-bundle` is installed, `FileField` and `ImageField` automatically delegate to `VichFileType` / `VichImageType`. No configuration required — detection is done via `class_exists()`.
+
+```php
+// Your entity must already declare @Vich\UploadableField — the bundle detects Vich automatically
+FileField::new('documentFile')
+ImageField::new('imageFile')
+```
 
 ---
 

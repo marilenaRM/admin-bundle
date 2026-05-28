@@ -12,6 +12,31 @@
                     {{ form_errors(field) }}
                 </div>
             </div>
+        {% elseif 'lumine_file_upload' in field.vars.block_prefixes or 'lumine_image_upload' in field.vars.block_prefixes %}
+            <div>
+                {{ form_label(field, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5'}}) }}
+                {% set currentFilename = field['current_filename'].vars.value %}
+                {% if currentFilename %}
+                    <div class="mb-2 flex items-center gap-2">
+                        {% if 'lumine_image_upload' in field.vars.block_prefixes %}
+                            <img src="/{{ field.vars.upload_dir }}/{{ currentFilename }}"
+                                 alt="{{ currentFilename }}"
+                                 class="h-16 w-16 object-cover rounded border border-gray-200 dark:border-gray-600">
+                        {% else %}
+                            <svg class="h-4 w-4 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 01-6.364-6.364l10.94-10.94A3 3 0 1119.5 7.372L8.552 18.32m.009-.01-.01.01m5.699-9.941-7.81 7.81a1.5 1.5 0 002.112 2.13"/>
+                            </svg>
+                        {% endif %}
+                        <a href="/{{ field.vars.upload_dir }}/{{ currentFilename }}" target="_blank" rel="noopener"
+                           class="text-sm text-primary-600 hover:underline truncate max-w-xs">{{ currentFilename }}</a>
+                    </div>
+                {% endif %}
+                {{ form_widget(field['file'], {attr: {
+                    class: 'block w-full text-sm text-gray-700 dark:text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100 dark:file:bg-primary-900/30 dark:file:text-primary-300 cursor-pointer'
+                }}) }}
+                {{ form_widget(field['current_filename']) }}
+                {{ form_errors(field) }}
+            </div>
         {% elseif 'collection' in field.vars.block_prefixes %}
             <div>
                 {{ form_label(field, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2'}}) }}

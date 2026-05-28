@@ -407,21 +407,21 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
 > 🟠 Important — highly requested
 
-- [ ] **US-065 — FileField (native upload)**
+- [x] **US-065 — FileField (native upload)**
 
   File upload with no required external dependency.
   Configurable storage: local (`public/uploads/`) or via a `StorageInterface`.
   Form: Symfony `FileType` with MIME and max-size validation.
   Index: download link.
 
-- [ ] **US-066 — ImageField**
+- [x] **US-066 — ImageField**
 
   Extends `FileField` — image-only MIME validation.
   Index: `<img>` thumbnail with configurable dimensions.
   Form: preview of the current image + replacement button.
   `->setUploadDir('images/products')` option.
 
-- [ ] **US-067 — Optional VichUploaderBundle integration**
+- [x] **US-067 — Optional VichUploaderBundle integration**
 
   If `oneup/vich-uploader-bundle` is installed, `ImageField` and `FileField`
   delegate to VichUploader automatically.
