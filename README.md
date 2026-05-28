@@ -116,6 +116,7 @@ Open **`/admin`** — done.
 | Row actions | RowAction(route + params callable) — custom buttons per row linking to any route |
 | Column filters | TextFilter, BooleanFilter, DateRangeFilter, EntityFilter — filter bar UI with active count badge, reset button, URL-persisted via LiveComponent |
 | Dashboard | StatsCard, PieChart, LineChart, BarChart via Chart.js |
+| Navigation | `configureNavigation()` — group sidebar resources into labelled sections via `NavigationGroup` |
 | Maker | `make:admin:resource` — interactive, autocomplete entity names |
 | Dark mode | Toggle in navbar, persisted to `localStorage` |
 | i18n | EN + FR translations bundled |
