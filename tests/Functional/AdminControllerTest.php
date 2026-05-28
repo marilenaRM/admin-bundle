@@ -593,6 +593,28 @@ final class AdminControllerTest extends WebTestCase
         $this->assertNotNull($tag);
     }
 
+    // --- Navigation groups ---
+
+    public function testNavigationGroupLabelsAppearInSidebar(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product');
+        $this->assertResponseIsSuccessful();
+        $content = (string) $this->client->getResponse()->getContent();
+        $this->assertStringContainsString('Catalogue', $content);
+        $this->assertStringContainsString('Users', $content);
+    }
+
+    public function testNavigationGroupResourceLinksAppearInSidebar(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('a[href="/admin/product"]');
+        $this->assertSelectorExists('a[href="/admin/category"]');
+        $this->assertSelectorExists('a[href="/admin/user"]');
+    }
+
     // --- Bulk actions ---
 
     public function testBulkDeleteProducts(): void

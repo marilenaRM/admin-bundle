@@ -52,4 +52,17 @@ final class ResourceRegistry
         $this->initialize();
         return isset($this->resources[$slug]);
     }
+
+    /** @param class-string $class */
+    public function getByClass(string $class): ?AbstractResource
+    {
+        $this->initialize();
+        foreach ($this->resources as $resource) {
+            if ($resource instanceof $class) {
+                return $resource;
+            }
+        }
+
+        return null;
+    }
 }

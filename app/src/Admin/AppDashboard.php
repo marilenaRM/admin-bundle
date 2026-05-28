@@ -7,6 +7,7 @@ namespace App\Admin;
 use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\PieChart;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
+use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
 
 final class AppDashboard extends AbstractDashboard
 {
@@ -21,6 +22,20 @@ final class AppDashboard extends AbstractDashboard
                 ->withColors(['#10b981', '#ef4444']),
             PieChart::new('User Roles')
                 ->withData(['Admin' => 3, 'Editor' => 12, 'Viewer' => 27]),
+        ];
+    }
+
+    public function configureNavigation(): array
+    {
+        return [
+            NavigationGroup::make('Catalogue')
+                ->setIcon('package')
+                ->add(ProductResource::class)
+                ->add(CategoryResource::class)
+                ->add(TagResource::class),
+            NavigationGroup::make('Users')
+                ->setIcon('users')
+                ->add(UserResource::class),
         ];
     }
 }

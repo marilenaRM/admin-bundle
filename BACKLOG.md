@@ -433,7 +433,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
 > 🟡 Nice to have — significantly improves admin UX
 
-- [ ] **US-068 — Navigation groups in the sidebar**
+- [x] **US-068 — Navigation groups in the sidebar** ✅ (2026-05-28)
 
   Allow resources to be grouped into labelled sections.
 
@@ -447,6 +447,12 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
       ->setIcon('users')
       ->add(UserResource::class),
   ```
+
+  `src/Navigation/NavigationGroup.php` — fluent value object.
+  `AbstractDashboard::configureNavigation(): NavigationGroup[]` — default `[]`.
+  `ResourceRegistry::getByClass(class-string): ?AbstractResource` — lookup by resource class.
+  `AdminController::resolveNavigation()` — resolves groups + appends ungrouped resources as unlabelled group.
+  Resources not in any group are still rendered (no silent disappearance).
 
 - [ ] **US-069 — External links and separators in the sidebar**
 

@@ -6,6 +6,7 @@ namespace Sensiolabs\LumineAdminBundle\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
+use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -32,14 +33,17 @@ final class AdminController extends AbstractController
         $this->denyAccessUnlessGranted($this->security['guard_role']);
 
         $dashboard = $this->dashboardRegistry->get();
+        $resources = $this->registry->all();
+        $navigationGroups = $this->resolveNavigation();
 
         if ($dashboard !== null) {
             return $this->render('@LumineAdmin/dashboard.html.twig', [
                 'widgets' => $dashboard->configureWidgets(),
+                'resources' => $resources,
+                'navigationGroups' => $navigationGroups,
             ]);
         }
 
-        $resources = $this->registry->all();
         $stats = [];
         foreach ($resources as $resource) {
             $stats[$resource->getSlug()] = $this->em->getRepository($resource->getEntityClass())->count([]);
@@ -48,6 +52,7 @@ final class AdminController extends AbstractController
         return $this->render('@LumineAdmin/dashboard.html.twig', [
             'resources' => $resources,
             'stats' => $stats,
+            'navigationGroups' => $navigationGroups,
         ]);
     }
 
@@ -58,6 +63,7 @@ final class AdminController extends AbstractController
         return $this->render('@LumineAdmin/resource/list.html.twig', [
             'resource' => $this->getResource($resourceSlug),
             'resources' => $this->registry->all(),
+            'navigationGroups' => $this->resolveNavigation(),
         ]);
     }
 
@@ -85,6 +91,7 @@ final class AdminController extends AbstractController
             'resource' => $resource,
             'resources' => $this->registry->all(),
             'form' => $form,
+            'navigationGroups' => $this->resolveNavigation(),
         ]);
     }
 
@@ -114,6 +121,7 @@ final class AdminController extends AbstractController
             'entity' => $entity,
             'fields' => $fields,
             'values' => $values,
+            'navigationGroups' => $this->resolveNavigation(),
         ]);
     }
 
@@ -140,6 +148,7 @@ final class AdminController extends AbstractController
             'resources' => $this->registry->all(),
             'form' => $form,
             'entity' => $entity,
+            'navigationGroups' => $this->resolveNavigation(),
         ]);
     }
 
@@ -219,6 +228,51 @@ final class AdminController extends AbstractController
         if ($requiredRole !== null) {
             $this->denyAccessUnlessGranted($requiredRole);
         }
+    }
+
+    /** @return list<array{label: string, icon: string, resources: AbstractResource[]}> | null */
+    private function resolveNavigation(): ?array
+    {
+        $dashboard = $this->dashboardRegistry->get();
+        if ($dashboard === null) {
+            return null;
+        }
+
+        $groups = $dashboard->configureNavigation();
+        if ($groups === []) {
+            return null;
+        }
+
+        $resolved = array_map(function (NavigationGroup $group): array {
+            return [
+                'label' => $group->getLabel(),
+                'icon' => $group->getIcon(),
+                'resources' => array_values(array_filter(
+                    array_map(
+                        fn (string $class) => $this->registry->getByClass($class),
+                        $group->getResourceClasses()
+                    )
+                )),
+            ];
+        }, $groups);
+
+        $groupedSlugs = [];
+        foreach ($resolved as $group) {
+            foreach ($group['resources'] as $resource) {
+                $groupedSlugs[$resource->getSlug()] = true;
+            }
+        }
+
+        $ungrouped = array_values(array_filter(
+            $this->registry->all(),
+            fn (AbstractResource $r) => !isset($groupedSlugs[$r->getSlug()])
+        ));
+
+        if ($ungrouped !== []) {
+            $resolved[] = ['label' => '', 'icon' => '', 'resources' => $ungrouped];
+        }
+
+        return $resolved;
     }
 
     private function buildEntityForm(AbstractResource $resource, object $entity): \Symfony\Component\Form\FormInterface
