@@ -12,16 +12,45 @@ use Sensiolabs\LumineAdminBundle\Action\RowActionCollection;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Contracts\Service\Attribute\Required;
 
 abstract class AbstractResource
 {
     private ?\Closure $badgeCallback = null;
+    protected ?Security $security = null;
 
     public function __construct() {}
+
+    #[Required]
+    public function setSecurity(Security $security): void
+    {
+        $this->security = $security;
+    }
 
     abstract public function getEntityClass(): string;
     abstract public function configureFields(): FieldCollection;
     abstract public function configureActions(): ActionCollection;
+
+    public function canCreate(): bool|string
+    {
+        return true;
+    }
+
+    public function canEdit(): bool|string
+    {
+        return true;
+    }
+
+    public function canDelete(): bool|string
+    {
+        return true;
+    }
+
+    public function canShow(): bool|string
+    {
+        return true;
+    }
 
     public function configureFilters(): FilterCollection
     {

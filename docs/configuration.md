@@ -55,6 +55,31 @@ Static default loaded on first visit. Users can toggle dark mode at runtime; the
 
 Minimum role required to access **any** admin page. Individual actions can require a stricter role via `->requireRole()`.
 
+### Per-action permissions (resource-level)
+
+Override `canCreate()`, `canEdit()`, `canDelete()`, or `canShow()` on your resource to apply action-level permissions. The return type is `bool|string`:
+
+- `true` — allow (default)
+- `false` — deny (403)
+- `string` — require the given Symfony role
+
+```php
+// String role: simple delegation to Symfony's denyAccessUnlessGranted()
+public function canDelete(): bool|string
+{
+    return 'ROLE_SUPER_ADMIN';
+}
+
+// Callable: inject Security via $this->security (autowired)
+public function canEdit(): bool|string
+{
+    return $this->security->isGranted('ROLE_ADMIN')
+        && $this->security->isGranted('IS_AUTHENTICATED_FULLY');
+}
+```
+
+`$this->security` is automatically injected into every resource. Resource-level checks run before the action's `->requireRole()` when both are set.
+
 ### `security.login_route`
 
 | Key | Default | Type |

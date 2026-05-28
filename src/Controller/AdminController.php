@@ -231,6 +231,22 @@ final class AdminController extends AbstractController
             throw $this->createAccessDeniedException(sprintf('Action "%s" is not configured for this resource.', $actionName));
         }
 
+        $permission = match($actionName) {
+            'create' => $resource->canCreate(),
+            'edit'   => $resource->canEdit(),
+            'delete' => $resource->canDelete(),
+            'show'   => $resource->canShow(),
+            default  => true,
+        };
+
+        if ($permission === false) {
+            throw $this->createAccessDeniedException(sprintf('Access denied for action "%s".', $actionName));
+        }
+
+        if (is_string($permission)) {
+            $this->denyAccessUnlessGranted($permission);
+        }
+
         $requiredRole = $actions->get($actionName)->getRequiredRole();
         if ($requiredRole !== null) {
             $this->denyAccessUnlessGranted($requiredRole);

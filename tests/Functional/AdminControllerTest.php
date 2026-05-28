@@ -723,6 +723,31 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorTextContains('body', 'Fiche');
     }
 
+    // --- US-072: Per-action permissions (resource-level) ---
+
+    public function testCanCreateBlockedByResourceLevelPermission(): void
+    {
+        $this->client->loginUser($this->createAdminUser('Admin', 'admin2@test.com', ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN']));
+        $this->client->request('GET', '/admin/product-locked/new');
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testCanEditBlockedByResourceLevelCallable(): void
+    {
+        $product = $this->createProduct('Locked Product');
+        $this->client->loginUser($this->createAdminUser('Editor', 'editor2@test.com', ['ROLE_ADMIN']));
+        $this->client->request('GET', "/admin/product-locked/{$product->getId()}/edit");
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testCanEditAllowedByResourceLevelCallable(): void
+    {
+        $product = $this->createProduct('Locked Product');
+        $this->client->loginUser($this->createAdminUser('Super', 'super2@test.com', ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN']));
+        $this->client->request('GET', "/admin/product-locked/{$product->getId()}/edit");
+        $this->assertResponseIsSuccessful();
+    }
+
     // --- Helpers ---
 
     private function createAdminUser(

@@ -49,7 +49,12 @@ final class UserResource extends AbstractResource
         return ActionCollection::make([
             CreateAction::make(),
             EditAction::make(),
-            DeleteAction::make()->requireRole('ROLE_SUPER_ADMIN'),
+            DeleteAction::make(),
         ]);
+    }
+
+    public function canDelete(): bool|string
+    {
+        return 'ROLE_SUPER_ADMIN';
     }
 }
