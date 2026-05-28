@@ -520,7 +520,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
   `AdminController` injects `Security` and evaluates conditions at form-build and show time.
   `ResourceListComponent` injects `Security` and filters list fields per request.
 
-- [ ] **US-072 — Per-action permissions on the resource**
+- [x] **US-072 — Per-action permissions on the resource** ✅ (2026-05-28)
 
   Action-level granularity: `canCreate()`, `canEdit()`, `canDelete()`, `canShow()`.
   Accepts a role (string) or a callable with injected `Security`.
