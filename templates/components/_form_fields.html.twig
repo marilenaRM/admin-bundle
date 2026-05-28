@@ -12,6 +12,56 @@
                     {{ form_errors(field) }}
                 </div>
             </div>
+        {% elseif 'collection' in field.vars.block_prefixes %}
+            <div>
+                {{ form_label(field, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2'}}) }}
+                <div x-data="lumineCollection({{ field.children|length }}, {{ field.vars.allow_delete ? 'true' : 'false' }})"
+                     {% if field.vars.allow_add %}data-prototype="{{ form_widget(field.vars.prototype)|e('html_attr') }}"{% endif %}
+                     class="rounded-lg border border-gray-200 dark:border-gray-600 overflow-hidden">
+                    <ul x-ref="entries" class="divide-y divide-gray-100 dark:divide-gray-700">
+                        {% for child in field %}
+                            <li class="flex items-start gap-2 p-3">
+                                <div class="flex-1 space-y-3">
+                                    {% if child.vars.compound %}
+                                        {% for subfield in child %}
+                                            {% if not subfield.rendered %}
+                                                <div>
+                                                    {{ form_label(subfield, null, {label_attr: {class: 'block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1'}}) }}
+                                                    {{ form_widget(subfield, {attr: {class: 'block w-full rounded border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-2.5 py-1.5 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition'}}) }}
+                                                    {{ form_errors(subfield) }}
+                                                </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    {% else %}
+                                        {{ form_widget(child, {attr: {class: 'block w-full rounded border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-2.5 py-1.5 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition'}}) }}
+                                        {{ form_errors(child) }}
+                                    {% endif %}
+                                </div>
+                                {% if field.vars.allow_delete %}
+                                    <button type="button" @click="removeEntry($el)"
+                                            class="shrink-0 mt-0.5 p-1 rounded text-red-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/30 dark:hover:text-red-300 transition">
+                                        <svg class="h-4 w-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+                                        </svg>
+                                    </button>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    {% if field.vars.allow_add %}
+                        <div class="px-3 py-2 bg-gray-50 dark:bg-gray-900/30{% if field.children|length > 0 %} border-t border-gray-100 dark:border-gray-700{% endif %}">
+                            <button type="button" @click="addEntry($el)"
+                                    class="inline-flex items-center gap-1.5 text-xs font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 transition">
+                                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                                </svg>
+                                {{ 'collection.add'|trans({}, 'LumineAdminBundle') }}
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+                {{ form_errors(field) }}
+            </div>
         {% else %}
             <div>
                 {{ form_label(field, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5'}}) }}

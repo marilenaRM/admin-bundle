@@ -16,8 +16,9 @@ use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\NumberField;
+use Sensiolabs\LumineAdminBundle\Field\MoneyField;
 use Sensiolabs\LumineAdminBundle\Field\RelationField;
+use Sensiolabs\LumineAdminBundle\Field\TextareaField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
 use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
@@ -41,11 +42,13 @@ final class ProductResource extends AbstractResource
                 ->setLabel('Nom')
                 ->setSortable()
                 ->setSearchable(),
-            NumberField::new('price')
-                ->setLabel('Prix (€)')
+            MoneyField::new('price')
+                ->setLabel('Prix')
+                ->setCurrency('EUR')
                 ->setSortable(),
-            TextField::new('description')
+            TextareaField::new('description')
                 ->setLabel('Description')
+                ->setRows(5)
                 ->hideOnIndex(),
             RelationField::forEntity('category', Category::class, 'name')
                 ->setLabel('Catégorie')

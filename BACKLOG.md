@@ -331,38 +331,36 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
 > 🟠 Important — covers common use cases
 
-- [ ] **US-058 — TextareaField**
+- [x] **US-058 — TextareaField** ✅
 
   `Symfony\Component\Form\Extension\Core\Type\TextareaType`.
   `->setRows(int)` option to control height.
 
-- [ ] **US-059 — EnumField (PHP 8.1+ BackedEnum)**
+- [x] **US-059 — EnumField (PHP 8.1+ BackedEnum)** ✅
 
-  Automatically detects whether the property is a `BackedEnum`.
+  `EnumField::forEnum('status', StatusEnum::class)`.
   Index: calls `->label()` if defined, otherwise `->value`.
   Form: Symfony `EnumType` — select generated from the enum cases.
 
-  ```php
-  EnumField::new('status')   // where status is of type StatusEnum
-  ```
-
-- [ ] **US-060 — ChoiceField**
+- [x] **US-060 — ChoiceField** ✅
 
   Symfony `ChoiceType` with configurable options.
   `->setChoices(['Active' => 'active', 'Inactive' => 'inactive'])`.
-  `->expanded(true)` option for radio buttons.
+  `->expanded(true)` option for radio buttons. `->multiple(true)` supported.
+  `renderValue` handles both scalar and array (multiple) values.
 
-- [ ] **US-061 — MoneyField**
+- [x] **US-061 — MoneyField** ✅
 
-  Displays the value with a currency symbol.
-  `->setCurrency('EUR')`, formatted according to locale.
-  Form: Symfony `MoneyType`.
+  Displays the value with currency symbol (`€`, `$`, `£`, `CHF`).
+  `->setCurrency('EUR')`, French number format (comma decimal, space thousands).
+  Form: Symfony `MoneyType` with `input='string'` (preserves decimal precision).
 
-- [ ] **US-062 — CollectionField (inline OneToMany)**
+- [x] **US-062 — CollectionField (inline OneToMany)** ✅
 
-  Edit a collection of related entities directly within the parent form.
-  Dynamic "Add" / "Remove" buttons via Live Component.
-  Based on Symfony `CollectionType`.
+  `CollectionField::forType('items', EntryType::class)->allowAdd()->allowDelete()`.
+  Form: Symfony `CollectionType` with `by_reference=false`.
+  UI: Alpine.js `lumineCollection` component (Add/Remove buttons, `data-prototype`).
+  Template: dedicated branch in `_form_fields.html.twig` for `collection` block prefix.
 
 ---
 

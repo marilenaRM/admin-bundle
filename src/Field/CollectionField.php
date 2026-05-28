@@ -1,0 +1,90 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sensiolabs\LumineAdminBundle\Field;
+
+use Symfony\Component\Form\Extension\Core\Type\CollectionType;
+
+final class CollectionField extends AbstractField
+{
+    /** @var class-string */
+    private string $entryType;
+    /** @var array<string, mixed> */
+    private array $entryOptions = [];
+    private bool $allowAdd = true;
+    private bool $allowDelete = true;
+
+    /** @param class-string $entryType */
+    public static function forType(string $name, string $entryType): static
+    {
+        $field = new static($name);
+        $field->entryType = $entryType;
+
+        return $field;
+    }
+
+    /** @param array<string, mixed> $entryOptions */
+    public function setEntryOptions(array $entryOptions): static
+    {
+        $this->entryOptions = $entryOptions;
+
+        return $this;
+    }
+
+    public function allowAdd(bool $allow = true): static
+    {
+        $this->allowAdd = $allow;
+
+        return $this;
+    }
+
+    public function allowDelete(bool $allow = true): static
+    {
+        $this->allowDelete = $allow;
+
+        return $this;
+    }
+
+    public function getFormType(): string
+    {
+        return CollectionType::class;
+    }
+
+    public function getFormOptions(): array
+    {
+        if (!isset($this->entryType)) {
+            throw new \LogicException(sprintf('Call %s::forType() instead of new() to build a CollectionField.', self::class));
+        }
+
+        return array_merge(parent::getFormOptions(), [
+            'entry_type' => $this->entryType,
+            'entry_options' => $this->entryOptions,
+            'allow_add' => $this->allowAdd,
+            'allow_delete' => $this->allowDelete,
+            'by_reference' => false,
+        ]);
+    }
+
+    public function renderValue(mixed $value): string
+    {
+        if ($value === null) {
+            return '<span class="text-gray-400">—</span>';
+        }
+
+        $items = is_iterable($value) ? iterator_to_array($value, false) : [$value];
+
+        if ($items === []) {
+            return '<span class="text-gray-400">—</span>';
+        }
+
+        $labels = array_map(
+            static fn (mixed $item): string => is_object($item) && method_exists($item, '__toString')
+                ? htmlspecialchars((string) $item, ENT_QUOTES)
+                : htmlspecialchars(is_object($item) ? $item::class : (string) $item, ENT_QUOTES),
+            $items,
+        );
+
+        return implode(', ', $labels);
+    }
+}

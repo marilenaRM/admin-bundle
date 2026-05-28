@@ -47,3 +47,5 @@ filter.any: Any
 filter.yes: 'Yes'
 filter.no: 'No'
 filter.reset: 'Reset filters'
+
+collection.add: 'Add entry'
