@@ -29,7 +29,7 @@ final class ImageField extends FileField
 
     public function getFormType(): string
     {
-        if (class_exists(\Vich\UploaderBundle\Form\Type\VichImageType::class)) {
+        if ($this->hasVichImage()) {
             return \Vich\UploaderBundle\Form\Type\VichImageType::class;
         }
 
@@ -38,17 +38,13 @@ final class ImageField extends FileField
 
     public function getFormOptions(): array
     {
-        if (class_exists(\Vich\UploaderBundle\Form\Type\VichImageType::class)) {
-            return ['label' => $this->getLabel(), 'required' => false, 'allow_delete' => true];
+        if ($this->hasVichImage()) {
+            return array_merge(parent::getFormOptions(), ['allow_delete' => true]);
         }
 
-        return [
-            'label' => $this->getLabel(),
-            'required' => false,
-            'upload_dir' => $this->uploadDir ?? 'uploads/images',
+        return array_merge(parent::getFormOptions(), [
             'allowed_mime_types' => $this->allowedMimeTypes ?? self::DEFAULT_MIME_TYPES,
-            'max_size' => $this->maxSize,
-        ];
+        ]);
     }
 
     public function renderValue(mixed $value): string
@@ -57,8 +53,9 @@ final class ImageField extends FileField
             return '<span class="text-gray-400">—</span>';
         }
 
-        $alt = htmlspecialchars((string) $value, ENT_QUOTES);
-        $src = htmlspecialchars('/' . ($this->uploadDir ?? 'uploads/images') . '/' . (string) $value, ENT_QUOTES);
+        $filename = (string) $value;
+        $alt = htmlspecialchars($filename, ENT_QUOTES);
+        $src = htmlspecialchars('/' . $this->getEffectiveUploadDir() . '/' . $filename, ENT_QUOTES);
 
         return sprintf(
             '<img src="%s" alt="%s" width="%d" height="%d" class="object-cover rounded" loading="lazy">',
@@ -67,5 +64,15 @@ final class ImageField extends FileField
             $this->thumbnailWidth,
             $this->thumbnailHeight,
         );
+    }
+
+    protected function getEffectiveUploadDir(): string
+    {
+        return $this->uploadDir ?? 'uploads/images';
+    }
+
+    private function hasVichImage(): bool
+    {
+        return class_exists(\Vich\UploaderBundle\Form\Type\VichImageType::class);
     }
 }

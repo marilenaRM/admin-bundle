@@ -14,7 +14,11 @@ class FileField extends AbstractField
 
     public function setUploadDir(string $dir): static
     {
-        $this->uploadDir = trim($dir, '/');
+        $clean = trim($dir, '/');
+        if (str_contains($clean, '..')) {
+            throw new \InvalidArgumentException('Upload directory must not contain ".." segments.');
+        }
+        $this->uploadDir = $clean;
 
         return $this;
     }
@@ -35,7 +39,7 @@ class FileField extends AbstractField
 
     public function getFormType(): string
     {
-        if (class_exists(\Vich\UploaderBundle\Form\Type\VichFileType::class)) {
+        if ($this->hasVichFile()) {
             return \Vich\UploaderBundle\Form\Type\VichFileType::class;
         }
 
@@ -44,12 +48,12 @@ class FileField extends AbstractField
 
     public function getFormOptions(): array
     {
-        if (class_exists(\Vich\UploaderBundle\Form\Type\VichFileType::class)) {
+        if ($this->hasVichFile()) {
             return array_merge(parent::getFormOptions(), ['allow_delete' => true]);
         }
 
         return array_merge(parent::getFormOptions(), [
-            'upload_dir' => $this->uploadDir ?? 'uploads',
+            'upload_dir' => $this->getEffectiveUploadDir(),
             'allowed_mime_types' => $this->allowedMimeTypes,
             'max_size' => $this->maxSize,
         ]);
@@ -62,12 +66,22 @@ class FileField extends AbstractField
         }
 
         $filename = htmlspecialchars((string) $value, ENT_QUOTES);
-        $src = htmlspecialchars('/' . ($this->uploadDir ?? 'uploads') . '/' . (string) $value, ENT_QUOTES);
+        $src = htmlspecialchars('/' . $this->getEffectiveUploadDir() . '/' . (string) $value, ENT_QUOTES);
 
         return sprintf(
             '<a href="%s" target="_blank" rel="noopener" class="text-primary-600 hover:underline text-sm truncate max-w-xs inline-block">%s</a>',
             $src,
             $filename,
         );
+    }
+
+    protected function getEffectiveUploadDir(): string
+    {
+        return $this->uploadDir ?? 'uploads';
+    }
+
+    private function hasVichFile(): bool
+    {
+        return class_exists(\Vich\UploaderBundle\Form\Type\VichFileType::class);
     }
 }

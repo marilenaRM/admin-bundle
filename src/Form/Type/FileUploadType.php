@@ -31,6 +31,7 @@ class FileUploadType extends AbstractType
             ->add('file', FileType::class, [
                 'label' => false,
                 'required' => false,
+                'error_bubbling' => true,
                 'constraints' => $constraints,
             ])
             ->add('current_filename', HiddenType::class, [
@@ -48,10 +49,11 @@ class FileUploadType extends AbstractType
             ],
             static function (array $data) use ($uploadDir, $projectDir): ?string {
                 if (isset($data['file']) && $data['file'] instanceof UploadedFile) {
-                    $filename = uniqid('', true) . '.' . $data['file']->guessExtension();
+                    $extension = $data['file']->guessExtension() ?? 'bin';
+                    $filename = uniqid('', true) . '.' . $extension;
                     $absoluteDir = $projectDir . '/public/' . $uploadDir;
-                    if (!is_dir($absoluteDir)) {
-                        mkdir($absoluteDir, 0o775, true);
+                    if (!is_dir($absoluteDir) && !mkdir($absoluteDir, 0o775, true) && !is_dir($absoluteDir)) {
+                        throw new \RuntimeException(sprintf('Unable to create upload directory "%s".', $absoluteDir));
                     }
                     $data['file']->move($absoluteDir, $filename);
 

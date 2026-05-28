@@ -40,6 +40,18 @@ final class FileFieldTest extends TestCase
         self::assertSame('files/docs', $options['upload_dir']);
     }
 
+    public function testSetUploadDirRejectsPathTraversal(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        FileField::new('doc')->setUploadDir('../../config');
+    }
+
+    public function testSetUploadDirRejectsEmbeddedDotDot(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        FileField::new('doc')->setUploadDir('uploads/../secret');
+    }
+
     public function testSetAllowedMimeTypes(): void
     {
         $mimes = ['application/pdf', 'application/zip'];
