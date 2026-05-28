@@ -6,10 +6,15 @@
 |---|---|---|---|
 | `TextField` | `TextType` | Escaped string | Default field type |
 | `EmailField` | `EmailType` | Escaped string | Same as TextField, semantic |
+| `TextareaField` | `TextareaType` | Escaped string | `->setRows(int)` |
 | `NumberField` | `NumberType` | Number (monospace) | Handles null, int, float, string |
+| `MoneyField` | `MoneyType` | `1 299,00 €` (monospace) | `->setCurrency('EUR')` |
 | `BooleanField` | `CheckboxType` | `Oui` / `Non` badge | Handles null as `Non` |
 | `DateTimeField` | `DateTimeType` | `dd/mm/yyyy HH:mm` | Configurable format |
+| `ChoiceField` | `ChoiceType` | Label of selected value | `->setChoices()`, `->expanded()`, `->multiple()` |
+| `EnumField` | `EnumType` | `->label()` or `->value` | `forEnum(name, FQN)` — PHP 8.1+ BackedEnum |
 | `RelationField` | `EntityType` | `__toString()` of related entity | ManyToOne, ManyToMany, OneToMany |
+| `CollectionField` | `CollectionType` | Comma-separated labels | `forType(name, EntryType::class)` — inline editing |
 
 ---
 
@@ -48,15 +53,72 @@ EmailField::new('email')
     ->setSearchable()
 ```
 
+### TextareaField
+
+```php
+TextareaField::new('description')
+    ->setLabel('Description')
+    ->setRows(8)       // default: 4
+    ->hideOnIndex()
+```
+
 ### NumberField
 
 ```php
-NumberField::new('price')
-    ->setLabel('Price (€)')
+NumberField::new('quantity')
+    ->setLabel('Quantity')
     ->setSortable()
 ```
 
 Renders `null` as `—`, integers and floats as-is.
+
+### MoneyField
+
+```php
+MoneyField::new('price')
+    ->setLabel('Price')
+    ->setCurrency('EUR')   // default; also: USD, GBP, CHF
+    ->setSortable()
+```
+
+Renders as `1 299,00 €` (French format, non-breaking thousands separator). Uses `input=string` internally to preserve decimal precision on Doctrine `decimal` columns.
+
+### ChoiceField
+
+```php
+ChoiceField::new('status')
+    ->setLabel('Status')
+    ->setChoices(['Active' => 'active', 'Inactive' => 'inactive'])
+    ->expanded()       // renders as radio buttons instead of select
+    ->multiple()       // renders as checkboxes; renderValue handles array values
+```
+
+### EnumField
+
+```php
+// Use forEnum() — not new()
+EnumField::forEnum('status', StatusEnum::class)
+    ->setLabel('Status')
+```
+
+`StatusEnum` must be a PHP 8.1+ `BackedEnum`. On the index/detail view:
+- Calls `$value->label()` if the method exists, otherwise falls back to `$value->value`.
+
+```php
+enum StatusEnum: string
+{
+    case Active = 'active';
+    case Inactive = 'inactive';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Active => 'Actif',
+            self::Inactive => 'Inactif',
+        };
+    }
+}
+```
 
 ### BooleanField
 
@@ -107,6 +169,20 @@ RelationField::forEntity('comments', Comment::class, 'content')
     ->readOnly()
     ->onlyOnDetail()
 ```
+
+### CollectionField
+
+```php
+// Use forType() — not new()
+CollectionField::forType('phoneNumbers', PhoneNumberType::class)
+    ->setLabel('Phone numbers')
+    ->setEntryOptions(['label' => false])
+    ->allowAdd()       // default: true — renders "+ Add entry" button
+    ->allowDelete()    // default: true — renders "×" button on each row
+    ->onlyOnDetail()   // hide on index; show on detail view and form
+```
+
+The form uses Symfony's `CollectionType` with `by_reference=false`. The UI renders with Alpine.js: existing entries have inline remove buttons, the "Add entry" button clones Symfony's `data-prototype`. `entryType` must be a compound Symfony form type for multi-field entries.
 
 ---
 
