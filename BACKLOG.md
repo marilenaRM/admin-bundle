@@ -368,7 +368,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
 > 🟠 Important — standard feature in any admin panel
 
-- [ ] **US-063 — Bulk actions**
+- [x] **US-063 — Bulk actions** ✅
 
   Checkboxes on each row + "select all".
   Bulk action bar appears at the bottom when rows are selected.
@@ -387,7 +387,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
   }
   ```
 
-- [ ] **US-064 — Custom row actions**
+- [x] **US-064 — Custom row actions** ✅
 
   Add business-logic action buttons on each row beyond Show / Edit / Delete.
 
@@ -399,7 +399,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
       ->requireRole('ROLE_ADMIN')
   ```
 
-  Rendering: buttons or an "Actions" dropdown on each row.
+  Rendering: buttons in the actions column per row. URL generated server-side via UrlGenerator.
 
 ---
 

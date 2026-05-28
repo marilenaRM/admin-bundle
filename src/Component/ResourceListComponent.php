@@ -6,12 +6,15 @@ namespace Sensiolabs\LumineAdminBundle\Component;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\RowAction;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
+use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
+use Sensiolabs\LumineAdminBundle\Filter\FilterInterface;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
-use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
-use Sensiolabs\LumineAdminBundle\Filter\FilterInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
@@ -47,6 +50,7 @@ final class ResourceListComponent
         private readonly ResourceRegistry $registry,
         private readonly EntityManagerInterface $em,
         private readonly PropertyAccessorInterface $accessor,
+        private readonly UrlGeneratorInterface $urlGenerator,
     ) {}
 
     public function getResource(): AbstractResource
@@ -63,6 +67,17 @@ final class ResourceListComponent
     public function getActions(): ActionCollection
     {
         return $this->getResource()->configureActions();
+    }
+
+    public function getBulkActions(): BulkActionCollection
+    {
+        return $this->getResource()->configureBulkActions();
+    }
+
+    /** @return RowAction[] */
+    public function getRowActions(): array
+    {
+        return $this->getResource()->configureRowActions()->all();
     }
 
     public function getIdField(): string
@@ -91,6 +106,7 @@ final class ResourceListComponent
             ->getResult();
 
         $fields = $this->getFields();
+        $rowActions = $this->getResource()->configureRowActions()->all();
         $rows = [];
         foreach ($entities as $entity) {
             $values = [];
@@ -102,9 +118,18 @@ final class ResourceListComponent
                 }
                 $values[$field->getName()] = $field->renderValue($value);
             }
+            $rowActionUrls = [];
+            foreach ($rowActions as $rowAction) {
+                try {
+                    $rowActionUrls[$rowAction->getName()] = $rowAction->generateUrl($entity, $this->urlGenerator);
+                } catch (\Throwable) {
+                    $rowActionUrls[$rowAction->getName()] = '#';
+                }
+            }
             $rows[] = [
                 'id' => $this->accessor->getValue($entity, $idField),
                 'values' => $values,
+                'rowActionUrls' => $rowActionUrls,
             ];
         }
 

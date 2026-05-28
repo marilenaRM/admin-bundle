@@ -593,6 +593,72 @@ final class AdminControllerTest extends WebTestCase
         $this->assertNotNull($tag);
     }
 
+    // --- Bulk actions ---
+
+    public function testBulkDeleteProducts(): void
+    {
+        $p1 = $this->createProduct('To Delete 1');
+        $p2 = $this->createProduct('To Delete 2');
+        $p3 = $this->createProduct('Keep Me');
+
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/product');
+        $this->assertResponseIsSuccessful();
+
+        $token = $crawler->filter('form[action*="/bulk/bulk_delete"] input[name="_token"]')->attr('value');
+
+        $this->client->request('POST', '/admin/product/bulk/bulk_delete', [
+            '_token' => $token,
+            'ids' => [(string) $p1->getId(), (string) $p2->getId()],
+        ]);
+        $this->assertResponseRedirects('/admin/product');
+
+        $this->em->clear();
+        $this->assertNull($this->em->getRepository(Product::class)->find($p1->getId()));
+        $this->assertNull($this->em->getRepository(Product::class)->find($p2->getId()));
+        $this->assertNotNull($this->em->getRepository(Product::class)->find($p3->getId()));
+    }
+
+    public function testBulkDeleteWithUnknownActionReturns404(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        // 404 is thrown before CSRF validation
+        $this->client->request('POST', '/admin/product/bulk/nonexistent', [
+            '_token' => 'any',
+            'ids' => ['1'],
+        ]);
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    public function testBulkDeleteWithInvalidCsrfReturns403(): void
+    {
+        $product = $this->createProduct('Test');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('POST', '/admin/product/bulk/bulk_delete', [
+            '_token' => 'bad_token',
+            'ids' => [(string) $product->getId()],
+        ]);
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testBulkDeleteRequiresAuthentication(): void
+    {
+        $this->client->request('POST', '/admin/product/bulk/bulk_delete', [
+            '_token' => 'any',
+            'ids' => ['1'],
+        ]);
+        $this->assertResponseRedirects();
+    }
+
+    public function testProductListRendersRowActionButton(): void
+    {
+        $this->createProduct('Row Action Product');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'Fiche');
+    }
+
     // --- Helpers ---
 
     private function createAdminUser(
@@ -636,4 +702,5 @@ final class AdminControllerTest extends WebTestCase
         $this->em->flush();
         return $tag;
     }
+
 }

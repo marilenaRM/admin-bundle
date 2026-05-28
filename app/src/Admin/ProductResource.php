@@ -8,9 +8,13 @@ use App\Entity\Category;
 use App\Entity\Product;
 use App\Entity\Tag;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
 use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\EditAction;
+use Sensiolabs\LumineAdminBundle\Action\RowAction;
+use Sensiolabs\LumineAdminBundle\Action\RowActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\ShowAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
@@ -83,6 +87,25 @@ final class ProductResource extends AbstractResource
             ShowAction::make(),
             EditAction::make(),
             DeleteAction::make(),
+        ]);
+    }
+
+    public function configureBulkActions(): BulkActionCollection
+    {
+        return BulkActionCollection::make([
+            BulkDeleteAction::make(),
+        ]);
+    }
+
+    public function configureRowActions(): RowActionCollection
+    {
+        return RowActionCollection::make([
+            RowAction::make('show_product')
+                ->setLabel('Fiche')
+                ->setRoute('admin_resource_show', fn(object $entity) => [
+                    'resourceSlug' => 'product',
+                    'id' => $entity->getId(),
+                ]),
         ]);
     }
 }

@@ -49,3 +49,7 @@ filter.no: 'No'
 filter.reset: 'Reset filters'
 
 collection.add: 'Add entry'
+
+bulk.items_selected: 'item(s) selected'
+bulk.clear: 'Clear selection'
+flash.bulk_done: 'Bulk action completed successfully.'

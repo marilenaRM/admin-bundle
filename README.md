@@ -112,6 +112,8 @@ Open **`/admin`** — done.
 | Sorting & pagination | Column sort, configurable per page |
 | Fields | TextField, EmailField, TextareaField, NumberField, MoneyField, BooleanField, DateTimeField, ChoiceField, EnumField, RelationField (ManyToOne, ManyToMany, OneToMany), CollectionField |
 | Actions | CreateAction, EditAction, DeleteAction, ShowAction + per-action role |
+| Bulk actions | BulkDeleteAction + custom BulkAction(callable) — checkboxes, select-all, bar with CSRF protection |
+| Row actions | RowAction(route + params callable) — custom buttons per row linking to any route |
 | Column filters | TextFilter, BooleanFilter, DateRangeFilter, EntityFilter — filter bar UI with active count badge, reset button, URL-persisted via LiveComponent |
 | Dashboard | StatsCard, PieChart, LineChart, BarChart via Chart.js |
 | Maker | `make:admin:resource` — interactive, autocomplete entity names |

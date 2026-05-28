@@ -143,6 +143,37 @@ final class AdminController extends AbstractController
         ]);
     }
 
+    public function bulkAction(string $resourceSlug, string $action, Request $request): Response
+    {
+        $this->denyAccessUnlessGranted($this->security['guard_role']);
+
+        $resource = $this->getResource($resourceSlug);
+        $bulkActions = $resource->configureBulkActions();
+
+        if (!$bulkActions->has($action)) {
+            throw $this->createNotFoundException(sprintf('Bulk action "%s" not found.', $action));
+        }
+
+        $bulkAction = $bulkActions->get($action);
+
+        $requiredRole = $bulkAction->getRequiredRole();
+        if ($requiredRole !== null) {
+            $this->denyAccessUnlessGranted($requiredRole);
+        }
+
+        if (!$this->isCsrfTokenValid('bulk_' . $resourceSlug . '_' . $action, $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
+        $ids = array_filter($request->request->all('ids'));
+        $bulkAction->execute($ids, $this->em, $resource);
+        $this->em->flush();
+
+        $this->addFlash('success', $this->translator->trans('flash.bulk_done', [], 'LumineAdminBundle'));
+
+        return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
+    }
+
     public function delete(string $resourceSlug, int|string $id, Request $request): Response
     {
         $this->denyAccessUnlessGranted($this->security['guard_role']);

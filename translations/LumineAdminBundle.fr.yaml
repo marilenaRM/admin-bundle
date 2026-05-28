@@ -49,3 +49,7 @@ filter.no: 'Non'
 filter.reset: 'Réinitialiser les filtres'
 
 collection.add: 'Ajouter une entrée'
+
+bulk.items_selected: 'élément(s) sélectionné(s)'
+bulk.clear: 'Effacer la sélection'
+flash.bulk_done: 'Action groupée effectuée avec succès.'

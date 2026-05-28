@@ -77,6 +77,7 @@ Six routes are generated automatically from `route_prefix`:
 | `admin_resource_show` | `/admin/{resourceSlug}/{id}` | GET | Detail |
 | `admin_resource_edit` | `/admin/{resourceSlug}/{id}/edit` | GET/POST | Edit |
 | `admin_resource_delete` | `/admin/{resourceSlug}/{id}/delete` | POST | Delete |
+| `admin_resource_bulk` | `/admin/{resourceSlug}/bulk/{action}` | POST | Bulk action |
 
 Import them in your app:
 

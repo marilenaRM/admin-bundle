@@ -41,10 +41,17 @@ final class AdminRouteLoader
         $routes->add('admin_resource_edit', new Route(
             $prefix . '/{resourceSlug}/{id}/edit',
             ['_controller' => $ctrl . '::edit'],
+            requirements: ['id' => '\d+'],
         ));
         $routes->add('admin_resource_delete', new Route(
             $prefix . '/{resourceSlug}/{id}/delete',
             ['_controller' => $ctrl . '::delete'],
+            requirements: ['id' => '\d+'],
+            methods: ['POST'],
+        ));
+        $routes->add('admin_resource_bulk', new Route(
+            $prefix . '/{resourceSlug}/bulk/{action}',
+            ['_controller' => $ctrl . '::bulkAction'],
             methods: ['POST'],
         ));
 

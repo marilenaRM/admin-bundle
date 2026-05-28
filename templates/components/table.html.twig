@@ -13,6 +13,17 @@
             <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                 <thead class="bg-gray-50 dark:bg-gray-900/50">
                     <tr>
+                        {% if bulkActions is defined and not bulkActions.isEmpty %}
+                            <th scope="col" class="w-10 px-4 py-3">
+                                <input type="checkbox"
+                                       @change="selected = $event.target.checked
+                                           ? Array.from($el.closest('table').querySelectorAll('[data-bulk-row]')).map(c => c.value)
+                                           : []"
+                                       :checked="selected.length > 0 && selected.length >= $el.closest('table').querySelectorAll('[data-bulk-row]').length"
+                                       :indeterminate.prop="selected.length > 0 && selected.length < $el.closest('table').querySelectorAll('[data-bulk-row]').length"
+                                       class="h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500 cursor-pointer">
+                            </th>
+                        {% endif %}
                         {% for field in fields %}
                             <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 {% if field.sortable %}
@@ -29,7 +40,7 @@
                                 {% endif %}
                             </th>
                         {% endfor %}
-                        {% if actions.has('show') or actions.has('edit') or actions.has('delete') %}
+                        {% if actions.has('show') or actions.has('edit') or actions.has('delete') or (rowActions is defined and rowActions is not empty) %}
                             <th scope="col" class="relative px-4 py-3"><span class="sr-only">Actions</span></th>
                         {% endif %}
                     </tr>
@@ -37,14 +48,28 @@
                 <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                     {% for row in rows %}
                         <tr class="group hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                            {% if bulkActions is defined and not bulkActions.isEmpty %}
+                                <td class="w-10 px-4 py-3">
+                                    <input type="checkbox" value="{{ row.id }}" x-model="selected" data-bulk-row
+                                           class="h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500 cursor-pointer">
+                                </td>
+                            {% endif %}
                             {% for field in fields %}
                                 <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300 whitespace-nowrap">
                                     {{ row.values[field.name]|raw }}
                                 </td>
                             {% endfor %}
-                            {% if actions.has('show') or actions.has('edit') or actions.has('delete') %}
+                            {% if actions.has('show') or actions.has('edit') or actions.has('delete') or (rowActions is defined and rowActions is not empty) %}
                                 <td class="px-4 py-3 text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1">
+                                        {% if rowActions is defined %}
+                                            {% for rowAction in rowActions %}
+                                                <a href="{{ row.rowActionUrls[rowAction.name] ?? '#' }}"
+                                                   class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
+                                                    {{ rowAction.label }}
+                                                </a>
+                                            {% endfor %}
+                                        {% endif %}
                                         {% if actions.has('show') %}
                                             <a href="{{ path('admin_resource_show', {resourceSlug: resourceSlug, id: row.id}) }}"
                                                class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">

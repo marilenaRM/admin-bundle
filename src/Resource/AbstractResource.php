@@ -7,6 +7,8 @@ namespace Sensiolabs\LumineAdminBundle\Resource;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\RowActionCollection;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
@@ -20,6 +22,16 @@ abstract class AbstractResource
     public function configureFilters(): FilterCollection
     {
         return FilterCollection::make();
+    }
+
+    public function configureBulkActions(): BulkActionCollection
+    {
+        return BulkActionCollection::make();
+    }
+
+    public function configureRowActions(): RowActionCollection
+    {
+        return RowActionCollection::make();
     }
 
     public function findDataCollection(EntityManagerInterface $em): QueryBuilder
