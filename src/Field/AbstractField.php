@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Field;
 
+use Symfony\Bundle\SecurityBundle\Security;
+
 abstract class AbstractField implements FieldInterface
 {
     protected ?string $label = null;
@@ -11,6 +13,8 @@ abstract class AbstractField implements FieldInterface
     protected bool $searchable = false;
     /** @var LayoutTag[] */
     private array $layoutTags = [];
+    private ?\Closure $hideWhenCondition = null;
+    private ?\Closure $readOnlyWhenCondition = null;
 
     final public function __construct(protected readonly string $name) {}
 
@@ -53,6 +57,28 @@ abstract class AbstractField implements FieldInterface
     {
         $this->layoutTags[] = LayoutTag::ONLY_ON_DETAIL;
         return $this;
+    }
+
+    public function hideWhen(\Closure $condition): static
+    {
+        $this->hideWhenCondition = $condition;
+        return $this;
+    }
+
+    public function readOnlyWhen(\Closure $condition): static
+    {
+        $this->readOnlyWhenCondition = $condition;
+        return $this;
+    }
+
+    public function isHidden(Security $security): bool
+    {
+        return $this->hideWhenCondition !== null && ($this->hideWhenCondition)($security);
+    }
+
+    public function isReadOnly(Security $security): bool
+    {
+        return $this->readOnlyWhenCondition !== null && ($this->readOnlyWhenCondition)($security);
     }
 
     public function getName(): string

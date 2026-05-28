@@ -12,6 +12,7 @@ use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\PropertyAccess\PropertyAccessor;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -47,6 +48,7 @@ final class AdminControllerBadgeCacheTest extends TestCase
             $em,
             new PropertyAccessor(),
             $this->createMock(TranslatorInterface::class),
+            $this->createMock(Security::class),
             ['guard_role' => 'ROLE_ADMIN'],
         );
 

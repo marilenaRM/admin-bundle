@@ -12,6 +12,7 @@ use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -26,6 +27,7 @@ final class AdminController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly PropertyAccessorInterface $accessor,
         private readonly TranslatorInterface $translator,
+        private readonly Security $sfSecurity,
         #[Autowire(param: 'lumine_admin.security')]
         private readonly array $security,
     ) {}
@@ -105,7 +107,10 @@ final class AdminController extends AbstractController
         $this->denyUnauthorizedAction($resource, 'show');
 
         $entity = $this->findEntityOrThrow($resource, $id);
-        $fields = iterator_to_array($resource->configureFields());
+        $fields = array_values(array_filter(
+            iterator_to_array($resource->configureFields()),
+            fn ($f) => !$f->isHidden($this->sfSecurity),
+        ));
 
         $values = [];
         foreach ($fields as $field) {
@@ -306,8 +311,12 @@ final class AdminController extends AbstractController
     {
         $builder = $this->createFormBuilder($entity, ['attr' => ['novalidate' => 'novalidate']]);
 
-        foreach ($resource->configureFields()->getFormFields() as $field) {
-            $builder->add($field->getName(), $field->getFormType(), $field->getFormOptions());
+        foreach ($resource->configureFields()->getFormFields($this->sfSecurity) as $field) {
+            $options = $field->getFormOptions();
+            if ($field->isReadOnly($this->sfSecurity)) {
+                $options['attr'] = array_merge($options['attr'] ?? [], ['disabled' => 'disabled']);
+            }
+            $builder->add($field->getName(), $field->getFormType(), $options);
         }
 
         return $builder->getForm();

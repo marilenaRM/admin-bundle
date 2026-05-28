@@ -13,6 +13,7 @@ use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterInterface;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
@@ -51,6 +52,7 @@ final class ResourceListComponent
         private readonly EntityManagerInterface $em,
         private readonly PropertyAccessorInterface $accessor,
         private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly Security $security,
     ) {}
 
     public function getResource(): AbstractResource
@@ -61,7 +63,7 @@ final class ResourceListComponent
     /** @return FieldInterface[] */
     public function getFields(): array
     {
-        return $this->getResource()->configureFields()->getListFields();
+        return $this->getResource()->configureFields()->getListFields($this->security);
     }
 
     public function getActions(): ActionCollection

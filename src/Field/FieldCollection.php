@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Field;
 
+use Symfony\Bundle\SecurityBundle\Security;
+
 final class FieldCollection implements \IteratorAggregate, \Countable
 {
     /** @var FieldInterface[] */
@@ -28,15 +30,21 @@ final class FieldCollection implements \IteratorAggregate, \Countable
     }
 
     /** @return FieldInterface[] */
-    public function getListFields(): array
+    public function getListFields(?Security $security = null): array
     {
-        return array_values(array_filter($this->fields, fn (FieldInterface $f) => $f->isShownOnIndex()));
+        return array_values(array_filter(
+            $this->fields,
+            fn (FieldInterface $f) => $f->isShownOnIndex() && ($security === null || !$f->isHidden($security)),
+        ));
     }
 
     /** @return FieldInterface[] */
-    public function getFormFields(): array
+    public function getFormFields(?Security $security = null): array
     {
-        return array_values(array_filter($this->fields, fn (FieldInterface $f) => $f->isShownOnForm()));
+        return array_values(array_filter(
+            $this->fields,
+            fn (FieldInterface $f) => $f->isShownOnForm() && ($security === null || !$f->isHidden($security)),
+        ));
     }
 
     /** @return FieldInterface[] */

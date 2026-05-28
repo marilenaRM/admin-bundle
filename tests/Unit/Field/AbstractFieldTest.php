@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
 
-use Sensiolabs\LumineAdminBundle\Field\LayoutTag;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Sensiolabs\LumineAdminBundle\Field\LayoutTag;
+use Sensiolabs\LumineAdminBundle\Field\TextField;
+use Symfony\Bundle\SecurityBundle\Security;
 
 final class AbstractFieldTest extends TestCase
 {
@@ -101,5 +102,54 @@ final class AbstractFieldTest extends TestCase
         $options = TextField::new('firstName')->setLabel('Prénom')->getFormOptions();
         self::assertSame('Prénom', $options['label']);
         self::assertFalse($options['required']);
+    }
+
+    public function testIsHiddenDefaultsFalse(): void
+    {
+        $security = $this->createMock(Security::class);
+        self::assertFalse(TextField::new('name')->isHidden($security));
+    }
+
+    public function testHideWhenReturnsTrueWhenConditionIsTrue(): void
+    {
+        $security = $this->createMock(Security::class);
+        $field = TextField::new('name')->hideWhen(fn (Security $s) => true);
+        self::assertTrue($field->isHidden($security));
+    }
+
+    public function testHideWhenReturnsFalseWhenConditionIsFalse(): void
+    {
+        $security = $this->createMock(Security::class);
+        $field = TextField::new('name')->hideWhen(fn (Security $s) => false);
+        self::assertFalse($field->isHidden($security));
+    }
+
+    public function testHideWhenPassesSecurityToCondition(): void
+    {
+        $security = $this->createMock(Security::class);
+        $security->expects(self::once())->method('isGranted')->with('ROLE_ADMIN')->willReturn(false);
+
+        $field = TextField::new('name')->hideWhen(fn (Security $s) => !$s->isGranted('ROLE_ADMIN'));
+        self::assertTrue($field->isHidden($security));
+    }
+
+    public function testIsReadOnlyDefaultsFalse(): void
+    {
+        $security = $this->createMock(Security::class);
+        self::assertFalse(TextField::new('name')->isReadOnly($security));
+    }
+
+    public function testReadOnlyWhenReturnsTrueWhenConditionIsTrue(): void
+    {
+        $security = $this->createMock(Security::class);
+        $field = TextField::new('name')->readOnlyWhen(fn (Security $s) => true);
+        self::assertTrue($field->isReadOnly($security));
+    }
+
+    public function testReadOnlyWhenReturnsFalseWhenConditionIsFalse(): void
+    {
+        $security = $this->createMock(Security::class);
+        $field = TextField::new('name')->readOnlyWhen(fn (Security $s) => false);
+        self::assertFalse($field->isReadOnly($security));
     }
 }

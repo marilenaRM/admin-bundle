@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Field;
 
+use Symfony\Bundle\SecurityBundle\Security;
+
 interface FieldInterface
 {
     public function getName(): string;
@@ -12,6 +14,8 @@ interface FieldInterface
     public function isSearchable(): bool;
     public function isShownOnIndex(): bool;
     public function isShownOnForm(): bool;
+    public function isHidden(Security $security): bool;
+    public function isReadOnly(Security $security): bool;
     public function getFormType(): string;
     public function getFormOptions(): array;
     public function renderValue(mixed $value): string;

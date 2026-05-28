@@ -464,7 +464,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
   `->setBadge(fn(EntityManagerInterface $em) => $em->getRepository(Order::class)->countPending())`.
   Refreshed on every page load. Displayed conditionally when > 0.
 
-- [ ] **US-079 — Request-scoped cache for navigation badge queries**
+- [x] **US-079 — Request-scoped cache for navigation badge queries** ✅ (2026-05-28)
 
   > 🟡 Nice to have — performance optimisation
 
@@ -502,7 +502,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
 > 🟡 Nice to have — differentiator vs EasyAdmin
 
-- [ ] **US-071 — Per-field permissions**
+- [x] **US-071 — Per-field permissions** ✅ (2026-05-28)
 
   Hide or make a field read-only based on a role or a callable.
 
@@ -514,8 +514,11 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
       ->readOnlyWhen(fn(Security $s) => !$s->isGranted('ROLE_ADMIN')),
   ```
 
-  `hideWhen`: the field does not appear at all (index and form).
-  `readOnlyWhen`: the field is displayed but not editable (form → `attr: [disabled]`).
+  `hideWhen`: field absent from index, form and detail view. Callable receives `Security`.
+  `readOnlyWhen`: field visible on form but rendered with `disabled` attribute. Callable receives `Security`.
+  `FieldCollection::getListFields(?Security)` and `getFormFields(?Security)` accept optional Security.
+  `AdminController` injects `Security` and evaluates conditions at form-build and show time.
+  `ResourceListComponent` injects `Security` and filters list fields per request.
 
 - [ ] **US-072 — Per-action permissions on the resource**
 
@@ -627,7 +630,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 | E14 — Missing fields | US-058 → 062 | 🟠 |
 | E15 — Advanced actions | US-063, 064 | 🟠 |
 | E16 — File uploads | US-065 → 067 | 🟠 |
-| E17 — Configurable navigation | US-068 → 070 | 🟡 |
+| E17 — Configurable navigation | US-068 → 070, US-079 | ✅ |
 | E18 — Granular permissions | US-071, 072 | 🟡 |
 | E19 — Export | US-073, 074 | 🟡 |
 | E20 — Soft delete | US-075 | 🟡 |
