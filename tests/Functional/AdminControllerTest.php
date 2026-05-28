@@ -615,6 +615,26 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorExists('a[href="/admin/user"]');
     }
 
+    // --- Navigation links and separators ---
+
+    public function testNavigationExternalLinkAppearsInSidebar(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('a[target="_blank"]');
+        $content = (string) $this->client->getResponse()->getContent();
+        $this->assertStringContainsString('Documentation', $content);
+    }
+
+    public function testNavigationSeparatorAppearsInSidebar(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('hr');
+    }
+
     // --- Bulk actions ---
 
     public function testBulkDeleteProducts(): void

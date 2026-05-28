@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Navigation;
 
-final class NavigationGroup
+final class NavigationGroup implements NavigationItemInterface
 {
     private string $icon = '';
     /** @var class-string[] */

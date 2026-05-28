@@ -120,12 +120,51 @@ final class AppDashboard extends AbstractDashboard
 
 If no `AbstractDashboard` is registered, the dashboard falls back to a stats-cards grid (one card per resource with entity count).
 
-## Navigation groups
+## Navigation
 
-Override `configureNavigation()` in your dashboard to group sidebar resources into labelled sections:
+Override `configureNavigation()` in your dashboard to customise the sidebar. Three item types are available: `NavigationGroup`, `NavigationLink`, and `NavigationSeparator`.
+
+### NavigationGroup
+
+Groups sidebar resources under a labelled section header:
 
 ```php
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
+
+NavigationGroup::make('Catalogue')
+    ->setIcon('package')
+    ->add(ProductResource::class)
+    ->add(CategoryResource::class),
+```
+
+Resources not added to any group are automatically rendered at the bottom of the sidebar without a section header. If `configureNavigation()` returns `[]` (the default), all resources are displayed as a flat list.
+
+### NavigationLink
+
+Renders an external link in the sidebar, opening in a new tab:
+
+```php
+use Sensiolabs\LumineAdminBundle\Navigation\NavigationLink;
+
+NavigationLink::make('Documentation', 'https://symfony.com/doc/current/index.html'),
+```
+
+### NavigationSeparator
+
+Inserts a horizontal divider line between sidebar items:
+
+```php
+use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
+
+NavigationSeparator::make(),
+```
+
+### Full example
+
+```php
+use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
+use Sensiolabs\LumineAdminBundle\Navigation\NavigationLink;
+use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
 
 final class AppDashboard extends AbstractDashboard
 {
@@ -139,9 +178,9 @@ final class AppDashboard extends AbstractDashboard
             NavigationGroup::make('Users')
                 ->setIcon('users')
                 ->add(UserResource::class),
+            NavigationSeparator::make(),
+            NavigationLink::make('Documentation', 'https://symfony.com/doc/current/index.html'),
         ];
     }
 }
 ```
-
-Resources not added to any group are automatically rendered at the bottom of the sidebar without a section header. If `configureNavigation()` returns `[]` (the default), all resources are displayed as a flat list.

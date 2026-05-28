@@ -454,7 +454,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
   `AdminController::resolveNavigation()` — resolves groups + appends ungrouped resources as unlabelled group.
   Resources not in any group are still rendered (no silent disappearance).
 
-- [ ] **US-069 — External links and separators in the sidebar**
+- [x] **US-069 — External links and separators in the sidebar**
 
   `NavigationLink::make('Documentation', 'https://...')` — external link with `target="_blank"`.
   `NavigationSeparator::make()` — visual divider line.

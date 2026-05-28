@@ -27,23 +27,35 @@
         </a>
 
         {% if navigationGroups is defined and navigationGroups is not null %}
-            {% for group in navigationGroups %}
-                {% if group.label %}
-                <div class="mt-4 mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    {{ group.label }}
-                </div>
-                {% endif %}
-                {% for resource in group.resources %}
-                    {% set isActive = app.request.attributes.get('resourceSlug') == resource.slug %}
-                    <a href="{{ path('admin_resource_list', {resourceSlug: resource.slug}) }}"
-                       class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors
-                              {{ isActive ? 'bg-primary-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+            {% for item in navigationGroups %}
+                {% if item.type == 'separator' %}
+                    <hr class="my-2 border-slate-700">
+                {% elseif item.type == 'link' %}
+                    <a href="{{ item.url }}" target="_blank" rel="noopener noreferrer"
+                       class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
                         <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 0 1 0 3.75H5.625a1.875 1.875 0 0 1 0-3.75Z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
                         </svg>
-                        {{ resource.label }}
+                        {{ item.label }}
                     </a>
-                {% endfor %}
+                {% elseif item.type == 'group' %}
+                    {% if item.label %}
+                    <div class="mt-4 mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        {{ item.label }}
+                    </div>
+                    {% endif %}
+                    {% for resource in item.resources %}
+                        {% set isActive = app.request.attributes.get('resourceSlug') == resource.slug %}
+                        <a href="{{ path('admin_resource_list', {resourceSlug: resource.slug}) }}"
+                           class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors
+                                  {{ isActive ? 'bg-primary-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                            <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 0 1 0 3.75H5.625a1.875 1.875 0 0 1 0-3.75Z" />
+                            </svg>
+                            {{ resource.label }}
+                        </a>
+                    {% endfor %}
+                {% endif %}
             {% endfor %}
         {% elseif resources is defined %}
             <div class="mt-4 mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">

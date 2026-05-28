@@ -8,6 +8,8 @@ use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\PieChart;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
+use Sensiolabs\LumineAdminBundle\Navigation\NavigationLink;
+use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
 
 final class AppDashboard extends AbstractDashboard
 {
@@ -36,6 +38,8 @@ final class AppDashboard extends AbstractDashboard
             NavigationGroup::make('Users')
                 ->setIcon('users')
                 ->add(UserResource::class),
+            NavigationSeparator::make(),
+            NavigationLink::make('Documentation', 'https://symfony.com/doc/current/index.html'),
         ];
     }
 }

@@ -7,6 +7,8 @@ namespace Sensiolabs\LumineAdminBundle\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
+use Sensiolabs\LumineAdminBundle\Navigation\NavigationLink;
+use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -230,7 +232,6 @@ final class AdminController extends AbstractController
         }
     }
 
-    /** @return list<array{label: string, icon: string, resources: AbstractResource[]}> | null */
     private function resolveNavigation(): ?array
     {
         $dashboard = $this->dashboardRegistry->get();
@@ -238,38 +239,50 @@ final class AdminController extends AbstractController
             return null;
         }
 
-        $groups = $dashboard->configureNavigation();
-        if ($groups === []) {
+        $items = $dashboard->configureNavigation();
+        if ($items === []) {
             return null;
         }
 
-        $resolved = array_map(function (NavigationGroup $group): array {
-            return [
-                'label' => $group->getLabel(),
-                'icon' => $group->getIcon(),
-                'resources' => array_values(array_filter(
+        $resolved = [];
+        $groupedSlugs = [];
+        $hasGroup = false;
+
+        foreach ($items as $item) {
+            if ($item instanceof NavigationGroup) {
+                $hasGroup = true;
+                $resources = array_values(array_filter(
                     array_map(
                         fn (string $class) => $this->registry->getByClass($class),
-                        $group->getResourceClasses()
+                        array_unique($item->getResourceClasses())
                     )
-                )),
-            ];
-        }, $groups);
-
-        $groupedSlugs = [];
-        foreach ($resolved as $group) {
-            foreach ($group['resources'] as $resource) {
-                $groupedSlugs[$resource->getSlug()] = true;
+                ));
+                $uniqueResources = [];
+                foreach ($resources as $resource) {
+                    if (!isset($groupedSlugs[$resource->getSlug()])) {
+                        $groupedSlugs[$resource->getSlug()] = true;
+                        $uniqueResources[] = $resource;
+                    }
+                }
+                if ($uniqueResources !== []) {
+                    $resolved[] = ['type' => 'group', 'label' => $item->getLabel(), 'icon' => $item->getIcon(), 'resources' => $uniqueResources];
+                }
+            } elseif ($item instanceof NavigationLink) {
+                $resolved[] = ['type' => 'link', 'label' => $item->getLabel(), 'url' => $item->getUrl()];
+            } elseif ($item instanceof NavigationSeparator) {
+                $resolved[] = ['type' => 'separator'];
             }
         }
 
-        $ungrouped = array_values(array_filter(
-            $this->registry->all(),
-            fn (AbstractResource $r) => !isset($groupedSlugs[$r->getSlug()])
-        ));
+        if ($hasGroup) {
+            $ungrouped = array_values(array_filter(
+                $this->registry->all(),
+                fn (AbstractResource $r) => !isset($groupedSlugs[$r->getSlug()])
+            ));
 
-        if ($ungrouped !== []) {
-            $resolved[] = ['label' => '', 'icon' => '', 'resources' => $ungrouped];
+            if ($ungrouped !== []) {
+                $resolved[] = ['type' => 'group', 'label' => '', 'icon' => '', 'resources' => $ungrouped];
+            }
         }
 
         return $resolved;
