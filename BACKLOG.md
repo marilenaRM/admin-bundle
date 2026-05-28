@@ -459,7 +459,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
   `NavigationLink::make('Documentation', 'https://...')` — external link with `target="_blank"`.
   `NavigationSeparator::make()` — visual divider line.
 
-- [ ] **US-070 — Counter badge on navigation items**
+- [x] **US-070 — Counter badge on navigation items** ✅ (2026-05-28)
 
   `->setBadge(fn(EntityManagerInterface $em) => $em->getRepository(Order::class)->countPending())`.
   Refreshed on every page load. Displayed conditionally when > 0.
