@@ -43,6 +43,6 @@ final class LockedProductResource extends AbstractResource
 
     public function canEdit(): bool|string
     {
-        return $this->security->isGranted('ROLE_SUPER_ADMIN');
+        return $this->security?->isGranted('ROLE_SUPER_ADMIN') ?? false;
     }
 }

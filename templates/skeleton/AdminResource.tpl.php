@@ -39,11 +39,30 @@ final class <?= $class_name ?> extends AbstractResource
     public function configureActions(): ActionCollection
     {
         return ActionCollection::make([
-            CreateAction::make()<?= $required_role ? "->requireRole('" . $required_role . "')" : '' ?>,
-            EditAction::make()<?= $required_role ? "->requireRole('" . $required_role . "')" : '' ?>,
+            CreateAction::make(),
+            EditAction::make(),
 <?php if ($include_delete): ?>
-            DeleteAction::make()<?= $required_role ? "->requireRole('" . $required_role . "')" : '' ?>,
+            DeleteAction::make(),
 <?php endif; ?>
         ]);
     }
+<?php if ($required_role): ?>
+
+    public function canCreate(): bool|string
+    {
+        return '<?= $required_role ?>';
+    }
+
+    public function canEdit(): bool|string
+    {
+        return '<?= $required_role ?>';
+    }
+<?php if ($include_delete): ?>
+
+    public function canDelete(): bool|string
+    {
+        return '<?= $required_role ?>';
+    }
+<?php endif; ?>
+<?php endif; ?>
 }

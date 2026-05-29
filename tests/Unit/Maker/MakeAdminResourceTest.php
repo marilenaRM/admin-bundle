@@ -92,7 +92,8 @@ final class MakeAdminResourceTest extends KernelTestCase
 
         $content = file_get_contents($this->generatedFile);
 
-        $this->assertStringContainsString("->requireRole('ROLE_ADMIN')", $content);
+        $this->assertStringContainsString("return 'ROLE_ADMIN'", $content);
+        $this->assertStringNotContainsString('->requireRole(', $content);
     }
 
     public function testFailsForUnknownEntity(): void

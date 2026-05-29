@@ -236,7 +236,6 @@ final class AdminController extends AbstractController
             'edit'   => $resource->canEdit(),
             'delete' => $resource->canDelete(),
             'show'   => $resource->canShow(),
-            default  => true,
         };
 
         if ($permission === false) {
