@@ -47,6 +47,9 @@ final class ResourceListComponent
     #[LiveProp(writable: true, url: true)]
     public array $filters = [];
 
+    #[LiveProp(writable: true, url: true)]
+    public bool $showDeleted = false;
+
     public function __construct(
         private readonly ResourceRegistry $registry,
         private readonly EntityManagerInterface $em,
@@ -132,6 +135,7 @@ final class ResourceListComponent
                 'id' => $this->accessor->getValue($entity, $idField),
                 'values' => $values,
                 'rowActionUrls' => $rowActionUrls,
+                'isDeleted' => $resource->isEntityDeleted($entity),
             ];
         }
 
@@ -141,6 +145,11 @@ final class ResourceListComponent
     public function getPerPage(): int
     {
         return self::PER_PAGE;
+    }
+
+    public function isSoftDeletable(): bool
+    {
+        return $this->getResource()->isSoftDeletable();
     }
 
     /** @return FilterInterface[] */
@@ -197,6 +206,7 @@ final class ResourceListComponent
     {
         $this->filters = [];
         $this->page = 1;
+        $this->showDeleted = false;
     }
 
     private function buildQueryBuilder(): \Doctrine\ORM\QueryBuilder
@@ -208,6 +218,7 @@ final class ResourceListComponent
             'sort' => $this->sort,
             'dir' => $this->dir,
             'filters' => $this->filters,
+            'showDeleted' => $this->showDeleted,
         ]);
     }
 }

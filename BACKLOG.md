@@ -615,7 +615,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
 > 🟡 Nice to have
 
-- [ ] **US-075 — Soft delete support**
+- [x] **US-075 — Soft delete support** ✅
 
   Automatic detection if the entity implements a `SoftDeletableInterface`
   or has a `deletedAt: ?\DateTimeImmutable` field.

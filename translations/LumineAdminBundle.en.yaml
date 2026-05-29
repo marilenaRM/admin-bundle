@@ -3,6 +3,7 @@ action.create: Create
 action.edit: Edit
 action.save: Save
 action.delete: Delete
+action.restore: Restore
 action.cancel: Cancel
 action.reset: Reset
 action.back: Back
@@ -43,12 +44,16 @@ page.detail: Detail
 flash.created: '"%label%" created successfully.'
 flash.updated: '"%label%" updated successfully.'
 flash.deleted: 'Entry deleted successfully.'
+flash.soft_deleted: 'Entry moved to trash.'
+flash.restored: 'Entry restored successfully.'
 
 filter.label: Filters
 filter.any: Any
 filter.yes: 'Yes'
 filter.no: 'No'
 filter.reset: 'Reset filters'
+
+soft_delete.show_deleted: 'Show deleted'
 
 collection.add: 'Add entry'
 

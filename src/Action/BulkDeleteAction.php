@@ -32,9 +32,15 @@ final class BulkDeleteAction implements BulkActionInterface
     public function execute(array $ids, EntityManagerInterface $em, AbstractResource $resource): void
     {
         $class = $resource->getEntityClass();
+        $softDeletable = $resource->isSoftDeletable();
         foreach ($ids as $id) {
             $entity = $em->find($class, $id);
-            if ($entity !== null) {
+            if ($entity === null) {
+                continue;
+            }
+            if ($softDeletable) {
+                $resource->softDelete($entity);
+            } else {
                 $em->remove($entity);
             }
         }

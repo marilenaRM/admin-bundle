@@ -3,6 +3,7 @@ action.create: Créer
 action.edit: Modifier
 action.save: Enregistrer
 action.delete: Supprimer
+action.restore: Restaurer
 action.cancel: Annuler
 action.reset: Réinitialiser
 action.back: Retour
@@ -43,12 +44,16 @@ page.detail: Détail
 flash.created: '"%label%" créé avec succès.'
 flash.updated: '"%label%" modifié avec succès.'
 flash.deleted: 'Entrée supprimée avec succès.'
+flash.soft_deleted: 'Entrée déplacée dans la corbeille.'
+flash.restored: 'Entrée restaurée avec succès.'
 
 filter.label: Filtres
 filter.any: Tous
 filter.yes: 'Oui'
 filter.no: 'Non'
 filter.reset: 'Réinitialiser les filtres'
+
+soft_delete.show_deleted: 'Afficher les supprimés'
 
 collection.add: 'Ajouter une entrée'
 

@@ -301,9 +301,58 @@ final class AdminController extends AbstractController
             throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
 
-        $this->em->remove($this->findEntityOrThrow($resource, $id));
+        $entity = $this->findEntityOrThrow($resource, $id);
+
+        if ($resource->isSoftDeletable()) {
+            $resource->softDelete($entity);
+            $this->em->flush();
+            $this->addFlash('success', $this->translator->trans('flash.soft_deleted', [], 'LumineAdminBundle'));
+        } else {
+            $this->em->remove($entity);
+            $this->em->flush();
+            $this->addFlash('success', $this->translator->trans('flash.deleted', [], 'LumineAdminBundle'));
+        }
+
+        return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
+    }
+
+    public function restore(string $resourceSlug, int|string $id, Request $request): Response
+    {
+        $this->denyAccessUnlessGranted($this->security['guard_role']);
+
+        $resource = $this->getResource($resourceSlug);
+
+        if (!$resource->isSoftDeletable()) {
+            throw $this->createNotFoundException('This resource does not support soft delete.');
+        }
+
+        $actions = $resource->configureActions();
+        if (!$actions->has('delete')) {
+            throw $this->createAccessDeniedException('Action "delete" is not configured for this resource.');
+        }
+
+        $permission = $resource->canDelete();
+        if ($permission === false) {
+            throw $this->createAccessDeniedException('Access denied for action "restore".');
+        }
+        if (is_string($permission)) {
+            $this->denyAccessUnlessGranted($permission);
+        }
+
+        $requiredRole = $actions->get('delete')->getRequiredRole();
+        if ($requiredRole !== null) {
+            $this->denyAccessUnlessGranted($requiredRole);
+        }
+
+        if (!$this->isCsrfTokenValid('restore_' . $id, $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
+        $entity = $resource->findDataItem($this->em, $id)
+            ?? throw $this->createNotFoundException();
+        $resource->restore($entity);
         $this->em->flush();
-        $this->addFlash('success', $this->translator->trans('flash.deleted', [], 'LumineAdminBundle'));
+        $this->addFlash('success', $this->translator->trans('flash.restored', [], 'LumineAdminBundle'));
 
         return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
     }

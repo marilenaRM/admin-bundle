@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Functional;
 
+use App\Entity\Article;
 use App\Entity\Category;
 use App\Entity\Product;
 use App\Entity\Tag;
@@ -35,7 +36,7 @@ final class AdminControllerTest extends WebTestCase
         $this->client = static::createClient();
         $this->em = static::getContainer()->get(EntityManagerInterface::class);
         $conn = $this->em->getConnection();
-        $conn->executeStatement('TRUNCATE TABLE "user", product, category, tag RESTART IDENTITY CASCADE');
+        $conn->executeStatement('TRUNCATE TABLE "user", product, category, tag, article RESTART IDENTITY CASCADE');
         $this->em->clear();
     }
 
@@ -819,6 +820,101 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseStatusCodeSame(501);
     }
 
+    // --- Soft delete (US-075) ---
+
+    public function testSoftDeleteSetsDeletedAt(): void
+    {
+        $article = $this->createArticle('To Soft Delete');
+        $id = $article->getId();
+        $this->client->loginUser($this->createAdminUser());
+
+        $crawler = $this->client->request('GET', "/admin/article/{$id}/edit");
+        $form = $crawler->selectButton('Delete')->form();
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/article');
+
+        $this->em->clear();
+        $found = $this->em->getRepository(Article::class)->find($id);
+        $this->assertNotNull($found, 'Entity must still exist after soft delete');
+        $this->assertNotNull($found->getDeletedAt(), 'deletedAt must be set after soft delete');
+    }
+
+    public function testSoftDeletedArticleNotShownByDefault(): void
+    {
+        $article = $this->createArticle('SoftHiddenArticleXYZ');
+        $article->setDeletedAt(new \DateTimeImmutable());
+        $this->em->flush();
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/article');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextNotContains('body', 'SoftHiddenArticleXYZ');
+    }
+
+    public function testActiveArticleShownByDefault(): void
+    {
+        $this->createArticle('ActiveArticleXYZ');
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/article');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'ActiveArticleXYZ');
+    }
+
+    public function testRestoreResetsDeletedAt(): void
+    {
+        $article = $this->createArticle('To Restore');
+        $article->setDeletedAt(new \DateTimeImmutable());
+        $this->em->flush();
+        $id = $article->getId();
+
+        $this->client->loginUser($this->createAdminUser());
+        // Establish session with a GET request
+        $this->client->request('GET', '/admin/article');
+
+        // Inject a CSRF token directly into the session with the expected key
+        $session = $this->client->getRequest()->getSession();
+        $token = 'test_restore_csrf_token';
+        $session->set('_csrf/restore_' . $id, $token);
+        $session->save();
+
+        $this->client->request('POST', "/admin/article/{$id}/restore", [
+            '_token' => $token,
+        ]);
+        $this->assertResponseRedirects('/admin/article');
+
+        $this->em->clear();
+        $found = $this->em->getRepository(Article::class)->find($id);
+        $this->assertNotNull($found);
+        $this->assertNull($found->getDeletedAt(), 'deletedAt must be null after restore');
+    }
+
+    public function testRestoreOnNonSoftDeletableReturns404(): void
+    {
+        $product = $this->createProduct('Normal Product');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('POST', "/admin/product/{$product->getId()}/restore", [
+            '_token' => 'any',
+        ]);
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    public function testShowDeletedToggleAppearsForSoftDeletableResource(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/article');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('[data-lumine-show-deleted]');
+    }
+
+    public function testShowDeletedToggleAbsentForNonSoftDeletableResource(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorNotExists('[data-lumine-show-deleted]');
+    }
+
     // --- Helpers ---
 
     private function createAdminUser(
@@ -845,6 +941,14 @@ final class AdminControllerTest extends WebTestCase
         $this->em->persist($product);
         $this->em->flush();
         return $product;
+    }
+
+    private function createArticle(string $title): Article
+    {
+        $article = (new Article())->setTitle($title);
+        $this->em->persist($article);
+        $this->em->flush();
+        return $article;
     }
 
     private function createCategory(string $name): Category

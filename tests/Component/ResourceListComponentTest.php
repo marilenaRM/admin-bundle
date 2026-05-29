@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Component;
 
+use App\Entity\Article;
 use App\Entity\Product;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
@@ -33,7 +34,7 @@ final class ResourceListComponentTest extends KernelTestCase
         parent::setUp();
         $this->em = static::getContainer()->get(EntityManagerInterface::class);
         $conn = $this->em->getConnection();
-        $conn->executeStatement('TRUNCATE TABLE "user", product RESTART IDENTITY CASCADE');
+        $conn->executeStatement('TRUNCATE TABLE "user", product, article RESTART IDENTITY CASCADE');
         $this->em->clear();
     }
 
@@ -217,6 +218,69 @@ final class ResourceListComponentTest extends KernelTestCase
 
         $this->assertStringContainsString('Laptop', $html);
         $this->assertStringContainsString('Mouse', $html);
+    }
+
+    public function testSoftDeletedEntityHiddenByDefault(): void
+    {
+        $this->createArticle('ArticleAlphaXYZ');
+        $softDeleted = $this->createArticle('ArticleSoftDeletedXYZ');
+        $softDeleted->setDeletedAt(new \DateTimeImmutable());
+        $this->em->flush();
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'article'],
+        )->actingAs($this->createAdminUser());
+
+        $html = $component->render()->toString();
+
+        $this->assertStringContainsString('ArticleAlphaXYZ', $html);
+        $this->assertStringNotContainsString('ArticleSoftDeletedXYZ', $html);
+    }
+
+    public function testSoftDeletedEntityVisibleWhenShowDeletedEnabled(): void
+    {
+        $this->createArticle('ArticleAlphaXYZ');
+        $softDeleted = $this->createArticle('ArticleSoftDeletedXYZ');
+        $softDeleted->setDeletedAt(new \DateTimeImmutable());
+        $this->em->flush();
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'article'],
+        )->actingAs($this->createAdminUser());
+
+        $component->set('showDeleted', true);
+        $html = $component->render()->toString();
+
+        $this->assertStringContainsString('ArticleAlphaXYZ', $html);
+        $this->assertStringContainsString('ArticleSoftDeletedXYZ', $html);
+    }
+
+    public function testResetFiltersAlsoClearsShowDeleted(): void
+    {
+        $softDeleted = $this->createArticle('ArticleResetTestXYZ');
+        $softDeleted->setDeletedAt(new \DateTimeImmutable());
+        $this->em->flush();
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'article'],
+        )->actingAs($this->createAdminUser());
+
+        $component->set('showDeleted', true);
+        $component->call('resetFilters');
+        $html = $component->render()->toString();
+
+        $this->assertStringNotContainsString('ArticleResetTestXYZ', $html);
+    }
+
+    private function createArticle(string $title): Article
+    {
+        $article = (new Article())->setTitle($title);
+        $this->em->persist($article);
+        $this->em->flush();
+        return $article;
     }
 
     private function createAdminUser(): User

@@ -12,6 +12,7 @@ use Sensiolabs\LumineAdminBundle\Action\RowActionCollection;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
+use Sensiolabs\LumineAdminBundle\SoftDelete\SoftDeletableInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Contracts\Service\Attribute\Required;
 
@@ -77,8 +78,47 @@ abstract class AbstractResource
         return $em->getRepository($this->getEntityClass())->find($id);
     }
 
+    public function isSoftDeletable(): bool
+    {
+        $entityClass = $this->getEntityClass();
+        if (is_a($entityClass, SoftDeletableInterface::class, true)) {
+            return true;
+        }
+        return (new \ReflectionClass($entityClass))->hasProperty('deletedAt');
+    }
+
+    public function isEntityDeleted(object $entity): bool
+    {
+        if ($entity instanceof SoftDeletableInterface) {
+            return $entity->getDeletedAt() !== null;
+        }
+        $ref = new \ReflectionClass($entity);
+        if (!$ref->hasProperty('deletedAt')) {
+            return false;
+        }
+        return $ref->getProperty('deletedAt')->getValue($entity) !== null;
+    }
+
+    public function softDelete(object $entity): void
+    {
+        if ($entity instanceof SoftDeletableInterface) {
+            $entity->setDeletedAt(new \DateTimeImmutable());
+            return;
+        }
+        (new \ReflectionClass($entity))->getProperty('deletedAt')->setValue($entity, new \DateTimeImmutable());
+    }
+
+    public function restore(object $entity): void
+    {
+        if ($entity instanceof SoftDeletableInterface) {
+            $entity->setDeletedAt(null);
+            return;
+        }
+        (new \ReflectionClass($entity))->getProperty('deletedAt')->setValue($entity, null);
+    }
+
     /**
-     * @param array{q?: string, sort?: string, dir?: string, filters?: array<string, mixed>} $criteria
+     * @param array{q?: string, sort?: string, dir?: string, filters?: array<string, mixed>, showDeleted?: bool} $criteria
      */
     public function buildFilteredQueryBuilder(
         EntityManagerInterface $em,
@@ -87,6 +127,10 @@ abstract class AbstractResource
     ): QueryBuilder {
         $idField = $em->getClassMetadata($this->getEntityClass())->getSingleIdentifierFieldName();
         $qb = $this->findDataCollection($em);
+
+        if ($this->isSoftDeletable() && !($criteria['showDeleted'] ?? false)) {
+            $qb->andWhere('e.deletedAt IS NULL');
+        }
 
         $q = trim($criteria['q'] ?? '');
         $searchableFields = $fields->getSearchableFields($this->security);

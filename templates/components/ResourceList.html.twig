@@ -51,7 +51,7 @@
         </div>
     </div>
 
-    <div class="mb-4 flex gap-2">
+    <div class="mb-4 flex gap-2 items-center">
         <div class="relative flex-1 max-w-sm">
             <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
@@ -67,6 +67,15 @@
                class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
                 {{ 'action.reset'|trans({}, 'LumineAdminBundle') }}
             </a>
+        {% endif %}
+        {% if this.isSoftDeletable %}
+            <label data-lumine-show-deleted class="ml-auto flex items-center gap-2 cursor-pointer text-sm text-gray-600 dark:text-gray-400 select-none">
+                <input type="checkbox"
+                       data-model="showDeleted"
+                       {{ showDeleted ? 'checked' : '' }}
+                       class="h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500 cursor-pointer">
+                {{ 'soft_delete.show_deleted'|trans({}, 'LumineAdminBundle') }}
+            </label>
         {% endif %}
     </div>
 

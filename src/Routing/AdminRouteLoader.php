@@ -54,6 +54,12 @@ final class AdminRouteLoader
             requirements: ['id' => '\d+'],
             methods: ['POST'],
         ));
+        $routes->add('admin_resource_restore', new Route(
+            $prefix . '/{resourceSlug}/{id}/restore',
+            ['_controller' => $ctrl . '::restore'],
+            requirements: ['id' => '\d+'],
+            methods: ['POST'],
+        ));
         $routes->add('admin_resource_bulk', new Route(
             $prefix . '/{resourceSlug}/bulk/{action}',
             ['_controller' => $ctrl . '::bulkAction'],

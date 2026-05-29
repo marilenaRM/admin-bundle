@@ -34,7 +34,8 @@ final class AppDashboard extends AbstractDashboard
                 ->setIcon('package')
                 ->add(ProductResource::class)
                 ->add(CategoryResource::class)
-                ->add(TagResource::class),
+                ->add(TagResource::class)
+                ->add(ArticleResource::class),
             NavigationGroup::make('Users')
                 ->setIcon('users')
                 ->add(UserResource::class),
