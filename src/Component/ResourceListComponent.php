@@ -202,36 +202,12 @@ final class ResourceListComponent
     private function buildQueryBuilder(): \Doctrine\ORM\QueryBuilder
     {
         $resource = $this->getResource();
-        $fields = $resource->configureFields();
-        $idField = $this->getIdField();
 
-        $qb = $resource->findDataCollection($this->em);
-
-        $search = trim($this->q);
-        $searchableFields = $fields->getSearchableFields($this->security);
-        if ($search !== '' && $searchableFields !== []) {
-            $conditions = [];
-            foreach ($searchableFields as $field) {
-                $conditions[] = sprintf('e.%s LIKE :q', $field->getName());
-            }
-            $qb->andWhere(implode(' OR ', $conditions))->setParameter('q', '%' . $search . '%');
-        }
-
-        foreach ($resource->configureFilters()->all() as $filter) {
-            $value = $this->filters[$filter->getName()] ?? null;
-            if (!$filter->isEmpty($value)) {
-                $filter->apply($qb, $value);
-            }
-        }
-
-        $dir = strtoupper($this->dir) === 'DESC' ? 'DESC' : 'ASC';
-        $sortField = $this->sort !== '' && $fields->has($this->sort) ? $fields->get($this->sort) : null;
-        if ($sortField !== null && $sortField->isSortable() && !$sortField->isHidden($this->security)) {
-            $qb->orderBy('e.' . $this->sort, $dir);
-        } else {
-            $qb->orderBy('e.' . $idField, 'DESC');
-        }
-
-        return $qb;
+        return $resource->buildFilteredQueryBuilder($this->em, $resource->configureFields(), [
+            'q' => $this->q,
+            'sort' => $this->sort,
+            'dir' => $this->dir,
+            'filters' => $this->filters,
+        ]);
     }
 }

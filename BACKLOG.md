@@ -557,6 +557,56 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
   If `phpoffice/phpspreadsheet` is installed, adds an `.xlsx` export option.
   Detection via `class_exists()` — no required entry in `composer.json`.
 
+- [x] **US-080 — True streaming for CSV export via `toIterable()`**
+
+  Currently `AdminController::export()` loads all entities via `getResult()` and builds
+  `$dataRows` entirely in memory before the `StreamedResponse` callback runs — the streaming
+  is cosmetic only.
+
+  Target: replace with `$qb->getQuery()->toIterable()` iterated directly inside the callback,
+  so each entity is hydrated, rendered, and released before the next one is loaded.
+  Memory footprint becomes O(1) regardless of dataset size.
+
+  Acceptance criteria:
+  - Export of 100 000+ rows does not trigger OOM.
+  - Existing export functional tests remain green.
+  - `em->clear()` called periodically inside the loop to release the identity map.
+
+- [x] **US-081 — Extract shared QueryBuilder logic into AbstractResource**
+
+  `AdminController::export()` duplicates ~30 lines of QB construction (search + filters + sort)
+  from `ResourceListComponent::buildQueryBuilder()`. Any future change to filter/sort logic
+  (new security check, new filter type) must be applied in both places independently.
+
+  Target: add `AbstractResource::buildFilteredQueryBuilder(FieldCollection, array $criteria, Security): QueryBuilder`
+  (or an equivalent service) shared by the controller and the component.
+
+  `$criteria` shape: `['q' => string, 'sort' => string, 'dir' => string, 'filters' => array]`.
+
+  Acceptance criteria:
+  - `ResourceListComponent::buildQueryBuilder()` and `AdminController::export()` both delegate
+    to the shared method.
+  - No behavioural change on existing tests.
+
+- [x] **US-082 — Use `HeaderUtils::makeDisposition()` for CSV filename**
+
+  `AdminController::export()` builds the `Content-Disposition` header via `sprintf` without
+  encoding the filename (RFC 6266). A resource slug containing `"`, `\`, or `\r\n` produces a
+  malformed header or enables HTTP response splitting.
+
+  Target: replace
+  ```php
+  sprintf('attachment; filename="%s"', $filename)
+  ```
+  with Symfony's built-in:
+  ```php
+  HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $filename)
+  ```
+
+  Acceptance criteria:
+  - A slug containing `"` or whitespace produces a valid, RFC 6266-compliant header.
+  - Existing export tests remain green.
+
 ---
 
 ## E20 — Soft delete
@@ -632,9 +682,9 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 | E16 — File uploads | US-065 → 067 | 🟠 |
 | E17 — Configurable navigation | US-068 → 070, US-079 | ✅ |
 | E18 — Granular permissions | US-071, 072 | 🟡 |
-| E19 — Export | US-073, 074 | 🟡 |
+| E19 — Export | US-073, 074, 080, 081, 082 | 🟡 |
 | E20 — Soft delete | US-075 | 🟡 |
 | E21 — Symfony Flex recipe | US-076 | 🔵 |
 | E22 — Documentation website | US-077, 078 | 🔵 |
 
-**Total: 31 user stories · 12 epics**
+**Total: 34 user stories · 12 epics**

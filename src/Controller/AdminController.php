@@ -16,6 +16,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -177,70 +178,38 @@ final class AdminController extends AbstractController
         $allFields = $resource->configureFields();
         $fields = $allFields->getListFields($this->sfSecurity);
 
-        $qb = $resource->findDataCollection($this->em);
-        $idField = $this->em->getClassMetadata($resource->getEntityClass())->getSingleIdentifierFieldName();
-
-        $q = trim($request->query->getString('q'));
-        $searchableFields = $allFields->getSearchableFields($this->sfSecurity);
-        if ($q !== '' && $searchableFields !== []) {
-            $conditions = [];
-            foreach ($searchableFields as $field) {
-                $conditions[] = sprintf('e.%s LIKE :q', $field->getName());
-            }
-            $qb->andWhere(implode(' OR ', $conditions))->setParameter('q', '%' . $q . '%');
-        }
-
-        $filters = $request->query->all('filters');
-        foreach ($resource->configureFilters()->all() as $filter) {
-            $value = $filters[$filter->getName()] ?? null;
-            if (!$filter->isEmpty($value)) {
-                $filter->apply($qb, $value);
-            }
-        }
-
-        $sort = $request->query->getString('sort');
-        $dir = strtoupper($request->query->getString('dir', 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
-        if ($sort !== '' && $allFields->has($sort)) {
-            $sortField = $allFields->get($sort);
-            if ($sortField->isSortable() && !$sortField->isHidden($this->sfSecurity)) {
-                $qb->orderBy('e.' . $sort, $dir);
-            } else {
-                $qb->orderBy('e.' . $idField, 'DESC');
-            }
-        } else {
-            $qb->orderBy('e.' . $idField, 'DESC');
-        }
-
-        $entities = $qb->getQuery()->getResult();
+        $qb = $resource->buildFilteredQueryBuilder($this->em, $allFields, [
+            'q' => $request->query->getString('q'),
+            'sort' => $request->query->getString('sort'),
+            'dir' => $request->query->getString('dir', 'ASC'),
+            'filters' => $request->query->all('filters'),
+        ]);
 
         $headers = array_map(fn ($f) => $f->getLabel(), $fields);
-        $dataRows = [];
-        foreach ($entities as $entity) {
-            $row = [];
-            foreach ($fields as $field) {
-                try {
-                    $value = $this->accessor->getValue($entity, $field->getName());
-                } catch (\Throwable) {
-                    $value = null;
-                }
-                $row[] = html_entity_decode(strip_tags($field->renderValue($value)), ENT_QUOTES | ENT_HTML5);
-            }
-            $dataRows[] = $row;
-        }
 
-        $response = new StreamedResponse(static function () use ($headers, $dataRows): void {
+        $response = new StreamedResponse(function () use ($fields, $qb, $headers): void {
             $handle = fopen('php://output', 'w');
             fwrite($handle, "\xEF\xBB\xBF");
             fputcsv($handle, $headers);
-            foreach ($dataRows as $row) {
+            foreach ($qb->getQuery()->toIterable() as $entity) {
+                $row = [];
+                foreach ($fields as $field) {
+                    try {
+                        $value = $this->accessor->getValue($entity, $field->getName());
+                    } catch (\Throwable) {
+                        $value = null;
+                    }
+                    $row[] = html_entity_decode(strip_tags($field->renderValue($value)), ENT_QUOTES | ENT_HTML5);
+                }
                 fputcsv($handle, $row);
+                $this->em->detach($entity);
             }
             fclose($handle);
         });
 
         $filename = sprintf('%s-%s.csv', $resource->getSlug(), date('Y-m-d'));
         $response->headers->set('Content-Type', 'text/csv; charset=UTF-8');
-        $response->headers->set('Content-Disposition', sprintf('attachment; filename="%s"', $filename));
+        $response->headers->set('Content-Disposition', HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $filename));
 
         return $response;
     }

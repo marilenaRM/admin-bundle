@@ -77,6 +77,51 @@ abstract class AbstractResource
         return $em->getRepository($this->getEntityClass())->find($id);
     }
 
+    /**
+     * @param array{q?: string, sort?: string, dir?: string, filters?: array<string, mixed>} $criteria
+     */
+    public function buildFilteredQueryBuilder(
+        EntityManagerInterface $em,
+        FieldCollection $fields,
+        array $criteria,
+    ): QueryBuilder {
+        $idField = $em->getClassMetadata($this->getEntityClass())->getSingleIdentifierFieldName();
+        $qb = $this->findDataCollection($em);
+
+        $q = trim($criteria['q'] ?? '');
+        $searchableFields = $fields->getSearchableFields($this->security);
+        if ($q !== '' && $searchableFields !== []) {
+            $conditions = [];
+            foreach ($searchableFields as $field) {
+                $conditions[] = sprintf('e.%s LIKE :q', $field->getName());
+            }
+            $qb->andWhere(implode(' OR ', $conditions))->setParameter('q', '%' . $q . '%');
+        }
+
+        $activeFilters = $criteria['filters'] ?? [];
+        foreach ($this->configureFilters()->all() as $filter) {
+            $value = $activeFilters[$filter->getName()] ?? null;
+            if (!$filter->isEmpty($value)) {
+                $filter->apply($qb, $value);
+            }
+        }
+
+        $sort = (string) ($criteria['sort'] ?? '');
+        $dir = strtoupper((string) ($criteria['dir'] ?? 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
+        if ($sort !== '' && $fields->has($sort)) {
+            $sortField = $fields->get($sort);
+            if ($sortField->isSortable() && !$sortField->isHidden($this->security)) {
+                $qb->orderBy('e.' . $sort, $dir);
+            } else {
+                $qb->orderBy('e.' . $idField, 'DESC');
+            }
+        } else {
+            $qb->orderBy('e.' . $idField, 'DESC');
+        }
+
+        return $qb;
+    }
+
     protected function setBadge(callable $callback): self
     {
         $this->badgeCallback = $callback(...);
