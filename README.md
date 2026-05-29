@@ -120,6 +120,7 @@ Open **`/admin`** — done.
 | Maker | `make:admin:resource` — interactive, autocomplete entity names |
 | Dark mode | Toggle in navbar, persisted to `localStorage` |
 | i18n | EN + FR translations bundled |
+| Export | CSV export (built-in); Excel `.xlsx` export when `phpoffice/phpspreadsheet` is installed — active filters applied, formula-injection safe |
 | Security | Per-resource guard role, per-action role override |
 
 ---
