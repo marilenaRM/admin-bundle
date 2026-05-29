@@ -806,6 +806,19 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseStatusCodeSame(403);
     }
 
+    // --- Excel Export (US-074) ---
+
+    public function testExportXlsxReturns501WhenSpreadsheetNotInstalled(): void
+    {
+        if (class_exists(\PhpOffice\PhpSpreadsheet\Spreadsheet::class)) {
+            $this->markTestSkipped('phpoffice/phpspreadsheet is installed — 501 path not reachable.');
+        }
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product/export?format=xlsx');
+        $this->assertResponseStatusCodeSame(501);
+    }
+
     // --- Helpers ---
 
     private function createAdminUser(

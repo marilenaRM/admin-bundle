@@ -54,6 +54,12 @@ class LumineAdminBundle extends AbstractBundle
             'translator' => ['paths' => [\dirname(__DIR__) . '/translations']],
             'asset_mapper' => ['paths' => [\dirname(__DIR__) . '/assets']],
         ]);
+
+        $container->extension('twig', [
+            'globals' => [
+                'lumine_xlsx_available' => class_exists(\PhpOffice\PhpSpreadsheet\Spreadsheet::class),
+            ],
+        ]);
     }
 
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void

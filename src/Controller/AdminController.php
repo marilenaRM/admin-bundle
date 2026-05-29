@@ -161,7 +161,7 @@ final class AdminController extends AbstractController
         ]);
     }
 
-    public function export(string $resourceSlug, Request $request): StreamedResponse
+    public function export(string $resourceSlug, Request $request): Response
     {
         $this->denyAccessUnlessGranted($this->security['guard_role']);
 
@@ -186,6 +186,51 @@ final class AdminController extends AbstractController
         ]);
 
         $headers = array_map(fn ($f) => $f->getLabel(), $fields);
+
+        if ($request->query->getString('format') === 'xlsx') {
+            if (!class_exists(\PhpOffice\PhpSpreadsheet\Spreadsheet::class)) {
+                throw new \Symfony\Component\HttpKernel\Exception\HttpException(
+                    501,
+                    'phpoffice/phpspreadsheet is not installed. Run: composer require phpoffice/phpspreadsheet'
+                );
+            }
+
+            $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+
+            foreach ($headers as $col => $header) {
+                $sheet->setCellValueExplicit([$col + 1, 1], $header, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+            }
+
+            $rowIndex = 2;
+            foreach ($qb->getQuery()->toIterable() as $entity) {
+                $col = 1;
+                foreach ($fields as $field) {
+                    try {
+                        $value = $this->accessor->getValue($entity, $field->getName());
+                    } catch (\Throwable) {
+                        $value = null;
+                    }
+                    $cellValue = html_entity_decode(strip_tags($field->renderValue($value)), ENT_QUOTES | ENT_HTML5);
+                    $sheet->setCellValueExplicit([$col, $rowIndex], $cellValue, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+                    ++$col;
+                }
+                $this->em->detach($entity);
+                ++$rowIndex;
+            }
+
+            $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+            $filename = sprintf('%s-%s.xlsx', $resource->getSlug(), date('Y-m-d'));
+
+            $response = new StreamedResponse(static function () use ($writer): void {
+                $writer->save('php://output');
+            });
+            $response->headers->set('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            $response->headers->set('Content-Disposition', HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $filename));
+            $response->headers->set('Cache-Control', 'max-age=0');
+
+            return $response;
+        }
 
         $response = new StreamedResponse(function () use ($fields, $qb, $headers): void {
             $handle = fopen('php://output', 'w');

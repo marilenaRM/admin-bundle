@@ -552,10 +552,12 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
   Direct download via `StreamedResponse`.
   No external dependency — native PHP `fputcsv`.
 
-- [ ] **US-074 — Excel export (optional)**
+- [x] **US-074 — Excel export (optional)** ✅
 
   If `phpoffice/phpspreadsheet` is installed, adds an `.xlsx` export option.
   Detection via `class_exists()` — no required entry in `composer.json`.
+  `lumine_xlsx_available` Twig global set once at container build time.
+  501 response if `?format=xlsx` is requested without the library installed.
 
 - [x] **US-080 — True streaming for CSV export via `toIterable()`**
 

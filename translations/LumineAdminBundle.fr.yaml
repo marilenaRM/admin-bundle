@@ -8,6 +8,7 @@ action.reset: Réinitialiser
 action.back: Retour
 action.show: Voir
 action.export_csv: Exporter CSV
+action.export_xlsx: Exporter Excel
 
 nav.dashboard: 'Tableau de bord'
 nav.resources: Ressources
