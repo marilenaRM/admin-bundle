@@ -1,0 +1,20 @@
+lumine_admin:
+    # Title displayed in the admin panel header and browser <title>
+    title: 'Administration'
+
+    # URL prefix for all admin routes (default: /admin)
+    # route_prefix: '/admin'
+
+    # Tailwind primary color for buttons and accents
+    # Any Tailwind v4 color name: blue, violet, emerald, rose, etc.
+    # primary_color: 'indigo'
+
+    # Enable dark mode by default (users can also toggle at runtime)
+    # dark_mode: false
+
+    security:
+        # Minimum role required to access any admin page
+        guard_role: 'ROLE_ADMIN'
+
+        # Route name used to redirect unauthenticated users
+        login_route: 'app_login'

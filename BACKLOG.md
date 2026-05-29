@@ -632,7 +632,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
 > 🔵 Ecosystem — lowers the barrier to adoption
 
-- [ ] **US-076 — `symfony/recipes-contrib` recipe**
+- [x] **US-076 — `symfony/recipes-contrib` recipe**
 
   Create and submit an official recipe to `symfony/recipes-contrib`.
 

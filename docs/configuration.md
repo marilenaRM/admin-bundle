@@ -1,6 +1,44 @@
 # Configuration Reference
 
-## `admin.yaml` keys
+## Installation
+
+### With Symfony Flex (recommended)
+
+```bash
+composer require sensiolabs/lumine-admin-bundle
+```
+
+Flex automatically generates:
+- `config/packages/lumine_admin.yaml` — base configuration
+- `config/routes/lumine_admin.yaml` — route import
+
+> **Contrib recipes** require `"allow-contrib": true` in your project's `composer.json`. Enable it with:
+> ```bash
+> composer config extra.symfony.allow-contrib true
+> ```
+
+### Without Symfony Flex
+
+Create the files manually:
+
+```yaml
+# config/routes/lumine_admin.yaml
+lumine_admin:
+    resource: '@LumineAdminBundle/config/routes.yaml'
+```
+
+```yaml
+# config/packages/lumine_admin.yaml
+lumine_admin:
+    title: 'Administration'
+    security:
+        guard_role: 'ROLE_ADMIN'
+        login_route: 'app_login'
+```
+
+---
+
+## `lumine_admin.yaml` keys
 
 ```yaml
 # config/packages/lumine_admin.yaml

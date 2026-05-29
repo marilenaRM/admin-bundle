@@ -20,15 +20,18 @@ composer require sensiolabs/lumine-admin-bundle
 composer require symfony/ux-live-component symfonycasts/tailwind-bundle
 ```
 
-### 2. Register routes
+> **With Symfony Flex** — `config/packages/lumine_admin.yaml` and `config/routes/lumine_admin.yaml` are generated automatically. Skip to step 4.
+> Contrib recipes require `"allow-contrib": true` — run `composer config extra.symfony.allow-contrib true` if files are not generated.
+
+### 2. Register routes (without Flex)
 
 ```yaml
-# config/routes/admin.yaml
-_admin:
-    resource: '@LumineAdmin/config/routes.yaml'
+# config/routes/lumine_admin.yaml
+lumine_admin:
+    resource: '@LumineAdminBundle/config/routes.yaml'
 ```
 
-### 3. Configure
+### 3. Configure (without Flex)
 
 ```yaml
 # config/packages/lumine_admin.yaml

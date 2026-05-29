@@ -1,0 +1,2 @@
+lumine_admin:
+    resource: '@LumineAdminBundle/config/routes.yaml'

@@ -1,0 +1,22 @@
+{
+    "bundles": {
+        "Sensiolabs\\LumineAdminBundle\\LumineAdminBundle": ["all"]
+    },
+    "copy-from-recipe": {
+        "config/packages/lumine_admin.yaml": "%CONFIG_DIR%/packages/lumine_admin.yaml",
+        "config/routes/lumine_admin.yaml": "%CONFIG_DIR%/routes/lumine_admin.yaml"
+    },
+    "aliases": ["lumine-admin"],
+    "post-install-output": [
+        "",
+        "  <bg=blue;fg=white>  LumineAdminBundle  </>",
+        "",
+        "  Your admin panel will be available at <info>/admin</info> once a Resource exists.",
+        "  Create your first Resource:",
+        "",
+        "    $ php bin/console make:admin:resource",
+        "",
+        "  Documentation: https://github.com/sensiolabs/lumine-admin-bundle",
+        ""
+    ]
+}
