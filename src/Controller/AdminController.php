@@ -165,6 +165,15 @@ final class AdminController extends AbstractController
         $this->denyAccessUnlessGranted($this->security['guard_role']);
 
         $resource = $this->getResource($resourceSlug);
+
+        $permission = $resource->canShow();
+        if ($permission === false) {
+            throw $this->createAccessDeniedException('Access denied for action "export".');
+        }
+        if (is_string($permission)) {
+            $this->denyAccessUnlessGranted($permission);
+        }
+
         $allFields = $resource->configureFields();
         $fields = $allFields->getListFields($this->sfSecurity);
 
@@ -214,7 +223,7 @@ final class AdminController extends AbstractController
                 } catch (\Throwable) {
                     $value = null;
                 }
-                $row[] = strip_tags($field->renderValue($value));
+                $row[] = html_entity_decode(strip_tags($field->renderValue($value)), ENT_QUOTES | ENT_HTML5);
             }
             $dataRows[] = $row;
         }

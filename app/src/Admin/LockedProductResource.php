@@ -45,4 +45,9 @@ final class LockedProductResource extends AbstractResource
     {
         return $this->security?->isGranted('ROLE_SUPER_ADMIN') ?? false;
     }
+
+    public function canShow(): bool|string
+    {
+        return false;
+    }
 }

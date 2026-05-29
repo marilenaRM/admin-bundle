@@ -58,6 +58,6 @@ abstract class AbstractFilter implements FilterInterface
 
     public function isEmpty(mixed $value): bool
     {
-        return $value === null || $value === '' || $value === [];
+        return $value === null || $value === '' || is_array($value);
     }
 }

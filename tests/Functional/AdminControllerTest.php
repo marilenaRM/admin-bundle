@@ -799,6 +799,13 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseRedirects();
     }
 
+    public function testExportCsvBlockedByCanShow(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product-locked/export');
+        $this->assertResponseStatusCodeSame(403);
+    }
+
     // --- Helpers ---
 
     private function createAdminUser(
