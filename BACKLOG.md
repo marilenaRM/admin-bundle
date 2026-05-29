@@ -649,7 +649,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
 > 🔵 Ecosystem — credibility and adoption
 
-- [ ] **US-077 — Dedicated documentation website**
+- [x] **US-077 — Dedicated documentation website** ✅
 
   Reference bundles (EasyAdmin, API Platform) all have a dedicated site.
   The existing `docs/` files are a good foundation — needs to be transformed.

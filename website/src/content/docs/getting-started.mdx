@@ -1,0 +1,133 @@
+---
+title: Quick Start
+description: Install LumineAdminBundle and create your first resource in 5 minutes.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+## Requirements
+
+- PHP 8.3+
+- Symfony 6.4 or 7.x
+- Doctrine ORM 2.x or 3.x
+- `symfony/ux-live-component`
+- `symfonycasts/tailwind-bundle`
+- `symfony/asset-mapper` + `symfony/asset`
+
+## Install
+
+<Steps>
+
+1. **Require the bundle**
+
+   ```bash
+   composer require sensiolabs/lumine-admin-bundle
+   composer require symfony/ux-live-component symfonycasts/tailwind-bundle
+   ```
+
+   <Aside type="tip">
+   With Symfony Flex, `config/packages/lumine_admin.yaml` and `config/routes/lumine_admin.yaml` are generated automatically. Skip to step 4.
+
+   Contrib recipes require `"allow-contrib": true`:
+   ```bash
+   composer config extra.symfony.allow-contrib true
+   ```
+   </Aside>
+
+2. **Register routes** (without Flex)
+
+   ```yaml
+   # config/routes/lumine_admin.yaml
+   lumine_admin:
+       resource: '@LumineAdminBundle/config/routes.yaml'
+   ```
+
+3. **Configure** (without Flex)
+
+   ```yaml
+   # config/packages/lumine_admin.yaml
+   lumine_admin:
+       title: 'My Administration'
+       route_prefix: '/admin'
+       primary_color: 'indigo'
+       security:
+           guard_role: 'ROLE_ADMIN'
+           login_route: 'app_login'
+   ```
+
+4. **Add Tailwind sources**
+
+   ```css
+   /* assets/styles/app.css */
+   @import "tailwindcss";
+   @source "../vendor/sensiolabs/lumine-admin-bundle/templates/**/*.twig";
+   ```
+
+   ```bash
+   php bin/console tailwind:build
+   ```
+
+5. **Create your first Resource**
+
+   ```bash
+   php bin/console make:admin:resource Product
+   ```
+
+   Or manually:
+
+   ```php
+   // src/Admin/ProductResource.php
+   use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
+   use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+   use Sensiolabs\LumineAdminBundle\Field\{FieldCollection, TextField, NumberField, BooleanField, DateTimeField};
+   use Sensiolabs\LumineAdminBundle\Action\{ActionCollection, CreateAction, EditAction, DeleteAction};
+
+   #[AsAdminResource(label: 'Products', icon: 'shopping-bag', order: 1)]
+   final class ProductResource extends AbstractResource
+   {
+       public function getEntityClass(): string
+       {
+           return Product::class;
+       }
+
+       public function configureFields(): FieldCollection
+       {
+           return FieldCollection::make([
+               TextField::new('name')->setSortable()->setSearchable(),
+               NumberField::new('price')->setLabel('Price (€)'),
+               BooleanField::new('inStock')->setLabel('In stock'),
+               DateTimeField::new('createdAt')->setSortable()->hideOnForm(),
+           ]);
+       }
+
+       public function configureActions(): ActionCollection
+       {
+           return ActionCollection::make([
+               CreateAction::make(),
+               EditAction::make(),
+               DeleteAction::make()->requireRole('ROLE_SUPER_ADMIN'),
+           ]);
+       }
+   }
+   ```
+
+6. **Enable autodiscovery**
+
+   ```yaml
+   # config/services.yaml
+   App\Admin\:
+       resource: '../src/Admin/'
+       autoconfigure: true
+       autowire: true
+   ```
+
+7. **Open `/admin`** — done.
+
+</Steps>
+
+## What's next?
+
+- [Configuration reference](/lumine-admin-bundle/configuration/) — all `lumine_admin.yaml` keys
+- [Field reference](/lumine-admin-bundle/fields/) — 14 field types with modifiers
+- [Dashboard & Widgets](/lumine-admin-bundle/dashboard/) — charts and stats cards
+- [Security](/lumine-admin-bundle/security/) — roles, per-field and per-action permissions

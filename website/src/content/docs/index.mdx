@@ -1,0 +1,59 @@
+---
+title: LumineAdminBundle
+description: Modern Symfony admin panel — auto-generated CRUD from annotated Resource classes.
+template: splash
+hero:
+  tagline: Modern Symfony admin panel. Auto-generated CRUD from annotated Resource classes, powered by Tailwind CSS v4, Alpine.js, and Symfony UX LiveComponent.
+  image:
+    file: ../../assets/logo.svg
+  actions:
+    - text: Quick Start
+      link: /lumine-admin-bundle/getting-started/
+      icon: right-arrow
+      variant: primary
+    - text: View on GitHub
+      link: https://github.com/marilenaRM/admin-bundle
+      icon: external
+      variant: secondary
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+## Features
+
+<CardGrid stagger>
+  <Card title="CRUD auto-generated" icon="pencil">
+    List, create, edit, delete and detail views generated from a single annotated `AbstractResource` class.
+  </Card>
+  <Card title="Live search & filters" icon="magnifier">
+    Debounced AJAX search and column filters (text, boolean, date range, entity) via Symfony UX LiveComponent. State persisted in URL.
+  </Card>
+  <Card title="Rich field library" icon="list-format">
+    14 field types: text, email, textarea, number, money, boolean, datetime, choice, enum, relation (ManyToOne / ManyToMany / OneToMany), collection, file, image.
+  </Card>
+  <Card title="Dashboard & Charts" icon="bar-chart">
+    StatsCard, PieChart, LineChart, BarChart via Chart.js — fully configurable via `configureWidgets()`.
+  </Card>
+  <Card title="Bulk & row actions" icon="approve-check-circle">
+    Bulk delete + custom bulk actions. Custom row buttons that link to any Symfony route with per-row params.
+  </Card>
+  <Card title="Granular permissions" icon="shield">
+    Per-resource guard role, per-action role, per-field `hideWhen()` / `readOnlyWhen()` conditions, and full resource-level `canCreate/Edit/Delete/Show()` hooks.
+  </Card>
+  <Card title="Export" icon="download">
+    CSV export (built-in) and Excel `.xlsx` export (optional, via `phpoffice/phpspreadsheet`). Active filters applied; formula-injection safe.
+  </Card>
+  <Card title="Soft delete" icon="trash">
+    Implement `SoftDeletableInterface` — delete moves entities to trash, "Show deleted" toggle, Restore button per row.
+  </Card>
+</CardGrid>
+
+## Installation
+
+```bash
+composer require sensiolabs/lumine-admin-bundle
+```
+
+With Symfony Flex, `config/packages/lumine_admin.yaml` and `config/routes/lumine_admin.yaml` are generated automatically.
+
+→ [Quick Start (5 min)](/lumine-admin-bundle/getting-started/)
