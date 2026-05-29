@@ -33,6 +33,11 @@ final class AdminRouteLoader
             $prefix . '/{resourceSlug}/new',
             ['_controller' => $ctrl . '::new'],
         ));
+        $routes->add('admin_resource_export', new Route(
+            $prefix . '/{resourceSlug}/export',
+            ['_controller' => $ctrl . '::export'],
+            methods: ['GET'],
+        ));
         $routes->add('admin_resource_show', new Route(
             $prefix . '/{resourceSlug}/{id}',
             ['_controller' => $ctrl . '::show'],

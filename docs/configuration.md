@@ -92,13 +92,14 @@ Route name used for the "Back to login" link and the access-denied redirect.
 
 ## Routes
 
-Six routes are generated automatically from `route_prefix`:
+Seven routes are generated automatically from `route_prefix`:
 
 | Name | Path | Method | Action |
 |---|---|---|---|
 | `admin_dashboard` | `/admin` | GET | Dashboard |
 | `admin_resource_list` | `/admin/{resourceSlug}` | GET | List (LiveComponent) |
 | `admin_resource_new` | `/admin/{resourceSlug}/new` | GET/POST | Create |
+| `admin_resource_export` | `/admin/{resourceSlug}/export` | GET | CSV export |
 | `admin_resource_show` | `/admin/{resourceSlug}/{id}` | GET | Detail |
 | `admin_resource_edit` | `/admin/{resourceSlug}/{id}/edit` | GET/POST | Edit |
 | `admin_resource_delete` | `/admin/{resourceSlug}/{id}/delete` | POST | Delete |

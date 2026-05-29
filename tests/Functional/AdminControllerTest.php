@@ -748,6 +748,57 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
     }
 
+    // --- CSV Export (US-073) ---
+
+    private function getCsvContent(string $url): string
+    {
+        $this->client->request('GET', $url);
+        return (string) $this->client->getInternalResponse()->getContent();
+    }
+
+    public function testExportCsvReturnsFile(): void
+    {
+        $this->createProduct('Laptop');
+        $this->createProduct('Mouse');
+        $this->client->loginUser($this->createAdminUser());
+        $content = $this->getCsvContent('/admin/product/export');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertResponseHeaderSame('Content-Type', 'text/csv; charset=UTF-8');
+        $this->assertStringContainsString('Laptop', $content);
+        $this->assertStringContainsString('Mouse', $content);
+    }
+
+    public function testExportCsvFiltersResultsBySearch(): void
+    {
+        $this->createProduct('Laptop');
+        $this->createProduct('Mouse');
+        $this->client->loginUser($this->createAdminUser());
+        $content = $this->getCsvContent('/admin/product/export?q=Laptop');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertStringContainsString('Laptop', $content);
+        $this->assertStringNotContainsString('Mouse', $content);
+    }
+
+    public function testExportCsvContainsHeaderRow(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $content = $this->getCsvContent('/admin/product/export');
+
+        $this->assertResponseIsSuccessful();
+        $firstLine = strtok(ltrim($content, "\xEF\xBB\xBF"), "\n");
+        $this->assertNotEmpty($firstLine);
+        $columns = str_getcsv((string) $firstLine);
+        $this->assertGreaterThan(0, count($columns));
+    }
+
+    public function testExportCsvRequiresAuthentication(): void
+    {
+        $this->client->request('GET', '/admin/product/export');
+        $this->assertResponseRedirects();
+    }
+
     // --- Helpers ---
 
     private function createAdminUser(

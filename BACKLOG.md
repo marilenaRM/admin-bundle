@@ -544,7 +544,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
 > 🟡 Nice to have — recurring community request
 
-- [ ] **US-073 — CSV export**
+- [x] **US-073 — CSV export** ✅
 
   "Export" button in the list toolbar.
   Exports the current dataset **with active filters applied** (reuses the LiveComponent QB).

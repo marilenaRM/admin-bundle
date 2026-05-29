@@ -16,6 +16,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -157,6 +158,82 @@ final class AdminController extends AbstractController
             'entity' => $entity,
             'navigationGroups' => $this->resolveNavigation(),
         ]);
+    }
+
+    public function export(string $resourceSlug, Request $request): StreamedResponse
+    {
+        $this->denyAccessUnlessGranted($this->security['guard_role']);
+
+        $resource = $this->getResource($resourceSlug);
+        $allFields = $resource->configureFields();
+        $fields = $allFields->getListFields($this->sfSecurity);
+
+        $qb = $resource->findDataCollection($this->em);
+        $idField = $this->em->getClassMetadata($resource->getEntityClass())->getSingleIdentifierFieldName();
+
+        $q = trim($request->query->getString('q'));
+        $searchableFields = $allFields->getSearchableFields($this->sfSecurity);
+        if ($q !== '' && $searchableFields !== []) {
+            $conditions = [];
+            foreach ($searchableFields as $field) {
+                $conditions[] = sprintf('e.%s LIKE :q', $field->getName());
+            }
+            $qb->andWhere(implode(' OR ', $conditions))->setParameter('q', '%' . $q . '%');
+        }
+
+        $filters = $request->query->all('filters');
+        foreach ($resource->configureFilters()->all() as $filter) {
+            $value = $filters[$filter->getName()] ?? null;
+            if (!$filter->isEmpty($value)) {
+                $filter->apply($qb, $value);
+            }
+        }
+
+        $sort = $request->query->getString('sort');
+        $dir = strtoupper($request->query->getString('dir', 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
+        if ($sort !== '' && $allFields->has($sort)) {
+            $sortField = $allFields->get($sort);
+            if ($sortField->isSortable() && !$sortField->isHidden($this->sfSecurity)) {
+                $qb->orderBy('e.' . $sort, $dir);
+            } else {
+                $qb->orderBy('e.' . $idField, 'DESC');
+            }
+        } else {
+            $qb->orderBy('e.' . $idField, 'DESC');
+        }
+
+        $entities = $qb->getQuery()->getResult();
+
+        $headers = array_map(fn ($f) => $f->getLabel(), $fields);
+        $dataRows = [];
+        foreach ($entities as $entity) {
+            $row = [];
+            foreach ($fields as $field) {
+                try {
+                    $value = $this->accessor->getValue($entity, $field->getName());
+                } catch (\Throwable) {
+                    $value = null;
+                }
+                $row[] = strip_tags($field->renderValue($value));
+            }
+            $dataRows[] = $row;
+        }
+
+        $response = new StreamedResponse(static function () use ($headers, $dataRows): void {
+            $handle = fopen('php://output', 'w');
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, $headers);
+            foreach ($dataRows as $row) {
+                fputcsv($handle, $row);
+            }
+            fclose($handle);
+        });
+
+        $filename = sprintf('%s-%s.csv', $resource->getSlug(), date('Y-m-d'));
+        $response->headers->set('Content-Type', 'text/csv; charset=UTF-8');
+        $response->headers->set('Content-Disposition', sprintf('attachment; filename="%s"', $filename));
+
+        return $response;
     }
 
     public function bulkAction(string $resourceSlug, string $action, Request $request): Response
