@@ -665,10 +665,14 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
   - Extending (hooks, custom fields)
   - Cookbook (common recipes)
 
-- [ ] **US-078 — Interactive demos**
+- [x] **US-078 — Interactive demos** ✅
 
   Online demo environment (StackBlitz or hosted instance) with a sample dataset —
   allows a developer to evaluate the bundle without a local install.
+
+  Implemented via **GitHub Codespaces** (`.devcontainer/`): 1-click cloud environment
+  with PHP 8.3, PostgreSQL 16, Nginx, sample fixtures loaded automatically.
+  Also documented Docker-based local option. Demo page added to Starlight docs (`/demo/`).
 
 ---
 
@@ -687,6 +691,6 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 | E19 — Export | US-073, 074, 080, 081, 082 | 🟡 |
 | E20 — Soft delete | US-075 | 🟡 |
 | E21 — Symfony Flex recipe | US-076 | 🔵 |
-| E22 — Documentation website | US-077, 078 | 🔵 |
+| E22 — Documentation website | US-077, 078 | ✅ |
 
 **Total: 34 user stories · 12 epics**

@@ -20,6 +20,10 @@ export default defineConfig({
             },
             sidebar: [
                 {
+                    label: 'Live Demo',
+                    link: '/demo/',
+                },
+                {
                     label: 'Getting Started',
                     items: [
                         { label: 'Quick Start', link: '/getting-started/' },

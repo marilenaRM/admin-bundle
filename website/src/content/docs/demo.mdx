@@ -1,0 +1,77 @@
+---
+title: Live Demo
+description: Try LumineAdminBundle in your browser with GitHub Codespaces — no local install required.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+Try LumineAdminBundle in a fully functional Symfony environment, directly in your browser — no local install required.
+
+## Option 1 — GitHub Codespaces
+
+Launch a cloud environment pre-configured with PHP 8.3, PostgreSQL 16, Nginx, and sample data.
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/marilenaRM/admin-bundle?quickstart=1)
+
+<Aside type="tip">
+First launch builds the Docker image (~2 min). Subsequent launches are instant thanks to Codespaces prebuilds.
+</Aside>
+
+Once the setup script finishes, navigate to **`http://localhost:8080/admin`** in the Codespaces browser tab.
+
+**Demo credentials:**
+
+| Email | Password | Role |
+|---|---|---|
+| `admin@example.com` | `admin` | Super Admin |
+| `alice@example.com` | `password` | User |
+| `bob@example.com` | `password` | User |
+
+**Sample dataset:** 7 products · 3 categories · 5 tags · 4 users.
+
+## Option 2 — Local Docker
+
+<Steps>
+
+1. **Clone the repository**
+
+   ```bash
+   git clone https://github.com/marilenaRM/admin-bundle.git
+   cd admin-bundle
+   ```
+
+2. **Start the stack and install dependencies**
+
+   ```bash
+   docker compose up -d
+   docker compose exec php composer install --no-interaction
+   ```
+
+3. **Initialize the database**
+
+   ```bash
+   docker compose exec php php bin/console doctrine:schema:update --force
+   docker compose exec php php bin/console doctrine:fixtures:load --no-interaction
+   ```
+
+4. **Open the admin panel**
+
+   → [http://localhost:8080/admin](http://localhost:8080/admin)
+
+   Login: `admin@example.com` / `admin`
+
+</Steps>
+
+## What to explore
+
+| Section | Features demonstrated |
+|---|---|
+| **Products** | List, search, column filters, ManyToOne relation, ManyToMany tags, boolean field, CSV export |
+| **Categories** | Simple CRUD, OneToMany reverse relation |
+| **Tags** | ManyToMany, used as relation field in Products |
+| **Users** | Boolean field, role display, field-level visibility |
+| **Dashboard** | Stats cards, line chart, bar chart via Chart.js |
+
+<Aside>
+The demo app source lives in the [`app/`](https://github.com/marilenaRM/admin-bundle/tree/main/app) directory. It is the same application used for the bundle's own test suite.
+</Aside>

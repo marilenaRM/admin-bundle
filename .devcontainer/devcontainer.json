@@ -1,0 +1,22 @@
+{
+    "name": "LumineAdminBundle Demo",
+    "dockerComposeFile": "../docker-compose.yml",
+    "service": "php",
+    "workspaceFolder": "/srv",
+    "forwardPorts": [8080],
+    "portsAttributes": {
+        "8080": {
+            "label": "Admin Panel",
+            "onAutoForward": "openBrowser"
+        }
+    },
+    "postCreateCommand": "bash .devcontainer/post-create.sh",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "bmewburn.vscode-intelephense-client",
+                "MehediDracula.php-namespace-resolver"
+            ]
+        }
+    }
+}
