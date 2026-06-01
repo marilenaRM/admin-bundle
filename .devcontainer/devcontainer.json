@@ -7,10 +7,10 @@
     "portsAttributes": {
         "8080": {
             "label": "Admin Panel",
-            "onAutoForward": "openBrowser"
+            "onAutoForward": "notify"
         }
     },
-    "postCreateCommand": "bash .devcontainer/post-create.sh",
+    "postCreateCommand": "sh .devcontainer/post-create.sh",
     "customizations": {
         "vscode": {
             "extensions": [

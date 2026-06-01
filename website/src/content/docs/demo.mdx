@@ -14,18 +14,19 @@ Launch a cloud environment pre-configured with PHP 8.3, PostgreSQL 16, Nginx, an
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/marilenaRM/admin-bundle?quickstart=1)
 
 <Aside type="tip">
-First launch builds the Docker image (~2 min). Subsequent launches are instant thanks to Codespaces prebuilds.
+First launch builds the Docker image and loads fixtures (~2–3 min). When setup is complete, a notification appears in Codespaces — click it and navigate to `/admin`.
 </Aside>
 
-Once the setup script finishes, navigate to **`http://localhost:8080/admin`** in the Codespaces browser tab.
+Once the notification appears, open the forwarded port 8080 and navigate to **`/admin`**.
 
 **Demo credentials:**
 
 | Email | Password | Role |
 |---|---|---|
 | `admin@example.com` | `admin` | Super Admin |
-| `alice@example.com` | `password` | User |
-| `bob@example.com` | `password` | User |
+| `alice@example.com` | `password` | User (active) |
+| `bob@example.com` | `password` | User (active) |
+| `carol@example.com` | `password` | User (inactive — demonstrates boolean field) |
 
 **Sample dataset:** 7 products · 3 categories · 5 tags · 4 users.
 

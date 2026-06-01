@@ -1,10 +1,10 @@
-#!/bin/bash
+#!/bin/sh
 set -e
 
 cd /srv/app
 
 echo "▶ Installing PHP dependencies..."
-composer install --no-interaction --prefer-dist --optimize-autoloader
+composer install --no-interaction
 
 echo "▶ Waiting for database..."
 until php bin/console doctrine:query:sql "SELECT 1" > /dev/null 2>&1; do
