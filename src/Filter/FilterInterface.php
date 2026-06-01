@@ -17,4 +17,7 @@ interface FilterInterface
     public function apply(QueryBuilder $qb, mixed $value): void;
 
     public function isEmpty(mixed $value): bool;
+
+    /** @param array<string, mixed> $filters */
+    public function extractFromFilters(array $filters): mixed;
 }

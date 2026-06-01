@@ -63,4 +63,12 @@ final class DateRangeFilter extends AbstractFilter
 
         return ($from === '' || $from === null) && ($to === '' || $to === null);
     }
+
+    public function extractFromFilters(array $filters): mixed
+    {
+        return [
+            'from' => $filters[$this->getName() . '_from'] ?? null,
+            'to'   => $filters[$this->getName() . '_to'] ?? null,
+        ];
+    }
 }

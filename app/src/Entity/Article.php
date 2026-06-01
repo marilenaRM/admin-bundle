@@ -20,16 +20,62 @@ class Article implements SoftDeletableInterface
     #[Assert\NotBlank]
     private string $title = '';
 
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $content = null;
+
+    #[ORM\Column(type: 'string', enumType: ArticleStatus::class)]
+    private ArticleStatus $status = ArticleStatus::Draft;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $publishedAt = null;
+
+    #[ORM\Column]
+    private int $viewCount = 0;
+
+    #[ORM\Column]
+    private bool $featured = false;
+
+    #[ORM\Column(length: 20)]
+    private string $priority = 'medium';
+
+    #[ORM\Column(length: 200, nullable: true)]
+    private ?string $coverImage = null;
+
+    #[ORM\Column(type: 'simple_array', nullable: true)]
+    private array $keywords = [];
+
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $deletedAt = null;
 
     public function getId(): ?int { return $this->id; }
 
     public function getTitle(): string { return $this->title; }
-
     public function setTitle(string $title): static { $this->title = $title; return $this; }
 
-    public function getDeletedAt(): ?\DateTimeImmutable { return $this->deletedAt; }
+    public function getContent(): ?string { return $this->content; }
+    public function setContent(?string $content): static { $this->content = $content; return $this; }
 
+    public function getStatus(): ArticleStatus { return $this->status; }
+    public function setStatus(ArticleStatus $status): static { $this->status = $status; return $this; }
+
+    public function getPublishedAt(): ?\DateTimeImmutable { return $this->publishedAt; }
+    public function setPublishedAt(?\DateTimeImmutable $publishedAt): static { $this->publishedAt = $publishedAt; return $this; }
+
+    public function getViewCount(): int { return $this->viewCount; }
+    public function setViewCount(int $viewCount): static { $this->viewCount = $viewCount; return $this; }
+
+    public function isFeatured(): bool { return $this->featured; }
+    public function setFeatured(bool $featured): static { $this->featured = $featured; return $this; }
+
+    public function getPriority(): string { return $this->priority; }
+    public function setPriority(string $priority): static { $this->priority = $priority; return $this; }
+
+    public function getCoverImage(): ?string { return $this->coverImage; }
+    public function setCoverImage(?string $coverImage): static { $this->coverImage = $coverImage; return $this; }
+
+    public function getKeywords(): array { return $this->keywords; }
+    public function setKeywords(array $keywords): static { $this->keywords = $keywords; return $this; }
+
+    public function getDeletedAt(): ?\DateTimeImmutable { return $this->deletedAt; }
     public function setDeletedAt(?\DateTimeImmutable $deletedAt): static { $this->deletedAt = $deletedAt; return $this; }
 }

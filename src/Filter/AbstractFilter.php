@@ -60,4 +60,9 @@ abstract class AbstractFilter implements FilterInterface
     {
         return $value === null || $value === '' || is_array($value);
     }
+
+    public function extractFromFilters(array $filters): mixed
+    {
+        return $filters[$this->getName()] ?? null;
+    }
 }

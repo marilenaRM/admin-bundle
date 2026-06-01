@@ -101,7 +101,7 @@
                         <label class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ filter.label }}</label>
 
                         {% if filter.type == 'boolean' %}
-                            <select data-model="filters.{{ filter.name }}"
+                            <select data-model="on(change)|filters.{{ filter.name }}"
                                     class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 pl-3 pr-8 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
                                 <option value="">{{ 'filter.any'|trans({}, 'LumineAdminBundle') }}</option>
                                 <option value="1" {% if (filters[filter.name] ?? '') == '1' %}selected{% endif %}>{{ 'filter.yes'|trans({}, 'LumineAdminBundle') }}</option>
@@ -110,7 +110,7 @@
 
                         {% elseif filter.type == 'entity' %}
                             {% set choiceData = entityChoices[filter.name] ?? {choices: [], idField: 'id'} %}
-                            <select data-model="filters.{{ filter.name }}"
+                            <select data-model="on(change)|filters.{{ filter.name }}"
                                     class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 pl-3 pr-8 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
                                 <option value="">{{ 'filter.any'|trans({}, 'LumineAdminBundle') }}</option>
                                 {% for entity in choiceData.choices %}
@@ -123,15 +123,14 @@
 
                         {% elseif filter.type == 'date_range' %}
                             <div class="flex items-center gap-1">
-                                {% set rangeValue = filters[filter.name] is defined and filters[filter.name] is iterable ? filters[filter.name] : {} %}
                                 <input type="date"
-                                       data-model="on(change)|filters.{{ filter.name }}.from"
-                                       value="{{ rangeValue.from ?? '' }}"
+                                       data-model="on(change)|filters.{{ filter.name }}_from"
+                                       value="{{ filters[filter.name ~ '_from'] ?? '' }}"
                                        class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 px-3 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
                                 <span class="text-xs text-gray-400">→</span>
                                 <input type="date"
-                                       data-model="on(change)|filters.{{ filter.name }}.to"
-                                       value="{{ rangeValue.to ?? '' }}"
+                                       data-model="on(change)|filters.{{ filter.name }}_to"
+                                       value="{{ filters[filter.name ~ '_to'] ?? '' }}"
                                        class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 px-3 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
                             </div>
 

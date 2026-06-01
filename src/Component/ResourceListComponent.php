@@ -9,6 +9,7 @@ use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\RowAction;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
+use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterInterface;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
@@ -19,6 +20,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
+use Symfony\UX\LiveComponent\Attribute\PreDehydrate;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 #[AsLiveComponent(name: 'Admin:ResourceList', template: '@LumineAdmin/components/ResourceList.html.twig')]
@@ -57,6 +59,19 @@ final class ResourceListComponent
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly Security $security,
     ) {}
+
+    #[PreDehydrate]
+    public function initFilterDefaults(): void
+    {
+        foreach ($this->getResource()->configureFilters()->all() as $filter) {
+            if ($filter instanceof DateRangeFilter) {
+                $this->filters[$filter->getName() . '_from'] ??= '';
+                $this->filters[$filter->getName() . '_to'] ??= '';
+            } else {
+                $this->filters[$filter->getName()] ??= '';
+            }
+        }
+    }
 
     public function getResource(): AbstractResource
     {
@@ -162,7 +177,7 @@ final class ResourceListComponent
     {
         $count = 0;
         foreach ($this->getResource()->configureFilters()->all() as $filter) {
-            if (!$filter->isEmpty($this->filters[$filter->getName()] ?? null)) {
+            if (!$filter->isEmpty($filter->extractFromFilters($this->filters))) {
                 ++$count;
             }
         }

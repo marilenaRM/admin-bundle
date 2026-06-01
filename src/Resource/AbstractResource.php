@@ -144,7 +144,7 @@ abstract class AbstractResource
 
         $activeFilters = $criteria['filters'] ?? [];
         foreach ($this->configureFilters()->all() as $filter) {
-            $value = $activeFilters[$filter->getName()] ?? null;
+            $value = $filter->extractFromFilters($activeFilters);
             if (!$filter->isEmpty($value)) {
                 $filter->apply($qb, $value);
             }
