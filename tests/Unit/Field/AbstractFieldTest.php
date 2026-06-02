@@ -216,4 +216,30 @@ final class AbstractFieldTest extends TestCase
         $html = TextField::new('name')->badge()->renderValue('<script>alert(1)</script>');
         self::assertSame('<span class="badge badge-gray">&lt;script&gt;alert(1)&lt;/script&gt;</span>', $html);
     }
+
+    public function testColorsAutoEnablesBadgeMode(): void
+    {
+        $field = TextField::new('name')->colors(['active' => 'green']);
+        self::assertTrue($field->isBadge());
+        self::assertSame('<span class="badge badge-green">active</span>', $field->renderValue('active'));
+    }
+
+    public function testColorAutoEnablesBadgeMode(): void
+    {
+        $field = TextField::new('name')->color(fn ($v) => 'blue');
+        self::assertTrue($field->isBadge());
+        self::assertStringContainsString('badge-blue', $field->renderValue('x'));
+    }
+
+    public function testColorsAfterColorThrowsLogicException(): void
+    {
+        $this->expectException(\LogicException::class);
+        TextField::new('name')->color(fn ($v) => 'red')->colors(['a' => 'green']);
+    }
+
+    public function testColorAfterColorsThrowsLogicException(): void
+    {
+        $this->expectException(\LogicException::class);
+        TextField::new('name')->colors(['a' => 'green'])->color(fn ($v) => 'red');
+    }
 }

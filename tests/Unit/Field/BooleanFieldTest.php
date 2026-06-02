@@ -35,9 +35,23 @@ final class BooleanFieldTest extends TestCase
         return [
             'true'  => [true, 'Oui'],
             'false' => [false, 'Non'],
-            'null'  => [null, 'Non'],
+            'null'  => [null, '—'],
             'zero'  => [0, 'Non'],
             'one'   => [1, 'Oui'],
         ];
+    }
+
+    public function testBadgeModeRendersSpan(): void
+    {
+        $html = BooleanField::new('active')->badge()->renderValue(true);
+        self::assertStringContainsString('badge', $html);
+        self::assertStringContainsString('Oui', $html);
+    }
+
+    public function testBadgeWithColorMapTrueGreen(): void
+    {
+        $field = BooleanField::new('active')->badge()->colors(['1' => 'green', '0' => 'red']);
+        self::assertSame('<span class="badge badge-green">Oui</span>', $field->renderValue(true));
+        self::assertSame('<span class="badge badge-red">Non</span>', $field->renderValue(false));
     }
 }

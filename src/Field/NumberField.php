@@ -19,6 +19,12 @@ final class NumberField extends AbstractField
             return '<span class="text-gray-400">—</span>';
         }
 
-        return '<span class="font-mono">' . htmlspecialchars(number_format((float) $value, 2), ENT_QUOTES) . '</span>';
+        $escaped = htmlspecialchars(number_format((float) $value, 2), ENT_QUOTES);
+
+        if ($this->isBadge()) {
+            return $this->wrapWithBadge($escaped, $value);
+        }
+
+        return '<span class="font-mono">' . $escaped . '</span>';
     }
 }

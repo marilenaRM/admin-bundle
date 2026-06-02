@@ -60,4 +60,13 @@ final class MoneyFieldTest extends TestCase
             'string value' => ['1299.99', 'EUR', '<span class="font-mono">1&nbsp;299,99&nbsp;€</span>'],
         ];
     }
+
+    public function testBadgeModeRendersSpan(): void
+    {
+        $html = MoneyField::new('price')->badge()->renderValue(49.9);
+
+        self::assertStringContainsString('badge', $html);
+        self::assertStringContainsString('49,90', $html);
+        self::assertStringContainsString('€', $html);
+    }
 }

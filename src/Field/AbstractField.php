@@ -8,6 +8,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 
 abstract class AbstractField implements FieldInterface
 {
+    private const array BADGE_COLORS = ['gray', 'green', 'red', 'yellow', 'blue', 'indigo', 'purple', 'pink'];
     protected ?string $label = null;
     protected bool $sortable = false;
     protected bool $searchable = false;
@@ -131,13 +132,21 @@ abstract class AbstractField implements FieldInterface
     /** @param array<string, string> $map */
     public function colors(array $map): static
     {
+        if ($this->badgeColorCallback !== null) {
+            throw new \LogicException('Cannot combine colors() with color() — use one or the other.');
+        }
         $this->badgeColorMap = $map;
+        $this->badgeMode = true;
         return $this;
     }
 
     public function color(\Closure $callback): static
     {
+        if ($this->badgeColorMap !== []) {
+            throw new \LogicException('Cannot combine color() with colors() — use one or the other.');
+        }
         $this->badgeColorCallback = $callback;
+        $this->badgeMode = true;
         return $this;
     }
 
@@ -169,16 +178,16 @@ abstract class AbstractField implements FieldInterface
 
     private function resolveBadgeColor(mixed $value): string
     {
-        $allowed = ['gray', 'green', 'red', 'yellow', 'blue', 'indigo', 'purple', 'pink'];
-
         if ($this->badgeColorCallback !== null) {
             $resolved = ($this->badgeColorCallback)($value);
         } else {
-            $key = $value instanceof \BackedEnum ? $value->value : (string) $value;
+            $key = $value instanceof \BackedEnum ? $value->value
+                : ($value instanceof \UnitEnum ? $value->name
+                : (is_scalar($value) || $value instanceof \Stringable ? (string) $value : ''));
             $resolved = $this->badgeColorMap[$key] ?? 'gray';
         }
 
-        return in_array($resolved, $allowed, true) ? $resolved : 'gray';
+        return in_array($resolved, self::BADGE_COLORS, true) ? $resolved : 'gray';
     }
 
     private function generateLabel(): string

@@ -63,4 +63,13 @@ final class DateTimeFieldTest extends TestCase
 
         self::assertSame('&lt;b&gt;bold&lt;/b&gt;', $result);
     }
+
+    public function testBadgeModeRendersSpan(): void
+    {
+        $date = new \DateTimeImmutable('2024-06-15 14:30:00');
+        $html = DateTimeField::new('createdAt')->badge()->renderValue($date);
+
+        self::assertStringContainsString('badge', $html);
+        self::assertStringContainsString('15/06/2024', $html);
+    }
 }
