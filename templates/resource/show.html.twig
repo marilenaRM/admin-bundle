@@ -83,12 +83,15 @@
                     </div>
                 </div>
             {% elseif item.type == 'tabs' %}
-                <div x-data="lumineTabs('detail-tabs-{{ loop.index }}', {{ item.tabsData|length }})"
+                {% set tabsId = 'detail-tabs-' ~ loop.index %}
+                <div x-data="lumineTabs('{{ tabsId }}', {{ item.tabsData|length }})"
                      class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
                     <div class="flex border-b border-gray-200 dark:border-gray-700 overflow-x-auto" role="tablist">
                         {% for tabEntry in item.tabsData %}
                             <button type="button"
                                     role="tab"
+                                    id="lumine-tab-{{ tabsId }}-{{ loop.index0 }}"
+                                    aria-controls="lumine-panel-{{ tabsId }}-{{ loop.index0 }}"
                                     :aria-selected="activeTab === {{ loop.index0 }}"
                                     @click="setTab({{ loop.index0 }})"
                                     class="shrink-0 px-4 py-3 text-sm font-medium border-b-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
@@ -101,7 +104,9 @@
                     </div>
                     {% for tabEntry in item.tabsData %}
                         <div x-show="activeTab === {{ loop.index0 }}"
+                             id="lumine-panel-{{ tabsId }}-{{ loop.index0 }}"
                              role="tabpanel"
+                             aria-labelledby="lumine-tab-{{ tabsId }}-{{ loop.index0 }}"
                              class="divide-y divide-gray-100 dark:divide-gray-700">
                             {% for field in tabEntry.fields %}
                                 <div class="flex items-start gap-4 px-6 py-4">

@@ -1,4 +1,5 @@
-{% set innerClass = section.getColumns > 1 ? 'grid gap-4 grid-cols-' ~ section.getColumns : 'space-y-5' %}
+{% set colsMap = {2: 'grid gap-4 grid-cols-2', 3: 'grid gap-4 grid-cols-3', 4: 'grid gap-4 grid-cols-4'} %}
+{% set innerClass = section.getColumns > 1 ? (colsMap[section.getColumns] ?? 'grid gap-4 grid-cols-' ~ section.getColumns) : 'space-y-5' %}
 
 {% macro field_row(formField) %}
     {% if not formField.rendered %}
@@ -56,8 +57,10 @@
                                             {% endif %}
                                         {% endfor %}
                                     {% else %}
-                                        {{ form_widget(child, {attr: {class: 'block w-full rounded border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-2.5 py-1.5 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition'}}) }}
-                                        {{ form_errors(child) }}
+                                        {% if not child.rendered %}
+                                            {{ form_widget(child, {attr: {class: 'block w-full rounded border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-2.5 py-1.5 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition'}}) }}
+                                            {{ form_errors(child) }}
+                                        {% endif %}
                                     {% endif %}
                                 </div>
                                 {% if formField.vars.allow_delete %}

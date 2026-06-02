@@ -90,7 +90,7 @@
             },
             hasErrors(panelEl) {
                 if (!panelEl) return false;
-                return panelEl.querySelectorAll('.form-error, [data-form-error]').length > 0;
+                return panelEl.querySelectorAll('[data-form-error]').length > 0;
             },
         }));
 

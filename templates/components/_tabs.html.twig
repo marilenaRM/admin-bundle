@@ -1,6 +1,6 @@
 {% from '@LumineAdmin/components/_section.html.twig' import field_row %}
 
-<div x-data="lumineTabs('tabs-{{ tabsKey|default(loop.index|default(1)) }}', {{ tabsData|length }})"
+<div x-data="lumineTabs('tabs-{{ tabsKey }}', {{ tabsData|length }})"
      class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
 
     {# Tab navigation bar #}
@@ -8,6 +8,8 @@
         {% for tabEntry in tabsData %}
             <button type="button"
                     role="tab"
+                    id="lumine-tab-{{ tabsKey }}-{{ loop.index0 }}"
+                    aria-controls="lumine-panel-{{ tabsKey }}-{{ loop.index0 }}"
                     :aria-selected="activeTab === {{ loop.index0 }}"
                     @click="setTab({{ loop.index0 }})"
                     x-ref="tab{{ loop.index0 }}"
@@ -27,7 +29,9 @@
     {% for tabEntry in tabsData %}
         <div x-show="activeTab === {{ loop.index0 }}"
              x-ref="panel{{ loop.index0 }}"
+             id="lumine-panel-{{ tabsKey }}-{{ loop.index0 }}"
              role="tabpanel"
+             aria-labelledby="lumine-tab-{{ tabsKey }}-{{ loop.index0 }}"
              class="px-5 py-5 space-y-5">
             {% for field in tabEntry.fields %}
                 {{ field_row(form[field.name]) }}

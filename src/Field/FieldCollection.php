@@ -33,20 +33,29 @@ final class FieldCollection implements \IteratorAggregate, \Countable
 
         if ($item instanceof Section) {
             foreach ($item->getFields() as $field) {
-                $this->fieldMap[$field->getName()] = $field;
+                $this->registerField($field);
             }
         } elseif ($item instanceof Tabs) {
             foreach ($item->getTabs() as $tab) {
                 foreach ($tab->getFields() as $field) {
-                    $this->fieldMap[$field->getName()] = $field;
+                    $this->registerField($field);
                 }
             }
         } else {
             /** @var FieldInterface $item */
-            $this->fieldMap[$item->getName()] = $item;
+            $this->registerField($item);
         }
 
         return $this;
+    }
+
+    private function registerField(FieldInterface $field): void
+    {
+        if (isset($this->fieldMap[$field->getName()])) {
+            throw new \LogicException(sprintf('Field "%s" is already registered in this collection.', $field->getName()));
+        }
+
+        $this->fieldMap[$field->getName()] = $field;
     }
 
     /** @return FieldInterface[] */
@@ -111,6 +120,6 @@ final class FieldCollection implements \IteratorAggregate, \Countable
 
     public function count(): int
     {
-        return \count($this->fieldMap);
+        return \count($this->items);
     }
 }

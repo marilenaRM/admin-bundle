@@ -83,7 +83,7 @@ final class TabsTest extends TestCase
         self::assertSame($tabs, $items[0]);
     }
 
-    public function testFieldCollectionCountIncludesTabsFields(): void
+    public function testFieldCollectionCountReturnsNumberOfTopLevelItems(): void
     {
         $collection = FieldCollection::make([
             TextField::new('top'),
@@ -92,7 +92,29 @@ final class TabsTest extends TestCase
                 ->tab('B', [TextField::new('y'), TextField::new('z')]),
         ]);
 
-        self::assertSame(4, \count($collection));
+        self::assertSame(2, \count($collection));
+    }
+
+    public function testAddThrowsOnDuplicateFieldNameAcrossTabs(): void
+    {
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('"title"');
+
+        FieldCollection::make([
+            Tabs::make()->tab('A', [TextField::new('title')]),
+            Tabs::make()->tab('B', [TextField::new('title')]),
+        ]);
+    }
+
+    public function testAddThrowsOnDuplicateFieldNameBetweenTabAndTopLevel(): void
+    {
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('"slug"');
+
+        FieldCollection::make([
+            TextField::new('slug'),
+            Tabs::make()->tab('T', [TextField::new('slug')]),
+        ]);
     }
 
     public function testGetFormFieldsIncludesTabsChildren(): void

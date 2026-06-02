@@ -676,6 +676,28 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
 ---
 
+## B3 — Layout components (Sections, Tabs, Wizard)
+
+### US-B3-04 — Migrate Alpine.js interactivity to Stimulus controllers
+
+**Priority:** Medium | **Status:** Todo
+
+Replace the `lumineTabs` and `lumineCollection` Alpine.js components registered in `layout.html.twig`
+with proper Stimulus controllers in `assets/controllers/`, following the pattern established by
+`chart_controller.js`. This makes the bundle consistent with the `@symfony/ux-stimulus-bridge`
+stack and ensures compatibility with Turbo Drive (Alpine `alpine:init` listeners in global `<script>`
+blocks are not re-evaluated on Turbo navigations, causing collection/tab controls to break on
+partial page updates).
+
+**Acceptance criteria:**
+- `lumine_tabs_controller.js` in `assets/controllers/` handles tab activation, URL hash sync, and error badge
+- `lumine_collection_controller.js` handles Add/Remove entry
+- Templates updated to use `data-controller="lumine-tabs"` / `data-controller="lumine-collection"` and `data-action` attributes
+- No remaining `Alpine.data(...)` registration in `layout.html.twig` for these two components
+- All existing tab/collection tests pass
+
+---
+
 ## Summary
 
 | Epic | User Stories | Priority |
