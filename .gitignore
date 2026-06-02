@@ -6,6 +6,9 @@ app/vendor/
 app/var/
 app/.env.local
 
+# Coverage / cache bundle
+var/
+
 # PHP
 *.cache
 phpunit.xml
