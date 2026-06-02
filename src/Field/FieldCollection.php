@@ -41,6 +41,12 @@ final class FieldCollection implements \IteratorAggregate, \Countable
                     $this->registerField($field);
                 }
             }
+        } elseif ($item instanceof Wizard) {
+            foreach ($item->getSteps() as $step) {
+                foreach ($step->getFields() as $field) {
+                    $this->registerField($field);
+                }
+            }
         } else {
             /** @var FieldInterface $item */
             $this->registerField($item);

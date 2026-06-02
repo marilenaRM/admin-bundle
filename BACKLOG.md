@@ -696,6 +696,33 @@ partial page updates).
 - No remaining `Alpine.data(...)` registration in `layout.html.twig` for these two components
 - All existing tab/collection tests pass
 
+### US-083 — Wizard: persist active step across form resubmit
+
+**Priority:** Low | **Status:** Todo
+
+When a Wizard form is submitted with validation errors, the page reloads and the
+user is dropped back to step 0. `lumine_wizard` receives a `storageKey` parameter
+(mirroring the `lumineTabs` signature) but never uses it for URL hash persistence.
+
+Fix: implement `init()` in the `lumine_wizard` Alpine component to read/write
+`window.location.hash` using `storageKey`, same pattern as `lumineTabs`.
+Note: unlike tabs, hash persistence for wizard is optional — wizard steps are
+sequential, so deep-linking to an arbitrary step may be misleading after a
+validation error on a previous step.
+
+### US-084 — Wizard: restrict free step-jumping via stepper buttons
+
+**Priority:** Low | **Status:** Todo
+
+The stepper header buttons currently allow clicking any step directly
+(`@click="currentStep = N"`), bypassing sequential validation. This is
+inconsistent with the "wizard" pattern (steps should be completed in order).
+
+Fix options:
+- Disable buttons for steps beyond `currentStep` (`:disabled="N > currentStep"`)
+- Or document explicitly that the component is a "tabbed wizard" (free navigation)
+  and rename the Alpine component accordingly
+
 ---
 
 ## Summary

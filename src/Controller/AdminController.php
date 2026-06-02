@@ -10,6 +10,7 @@ use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
 use Sensiolabs\LumineAdminBundle\Field\Section;
 use Sensiolabs\LumineAdminBundle\Field\Tabs;
+use Sensiolabs\LumineAdminBundle\Field\Wizard;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationLink;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
@@ -494,7 +495,7 @@ final class AdminController extends AbstractController
 
     /**
      * @param callable(FieldInterface): bool $fieldFilter
-     * @return list<array{type: string, section?: Section, tabs?: Tabs, fields?: FieldInterface[], tabsData?: array<array{tab: \Sensiolabs\LumineAdminBundle\Field\Tab, fields: FieldInterface[]}>, field?: FieldInterface}>
+     * @return list<array{type: string, section?: Section, tabs?: Tabs, wizard?: Wizard, fields?: FieldInterface[], tabsData?: array<array{tab: \Sensiolabs\LumineAdminBundle\Field\Tab, fields: FieldInterface[]}>, stepsData?: array<array{step: \Sensiolabs\LumineAdminBundle\Field\Step, fields: FieldInterface[]}>, field?: FieldInterface}>
      */
     private function buildSections(FieldCollection $collection, callable $fieldFilter): array
     {
@@ -515,6 +516,17 @@ final class AdminController extends AbstractController
                 }
                 if ($tabsData !== []) {
                     $sections[] = ['type' => 'tabs', 'tabs' => $item, 'tabsData' => $tabsData];
+                }
+            } elseif ($item instanceof Wizard) {
+                $stepsData = [];
+                foreach ($item->getSteps() as $step) {
+                    $visible = array_values(array_filter($step->getFields(), $fieldFilter));
+                    if ($visible !== []) {
+                        $stepsData[] = ['step' => $step, 'fields' => $visible];
+                    }
+                }
+                if ($stepsData !== []) {
+                    $sections[] = ['type' => 'wizard', 'wizard' => $item, 'stepsData' => $stepsData];
                 }
             } elseif ($item instanceof FieldInterface && $fieldFilter($item)) {
                 $sections[] = ['type' => 'field', 'field' => $item];
