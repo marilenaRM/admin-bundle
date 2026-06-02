@@ -6,6 +6,9 @@ namespace Sensiolabs\LumineAdminBundle\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
+use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
+use Sensiolabs\LumineAdminBundle\Field\Section;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationLink;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
@@ -82,7 +85,8 @@ final class AdminController extends AbstractController
 
         $entityClass = $resource->getEntityClass();
         $entity = new $entityClass();
-        $form = $this->buildEntityForm($resource, $entity);
+        $fieldCollection = $resource->configureFields();
+        $form = $this->buildEntityForm($fieldCollection, $entity);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -97,6 +101,7 @@ final class AdminController extends AbstractController
             'resource' => $resource,
             'resources' => $this->registry->all(),
             'form' => $form,
+            'fieldSections' => $this->buildFormSections($fieldCollection),
             'navigationGroups' => $this->resolveNavigation(),
         ]);
     }
@@ -109,13 +114,10 @@ final class AdminController extends AbstractController
         $this->denyUnauthorizedAction($resource, 'show');
 
         $entity = $this->findEntityOrThrow($resource, $id);
-        $fields = array_values(array_filter(
-            iterator_to_array($resource->configureFields()),
-            fn ($f) => !$f->isHidden($this->sfSecurity),
-        ));
+        $fieldCollection = $resource->configureFields();
 
         $values = [];
-        foreach ($fields as $field) {
+        foreach ($fieldCollection->getDetailFields($this->sfSecurity) as $field) {
             try {
                 $raw = $this->accessor->getValue($entity, $field->getName());
             } catch (\Throwable) {
@@ -128,7 +130,7 @@ final class AdminController extends AbstractController
             'resource' => $resource,
             'resources' => $this->registry->all(),
             'entity' => $entity,
-            'fields' => $fields,
+            'fieldSections' => $this->buildDetailSections($fieldCollection),
             'values' => $values,
             'navigationGroups' => $this->resolveNavigation(),
         ]);
@@ -142,7 +144,8 @@ final class AdminController extends AbstractController
         $this->denyUnauthorizedAction($resource, 'edit');
 
         $entity = $this->findEntityOrThrow($resource, $id);
-        $form = $this->buildEntityForm($resource, $entity);
+        $fieldCollection = $resource->configureFields();
+        $form = $this->buildEntityForm($fieldCollection, $entity);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -157,6 +160,7 @@ final class AdminController extends AbstractController
             'resources' => $this->registry->all(),
             'form' => $form,
             'entity' => $entity,
+            'fieldSections' => $this->buildFormSections($fieldCollection),
             'navigationGroups' => $this->resolveNavigation(),
         ]);
     }
@@ -471,11 +475,57 @@ final class AdminController extends AbstractController
         )]];
     }
 
-    private function buildEntityForm(AbstractResource $resource, object $entity): \Symfony\Component\Form\FormInterface
+    /**
+     * @return list<array{type: string, section?: Section, fields?: FieldInterface[], field?: FieldInterface}>
+     */
+    private function buildFormSections(FieldCollection $collection): array
+    {
+        $sections = [];
+        foreach ($collection as $item) {
+            if ($item instanceof Section) {
+                $visible = array_values(array_filter(
+                    $item->getFields(),
+                    fn (FieldInterface $f) => $f->isShownOnForm() && !$f->isHidden($this->sfSecurity),
+                ));
+                if ($visible !== []) {
+                    $sections[] = ['type' => 'section', 'section' => $item, 'fields' => $visible];
+                }
+            } elseif ($item instanceof FieldInterface && $item->isShownOnForm() && !$item->isHidden($this->sfSecurity)) {
+                $sections[] = ['type' => 'field', 'field' => $item];
+            }
+        }
+
+        return $sections;
+    }
+
+    /**
+     * @return list<array{type: string, section?: Section, fields?: FieldInterface[], field?: FieldInterface}>
+     */
+    private function buildDetailSections(FieldCollection $collection): array
+    {
+        $sections = [];
+        foreach ($collection as $item) {
+            if ($item instanceof Section) {
+                $visible = array_values(array_filter(
+                    $item->getFields(),
+                    fn (FieldInterface $f) => !$f->isHidden($this->sfSecurity),
+                ));
+                if ($visible !== []) {
+                    $sections[] = ['type' => 'section', 'section' => $item, 'fields' => $visible];
+                }
+            } elseif ($item instanceof FieldInterface && !$item->isHidden($this->sfSecurity)) {
+                $sections[] = ['type' => 'field', 'field' => $item];
+            }
+        }
+
+        return $sections;
+    }
+
+    private function buildEntityForm(FieldCollection $collection, object $entity): \Symfony\Component\Form\FormInterface
     {
         $builder = $this->createFormBuilder($entity, ['attr' => ['novalidate' => 'novalidate']]);
 
-        foreach ($resource->configureFields()->getFormFields($this->sfSecurity) as $field) {
+        foreach ($collection->getFormFields($this->sfSecurity) as $field) {
             $options = $field->getFormOptions();
             if ($field->isReadOnly($this->sfSecurity)) {
                 $options['disabled'] = true;

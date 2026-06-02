@@ -1,0 +1,140 @@
+{% set innerClass = section.getColumns > 1 ? 'grid gap-4 grid-cols-' ~ section.getColumns : 'space-y-5' %}
+
+{% macro field_row(formField) %}
+    {% if not formField.rendered %}
+        {% if 'hidden' in formField.vars.block_prefixes %}
+            {{- form_widget(formField) -}}
+        {% elseif 'checkbox' in formField.vars.block_prefixes %}
+            <div class="flex items-start gap-3">
+                {{ form_widget(formField, {attr: {class: 'mt-0.5 h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500 cursor-pointer'}}) }}
+                <div>
+                    {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer'}}) }}
+                    {{ form_errors(formField) }}
+                </div>
+            </div>
+        {% elseif 'lumine_file_upload' in formField.vars.block_prefixes or 'lumine_image_upload' in formField.vars.block_prefixes %}
+            <div>
+                {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5'}}) }}
+                {% set currentFilename = formField['current_filename'].vars.value %}
+                {% if currentFilename %}
+                    <div class="mb-2 flex items-center gap-2">
+                        {% if 'lumine_image_upload' in formField.vars.block_prefixes %}
+                            <img src="/{{ formField.vars.upload_dir }}/{{ currentFilename }}"
+                                 alt="{{ currentFilename }}"
+                                 class="h-16 w-16 object-cover rounded border border-gray-200 dark:border-gray-600">
+                        {% else %}
+                            <svg class="h-4 w-4 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 01-6.364-6.364l10.94-10.94A3 3 0 1119.5 7.372L8.552 18.32m.009-.01-.01.01m5.699-9.941-7.81 7.81a1.5 1.5 0 002.112 2.13"/>
+                            </svg>
+                        {% endif %}
+                        <a href="/{{ formField.vars.upload_dir }}/{{ currentFilename }}" target="_blank" rel="noopener"
+                           class="text-sm text-primary-600 hover:underline truncate max-w-xs">{{ currentFilename }}</a>
+                    </div>
+                {% endif %}
+                {{ form_widget(formField['file'], {attr: {class: 'block w-full text-sm text-gray-700 dark:text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100 dark:file:bg-primary-900/30 dark:file:text-primary-300 cursor-pointer'}}) }}
+                {{ form_widget(formField['current_filename']) }}
+                {{ form_errors(formField) }}
+            </div>
+        {% elseif 'collection' in formField.vars.block_prefixes %}
+            <div>
+                {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2'}}) }}
+                <div x-data="lumineCollection({{ formField.children|length }}, {{ formField.vars.allow_delete ? 'true' : 'false' }})"
+                     {% if formField.vars.allow_add %}data-prototype="{{ form_widget(formField.vars.prototype)|e('html_attr') }}"{% endif %}
+                     class="rounded-lg border border-gray-200 dark:border-gray-600 overflow-hidden">
+                    <ul x-ref="entries" class="divide-y divide-gray-100 dark:divide-gray-700">
+                        {% for child in formField %}
+                            <li class="flex items-start gap-2 p-3">
+                                <div class="flex-1 space-y-3">
+                                    {% if child.vars.compound %}
+                                        {% for subfield in child %}
+                                            {% if not subfield.rendered %}
+                                                <div>
+                                                    {{ form_label(subfield, null, {label_attr: {class: 'block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1'}}) }}
+                                                    {{ form_widget(subfield, {attr: {class: 'block w-full rounded border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-2.5 py-1.5 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition'}}) }}
+                                                    {{ form_errors(subfield) }}
+                                                </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    {% else %}
+                                        {{ form_widget(child, {attr: {class: 'block w-full rounded border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-2.5 py-1.5 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition'}}) }}
+                                        {{ form_errors(child) }}
+                                    {% endif %}
+                                </div>
+                                {% if formField.vars.allow_delete %}
+                                    <button type="button" @click="removeEntry($el)"
+                                            class="shrink-0 mt-0.5 p-1 rounded text-red-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/30 dark:hover:text-red-300 transition">
+                                        <svg class="h-4 w-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+                                        </svg>
+                                    </button>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    {% if formField.vars.allow_add %}
+                        <div class="px-3 py-2 bg-gray-50 dark:bg-gray-900/30{% if formField.children|length > 0 %} border-t border-gray-100 dark:border-gray-700{% endif %}">
+                            <button type="button" @click="addEntry($el)"
+                                    class="inline-flex items-center gap-1.5 text-xs font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 transition">
+                                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                                </svg>
+                                {{ 'collection.add'|trans({}, 'LumineAdminBundle') }}
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+                {{ form_errors(formField) }}
+            </div>
+        {% else %}
+            <div>
+                {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5'}}) }}
+                {{ form_widget(formField, {attr: {class: 'block w-full rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm text-gray-900 dark:text-white placeholder-gray-400 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition'}}) }}
+                {{ form_errors(formField) }}
+            </div>
+        {% endif %}
+    {% endif %}
+{% endmacro %}
+
+{% if section.isCollapsible %}
+    <div x-data="{ open: true }" class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
+        <button type="button"
+                @click="open = !open"
+                :aria-label="open ? '{{ 'section.collapse'|trans({}, 'LumineAdminBundle') }}' : '{{ 'section.expand'|trans({}, 'LumineAdminBundle') }}'"
+                class="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-gray-50 dark:hover:bg-gray-700/50 transition">
+            <div>
+                <span class="text-sm font-semibold text-gray-900 dark:text-white">{{ section.title }}</span>
+                {% if section.getDescription %}
+                    <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{{ section.getDescription }}</p>
+                {% endif %}
+            </div>
+            <svg :class="open ? 'rotate-180' : ''"
+                 class="h-4 w-4 shrink-0 text-gray-400 transition-transform duration-200"
+                 fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+            </svg>
+        </button>
+        <div x-show="open" x-transition class="border-t border-gray-100 dark:border-gray-700 px-5 py-5">
+            <div class="{{ innerClass }}">
+                {% for field in sectionFields %}
+                    {{ _self.field_row(form[field.name]) }}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-gray-100 dark:border-gray-700">
+            <span class="text-sm font-semibold text-gray-900 dark:text-white">{{ section.title }}</span>
+            {% if section.getDescription %}
+                <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{{ section.getDescription }}</p>
+            {% endif %}
+        </div>
+        <div class="px-5 py-5">
+            <div class="{{ innerClass }}">
+                {% for field in sectionFields %}
+                    {{ _self.field_row(form[field.name]) }}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+{% endif %}

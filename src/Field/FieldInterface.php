@@ -6,7 +6,7 @@ namespace Sensiolabs\LumineAdminBundle\Field;
 
 use Symfony\Bundle\SecurityBundle\Security;
 
-interface FieldInterface
+interface FieldInterface extends FieldOrSectionInterface
 {
     public function getName(): string;
     public function getLabel(): string;

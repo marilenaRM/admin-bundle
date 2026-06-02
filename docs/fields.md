@@ -335,3 +335,40 @@ When `configureFilters()` returns at least one filter, a filter bar is automatic
 | `hideOnIndex()` | ✗ | ✓ | ✓ |
 | `hideOnForm()` | ✓ | ✗ | ✓ |
 | `onlyOnDetail()` | ✗ | ✗ | ✓ |
+
+---
+
+## Section — Form Layout Component
+
+`Section` groups fields into a labeled card block on the `new` and `edit` pages.  
+It is **not** a field — it implements `FieldOrSectionInterface`, not `FieldInterface`.
+
+```php
+use Sensiolabs\LumineAdminBundle\Field\Section;
+
+Section::make('Contenu')
+    ->description('Corps principal de l\'article')  // optional subtitle
+    ->collapsible()                                  // Alpine.js accordion, open by default
+    ->columns(2)                                     // CSS Grid — defaults to 1
+    ->fields([
+        TextareaField::new('content')->setLabel('Contenu')->hideOnIndex(),
+        ImageField::new('coverImage')->setLabel('Image')->hideOnIndex(),
+    ])
+```
+
+### API
+
+| Method | Description |
+|---|---|
+| `Section::make(string $title)` | Named constructor |
+| `->description(string $text)` | Optional subtitle shown under the title |
+| `->collapsible(bool $collapsible = true)` | Adds Alpine.js toggle, expanded by default |
+| `->columns(int $n)` | Inner CSS Grid columns (min. 1) |
+| `->fields(FieldInterface[] $fields)` | Fields to group |
+
+### Notes
+
+- Fields inside a Section inherit all standard modifiers (`hideOnIndex()`, `hideOnForm()`, `setSortable()`, etc.).  
+  Add `->hideOnIndex()` to fields that should not appear as list columns.
+- `FieldCollection::getFormFields()`, `getListFields()`, etc. transparently flatten Section children.
+- The detail (`show`) page renders sections as labeled groups without the collapsible or column grid.

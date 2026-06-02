@@ -57,6 +57,9 @@ soft_delete.show_deleted: 'Afficher les supprimés'
 
 collection.add: 'Ajouter une entrée'
 
+section.collapse: 'Réduire la section'
+section.expand: 'Développer la section'
+
 bulk.items_selected: 'élément(s) sélectionné(s)'
 bulk.clear: 'Effacer la sélection'
 flash.bulk_done: 'Action groupée effectuée avec succès.'

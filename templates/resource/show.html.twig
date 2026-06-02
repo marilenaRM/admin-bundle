@@ -59,18 +59,41 @@
         </div>
     </div>
 
-    <div class="mx-auto max-w-2xl">
-        <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm divide-y divide-gray-100 dark:divide-gray-700">
-            {% for field in fields %}
-                <div class="flex items-start gap-4 px-6 py-4">
-                    <dt class="w-40 shrink-0 text-sm font-medium text-gray-500 dark:text-gray-400 pt-0.5">
-                        {{ field.label }}
-                    </dt>
-                    <dd class="flex-1 text-sm text-gray-900 dark:text-white">
-                        {{ values[field.name]|raw }}
-                    </dd>
+    <div class="mx-auto max-w-2xl space-y-4">
+        {% for item in fieldSections %}
+            {% if item.type == 'section' %}
+                <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
+                        <span class="text-sm font-semibold text-gray-900 dark:text-white">{{ item.section.title }}</span>
+                        {% if item.section.getDescription %}
+                            <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{{ item.section.getDescription }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="divide-y divide-gray-100 dark:divide-gray-700">
+                        {% for field in item.fields %}
+                            <div class="flex items-start gap-4 px-6 py-4">
+                                <dt class="w-40 shrink-0 text-sm font-medium text-gray-500 dark:text-gray-400 pt-0.5">
+                                    {{ field.label }}
+                                </dt>
+                                <dd class="flex-1 text-sm text-gray-900 dark:text-white">
+                                    {{ values[field.name]|raw }}
+                                </dd>
+                            </div>
+                        {% endfor %}
+                    </div>
                 </div>
-            {% endfor %}
-        </div>
+            {% else %}
+                <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
+                    <div class="flex items-start gap-4 px-6 py-4">
+                        <dt class="w-40 shrink-0 text-sm font-medium text-gray-500 dark:text-gray-400 pt-0.5">
+                            {{ item.field.label }}
+                        </dt>
+                        <dd class="flex-1 text-sm text-gray-900 dark:text-white">
+                            {{ values[item.field.name]|raw }}
+                        </dd>
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
     </div>
 {% endblock %}

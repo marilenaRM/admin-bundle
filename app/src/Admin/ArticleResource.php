@@ -22,6 +22,7 @@ use Sensiolabs\LumineAdminBundle\Field\EnumField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\ImageField;
 use Sensiolabs\LumineAdminBundle\Field\NumberField;
+use Sensiolabs\LumineAdminBundle\Field\Section;
 use Sensiolabs\LumineAdminBundle\Field\TextareaField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
@@ -46,34 +47,44 @@ final class ArticleResource extends AbstractResource
                 ->setLabel('Titre')
                 ->setSortable()
                 ->setSearchable(),
-            TextareaField::new('content')
-                ->setLabel('Contenu')
-                ->setRows(8)
-                ->hideOnIndex(),
             EnumField::forEnum('status', ArticleStatus::class)
                 ->setLabel('Statut')
                 ->setSortable(),
-            ChoiceField::new('priority')
-                ->setLabel('Priorité')
-                ->setChoices(['Basse' => 'low', 'Moyenne' => 'medium', 'Haute' => 'high']),
-            BooleanField::new('featured')
-                ->setLabel('À la une'),
             NumberField::new('viewCount')
                 ->setLabel('Vues')
                 ->setSortable()
                 ->hideOnForm(),
-            DateTimeField::new('publishedAt')
-                ->setLabel('Publié le')
-                ->setSortable(),
-            ImageField::new('coverImage')
-                ->setLabel('Image de couverture')
-                ->setUploadDir('uploads/images')
-                ->setThumbnailWidth(64)
-                ->setThumbnailHeight(64)
-                ->hideOnIndex(),
-            CollectionField::forType('keywords', TextType::class)
-                ->setLabel('Mots-clés')
-                ->hideOnIndex(),
+            Section::make('Contenu')
+                ->description('Corps principal et média de l\'article')
+                ->collapsible()
+                ->columns(2)
+                ->fields([
+                    TextareaField::new('content')
+                        ->setLabel('Contenu')
+                        ->setRows(8)
+                        ->hideOnIndex(),
+                    ImageField::new('coverImage')
+                        ->setLabel('Image de couverture')
+                        ->setUploadDir('uploads/images')
+                        ->setThumbnailWidth(64)
+                        ->setThumbnailHeight(64)
+                        ->hideOnIndex(),
+                ]),
+            Section::make('Métadonnées')
+                ->fields([
+                    ChoiceField::new('priority')
+                        ->setLabel('Priorité')
+                        ->setChoices(['Basse' => 'low', 'Moyenne' => 'medium', 'Haute' => 'high'])
+                        ->hideOnIndex(),
+                    BooleanField::new('featured')
+                        ->setLabel('À la une'),
+                    DateTimeField::new('publishedAt')
+                        ->setLabel('Publié le')
+                        ->setSortable(),
+                    CollectionField::forType('keywords', TextType::class)
+                        ->setLabel('Mots-clés')
+                        ->hideOnIndex(),
+                ]),
         ]);
     }
 
