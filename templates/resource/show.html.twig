@@ -104,7 +104,11 @@
                 {% endfor %}
             {% elseif item.type == 'tabs' %}
                 {% set tabsId = 'detail-tabs-' ~ loop.index %}
-                <div x-data="lumineTabs('{{ tabsId }}', {{ item.tabsData|length }})"
+                <div data-controller="lumine-tabs"
+                     data-lumine-tabs-storage-key-value="{{ tabsId }}"
+                     data-lumine-tabs-tab-count-value="{{ item.tabsData|length }}"
+                     data-lumine-tabs-active-tab-classes="border-primary-600 text-primary-700 dark:text-primary-400 dark:border-primary-400"
+                     data-lumine-tabs-inactive-tab-classes="border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-500"
                      class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
                     <div class="flex border-b border-gray-200 dark:border-gray-700 overflow-x-auto" role="tablist">
                         {% for tabEntry in item.tabsData %}
@@ -112,18 +116,16 @@
                                     role="tab"
                                     id="lumine-tab-{{ tabsId }}-{{ loop.index0 }}"
                                     aria-controls="lumine-panel-{{ tabsId }}-{{ loop.index0 }}"
-                                    :aria-selected="activeTab === {{ loop.index0 }}"
-                                    @click="setTab({{ loop.index0 }})"
-                                    class="shrink-0 px-4 py-3 text-sm font-medium border-b-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-                                    :class="activeTab === {{ loop.index0 }}
-                                        ? 'border-primary-600 text-primary-700 dark:text-primary-400 dark:border-primary-400'
-                                        : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-500'">
+                                    aria-selected="false"
+                                    data-lumine-tabs-target="tab"
+                                    data-action="click->lumine-tabs#setTab"
+                                    class="shrink-0 px-4 py-3 text-sm font-medium border-b-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
                                 {{ tabEntry.tab.getLabel() }}
                             </button>
                         {% endfor %}
                     </div>
                     {% for tabEntry in item.tabsData %}
-                        <div x-show="activeTab === {{ loop.index0 }}"
+                        <div data-lumine-tabs-target="panel"
                              id="lumine-panel-{{ tabsId }}-{{ loop.index0 }}"
                              role="tabpanel"
                              aria-labelledby="lumine-tab-{{ tabsId }}-{{ loop.index0 }}"

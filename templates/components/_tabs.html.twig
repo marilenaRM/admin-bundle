@@ -1,6 +1,10 @@
 {% from '@LumineAdmin/components/_section.html.twig' import field_row %}
 
-<div x-data="lumineTabs('tabs-{{ tabsKey }}', {{ tabsData|length }})"
+<div data-controller="lumine-tabs"
+     data-lumine-tabs-storage-key-value="tabs-{{ tabsKey }}"
+     data-lumine-tabs-tab-count-value="{{ tabsData|length }}"
+     data-lumine-tabs-active-tab-classes="border-primary-600 text-primary-700 dark:text-primary-400 dark:border-primary-400"
+     data-lumine-tabs-inactive-tab-classes="border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-500"
      class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
 
     {# Tab navigation bar #}
@@ -10,25 +14,20 @@
                     role="tab"
                     id="lumine-tab-{{ tabsKey }}-{{ loop.index0 }}"
                     aria-controls="lumine-panel-{{ tabsKey }}-{{ loop.index0 }}"
-                    :aria-selected="activeTab === {{ loop.index0 }}"
-                    @click="setTab({{ loop.index0 }})"
-                    x-ref="tab{{ loop.index0 }}"
-                    class="relative flex items-center gap-1.5 shrink-0 px-4 py-3 text-sm font-medium border-b-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-1"
-                    :class="activeTab === {{ loop.index0 }}
-                        ? 'border-primary-600 text-primary-700 dark:text-primary-400 dark:border-primary-400'
-                        : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-500'">
+                    aria-selected="false"
+                    data-lumine-tabs-target="tab"
+                    data-action="click->lumine-tabs#setTab"
+                    class="relative flex items-center gap-1.5 shrink-0 px-4 py-3 text-sm font-medium border-b-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-1">
                 {{ tabEntry.tab.getLabel() }}
-                <span x-show="hasErrors($refs.panel{{ loop.index0 }})"
-                      x-cloak
+                <span hidden data-error-badge
                       class="inline-flex items-center justify-center h-4 w-4 rounded-full bg-red-500 text-white text-[10px] font-bold leading-none">!</span>
             </button>
         {% endfor %}
     </div>
 
-    {# Tab panels — use x-show (not x-if) so all fields stay in the DOM for form submission #}
+    {# Tab panels — all panels stay in the DOM for form submission; Stimulus manages visibility #}
     {% for tabEntry in tabsData %}
-        <div x-show="activeTab === {{ loop.index0 }}"
-             x-ref="panel{{ loop.index0 }}"
+        <div data-lumine-tabs-target="panel"
              id="lumine-panel-{{ tabsKey }}-{{ loop.index0 }}"
              role="tabpanel"
              aria-labelledby="lumine-tab-{{ tabsKey }}-{{ loop.index0 }}"

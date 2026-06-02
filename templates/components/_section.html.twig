@@ -39,10 +39,12 @@
         {% elseif 'collection' in formField.vars.block_prefixes %}
             <div>
                 {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2'}}) }}
-                <div x-data="lumineCollection({{ formField.children|length }}, {{ formField.vars.allow_delete ? 'true' : 'false' }})"
+                <div data-controller="lumine-collection"
+                     data-lumine-collection-index-value="{{ formField.children|length }}"
+                     data-lumine-collection-allow-delete-value="{{ formField.vars.allow_delete ? 'true' : 'false' }}"
                      {% if formField.vars.allow_add %}data-prototype="{{ form_widget(formField.vars.prototype)|e('html_attr') }}"{% endif %}
                      class="rounded-lg border border-gray-200 dark:border-gray-600 overflow-hidden">
-                    <ul x-ref="entries" class="divide-y divide-gray-100 dark:divide-gray-700">
+                    <ul data-lumine-collection-target="entries" class="divide-y divide-gray-100 dark:divide-gray-700">
                         {% for child in formField %}
                             <li class="flex items-start gap-2 p-3">
                                 <div class="flex-1 space-y-3">
@@ -64,7 +66,7 @@
                                     {% endif %}
                                 </div>
                                 {% if formField.vars.allow_delete %}
-                                    <button type="button" @click="removeEntry($el)"
+                                    <button type="button" data-action="click->lumine-collection#removeEntry"
                                             class="shrink-0 mt-0.5 p-1 rounded text-red-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/30 dark:hover:text-red-300 transition">
                                         <svg class="h-4 w-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
@@ -76,7 +78,7 @@
                     </ul>
                     {% if formField.vars.allow_add %}
                         <div class="px-3 py-2 bg-gray-50 dark:bg-gray-900/30{% if formField.children|length > 0 %} border-t border-gray-100 dark:border-gray-700{% endif %}">
-                            <button type="button" @click="addEntry($el)"
+                            <button type="button" data-action="click->lumine-collection#addEntry"
                                     class="inline-flex items-center gap-1.5 text-xs font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 transition">
                                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>

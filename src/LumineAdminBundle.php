@@ -61,6 +61,12 @@ class LumineAdminBundle extends AbstractBundle
             ],
             'form_themes' => ['@LumineAdmin/form/lumine_form_theme.html.twig'],
         ]);
+
+        if ($builder->hasExtension('stimulus')) {
+            $container->extension('stimulus', [
+                'controller_paths' => [\dirname(__DIR__) . '/assets/controllers'],
+            ]);
+        }
     }
 
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void

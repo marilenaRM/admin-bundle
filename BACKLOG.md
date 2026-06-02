@@ -678,23 +678,23 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
 ## B3 — Layout components (Sections, Tabs, Wizard)
 
-### US-B3-04 — Migrate Alpine.js interactivity to Stimulus controllers
+- [x] **B3-01 Section** ✅ PR#2 open (feat/b3-01-section-layout)
+- [x] **B3-02 Tabs** ✅ PR#4 open (feat/b3-02-tabs-layout)
+- [x] **B3-03 Wizard** ✅ feat/b3-03-wizard · commit e176a32 · PR à créer
 
-**Priority:** Medium | **Status:** Todo
+### US-B3-04 — Migrate Alpine.js interactivity to Stimulus controllers ✅
 
-Replace the `lumineTabs` and `lumineCollection` Alpine.js components registered in `layout.html.twig`
-with proper Stimulus controllers in `assets/controllers/`, following the pattern established by
-`chart_controller.js`. This makes the bundle consistent with the `@symfony/ux-stimulus-bridge`
-stack and ensures compatibility with Turbo Drive (Alpine `alpine:init` listeners in global `<script>`
-blocks are not re-evaluated on Turbo navigations, causing collection/tab controls to break on
-partial page updates).
+**Priority:** Medium | **Status:** Done (feat/b3-04-stimulus-migration)
 
-**Acceptance criteria:**
-- `lumine_tabs_controller.js` in `assets/controllers/` handles tab activation, URL hash sync, and error badge
-- `lumine_collection_controller.js` handles Add/Remove entry
-- Templates updated to use `data-controller="lumine-tabs"` / `data-controller="lumine-collection"` and `data-action` attributes
-- No remaining `Alpine.data(...)` registration in `layout.html.twig` for these two components
-- All existing tab/collection tests pass
+Migrated 4 Alpine.js components to Stimulus controllers:
+- `lumine_tabs_controller.js` — tab activation, URL hash sync, hashchange listener, error badge
+- `lumine_collection_controller.js` — Add/Remove entry (collection forms)
+- `lumine_bulk_controller.js` — bulk selection (survives LiveComponent re-renders via `checkboxTargetConnected`)
+- `lumine_wizard_controller.js` — multi-step navigation via `currentStepValueChanged`
+
+Also fixes `LumineAdminBundle::prependExtension` to register `assets/controllers/` with Stimulus
+bundle (was missing — `chart_controller.js` was also not auto-discovered before this).
+Guard: `$builder->hasExtension('stimulus')` to avoid crash in non-frontend apps.
 
 ### US-083 — Wizard: persist active step across form resubmit
 
