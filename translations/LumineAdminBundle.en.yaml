@@ -57,6 +57,9 @@ soft_delete.show_deleted: 'Show deleted'
 
 collection.add: 'Add entry'
 
+section.collapse: 'Collapse section'
+section.expand: 'Expand section'
+
 bulk.items_selected: 'item(s) selected'
 bulk.clear: 'Clear selection'
 flash.bulk_done: 'Bulk action completed successfully.'
