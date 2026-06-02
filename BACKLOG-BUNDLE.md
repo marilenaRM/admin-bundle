@@ -236,7 +236,7 @@ La page `show` rend les sections comme des blocs plats sans accordéon ni grille
 `foreach ($collection)` itère les items top-level incluant les objets `Section`.
 À corriger en alignant les deux sur la même sémantique (soit items, soit feuilles).
 
-### B3-02 — Tabs (onglets de formulaire)
+### B3-02 — Tabs (onglets de formulaire) ✅
 **Priorité: Haute**
 
 Navigation par onglets dans le formulaire create/edit.
