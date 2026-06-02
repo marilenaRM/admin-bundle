@@ -35,6 +35,12 @@ final class FieldCollection implements \IteratorAggregate, \Countable
             foreach ($item->getFields() as $field) {
                 $this->fieldMap[$field->getName()] = $field;
             }
+        } elseif ($item instanceof Tabs) {
+            foreach ($item->getTabs() as $tab) {
+                foreach ($tab->getFields() as $field) {
+                    $this->fieldMap[$field->getName()] = $field;
+                }
+            }
         } else {
             /** @var FieldInterface $item */
             $this->fieldMap[$item->getName()] = $item;

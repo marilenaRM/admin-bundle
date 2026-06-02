@@ -338,3 +338,45 @@ Section::make('Contenu')
   Add `->hideOnIndex()` to fields that should not appear as list columns.
 - `FieldCollection::getFormFields()`, `getListFields()`, etc. transparently flatten Section children.
 - The detail (`show`) page renders sections as labeled groups without the collapsible or column grid.
+
+---
+
+## Tabs — Form Layout Component
+
+`Tabs` groups fields into a tab-navigated card on the `new`, `edit`, and `show` pages.  
+It is **not** a field — it implements `FieldOrSectionInterface`, not `FieldInterface`.
+
+```php
+use Sensiolabs\LumineAdminBundle\Field\Tabs;
+
+Tabs::make()
+    ->tab('Général', [
+        TextField::new('title')->setLabel('Titre'),
+        TextField::new('slug')->setLabel('Slug'),
+    ])
+    ->tab('SEO', [
+        TextField::new('metaTitle')->setLabel('Meta titre')->hideOnIndex(),
+        TextareaField::new('metaDescription')->setLabel('Meta description')->hideOnIndex(),
+    ])
+    ->tab('Publication', [
+        EnumField::forEnum('status', ArticleStatus::class)->setLabel('Statut'),
+        DateTimeField::new('publishedAt')->setLabel('Publié le'),
+    ])
+```
+
+### API
+
+| Method | Description |
+|---|---|
+| `Tabs::make()` | Named constructor |
+| `->tab(string $label, FieldInterface[] $fields)` | Adds a named tab with its fields |
+| `->getTabs()` | Returns `Tab[]` — internal use |
+
+### Notes
+
+- Fields inside Tabs inherit all standard modifiers (`hideOnIndex()`, `hideOnForm()`, `hideWhen()`, etc.).
+- `FieldCollection::getFormFields()`, `getListFields()`, etc. transparently flatten Tabs children.
+- Tab switching uses Alpine.js (`lumineTabs` component) — no page reload.
+- Validation errors on inactive tabs show a red badge on the tab label.
+- The active tab persists via the URL hash (`#tabs-1-N`) — survives page reload.
+- Tabs with all fields hidden (security or `hideOnForm()`) are not rendered.
