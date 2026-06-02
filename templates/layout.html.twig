@@ -94,6 +94,26 @@
             },
         }));
 
+        Alpine.data('lumine_wizard', (stepCount) => ({
+            currentStep: 0,
+            goNext() {
+                if (this.currentStep < stepCount - 1) {
+                    this.currentStep++;
+                }
+            },
+            goPrev() {
+                if (this.currentStep > 0) {
+                    this.currentStep--;
+                }
+            },
+            isFirst() {
+                return this.currentStep === 0;
+            },
+            isLast() {
+                return this.currentStep === stepCount - 1;
+            },
+        }));
+
         Alpine.data('lumineCollection', (index, allowDelete) => ({
             index,
             addEntry(btn) {

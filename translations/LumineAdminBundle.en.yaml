@@ -57,6 +57,9 @@ soft_delete.show_deleted: 'Show deleted'
 
 collection.add: 'Add entry'
 
+wizard.previous: Previous
+wizard.next: Next
+
 section.collapse: 'Collapse section'
 section.expand: 'Expand section'
 

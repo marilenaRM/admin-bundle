@@ -414,3 +414,46 @@ Tabs::make()
 - Validation errors on inactive tabs show a red badge on the tab label.
 - The active tab persists via the URL hash (`#tabs-1-N`) — survives page reload.
 - Tabs with all fields hidden (security or `hideOnForm()`) are not rendered.
+
+---
+
+## Wizard — Multi-step Form Layout Component
+
+`Wizard` groups fields into a multi-step card with sequential navigation on the `new`, `edit`, and `show` pages.  
+It is **not** a field — it implements `FieldOrSectionInterface`, not `FieldInterface`.
+
+```php
+use Sensiolabs\LumineAdminBundle\Field\Wizard;
+
+Wizard::make()
+    ->step('Informations', [
+        TextField::new('title')->setLabel('Titre'),
+        TextField::new('slug')->setLabel('Slug'),
+    ])
+    ->step('Contenu', [
+        TextareaField::new('content')->setLabel('Contenu')->hideOnIndex(),
+        ImageField::new('coverImage')->setLabel('Image')->hideOnIndex(),
+    ])
+    ->step('Publication', [
+        EnumField::forEnum('status', ArticleStatus::class)->setLabel('Statut'),
+        DateTimeField::new('publishedAt')->setLabel('Publié le')->hideOnIndex(),
+    ])
+```
+
+### API
+
+| Method | Description |
+|---|---|
+| `Wizard::make()` | Named constructor |
+| `->step(string $label, FieldInterface[] $fields)` | Adds a named step with its fields |
+| `->getSteps()` | Returns `Step[]` — internal use |
+
+### Notes
+
+- Fields inside a Wizard inherit all standard modifiers (`hideOnIndex()`, `hideOnForm()`, `hideWhen()`, etc.).
+- `FieldCollection::getFormFields()`, `getListFields()`, etc. transparently flatten Wizard children.
+- Step navigation uses Alpine.js (`lumine_wizard` component) — no page reload.
+- All step panels remain in the DOM (`x-show`, not `x-if`) so all fields are included in form submission.
+- On the show (detail) page, each step is rendered as a separate labeled card.
+- Wizard steps with all fields hidden (security or `hideOnForm()`) are not rendered.
+- The stepper header allows free navigation between steps (not strictly sequential).

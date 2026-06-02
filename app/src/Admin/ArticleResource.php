@@ -22,7 +22,7 @@ use Sensiolabs\LumineAdminBundle\Field\EnumField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\ImageField;
 use Sensiolabs\LumineAdminBundle\Field\NumberField;
-use Sensiolabs\LumineAdminBundle\Field\Tabs;
+use Sensiolabs\LumineAdminBundle\Field\Wizard;
 use Sensiolabs\LumineAdminBundle\Field\TextareaField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
@@ -54,8 +54,8 @@ final class ArticleResource extends AbstractResource
                 ->setLabel('Vues')
                 ->setSortable()
                 ->hideOnForm(),
-            Tabs::make()
-                ->tab('Contenu', [
+            Wizard::make()
+                ->step('Contenu', [
                     TextareaField::new('content')
                         ->setLabel('Contenu')
                         ->setRows(8)
@@ -67,16 +67,18 @@ final class ArticleResource extends AbstractResource
                         ->setThumbnailHeight(64)
                         ->hideOnIndex(),
                 ])
-                ->tab('Métadonnées', [
+                ->step('Métadonnées', [
                     ChoiceField::new('priority')
                         ->setLabel('Priorité')
                         ->setChoices(['Basse' => 'low', 'Moyenne' => 'medium', 'Haute' => 'high'])
                         ->hideOnIndex(),
                     BooleanField::new('featured')
-                        ->setLabel('À la une'),
+                        ->setLabel('À la une')
+                        ->hideOnIndex(),
                     DateTimeField::new('publishedAt')
                         ->setLabel('Publié le')
-                        ->setSortable(),
+                        ->setSortable()
+                        ->hideOnIndex(),
                     CollectionField::forType('keywords', TextType::class)
                         ->setLabel('Mots-clés')
                         ->hideOnIndex(),

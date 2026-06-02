@@ -57,6 +57,9 @@ soft_delete.show_deleted: 'Afficher les supprimés'
 
 collection.add: 'Ajouter une entrée'
 
+wizard.previous: Précédent
+wizard.next: Suivant
+
 section.collapse: 'Réduire la section'
 section.expand: 'Développer la section'
 
