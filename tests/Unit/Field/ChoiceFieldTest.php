@@ -103,4 +103,33 @@ final class ChoiceFieldTest extends TestCase
         // known value 'active' → label 'Active'; unknown value falls back to raw value
         self::assertSame('Active, unknown', $field->renderValue(['active', 'unknown']));
     }
+
+    public function testBadgeSingleValueRendersSpan(): void
+    {
+        $html = $this->field->badge()->renderValue('active');
+        self::assertStringContainsString('badge', $html);
+        self::assertStringContainsString('Active', $html);
+    }
+
+    public function testBadgeMultipleValuesRendersMultipleSpans(): void
+    {
+        $field = ChoiceField::new('roles')
+            ->setChoices(['Admin' => 'admin', 'User' => 'user'])
+            ->multiple()
+            ->badge();
+        $html = $field->renderValue(['admin', 'user']);
+        self::assertSame(2, substr_count($html, '<span class="badge'));
+        self::assertStringContainsString('Admin', $html);
+        self::assertStringContainsString('User', $html);
+    }
+
+    public function testBadgeColorMapOnChoiceField(): void
+    {
+        $field = ChoiceField::new('status')
+            ->setChoices(['Active' => 'active'])
+            ->badge()
+            ->colors(['active' => 'green']);
+        $html = $field->renderValue('active');
+        self::assertSame('<span class="badge badge-green">Active</span>', $html);
+    }
 }

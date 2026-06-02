@@ -40,4 +40,17 @@ final class NumberFieldTest extends TestCase
             'string'  => ['9.99', '<span class="font-mono">9.99</span>'],
         ];
     }
+
+    public function testBadgeModeRendersSpan(): void
+    {
+        $html = NumberField::new('priority')->badge()->renderValue(5);
+        self::assertStringContainsString('badge', $html);
+        self::assertStringContainsString('5.00', $html);
+    }
+
+    public function testBadgeWithCallbackColor(): void
+    {
+        $html = NumberField::new('priority')->badge()->color(fn ($v) => $v > 5 ? 'red' : 'green')->renderValue(8);
+        self::assertSame('<span class="badge badge-red">8.00</span>', $html);
+    }
 }

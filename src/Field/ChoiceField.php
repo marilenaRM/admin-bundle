@@ -60,12 +60,20 @@ final class ChoiceField extends AbstractField
             if ($items === []) {
                 return '<span class="text-gray-400">—</span>';
             }
-            $labels = array_map(fn (mixed $v): string => $this->resolveLabel($v), $items);
+            $separator = $this->isBadge() ? ' ' : ', ';
+            $rendered = array_map(fn (mixed $v): string => $this->renderSingleChoice($v), $items);
 
-            return implode(', ', $labels);
+            return implode($separator, $rendered);
         }
 
-        return $this->resolveLabel($value);
+        return $this->renderSingleChoice($value);
+    }
+
+    private function renderSingleChoice(mixed $value): string
+    {
+        $escaped = $this->resolveLabel($value);
+
+        return $this->isBadge() ? $this->wrapWithBadge($escaped, $value) : $escaped;
     }
 
     private function resolveLabel(mixed $value): string

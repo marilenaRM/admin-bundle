@@ -152,4 +152,94 @@ final class AbstractFieldTest extends TestCase
         $field = TextField::new('name')->readOnlyWhen(fn (Security $s) => false);
         self::assertFalse($field->isReadOnly($security));
     }
+
+    public function testBadgeDefaultsFalse(): void
+    {
+        self::assertFalse(TextField::new('name')->isBadge());
+    }
+
+    public function testBadgeEnabledByBadgeMethod(): void
+    {
+        self::assertTrue(TextField::new('name')->badge()->isBadge());
+    }
+
+    public function testBadgeReturnsSelf(): void
+    {
+        $field = TextField::new('name');
+        self::assertSame($field, $field->badge());
+    }
+
+    public function testColorsReturnsSelf(): void
+    {
+        $field = TextField::new('name');
+        self::assertSame($field, $field->colors(['active' => 'green']));
+    }
+
+    public function testColorReturnsSelf(): void
+    {
+        $field = TextField::new('name');
+        self::assertSame($field, $field->color(fn ($v) => 'blue'));
+    }
+
+    public function testRenderValueWithBadgeDefaultColorGray(): void
+    {
+        $html = TextField::new('name')->badge()->renderValue('hello');
+        self::assertSame('<span class="badge badge-gray">hello</span>', $html);
+    }
+
+    public function testRenderValueWithBadgeStaticColorMap(): void
+    {
+        $html = TextField::new('name')->badge()->colors(['active' => 'green'])->renderValue('active');
+        self::assertSame('<span class="badge badge-green">active</span>', $html);
+    }
+
+    public function testRenderValueWithBadgeCallbackColor(): void
+    {
+        $html = TextField::new('name')->badge()->color(fn ($v) => 'red')->renderValue('error');
+        self::assertSame('<span class="badge badge-red">error</span>', $html);
+    }
+
+    public function testBadgeColorFallsBackToGrayOnUnknownColor(): void
+    {
+        $html = TextField::new('name')->badge()->colors(['foo' => 'unknown-color'])->renderValue('foo');
+        self::assertSame('<span class="badge badge-gray">foo</span>', $html);
+    }
+
+    public function testBadgeNullAlwaysReturnsDash(): void
+    {
+        $html = TextField::new('name')->badge()->colors(['active' => 'green'])->renderValue(null);
+        self::assertSame('<span class="text-gray-400">—</span>', $html);
+    }
+
+    public function testBadgeEscapesXssInLabel(): void
+    {
+        $html = TextField::new('name')->badge()->renderValue('<script>alert(1)</script>');
+        self::assertSame('<span class="badge badge-gray">&lt;script&gt;alert(1)&lt;/script&gt;</span>', $html);
+    }
+
+    public function testColorsAutoEnablesBadgeMode(): void
+    {
+        $field = TextField::new('name')->colors(['active' => 'green']);
+        self::assertTrue($field->isBadge());
+        self::assertSame('<span class="badge badge-green">active</span>', $field->renderValue('active'));
+    }
+
+    public function testColorAutoEnablesBadgeMode(): void
+    {
+        $field = TextField::new('name')->color(fn ($v) => 'blue');
+        self::assertTrue($field->isBadge());
+        self::assertStringContainsString('badge-blue', $field->renderValue('x'));
+    }
+
+    public function testColorsAfterColorThrowsLogicException(): void
+    {
+        $this->expectException(\LogicException::class);
+        TextField::new('name')->color(fn ($v) => 'red')->colors(['a' => 'green']);
+    }
+
+    public function testColorAfterColorsThrowsLogicException(): void
+    {
+        $this->expectException(\LogicException::class);
+        TextField::new('name')->colors(['a' => 'green'])->color(fn ($v) => 'red');
+    }
 }

@@ -40,12 +40,12 @@ final class EnumField extends AbstractField
             return '<span class="text-gray-400">—</span>';
         }
 
-        if ($value instanceof \BackedEnum) {
-            $label = method_exists($value, 'label') ? $value->label() : $value->value;
+        $label = $value instanceof \BackedEnum
+            ? (method_exists($value, 'label') ? $value->label() : $value->value)
+            : (string) $value;
 
-            return htmlspecialchars((string) $label, ENT_QUOTES);
-        }
+        $escaped = htmlspecialchars((string) $label, ENT_QUOTES);
 
-        return htmlspecialchars((string) $value, ENT_QUOTES);
+        return $this->isBadge() ? $this->wrapWithBadge($escaped, $value) : $escaped;
     }
 }

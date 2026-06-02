@@ -100,4 +100,39 @@ final class EnumFieldTest extends TestCase
             EnumField::forEnum('status', EnumFieldTestStatus::class)->renderValue('<b>x</b>'),
         );
     }
+
+    public function testBadgeWrapsEnumValueInSpan(): void
+    {
+        $html = EnumField::forEnum('status', EnumFieldTestStatus::class)
+            ->badge()
+            ->renderValue(EnumFieldTestStatus::Active);
+        self::assertStringContainsString('badge', $html);
+        self::assertStringContainsString('active', $html);
+    }
+
+    public function testBadgeUsesColorMap(): void
+    {
+        $html = EnumField::forEnum('status', EnumFieldTestStatus::class)
+            ->badge()
+            ->colors([EnumFieldTestStatus::Active->value => 'green'])
+            ->renderValue(EnumFieldTestStatus::Active);
+        self::assertSame('<span class="badge badge-green">active</span>', $html);
+    }
+
+    public function testBadgeUsesLabelMethodWhenDefined(): void
+    {
+        $html = EnumField::forEnum('status', EnumFieldTestStatusWithLabel::class)
+            ->badge()
+            ->renderValue(EnumFieldTestStatusWithLabel::Active);
+        self::assertStringContainsString('Actif', $html);
+        self::assertStringContainsString('badge', $html);
+    }
+
+    public function testBadgeNullReturnsDash(): void
+    {
+        $html = EnumField::forEnum('status', EnumFieldTestStatus::class)
+            ->badge()
+            ->renderValue(null);
+        self::assertSame('<span class="text-gray-400">—</span>', $html);
+    }
 }

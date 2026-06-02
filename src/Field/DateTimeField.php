@@ -33,9 +33,16 @@ final class DateTimeField extends AbstractField
         }
 
         if ($value instanceof \DateTimeInterface) {
-            return '<span class="text-gray-600 text-sm">' . $value->format($this->format) . '</span>';
+            $formatted = $value->format($this->format);
+            $escaped = htmlspecialchars($formatted, ENT_QUOTES);
+
+            return $this->isBadge()
+                ? $this->wrapWithBadge($escaped, $formatted)
+                : '<span class="text-gray-600 text-sm">' . $escaped . '</span>';
         }
 
-        return htmlspecialchars((string) $value, ENT_QUOTES);
+        $escaped = htmlspecialchars((string) $value, ENT_QUOTES);
+
+        return $this->isBadge() ? $this->wrapWithBadge($escaped, $value) : $escaped;
     }
 }

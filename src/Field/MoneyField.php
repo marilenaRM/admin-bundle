@@ -45,7 +45,12 @@ final class MoneyField extends AbstractField
 
         $amount = str_replace(' ', '&nbsp;', number_format((float) $value, 2, ',', ' '));
         $symbol = htmlspecialchars(self::SYMBOLS[$this->currency] ?? $this->currency, ENT_QUOTES);
+        $label  = $amount . '&nbsp;' . $symbol;
 
-        return sprintf('<span class="font-mono">%s&nbsp;%s</span>', $amount, $symbol);
+        if ($this->isBadge()) {
+            return $this->wrapWithBadge($label, $value);
+        }
+
+        return sprintf('<span class="font-mono">%s</span>', $label);
     }
 }
