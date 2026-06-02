@@ -42,10 +42,13 @@ final class EnumField extends AbstractField
 
         if ($value instanceof \BackedEnum) {
             $label = method_exists($value, 'label') ? $value->label() : $value->value;
+            $escaped = htmlspecialchars((string) $label, ENT_QUOTES);
 
-            return htmlspecialchars((string) $label, ENT_QUOTES);
+            return $this->isBadge() ? $this->wrapWithBadge($escaped, $value) : $escaped;
         }
 
-        return htmlspecialchars((string) $value, ENT_QUOTES);
+        $escaped = htmlspecialchars((string) $value, ENT_QUOTES);
+
+        return $this->isBadge() ? $this->wrapWithBadge($escaped, $value) : $escaped;
     }
 }

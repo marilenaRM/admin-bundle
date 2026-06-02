@@ -15,6 +15,10 @@ abstract class AbstractField implements FieldInterface
     private array $layoutTags = [];
     private ?\Closure $hideWhenCondition = null;
     private ?\Closure $readOnlyWhenCondition = null;
+    private bool $badgeMode = false;
+    /** @var array<string, string> */
+    private array $badgeColorMap = [];
+    private ?\Closure $badgeColorCallback = null;
 
     final public function __construct(protected readonly string $name) {}
 
@@ -118,13 +122,63 @@ abstract class AbstractField implements FieldInterface
         return ['label' => $this->getLabel(), 'required' => false];
     }
 
+    public function badge(): static
+    {
+        $this->badgeMode = true;
+        return $this;
+    }
+
+    /** @param array<string, string> $map */
+    public function colors(array $map): static
+    {
+        $this->badgeColorMap = $map;
+        return $this;
+    }
+
+    public function color(\Closure $callback): static
+    {
+        $this->badgeColorCallback = $callback;
+        return $this;
+    }
+
+    public function isBadge(): bool
+    {
+        return $this->badgeMode;
+    }
+
     public function renderValue(mixed $value): string
     {
         if ($value === null) {
             return '<span class="text-gray-400">—</span>';
         }
 
-        return htmlspecialchars((string) $value, ENT_QUOTES);
+        $escaped = htmlspecialchars((string) $value, ENT_QUOTES);
+
+        if ($this->badgeMode) {
+            return $this->wrapWithBadge($escaped, $value);
+        }
+
+        return $escaped;
+    }
+
+    protected function wrapWithBadge(string $escapedLabel, mixed $originalValue): string
+    {
+        $color = $this->resolveBadgeColor($originalValue);
+        return sprintf('<span class="badge badge-%s">%s</span>', $color, $escapedLabel);
+    }
+
+    private function resolveBadgeColor(mixed $value): string
+    {
+        $allowed = ['gray', 'green', 'red', 'yellow', 'blue', 'indigo', 'purple', 'pink'];
+
+        if ($this->badgeColorCallback !== null) {
+            $resolved = ($this->badgeColorCallback)($value);
+        } else {
+            $key = $value instanceof \BackedEnum ? $value->value : (string) $value;
+            $resolved = $this->badgeColorMap[$key] ?? 'gray';
+        }
+
+        return in_array($resolved, $allowed, true) ? $resolved : 'gray';
     }
 
     private function generateLabel(): string

@@ -34,6 +34,35 @@ TextField::new('name')
     ->onlyOnDetail()              // show on detail view only, hidden on index and form
 ```
 
+### Badge modifier (`->badge()`)
+
+Any field can render its value as a colored badge pill on the index list.
+
+Supported colors: `gray` (default), `green`, `red`, `yellow`, `blue`, `indigo`, `purple`, `pink`.
+
+```php
+// Static color map — resolves by string value (or BackedEnum->value)
+EnumField::forEnum('status', ArticleStatus::class)
+    ->badge()
+    ->colors([
+        ArticleStatus::Draft->value     => 'gray',
+        ArticleStatus::Published->value => 'green',
+        ArticleStatus::Archived->value  => 'red',
+    ])
+
+// Callback — receives the raw value
+TextField::new('priority')
+    ->badge()
+    ->color(fn ($v) => $v > 5 ? 'red' : 'green')
+
+// No map/callback — always gray
+ChoiceField::new('type')
+    ->setChoices(['Article' => 'article', 'Page' => 'page'])
+    ->badge()
+```
+
+`null` values always render as `—` regardless of badge mode. Unknown/invalid color strings fall back to `gray`.
+
 ---
 
 ## Field Details

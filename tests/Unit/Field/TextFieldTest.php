@@ -23,4 +23,16 @@ final class TextFieldTest extends TestCase
         self::assertFalse($options['required']);
         self::assertSame('', $options['empty_data']);
     }
+
+    public function testBadgeModeRendersSpan(): void
+    {
+        $html = TextField::new('name')->badge()->renderValue('hello');
+        self::assertStringContainsString('badge', $html);
+    }
+
+    public function testBadgeCallbackOnTextField(): void
+    {
+        $html = TextField::new('name')->badge()->color(fn ($v) => 'red')->renderValue('x');
+        self::assertSame('<span class="badge badge-red">x</span>', $html);
+    }
 }
