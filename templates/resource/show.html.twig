@@ -82,6 +82,45 @@
                         {% endfor %}
                     </div>
                 </div>
+            {% elseif item.type == 'tabs' %}
+                {% set tabsId = 'detail-tabs-' ~ loop.index %}
+                <div x-data="lumineTabs('{{ tabsId }}', {{ item.tabsData|length }})"
+                     class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
+                    <div class="flex border-b border-gray-200 dark:border-gray-700 overflow-x-auto" role="tablist">
+                        {% for tabEntry in item.tabsData %}
+                            <button type="button"
+                                    role="tab"
+                                    id="lumine-tab-{{ tabsId }}-{{ loop.index0 }}"
+                                    aria-controls="lumine-panel-{{ tabsId }}-{{ loop.index0 }}"
+                                    :aria-selected="activeTab === {{ loop.index0 }}"
+                                    @click="setTab({{ loop.index0 }})"
+                                    class="shrink-0 px-4 py-3 text-sm font-medium border-b-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                                    :class="activeTab === {{ loop.index0 }}
+                                        ? 'border-primary-600 text-primary-700 dark:text-primary-400 dark:border-primary-400'
+                                        : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-500'">
+                                {{ tabEntry.tab.getLabel() }}
+                            </button>
+                        {% endfor %}
+                    </div>
+                    {% for tabEntry in item.tabsData %}
+                        <div x-show="activeTab === {{ loop.index0 }}"
+                             id="lumine-panel-{{ tabsId }}-{{ loop.index0 }}"
+                             role="tabpanel"
+                             aria-labelledby="lumine-tab-{{ tabsId }}-{{ loop.index0 }}"
+                             class="divide-y divide-gray-100 dark:divide-gray-700">
+                            {% for field in tabEntry.fields %}
+                                <div class="flex items-start gap-4 px-6 py-4">
+                                    <dt class="w-40 shrink-0 text-sm font-medium text-gray-500 dark:text-gray-400 pt-0.5">
+                                        {{ field.label }}
+                                    </dt>
+                                    <dd class="flex-1 text-sm text-gray-900 dark:text-white">
+                                        {{ values[field.name]|raw }}
+                                    </dd>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
             {% else %}
                 <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
                     <div class="flex items-start gap-4 px-6 py-4">

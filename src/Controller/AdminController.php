@@ -9,6 +9,7 @@ use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
 use Sensiolabs\LumineAdminBundle\Field\Section;
+use Sensiolabs\LumineAdminBundle\Field\Tabs;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationLink;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
@@ -475,45 +476,47 @@ final class AdminController extends AbstractController
         )]];
     }
 
-    /**
-     * @return list<array{type: string, section?: Section, fields?: FieldInterface[], field?: FieldInterface}>
-     */
     private function buildFormSections(FieldCollection $collection): array
     {
-        $sections = [];
-        foreach ($collection as $item) {
-            if ($item instanceof Section) {
-                $visible = array_values(array_filter(
-                    $item->getFields(),
-                    fn (FieldInterface $f) => $f->isShownOnForm() && !$f->isHidden($this->sfSecurity),
-                ));
-                if ($visible !== []) {
-                    $sections[] = ['type' => 'section', 'section' => $item, 'fields' => $visible];
-                }
-            } elseif ($item instanceof FieldInterface && $item->isShownOnForm() && !$item->isHidden($this->sfSecurity)) {
-                $sections[] = ['type' => 'field', 'field' => $item];
-            }
-        }
+        return $this->buildSections(
+            $collection,
+            fn (FieldInterface $f) => $f->isShownOnForm() && !$f->isHidden($this->sfSecurity),
+        );
+    }
 
-        return $sections;
+    private function buildDetailSections(FieldCollection $collection): array
+    {
+        return $this->buildSections(
+            $collection,
+            fn (FieldInterface $f) => !$f->isHidden($this->sfSecurity),
+        );
     }
 
     /**
-     * @return list<array{type: string, section?: Section, fields?: FieldInterface[], field?: FieldInterface}>
+     * @param callable(FieldInterface): bool $fieldFilter
+     * @return list<array{type: string, section?: Section, tabs?: Tabs, fields?: FieldInterface[], tabsData?: array<array{tab: \Sensiolabs\LumineAdminBundle\Field\Tab, fields: FieldInterface[]}>, field?: FieldInterface}>
      */
-    private function buildDetailSections(FieldCollection $collection): array
+    private function buildSections(FieldCollection $collection, callable $fieldFilter): array
     {
         $sections = [];
         foreach ($collection as $item) {
             if ($item instanceof Section) {
-                $visible = array_values(array_filter(
-                    $item->getFields(),
-                    fn (FieldInterface $f) => !$f->isHidden($this->sfSecurity),
-                ));
+                $visible = array_values(array_filter($item->getFields(), $fieldFilter));
                 if ($visible !== []) {
                     $sections[] = ['type' => 'section', 'section' => $item, 'fields' => $visible];
                 }
-            } elseif ($item instanceof FieldInterface && !$item->isHidden($this->sfSecurity)) {
+            } elseif ($item instanceof Tabs) {
+                $tabsData = [];
+                foreach ($item->getTabs() as $tab) {
+                    $visible = array_values(array_filter($tab->getFields(), $fieldFilter));
+                    if ($visible !== []) {
+                        $tabsData[] = ['tab' => $tab, 'fields' => $visible];
+                    }
+                }
+                if ($tabsData !== []) {
+                    $sections[] = ['type' => 'tabs', 'tabs' => $item, 'tabsData' => $tabsData];
+                }
+            } elseif ($item instanceof FieldInterface && $fieldFilter($item)) {
                 $sections[] = ['type' => 'field', 'field' => $item];
             }
         }

@@ -125,13 +125,24 @@ final class SectionTest extends TestCase
         self::assertSame($section, $items[1]);
     }
 
-    public function testFieldCollectionCountReflectsAllFields(): void
+    public function testFieldCollectionCountReturnsNumberOfTopLevelItems(): void
     {
         $collection = FieldCollection::make([
             TextField::new('a'),
             Section::make('S')->fields([TextField::new('b'), TextField::new('c')]),
         ]);
 
-        self::assertSame(3, \count($collection));
+        self::assertSame(2, \count($collection));
+    }
+
+    public function testAddThrowsOnDuplicateFieldNameInsideSection(): void
+    {
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('"title"');
+
+        FieldCollection::make([
+            TextField::new('title'),
+            Section::make('S')->fields([TextField::new('title')]),
+        ]);
     }
 }

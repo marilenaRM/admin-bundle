@@ -22,7 +22,7 @@ use Sensiolabs\LumineAdminBundle\Field\EnumField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\ImageField;
 use Sensiolabs\LumineAdminBundle\Field\NumberField;
-use Sensiolabs\LumineAdminBundle\Field\Section;
+use Sensiolabs\LumineAdminBundle\Field\Tabs;
 use Sensiolabs\LumineAdminBundle\Field\TextareaField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
@@ -54,11 +54,8 @@ final class ArticleResource extends AbstractResource
                 ->setLabel('Vues')
                 ->setSortable()
                 ->hideOnForm(),
-            Section::make('Contenu')
-                ->description('Corps principal et média de l\'article')
-                ->collapsible()
-                ->columns(2)
-                ->fields([
+            Tabs::make()
+                ->tab('Contenu', [
                     TextareaField::new('content')
                         ->setLabel('Contenu')
                         ->setRows(8)
@@ -69,9 +66,8 @@ final class ArticleResource extends AbstractResource
                         ->setThumbnailWidth(64)
                         ->setThumbnailHeight(64)
                         ->hideOnIndex(),
-                ]),
-            Section::make('Métadonnées')
-                ->fields([
+                ])
+                ->tab('Métadonnées', [
                     ChoiceField::new('priority')
                         ->setLabel('Priorité')
                         ->setChoices(['Basse' => 'low', 'Moyenne' => 'medium', 'Haute' => 'high'])

@@ -73,6 +73,27 @@
 
     <script>
     document.addEventListener('alpine:init', () => {
+        Alpine.data('lumineTabs', (storageKey, tabCount) => ({
+            activeTab: 0,
+            init() {
+                const hash = window.location.hash.slice(1);
+                if (hash.startsWith(storageKey + '-')) {
+                    const idx = parseInt(hash.slice(storageKey.length + 1), 10);
+                    if (!isNaN(idx) && idx >= 0 && idx < tabCount) {
+                        this.activeTab = idx;
+                    }
+                }
+            },
+            setTab(idx) {
+                this.activeTab = idx;
+                window.location.hash = storageKey + '-' + idx;
+            },
+            hasErrors(panelEl) {
+                if (!panelEl) return false;
+                return panelEl.querySelectorAll('[data-form-error]').length > 0;
+            },
+        }));
+
         Alpine.data('lumineCollection', (index, allowDelete) => ({
             index,
             addEntry(btn) {
