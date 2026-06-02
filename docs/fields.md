@@ -9,7 +9,7 @@
 | `TextareaField` | `TextareaType` | Escaped string | `->setRows(int)` |
 | `NumberField` | `NumberType` | Number (monospace) | Handles null, int, float, string |
 | `MoneyField` | `MoneyType` | `1 299,00 €` (monospace) | `->setCurrency('EUR')` |
-| `BooleanField` | `CheckboxType` | `Oui` / `Non` badge | Handles null as `Non` |
+| `BooleanField` | `CheckboxType` | `Oui` / `Non` badge | Handles null as `—` |
 | `DateTimeField` | `DateTimeType` | `dd/mm/yyyy HH:mm` | Configurable format |
 | `ChoiceField` | `ChoiceType` | Label of selected value | `->setChoices()`, `->expanded()`, `->multiple()` |
 | `EnumField` | `EnumType` | `->label()` or `->value` | `forEnum(name, FQN)` — PHP 8.1+ BackedEnum |
@@ -37,6 +37,7 @@ TextField::new('name')
 ### Badge modifier (`->badge()`)
 
 Any field can render its value as a colored badge pill on the index list.
+Supported on all field types including `BooleanField`, `NumberField`, `DateTimeField`, and `MoneyField`.
 
 Supported colors: `gray` (default), `green`, `red`, `yellow`, `blue`, `indigo`, `purple`, `pink`.
 
@@ -50,9 +51,12 @@ EnumField::forEnum('status', ArticleStatus::class)
         ArticleStatus::Archived->value  => 'red',
     ])
 
+// colors()/color() auto-enable badge mode — ->badge() is implicit
+BooleanField::new('isActive')
+    ->colors(['1' => 'green', '0' => 'red'])
+
 // Callback — receives the raw value
 TextField::new('priority')
-    ->badge()
     ->color(fn ($v) => $v > 5 ? 'red' : 'green')
 
 // No map/callback — always gray
@@ -62,6 +66,7 @@ ChoiceField::new('type')
 ```
 
 `null` values always render as `—` regardless of badge mode. Unknown/invalid color strings fall back to `gray`.
+Calling both `->colors()` and `->color()` on the same field throws a `LogicException`.
 
 ---
 
