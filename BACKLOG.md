@@ -185,7 +185,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
   `Maruf\AdminBundle` → `Sensiolabs\LumineAdminBundle`. Bundle class: `LumineAdminBundle`. Twig alias: `@LumineAdmin`. Config key: `lumine_admin`. Package: `sensiolabs/lumine-admin-bundle`.
 
-- [ ] **Symfony 6.4 compatibility** (post-publication)
+- [x] **Symfony 6.4 compatibility** (post-publication) ✅ (US-048, commit 48edc2c)
 
   Currently PHP 8.3+ / Symfony ^7.0 only. To be addressed before widening the matrix.
 
@@ -210,7 +210,7 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
 # LumineAdminBundle — Backlog (TODO)
 
-**Global status:** MVP delivered (E1–E9 ✅, E10 ✅) · Published as `sensiolabs/lumine-admin-bundle`
+**Global status:** MVP delivered (E1–E9 ✅, E10 ✅) · Post-MVP complete (E11–E22 ✅) · Published as `sensiolabs/lumine-admin-bundle`
 **This file:** missing features identified post-MVP, sorted by priority.
 
 ---
@@ -680,17 +680,17 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
 | Epic | User Stories | Priority |
 |---|---|---|
-| E11 — Symfony 6.4 LTS | US-048 | 🔴 |
-| E12 — Relation fields | US-049, 050, 051 | 🔴 |
-| E13 — Column filters | US-052 → 057 | 🔴 |
-| E14 — Missing fields | US-058 → 062 | 🟠 |
-| E15 — Advanced actions | US-063, 064 | 🟠 |
-| E16 — File uploads | US-065 → 067 | 🟠 |
+| E11 — Symfony 6.4 LTS | US-048 | ✅ |
+| E12 — Relation fields | US-049, 050, 051 | ✅ |
+| E13 — Column filters | US-052 → 057 | ✅ |
+| E14 — Missing fields | US-058 → 062 | ✅ |
+| E15 — Advanced actions | US-063, 064 | ✅ |
+| E16 — File uploads | US-065 → 067 | ✅ |
 | E17 — Configurable navigation | US-068 → 070, US-079 | ✅ |
-| E18 — Granular permissions | US-071, 072 | 🟡 |
-| E19 — Export | US-073, 074, 080, 081, 082 | 🟡 |
-| E20 — Soft delete | US-075 | 🟡 |
-| E21 — Symfony Flex recipe | US-076 | 🔵 |
+| E18 — Granular permissions | US-071, 072 | ✅ |
+| E19 — Export | US-073, 074, 080, 081, 082 | ✅ |
+| E20 — Soft delete | US-075 | ✅ |
+| E21 — Symfony Flex recipe | US-076 | ✅ |
 | E22 — Documentation website | US-077, 078 | ✅ |
 
 **Total: 34 user stories · 12 epics**
