@@ -603,7 +603,8 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $content = (string) $this->client->getResponse()->getContent();
         $this->assertStringContainsString('Catalogue', $content);
-        $this->assertStringContainsString('Users', $content);
+        $this->assertStringContainsString('Utilisateurs', $content);
+        $this->assertStringContainsString('Contenu', $content);
     }
 
     public function testNavigationGroupResourceLinksAppearInSidebar(): void
