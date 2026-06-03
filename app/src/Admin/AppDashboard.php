@@ -44,6 +44,9 @@ final class AppDashboard extends AbstractDashboard
             NavigationGroup::make('Médias')
                 ->setIcon('photo')
                 ->add(MediaResource::class),
+            NavigationGroup::make('Configuration')
+                ->setIcon('cog')
+                ->add(SettingsResource::class),
             NavigationSeparator::make(),
             NavigationLink::make('Documentation', 'https://symfony.com/doc/current/index.html'),
         ];

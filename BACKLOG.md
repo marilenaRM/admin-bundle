@@ -826,6 +826,47 @@ en top-level ; `createdAt` index-only (`hideOnForm()`).
 
 ---
 
+### D6-01 — Entité Setting ✅
+
+**Priority:** High | **Status:** Done (2026-06-03) | **Branch:** feat/d6-01-02-03-sprint-c
+
+`app/src/Entity/Setting.php` — colonnes `brandColor` (string 7, défaut `#3b82f6`), `metadata` (json array), `itemsPerPage` (int, défaut 10).
+
+---
+
+### D6-02 — SettingsResource avec ColorField / RangeField / KeyValueField ✅
+
+**Priority:** High | **Status:** Done (2026-06-03) | **Branch:** feat/d6-01-02-03-sprint-c
+
+Bundle : `ColorField` (B1-02), `RangeField` (B1-05), `KeyValueField` + `KeyValueType` (B1-07).
+`KeyValueType` lève `TransformationFailedException` sur JSON invalide.
+`ColorField::renderValue` valide le format `#RGB`/`#RRGGBB` avant d'injecter dans `style`.
+
+---
+
+### D6-03 — SettingsResource en mode "single record" ✅
+
+**Priority:** High | **Status:** Done (2026-06-03) | **Branch:** feat/d6-01-02-03-sprint-c
+
+`configureActions()` : `ShowAction` + `EditAction` uniquement. Groupe `Configuration` ajouté dans `AppDashboard`.
+
+---
+
+### US-086 — RangeField : ajouter validation serveur min/max/step
+
+**Priority:** Low | **Status:** Open
+
+`RangeField` passe `min`, `max`, `step` uniquement en attributs HTML5 (`attr`).
+Un POST forgé peut soumettre une valeur hors plage sans qu'aucune contrainte Symfony ne la rejette.
+
+**Acceptance criteria:**
+- Ajouter une option `->withConstraints(bool $add = true)` sur `RangeField` (opt-in pour ne pas casser les cas sans min/max).
+- Quand `min` ou `max` est défini : injecter `Symfony\Component\Validator\Constraints\Range` via `getFormOptions()['constraints']`.
+
+**Scope:** `src/Field/RangeField.php`
+
+---
+
 ### US-085 — Fix test isolation : `assertContains('Contenu')` dans `testNavigationGroupLabelsAppearInSidebar`
 
 **Priority:** Low | **Status:** Open
