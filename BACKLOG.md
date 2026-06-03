@@ -696,32 +696,36 @@ Also fixes `LumineAdminBundle::prependExtension` to register `assets/controllers
 bundle (was missing — `chart_controller.js` was also not auto-discovered before this).
 Guard: `$builder->hasExtension('stimulus')` to avoid crash in non-frontend apps.
 
-### US-083 — Wizard: persist active step across form resubmit
+### US-083 — Wizard: persist active step across form resubmit ✅
 
-**Priority:** Low | **Status:** Todo
+**Priority:** Low | **Status:** Done
 
-When a Wizard form is submitted with validation errors, the page reloads and the
-user is dropped back to step 0. `lumine_wizard` receives a `storageKey` parameter
-(mirroring the `lumineTabs` signature) but never uses it for URL hash persistence.
+`lumine_wizard_controller.js` now supports a `storageKey` value (set automatically
+via `data-lumine-wizard-storage-key-value` in `_wizard.html.twig`).
 
-Fix: implement `init()` in the `lumine_wizard` Alpine component to read/write
-`window.location.hash` using `storageKey`, same pattern as `lumineTabs`.
-Note: unlike tabs, hash persistence for wizard is optional — wizard steps are
-sequential, so deep-linking to an arbitrary step may be misleading after a
-validation error on a previous step.
+Behaviour on `connect()`:
+1. If any panel contains `[data-form-error]`, jump to the first such step.
+2. Else restore from `window.location.hash` (format: `{key}-{idx}`).
 
-### US-084 — Wizard: restrict free step-jumping via stepper buttons
+Hash is written only in user-action methods (`goNext`, `goPrev`, `goTo`) via `#writeHash()`,
+never in `currentStepValueChanged()` — avoids the spurious history entry that value callbacks
+would produce on initial page load (Stimulus fires them after `connect()`).
 
-**Priority:** Low | **Status:** Todo
+A `hashchange` listener (`#onHashChange`) allows Back/Forward browser navigation to update
+the wizard step, guarded to `idx <= currentStepValue` (no forward-jump via history).
+Registered in `connect()`, removed in `disconnect()`.
 
-The stepper header buttons currently allow clicking any step directly
-(`@click="currentStep = N"`), bypassing sequential validation. This is
-inconsistent with the "wizard" pattern (steps should be completed in order).
+Note: error recovery via `#findFirstErrorStep()` requires the bundle's form theme
+(`@LumineAdmin/form/lumine_form_theme.html.twig`) to emit `[data-form-error]` attributes.
 
-Fix options:
-- Disable buttons for steps beyond `currentStep` (`:disabled="N > currentStep"`)
-- Or document explicitly that the component is a "tabbed wizard" (free navigation)
-  and rename the Alpine component accordingly
+### US-084 — Wizard: restrict free step-jumping via stepper buttons ✅
+
+**Priority:** Low | **Status:** Done
+
+`goTo()` guards `idx <= this.currentStepValue` — users can navigate to past steps but cannot
+skip forward by clicking stepper header buttons. Future-step buttons receive `disabled` and
+`aria-disabled="true"` via `#update()`; the template adds `disabled:opacity-50
+disabled:cursor-not-allowed` for visual affordance.
 
 ---
 
