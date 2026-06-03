@@ -6,6 +6,8 @@ namespace App\DataFixtures;
 
 use App\Entity\Article;
 use App\Entity\ArticleStatus;
+use App\Entity\Media;
+use App\Entity\MediaType;
 use App\Entity\Category;
 use App\Entity\Product;
 use App\Entity\Tag;
@@ -149,6 +151,29 @@ final class AppFixtures extends Fixture
             $article->setPublishedAt($data['publishedAt']);
             $article->setKeywords($data['keywords']);
             $manager->persist($article);
+        }
+
+        $medias = [
+            ['Logo entreprise',     MediaType::Image,    'logo.png',       'image/png',        45_000],
+            ['Brochure produits',   MediaType::Document, null,              null,              null],
+            ['Tutoriel vidéo',      MediaType::Video,    null,              null,              null],
+            ['Photo produit 1',     MediaType::Image,    'prod1.jpg',       'image/jpeg',     128_000],
+            ['Photo produit 2',     MediaType::Image,    'prod2.webp',      'image/webp',      96_000],
+            ['Fiche technique PDF', MediaType::Document, null,              null,              null],
+            ['Bannière site',       MediaType::Image,    'banner.jpg',      'image/jpeg',     320_000],
+            ['Conditions générales',MediaType::Document, null,              null,              null],
+            ['Démonstration produit',MediaType::Video,   null,              null,              null],
+            ['Avatar utilisateur',  MediaType::Image,    'avatar.png',      'image/png',       22_000],
+        ];
+
+        foreach ($medias as [$name, $type, $filePath, $mimeType, $fileSize]) {
+            $media = new Media();
+            $media->setName($name);
+            $media->setType($type);
+            $media->setFilePath($filePath);
+            $media->setMimeType($mimeType);
+            $media->setFileSize($fileSize);
+            $manager->persist($media);
         }
 
         $manager->flush();

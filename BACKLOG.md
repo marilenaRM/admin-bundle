@@ -676,6 +676,23 @@ Source of truth: `Backlog.html` (47 US, 10 epics, 6 sprints).
 
 ---
 
+## B2 — Upload improvements
+
+### B2-04 — Graceful error handling when upload directory cannot be created
+
+**Priority:** Low | **Status:** Open
+
+Currently `FileUploadType` throws a `RuntimeException` (HTTP 500) if `mkdir` fails on the upload directory (missing write permission, disk full, etc.). This is acceptable in development but exposes a raw error page in production.
+
+**Acceptance criteria:**
+- Catch the `RuntimeException` in the upload transformer (or in a dedicated `EventSubscriber`).
+- Surface the failure as a form error on the file field ("Upload directory unavailable — contact your administrator").
+- Add a note in the deployment docs recommending pre-creation of upload directories (`public/uploads/`) with correct ownership before first request.
+
+**Scope:** `src/Form/Type/FileUploadType.php` + `docs/fields.md` (note already added in Sprint C).
+
+---
+
 ## B3 — Layout components (Sections, Tabs, Wizard)
 
 - [x] **B3-01 Section** ✅ PR#2 open (feat/b3-01-section-layout)
@@ -776,6 +793,38 @@ en top-level ; `createdAt` index-only (`hideOnForm()`).
 
 `Tabs::make()->tab('Profil', [name, email])->tab('Statut', [isActive, createdAt readOnly])`.
 `createdAt` rendu read-only via `readOnlyWhen(fn () => true)` (disabled en form, visible en détail).
+
+### D5-01 — Entité Media + MediaType enum ✅
+
+**Priority:** High | **Status:** Done (2026-06-03) | **Branch:** feat/d5-01-02-03-04-sprint-c (commit 1d370af)
+
+`app/src/Entity/MediaType.php` (enum Image/Document/Video) + `app/src/Entity/Media.php` (id, name, type, filePath, document, mimeType, fileSize, createdAt).
+
+---
+
+### D5-02 — MediaResource avec ImageField + FileField ✅
+
+**Priority:** High | **Status:** Done (2026-06-03) | **Branch:** feat/d5-01-02-03-04-sprint-c (commit 1d370af)
+
+`ImageField::new('filePath')->setUploadDir('uploads/media')->setMaxSize('5M')` + `FileField::new('document')->setUploadDir('uploads/documents')->hideOnIndex()`.
+
+---
+
+### D5-03 — Affichage liste avec miniature ✅
+
+**Priority:** High | **Status:** Done (2026-06-03) | **Branch:** feat/d5-01-02-03-04-sprint-c (commit 1d370af)
+
+`->setThumbnailWidth(40)->setThumbnailHeight(40)` sur ImageField. Colonne visible en liste.
+
+---
+
+### D5-04 — BulkAction "Supprimer les fichiers physiques" ✅
+
+**Priority:** High | **Status:** Done (2026-06-03) | **Branch:** feat/d5-01-02-03-04-sprint-c (commit 1d370af)
+
+`BulkAction::make('delete_files', fn)` : unlink + nullify filePath/document. `#[Autowire('%kernel.project_dir%')]` dans le constructeur. Upload dirs via constantes de classe.
+
+---
 
 ### US-085 — Fix test isolation : `assertContains('Contenu')` dans `testNavigationGroupLabelsAppearInSidebar`
 
