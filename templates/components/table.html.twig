@@ -16,11 +16,8 @@
                         {% if bulkActions is defined and not bulkActions.isEmpty %}
                             <th scope="col" class="w-10 px-4 py-3">
                                 <input type="checkbox"
-                                       @change="selected = $event.target.checked
-                                           ? Array.from($el.closest('table').querySelectorAll('[data-bulk-row]')).map(c => c.value)
-                                           : []"
-                                       :checked="selected.length > 0 && selected.length >= $el.closest('table').querySelectorAll('[data-bulk-row]').length"
-                                       :indeterminate.prop="selected.length > 0 && selected.length < $el.closest('table').querySelectorAll('[data-bulk-row]').length"
+                                       data-lumine-bulk-target="selectAll"
+                                       data-action="change->lumine-bulk#toggleAll"
                                        class="h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500 cursor-pointer">
                             </th>
                         {% endif %}
@@ -50,7 +47,9 @@
                         <tr class="group hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors {{ row.isDeleted is defined and row.isDeleted ? 'opacity-60' : '' }}">
                             {% if bulkActions is defined and not bulkActions.isEmpty %}
                                 <td class="w-10 px-4 py-3">
-                                    <input type="checkbox" value="{{ row.id }}" x-model="selected" data-bulk-row
+                                    <input type="checkbox" value="{{ row.id }}"
+                                           data-lumine-bulk-target="checkbox"
+                                           data-action="change->lumine-bulk#toggle"
                                            class="h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500 cursor-pointer">
                                 </td>
                             {% endif %}

@@ -154,29 +154,27 @@
         </div>
     {% endif %}
 
-    <div x-data="{ selected: [] }">
+    <div data-controller="lumine-bulk">
         {% include '@LumineAdmin/components/table.html.twig' %}
 
         {% if not bulkActions.isEmpty %}
-            <div x-show="selected.length > 0" x-cloak data-live-ignore
+            <div data-lumine-bulk-target="bar" hidden data-live-ignore
                  class="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-primary-200 dark:border-primary-700 bg-primary-50 dark:bg-primary-900/20 px-4 py-3">
                 <span class="text-sm font-medium text-primary-700 dark:text-primary-300">
-                    <span x-text="selected.length"></span>&nbsp;{{ 'bulk.items_selected'|trans({}, 'LumineAdminBundle') }}
+                    <span data-lumine-bulk-target="count">0</span>&nbsp;{{ 'bulk.items_selected'|trans({}, 'LumineAdminBundle') }}
                 </span>
                 <div class="ml-auto flex items-center gap-2">
                     {% for bulkAction in bulkActions.all %}
-                        <form method="post" action="{{ path('admin_resource_bulk', {resourceSlug: resourceSlug, action: bulkAction.name}) }}">
+                        <form method="post" action="{{ path('admin_resource_bulk', {resourceSlug: resourceSlug, action: bulkAction.name}) }}"
+                              data-action="submit->lumine-bulk#submit">
                             <input type="hidden" name="_token" value="{{ csrf_token('bulk_' ~ resourceSlug ~ '_' ~ bulkAction.name) }}">
-                            <template x-for="id in selected" :key="id">
-                                <input type="hidden" name="ids[]" :value="id">
-                            </template>
                             <button type="submit"
                                     class="{{ bulkAction.name == 'bulk_delete' ? 'text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-700' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white' }} rounded-md px-3 py-1.5 text-xs font-medium transition">
                                 {{ bulkAction.label }}
                             </button>
                         </form>
                     {% endfor %}
-                    <button type="button" @click="selected = []"
+                    <button type="button" data-action="click->lumine-bulk#clear"
                             class="rounded-md px-3 py-1.5 text-xs font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
                         {{ 'bulk.clear'|trans({}, 'LumineAdminBundle') }}
                     </button>
