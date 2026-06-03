@@ -20,6 +20,7 @@
 | `ColorField` | `TextType` (`type=color`) | Color swatch + hex code | Validates `#RGB` / `#RRGGBB` format on render |
 | `RangeField` | `RangeType` | Numeric value (monospace) | `->min()`, `->max()`, `->step()` — HTML5 attrs only, no server-side constraint |
 | `KeyValueField` | `KeyValueType` (JSON textarea) | Key/value table | `->setRows(int)` — invalid JSON raises a form error |
+| `TagsField` | `TagsType` (hidden JSON + Stimulus) | Indigo pills | `separator` option (default `,`) — tags containing the separator are silently rejected; use `separator: ''` for JSON storage |
 
 ---
 

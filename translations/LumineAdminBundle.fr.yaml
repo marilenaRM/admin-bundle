@@ -66,3 +66,5 @@ section.expand: 'Développer la section'
 bulk.items_selected: 'élément(s) sélectionné(s)'
 bulk.clear: 'Effacer la sélection'
 flash.bulk_done: 'Action groupée effectuée avec succès.'
+
+tags.add_tag: 'Ajouter un tag'
