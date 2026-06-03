@@ -17,6 +17,9 @@
 | `CollectionField` | `CollectionType` | Comma-separated labels | `forType(name, EntryType::class)` — inline editing |
 | `FileField` | `FileUploadType` | Download link | `->setUploadDir()`, `->setAllowedMimeTypes()`, `->setMaxSize()` |
 | `ImageField` | `ImageUploadType` | `<img>` thumbnail | Extends FileField — `->setThumbnailWidth()`, `->setThumbnailHeight()` |
+| `ColorField` | `TextType` (`type=color`) | Color swatch + hex code | Validates `#RGB` / `#RRGGBB` format on render |
+| `RangeField` | `RangeType` | Numeric value (monospace) | `->min()`, `->max()`, `->step()` — HTML5 attrs only, no server-side constraint |
+| `KeyValueField` | `KeyValueType` (JSON textarea) | Key/value table | `->setRows(int)` — invalid JSON raises a form error |
 
 ---
 
