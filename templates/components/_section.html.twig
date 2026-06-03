@@ -36,6 +36,19 @@
                 {{ form_widget(formField['current_filename']) }}
                 {{ form_errors(formField) }}
             </div>
+        {% elseif 'lumine_rich_text' in formField.vars.block_prefixes %}
+            <div>
+                {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5'}}) }}
+                <div data-controller="lumine-rich-text"
+                     data-lumine-rich-text-toolbar-value="{{ formField.vars.toolbar|json_encode }}"
+                     data-lumine-rich-text-toolbar-class="flex items-center gap-1 px-2 py-1.5 border-b border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-800"
+                     data-lumine-rich-text-editor-class="min-h-48 px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none"
+                     data-lumine-rich-text-button-class="px-2 py-1 rounded text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition"
+                     class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 overflow-hidden shadow-sm">
+                    {{ form_widget(formField, {attr: {class: 'sr-only'}}) }}
+                </div>
+                {{ form_errors(formField) }}
+            </div>
         {% elseif 'collection' in formField.vars.block_prefixes %}
             <div>
                 {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2'}}) }}

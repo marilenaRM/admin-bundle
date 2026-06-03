@@ -25,7 +25,7 @@ use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\ImageField;
 use Sensiolabs\LumineAdminBundle\Field\NumberField;
 use Sensiolabs\LumineAdminBundle\Field\Tabs;
-use Sensiolabs\LumineAdminBundle\Field\TextareaField;
+use Sensiolabs\LumineAdminBundle\Field\RichTextField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
 use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
@@ -51,9 +51,9 @@ final class ArticleResource extends AbstractResource
                         ->setLabel('Titre')
                         ->setSortable()
                         ->setSearchable(),
-                    TextareaField::new('content')
+                    RichTextField::new('content')
                         ->setLabel('Contenu')
-                        ->setRows(8)
+                        ->withToolbar(['bold', 'italic', 'underline', 'insertOrderedList', 'insertUnorderedList'])
                         ->hideOnIndex(),
                     ImageField::new('coverImage')
                         ->setLabel('Image de couverture')

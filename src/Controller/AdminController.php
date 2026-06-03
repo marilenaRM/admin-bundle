@@ -125,7 +125,9 @@ final class AdminController extends AbstractController
             } catch (\Throwable) {
                 $raw = null;
             }
-            $values[$field->getName()] = $field->renderValue($raw);
+            $values[$field->getName()] = method_exists($field, 'renderDetailValue')
+                ? $field->renderDetailValue($raw)
+                : $field->renderValue($raw);
         }
 
         return $this->render('@LumineAdmin/resource/show.html.twig', [

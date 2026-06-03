@@ -867,6 +867,37 @@ Un POST forgé peut soumettre une valeur hors plage sans qu'aucune contrainte Sy
 
 ---
 
+### US-087 — RichTextField : introduire `DetailRenderableInterface` pour remplacer le duck-typing `method_exists`
+
+**Priority:** Low | **Status:** Open
+
+`AdminController::show()` utilise `method_exists($field, 'renderDetailValue')` pour dispatcher vers un render spécifique au contexte "détail". Cette approche duck-typing n'est pas dans `FieldInterface` et échappe à l'analyse statique.
+
+**Acceptance criteria:**
+- Créer `Sensiolabs\LumineAdminBundle\Field\DetailRenderableInterface` avec `renderDetailValue(mixed $value): string`.
+- `RichTextField` implements `DetailRenderableInterface`.
+- `AdminController::show()` remplace `method_exists` par `instanceof DetailRenderableInterface`.
+- `AbstractField` N'implémente PAS cette interface (opt-in only).
+
+**Scope:** `src/Field/DetailRenderableInterface.php`, `src/Field/RichTextField.php`, `src/Controller/AdminController.php`
+
+---
+
+### US-088 — RichTextField : export CSV/XLSX utilise le texte brut complet (pas l'extrait 150 chars)
+
+**Priority:** Low | **Status:** Open
+
+`AdminController::export()` appelle `$field->renderValue($value)` qui, pour `RichTextField`, retourne un extrait de 150 caractères strip_tags. L'export devrait fournir le contenu textuel complet.
+
+**Acceptance criteria:**
+- Introduire `ExportRenderableInterface` avec `renderExportValue(mixed $value): string` (retourne le texte brut complet sans troncature).
+- `RichTextField` implements `ExportRenderableInterface`.
+- `AdminController::export()` utilise `renderExportValue` si l'interface est implémentée.
+
+**Scope:** `src/Field/ExportRenderableInterface.php`, `src/Field/RichTextField.php`, `src/Controller/AdminController.php`
+
+---
+
 ### US-085 — Fix test isolation : `assertContains('Contenu')` dans `testNavigationGroupLabelsAppearInSidebar`
 
 **Priority:** Low | **Status:** Open
