@@ -22,6 +22,7 @@ use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\MoneyField;
 use Sensiolabs\LumineAdminBundle\Field\RelationField;
+use Sensiolabs\LumineAdminBundle\Field\Section;
 use Sensiolabs\LumineAdminBundle\Field\TextareaField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
@@ -53,23 +54,30 @@ final class ProductResource extends AbstractResource
                 ->setLabel('Nom')
                 ->setSortable()
                 ->setSearchable(),
-            MoneyField::new('price')
-                ->setLabel('Prix')
-                ->setCurrency('EUR')
-                ->setSortable(),
             TextareaField::new('description')
                 ->setLabel('Description')
                 ->setRows(5)
                 ->hideOnIndex(),
-            RelationField::forEntity('category', Category::class, 'name')
-                ->setLabel('Catégorie')
-                ->setQueryBuilder(fn ($repo) => $repo->createQueryBuilder('c')->orderBy('c.name', 'ASC')),
-            RelationField::forEntity('tags', Tag::class, 'name')
-                ->setLabel('Tags')
-                ->multiple()
-                ->setQueryBuilder(fn ($repo) => $repo->createQueryBuilder('t')->orderBy('t.name', 'ASC')),
-            BooleanField::new('inStock')
-                ->setLabel('En stock'),
+            Section::make('Tarification')
+                ->columns(2)
+                ->fields([
+                    MoneyField::new('price')
+                        ->setLabel('Prix')
+                        ->setCurrency('EUR')
+                        ->setSortable(),
+                    BooleanField::new('inStock')
+                        ->setLabel('En stock'),
+                ]),
+            Section::make('Classification')
+                ->fields([
+                    RelationField::forEntity('category', Category::class, 'name')
+                        ->setLabel('Catégorie')
+                        ->setQueryBuilder(fn ($repo) => $repo->createQueryBuilder('c')->orderBy('c.name', 'ASC')),
+                    RelationField::forEntity('tags', Tag::class, 'name')
+                        ->setLabel('Tags')
+                        ->multiple()
+                        ->setQueryBuilder(fn ($repo) => $repo->createQueryBuilder('t')->orderBy('t.name', 'ASC')),
+                ]),
             DateTimeField::new('createdAt')
                 ->setLabel('Créé le')
                 ->setSortable()

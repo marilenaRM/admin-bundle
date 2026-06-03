@@ -14,6 +14,7 @@ use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
 use Sensiolabs\LumineAdminBundle\Field\EmailField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Field\Tabs;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
@@ -28,19 +29,24 @@ final class UserResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('name')
-                ->setLabel('Nom')
-                ->setSortable()
-                ->setSearchable(),
-            EmailField::new('email')
-                ->setSortable()
-                ->setSearchable(),
-            BooleanField::new('isActive')
-                ->setLabel('Actif'),
-            DateTimeField::new('createdAt')
-                ->setLabel('Créé le')
-                ->setSortable()
-                ->hideOnForm(),
+            Tabs::make()
+                ->tab('Profil', [
+                    TextField::new('name')
+                        ->setLabel('Nom')
+                        ->setSortable()
+                        ->setSearchable(),
+                    EmailField::new('email')
+                        ->setSortable()
+                        ->setSearchable(),
+                ])
+                ->tab('Statut', [
+                    BooleanField::new('isActive')
+                        ->setLabel('Actif'),
+                    DateTimeField::new('createdAt')
+                        ->setLabel('Créé le')
+                        ->setSortable()
+                        ->readOnlyWhen(fn () => true),
+                ]),
         ]);
     }
 

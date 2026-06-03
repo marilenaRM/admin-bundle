@@ -755,6 +755,37 @@ Les clés sont les backing values de l'enum (`->value`), résolues par `resolveB
 `BulkAction::make('publish', fn)` — change le statut en `ArticleStatus::Published` et
 initialise `publishedAt` à `new \DateTimeImmutable()` si non déjà défini.
 
+### D1-06 — Tabs dans le formulaire ArticleResource ✅
+
+**Priority:** Low | **Status:** Done
+
+Wizard remplacé par `Tabs::make()->tab(...)` — 3 onglets : Contenu (title, content, coverImage),
+Publication (status, publishedAt, featured, priority), Métadonnées (viewCount readOnly, keywords).
+
+### D2-06 — Sections dans le formulaire ProductResource ✅
+
+**Priority:** Low | **Status:** Done
+
+`Section::make('Tarification')->columns(2)->fields([price, inStock])` et
+`Section::make('Classification')->fields([category, tags])`. Champs `name`/`description` restent
+en top-level ; `createdAt` index-only (`hideOnForm()`).
+
+### D4-02 — Tabs dans le formulaire UserResource ✅
+
+**Priority:** Low | **Status:** Done
+
+`Tabs::make()->tab('Profil', [name, email])->tab('Statut', [isActive, createdAt readOnly])`.
+`createdAt` rendu read-only via `readOnlyWhen(fn () => true)` (disabled en form, visible en détail).
+
+### US-085 — Fix test isolation : `assertContains('Contenu')` dans `testNavigationGroupLabelsAppearInSidebar`
+
+**Priority:** Low | **Status:** Open
+
+Depuis D1-06 (tab label "Contenu" dans ArticleResource), le test `testNavigationGroupLabelsAppearInSidebar`
+qui vérifie `assertStringContainsString('Contenu', $content)` peut matcher le label de tab plutôt que
+le groupe de navigation. Utiliser un sélecteur CSS ciblé (ex. `.nav-group-label:contains("Contenu")`)
+pour éviter le faux positif si le groupe de navigation est renommé.
+
 ---
 
 ## Summary

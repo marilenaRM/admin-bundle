@@ -24,7 +24,7 @@ use Sensiolabs\LumineAdminBundle\Field\EnumField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\ImageField;
 use Sensiolabs\LumineAdminBundle\Field\NumberField;
-use Sensiolabs\LumineAdminBundle\Field\Wizard;
+use Sensiolabs\LumineAdminBundle\Field\Tabs;
 use Sensiolabs\LumineAdminBundle\Field\TextareaField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
@@ -45,24 +45,12 @@ final class ArticleResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('title')
-                ->setLabel('Titre')
-                ->setSortable()
-                ->setSearchable(),
-            EnumField::forEnum('status', ArticleStatus::class)
-                ->setLabel('Statut')
-                ->setSortable()
-                ->colors([
-                    'draft'     => 'gray',
-                    'published' => 'green',
-                    'archived'  => 'red',
-                ]),
-            NumberField::new('viewCount')
-                ->setLabel('Vues')
-                ->setSortable()
-                ->hideOnForm(),
-            Wizard::make()
-                ->step('Contenu', [
+            Tabs::make()
+                ->tab('Contenu', [
+                    TextField::new('title')
+                        ->setLabel('Titre')
+                        ->setSortable()
+                        ->setSearchable(),
                     TextareaField::new('content')
                         ->setLabel('Contenu')
                         ->setRows(8)
@@ -74,18 +62,32 @@ final class ArticleResource extends AbstractResource
                         ->setThumbnailHeight(64)
                         ->hideOnIndex(),
                 ])
-                ->step('Métadonnées', [
-                    ChoiceField::new('priority')
-                        ->setLabel('Priorité')
-                        ->setChoices(['Basse' => 'low', 'Moyenne' => 'medium', 'Haute' => 'high'])
-                        ->hideOnIndex(),
-                    BooleanField::new('featured')
-                        ->setLabel('À la une')
-                        ->hideOnIndex(),
+                ->tab('Publication', [
+                    EnumField::forEnum('status', ArticleStatus::class)
+                        ->setLabel('Statut')
+                        ->setSortable()
+                        ->colors([
+                            'draft'     => 'gray',
+                            'published' => 'green',
+                            'archived'  => 'red',
+                        ]),
                     DateTimeField::new('publishedAt')
                         ->setLabel('Publié le')
                         ->setSortable()
                         ->hideOnIndex(),
+                    BooleanField::new('featured')
+                        ->setLabel('À la une')
+                        ->hideOnIndex(),
+                    ChoiceField::new('priority')
+                        ->setLabel('Priorité')
+                        ->setChoices(['Basse' => 'low', 'Moyenne' => 'medium', 'Haute' => 'high'])
+                        ->hideOnIndex(),
+                ])
+                ->tab('Métadonnées', [
+                    NumberField::new('viewCount')
+                        ->setLabel('Vues')
+                        ->setSortable()
+                        ->hideOnForm(),
                     CollectionField::forType('keywords', TextType::class)
                         ->setLabel('Mots-clés')
                         ->hideOnIndex(),
