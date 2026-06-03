@@ -729,6 +729,34 @@ disabled:cursor-not-allowed` for visual affordance.
 
 ---
 
+---
+
+## Demo App — Sprint A
+
+### D9-02 — NavigationGroup pour les resources existantes ✅
+
+**Priority:** Low | **Status:** Done
+
+Sidebar regroupée en 3 groupes distincts : `Catalogue` (Product, Category, Tag),
+`Contenu` (Article, icône `document-text`), `Utilisateurs` (User).
+Test `testNavigationGroupLabelsAppearInSidebar` mis à jour pour asserter les 3 labels.
+
+### D1-03 — EnumField badge coloré sur ArticleResource ✅
+
+**Priority:** Low | **Status:** Done
+
+`EnumField::forEnum('status', ArticleStatus::class)->colors(['draft' => 'gray', 'published' => 'green', 'archived' => 'red'])`.
+Les clés sont les backing values de l'enum (`->value`), résolues par `resolveBadgeColor()`.
+
+### D1-04 — BulkAction "Publier la sélection" sur ArticleResource ✅
+
+**Priority:** Low | **Status:** Done
+
+`BulkAction::make('publish', fn)` — change le statut en `ArticleStatus::Published` et
+initialise `publishedAt` à `new \DateTimeImmutable()` si non déjà défini.
+
+---
+
 ## Summary
 
 | Epic | User Stories | Priority |

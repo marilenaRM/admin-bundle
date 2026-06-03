@@ -6,7 +6,9 @@ namespace App\Admin;
 
 use App\Entity\Article;
 use App\Entity\ArticleStatus;
+use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\BulkAction;
 use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
@@ -49,7 +51,12 @@ final class ArticleResource extends AbstractResource
                 ->setSearchable(),
             EnumField::forEnum('status', ArticleStatus::class)
                 ->setLabel('Statut')
-                ->setSortable(),
+                ->setSortable()
+                ->colors([
+                    'draft'     => 'gray',
+                    'published' => 'green',
+                    'archived'  => 'red',
+                ]),
             NumberField::new('viewCount')
                 ->setLabel('Vues')
                 ->setSortable()
@@ -109,6 +116,21 @@ final class ArticleResource extends AbstractResource
     {
         return BulkActionCollection::make([
             BulkDeleteAction::make(),
+            BulkAction::make(
+                'publish',
+                function (array $ids, EntityManagerInterface $em): void {
+                    $now = new \DateTimeImmutable();
+                    foreach ($em->getRepository(Article::class)->findBy(['id' => $ids]) as $article) {
+                        $article->setStatus(ArticleStatus::Published);
+                        if ($article->getPublishedAt() === null) {
+                            $article->setPublishedAt($now);
+                        }
+                    }
+                    $em->flush();
+                }
+            )
+                ->setLabel('Publier')
+                ->setIcon('check'),
         ]);
     }
 }
