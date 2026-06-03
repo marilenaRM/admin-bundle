@@ -235,6 +235,10 @@ FileField::new('document')
 
 The index view renders a download link. The form shows the current filename and a replacement file input.
 
+> **Production note:** The upload directory is created automatically on first upload (`mkdir 0775`, recursive).
+> Ensure the web server user has write access to `public/` — or pre-create the directories in your deploy script.
+> If creation fails, a `RuntimeException` is thrown (HTTP 500). There is currently no graceful flash-error fallback; see [B2-04](#b2-04).
+
 ### ImageField
 
 Extends `FileField`. Restricts MIME types to images and renders a thumbnail on index.
