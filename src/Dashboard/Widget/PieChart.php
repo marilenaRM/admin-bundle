@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Dashboard\Widget;
 
+use Doctrine\ORM\EntityManagerInterface;
+
 final class PieChart implements ChartWidgetInterface
 {
-    private array $data = [];
+    private array|\Closure $rawData = [];
+    private array $resolvedData = [];
     private array $colors = [];
 
     private function __construct(
@@ -18,9 +21,12 @@ final class PieChart implements ChartWidgetInterface
         return new self($label);
     }
 
-    public function withData(array $data): self
+    public function withData(array|\Closure $data): self
     {
-        $this->data = $data;
+        $this->rawData = $data;
+        if (!$data instanceof \Closure) {
+            $this->resolvedData = $data;
+        }
 
         return $this;
     }
@@ -30,6 +36,13 @@ final class PieChart implements ChartWidgetInterface
         $this->colors = $colors;
 
         return $this;
+    }
+
+    public function resolveCallable(EntityManagerInterface $em): void
+    {
+        if ($this->rawData instanceof \Closure) {
+            $this->resolvedData = ($this->rawData)($em);
+        }
     }
 
     public function getType(): string
@@ -44,12 +57,12 @@ final class PieChart implements ChartWidgetInterface
 
     public function getLabels(): array
     {
-        return array_keys($this->data);
+        return array_keys($this->resolvedData);
     }
 
     public function getValues(): array
     {
-        return array_values($this->data);
+        return array_values($this->resolvedData);
     }
 
     public function getColors(): array

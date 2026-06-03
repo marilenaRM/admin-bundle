@@ -4,18 +4,47 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Dashboard\Widget;
 
+use Doctrine\ORM\EntityManagerInterface;
+
 final class StatsCard implements WidgetInterface
 {
+    private int|float|string|\Closure $rawValue = 0;
+    private int|float|string $resolvedValue = 0;
+    private ?float $trend = null;
+    private ?string $icon = null;
     private ?string $description = null;
 
     private function __construct(
         private readonly string $label,
-        private readonly int|float|string $value,
     ) {}
 
-    public static function new(string $label, int|float|string $value): self
+    public static function new(string $label): self
     {
-        return new self($label, $value);
+        return new self($label);
+    }
+
+    public function withValue(int|float|string|\Closure $value): self
+    {
+        $this->rawValue = $value;
+        if (!$value instanceof \Closure) {
+            $this->resolvedValue = $value;
+        }
+
+        return $this;
+    }
+
+    public function withTrend(float $value): self
+    {
+        $this->trend = $value;
+
+        return $this;
+    }
+
+    public function withIcon(string $name): self
+    {
+        $this->icon = $name;
+
+        return $this;
     }
 
     public function withDescription(string $description): self
@@ -23,6 +52,21 @@ final class StatsCard implements WidgetInterface
         $this->description = $description;
 
         return $this;
+    }
+
+    public function resolveCallable(EntityManagerInterface $em): void
+    {
+        if ($this->rawValue instanceof \Closure) {
+            $resolved = ($this->rawValue)($em);
+            if (!is_int($resolved) && !is_float($resolved) && !is_string($resolved)) {
+                throw new \UnexpectedValueException(sprintf(
+                    'StatsCard "%s" callable must return int, float or string, got %s.',
+                    $this->label,
+                    get_debug_type($resolved),
+                ));
+            }
+            $this->resolvedValue = $resolved;
+        }
     }
 
     public function getType(): string
@@ -37,7 +81,17 @@ final class StatsCard implements WidgetInterface
 
     public function getValue(): int|float|string
     {
-        return $this->value;
+        return $this->resolvedValue;
+    }
+
+    public function getTrend(): ?float
+    {
+        return $this->trend;
+    }
+
+    public function getIcon(): ?string
+    {
+        return $this->icon;
     }
 
     public function getDescription(): ?string

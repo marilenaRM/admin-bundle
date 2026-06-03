@@ -18,44 +18,43 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
-use App\Repository\OrderRepository;
-use App\Repository\UserRepository;
-use Maruf\AdminBundle\Dashboard\AbstractDashboard;
-use Maruf\AdminBundle\Dashboard\Widget\BarChart;
-use Maruf\AdminBundle\Dashboard\Widget\LineChart;
-use Maruf\AdminBundle\Dashboard\Widget\PieChart;
-use Maruf\AdminBundle\Dashboard\Widget\StatsCard;
+use App\Entity\Order;
+use App\Entity\User;
+use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
+use Sensiolabs\LumineAdminBundle\Dashboard\Widget\BarChart;
+use Sensiolabs\LumineAdminBundle\Dashboard\Widget\LineChart;
+use Sensiolabs\LumineAdminBundle\Dashboard\Widget\PieChart;
+use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
 
 final class AppDashboard extends AbstractDashboard
 {
-    public function __construct(
-        private readonly UserRepository $users,
-        private readonly OrderRepository $orders,
-    ) {}
-
     public function configureWidgets(): array
     {
         return [
-            // Stats cards — top row
-            StatsCard::new('Users', $this->users->count([]))
+            // Stats cards with dynamic values — callable receives EntityManagerInterface
+            StatsCard::new('Users')
+                ->withValue(fn($em) => $em->getRepository(User::class)->count([]))
+                ->withTrend(+5.2)
+                ->withIcon('users')
                 ->withDescription('Total registered'),
-            StatsCard::new('Orders this month', $this->orders->countThisMonth())
-                ->withDescription('Since 1st of month'),
+            StatsCard::new('Orders this month')
+                ->withValue(fn($em) => $em->getRepository(Order::class)->countThisMonth())
+                ->withIcon('shopping-cart'),
 
-            // Pie chart — distribution
+            // Pie chart — dynamic distribution
             PieChart::new('User status')
-                ->withData([
-                    'Active'   => $this->users->countActive(),
-                    'Inactive' => $this->users->countInactive(),
+                ->withData(fn($em) => [
+                    'Active'   => $em->getRepository(User::class)->count(['isActive' => true]),
+                    'Inactive' => $em->getRepository(User::class)->count(['isActive' => false]),
                 ])
                 ->withColors(['#6366f1', '#e5e7eb']),
 
-            // Line chart — trend over time
+            // Line chart — dynamic trend over time
             LineChart::new('Monthly revenue')
-                ->withData($this->orders->revenueByMonth())  // ['Jan' => 4200, ...]
+                ->withData(fn($em) => $em->getRepository(Order::class)->revenueByMonth())
                 ->withColors(['#6366f1']),
 
-            // Bar chart — comparison
+            // Bar chart — static data (no callable needed)
             BarChart::new('Orders by status')
                 ->withData([
                     'Pending'   => 12,
