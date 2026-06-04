@@ -9,6 +9,9 @@ use App\Entity\ArticleStatus;
 use App\Entity\Media;
 use App\Entity\MediaType;
 use App\Entity\Category;
+use App\Entity\Order;
+use App\Entity\OrderItem;
+use App\Entity\OrderStatus;
 use App\Entity\Product;
 use App\Entity\Tag;
 use App\Entity\User;
@@ -174,6 +177,57 @@ final class AppFixtures extends Fixture
             $media->setMimeType($mimeType);
             $media->setFileSize($fileSize);
             $manager->persist($media);
+        }
+
+        $manager->flush();
+
+        // Collect users (excluding admin) and products for orders
+        $orderCustomers = [];
+        foreach ($users as [$name, $email]) {
+            $orderCustomers[] = $manager->getRepository(User::class)->findOneBy(['email' => $email]);
+        }
+        $orderCustomers[] = $admin;
+
+        $allProducts = $manager->getRepository(Product::class)->findAll();
+
+        $orderData = [
+            ['2025-11-03', OrderStatus::Delivered, [0, 1]],
+            ['2025-11-15', OrderStatus::Delivered, [2, 3, 4]],
+            ['2025-12-01', OrderStatus::Delivered, [1, 5]],
+            ['2025-12-10', OrderStatus::Shipped,   [0, 6]],
+            ['2025-12-18', OrderStatus::Shipped,   [3, 4]],
+            ['2026-01-05', OrderStatus::Confirmed, [2, 5, 6]],
+            ['2026-01-14', OrderStatus::Confirmed, [0, 1, 2]],
+            ['2026-01-22', OrderStatus::Confirmed, [4]],
+            ['2026-02-03', OrderStatus::Pending,   [1, 3]],
+            ['2026-02-10', OrderStatus::Pending,   [5, 6]],
+            ['2026-02-15', OrderStatus::Pending,   [0, 2, 4]],
+            ['2026-03-01', OrderStatus::Cancelled, [1, 2]],
+            ['2026-03-08', OrderStatus::Cancelled, [3]],
+            ['2026-03-15', OrderStatus::Delivered, [0, 1, 3, 5]],
+            ['2026-04-01', OrderStatus::Shipped,   [2, 6]],
+        ];
+
+        foreach ($orderData as $i => [$date, $status, $productIndices]) {
+            $customer = $orderCustomers[$i % count($orderCustomers)];
+
+            $order = new Order();
+            $order->setCustomer($customer);
+            $order->setStatus($status);
+            $order->setCreatedAt(new \DateTimeImmutable($date));
+            $manager->persist($order);
+
+            foreach ($productIndices as $j => $productIndex) {
+                $product = $allProducts[$productIndex % count($allProducts)];
+                $quantity = ($j % 3) + 1;
+
+                $item = new OrderItem();
+                $item->setOrder($order);
+                $item->setProduct($product);
+                $item->setQuantity($quantity);
+                $item->setUnitPrice($product->getPrice());
+                $manager->persist($item);
+            }
         }
 
         $manager->flush();
