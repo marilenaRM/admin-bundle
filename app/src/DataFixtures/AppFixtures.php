@@ -93,16 +93,18 @@ final class AppFixtures extends Fixture
         $articles = [
             [
                 'title' => 'Lancement de notre nouveau catalogue 2025',
+                'slug' => 'lancement-nouveau-catalogue-2025',
                 'content' => 'Découvrez notre sélection de produits high-tech pour cette année. Des laptops ultra-performants aux périphériques gaming, nous avons tout ce qu\'il vous faut pour équiper votre bureau ou votre setup gaming.',
                 'status' => ArticleStatus::Published,
                 'priority' => 'high',
                 'featured' => true,
                 'viewCount' => 1_452,
                 'publishedAt' => new \DateTimeImmutable('2025-01-15'),
-                'keywords' => ['catalogue', '2025', 'high-tech', 'nouveautés'],
+                'keywords' => ['catalogue', '2025', 'high-tech', 'nouveautes'],
             ],
             [
                 'title' => 'Guide d\'achat : choisir son casque audio',
+                'slug' => 'guide-achat-casque-audio',
                 'content' => 'Entre réduction de bruit active, qualité sonore et autonomie, notre guide vous aide à trouver le casque audio idéal selon votre usage quotidien.',
                 'status' => ArticleStatus::Published,
                 'priority' => 'medium',
@@ -113,26 +115,29 @@ final class AppFixtures extends Fixture
             ],
             [
                 'title' => 'Promo printemps : -20% sur les périphériques',
+                'slug' => 'promo-printemps-20-percent-peripheriques',
                 'content' => 'Du 1er au 30 avril, profitez de 20% de réduction sur toute notre gamme de périphériques : souris, claviers, webcams et hubs USB.',
                 'status' => ArticleStatus::Archived,
                 'priority' => 'high',
                 'featured' => false,
                 'viewCount' => 2_301,
                 'publishedAt' => new \DateTimeImmutable('2025-04-01'),
-                'keywords' => ['promo', 'périphériques', 'réduction'],
+                'keywords' => ['promo', 'peripheriques', 'reduction'],
             ],
             [
                 'title' => 'Conseils ergonomie au bureau',
+                'slug' => null,
                 'content' => null,
                 'status' => ArticleStatus::Draft,
                 'priority' => 'low',
                 'featured' => false,
                 'viewCount' => 0,
                 'publishedAt' => null,
-                'keywords' => ['ergonomie', 'bureau', 'santé'],
+                'keywords' => ['ergonomie', 'bureau', 'sante'],
             ],
             [
                 'title' => 'Nouveauté : Hub USB-C 10 ports disponible',
+                'slug' => 'nouveaute-hub-usb-c-10-ports',
                 'content' => 'Notre nouveau hub USB-C 10 ports arrive en stock. Compatible Thunderbolt 4, il offre HDMI 8K, USB 3.2, SD et MicroSD, et charge jusqu\'à 100 W.',
                 'status' => ArticleStatus::Published,
                 'priority' => 'medium',
@@ -146,6 +151,7 @@ final class AppFixtures extends Fixture
         foreach ($articles as $data) {
             $article = new Article();
             $article->setTitle($data['title']);
+            $article->setSlug($data['slug'] ?? null);
             $article->setContent($data['content']);
             $article->setStatus($data['status']);
             $article->setPriority($data['priority']);

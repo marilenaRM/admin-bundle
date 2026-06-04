@@ -22,6 +22,7 @@
 | `RangeField` | `RangeType` | Numeric value (monospace) | `->min()`, `->max()`, `->step()` — HTML5 attrs only, no server-side constraint |
 | `KeyValueField` | `KeyValueType` (JSON textarea) | Key/value table | `->setRows(int)` — invalid JSON raises a form error |
 | `TagsField` | `TagsType` (hidden JSON + Stimulus) | Indigo pills | `separator` option (default `,`) — tags containing the separator are silently rejected; use `separator: ''` for JSON storage |
+| `SlugField` | `SlugType` (text, `lumine_slug` block) | `<code>` monospace or `—` | `->generatedFrom('fieldName')` — auto-generates from source field via Stimulus; locked when non-empty, regenerate button to reset |
 
 ---
 

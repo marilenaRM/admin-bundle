@@ -42,6 +42,9 @@ class Article implements SoftDeletableInterface
     #[ORM\Column(length: 200, nullable: true)]
     private ?string $coverImage = null;
 
+    #[ORM\Column(length: 255, nullable: true, unique: true)]
+    private ?string $slug = null;
+
     #[ORM\Column(type: 'simple_array', nullable: true)]
     private array $keywords = [];
 
@@ -73,6 +76,9 @@ class Article implements SoftDeletableInterface
 
     public function getCoverImage(): ?string { return $this->coverImage; }
     public function setCoverImage(?string $coverImage): static { $this->coverImage = $coverImage; return $this; }
+
+    public function getSlug(): ?string { return $this->slug; }
+    public function setSlug(?string $slug): static { $this->slug = $slug; return $this; }
 
     public function getKeywords(): array { return $this->keywords; }
     public function setKeywords(array $keywords): static { $this->keywords = $keywords; return $this; }

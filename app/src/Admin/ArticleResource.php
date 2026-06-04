@@ -25,6 +25,7 @@ use Sensiolabs\LumineAdminBundle\Field\EnumField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\ImageField;
 use Sensiolabs\LumineAdminBundle\Field\NumberField;
+use Sensiolabs\LumineAdminBundle\Field\SlugField;
 use Sensiolabs\LumineAdminBundle\Field\Tabs;
 use Sensiolabs\LumineAdminBundle\Field\RichTextField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
@@ -84,6 +85,10 @@ final class ArticleResource extends AbstractResource
                         ->hideOnIndex(),
                 ])
                 ->tab('Métadonnées', [
+                    SlugField::make('slug')
+                        ->setLabel('Slug')
+                        ->generatedFrom('title')
+                        ->hideOnIndex(),
                     NumberField::new('viewCount')
                         ->setLabel('Vues')
                         ->setSortable()

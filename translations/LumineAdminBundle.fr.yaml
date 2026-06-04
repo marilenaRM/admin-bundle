@@ -68,3 +68,4 @@ bulk.clear: 'Effacer la sélection'
 flash.bulk_done: 'Action groupée effectuée avec succès.'
 
 tags.add_tag: 'Ajouter un tag'
+slug.regenerate: 'Régénérer le slug'
