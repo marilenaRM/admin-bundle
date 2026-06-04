@@ -14,6 +14,7 @@ use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
 use Sensiolabs\LumineAdminBundle\Field\EmailField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Field\PasswordField;
 use Sensiolabs\LumineAdminBundle\Field\Tabs;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
@@ -46,6 +47,14 @@ final class UserResource extends AbstractResource
                         ->setLabel('Créé le')
                         ->setSortable()
                         ->readOnlyWhen(fn () => true),
+                ])
+                ->tab('Sécurité', [
+                    PasswordField::make('password')
+                        ->setLabel('Mot de passe')
+                        ->withConfirmation()
+                        ->hashOnSave(static fn (string $v): string => password_hash($v, PASSWORD_BCRYPT))
+                        ->hideOnIndex()
+                        ->hideOnDetail(),
                 ]),
         ]);
     }

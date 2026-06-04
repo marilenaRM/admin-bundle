@@ -50,20 +50,21 @@ Champ HTML `<input type="color">` avec rendu en pastille couleur.
 ColorField::make('brandColor')->withAlpha()
 ```
 
-### B1-03 — PasswordField (saisie mot de passe)
-**Priorité: Haute**
+### B1-03 — PasswordField (saisie mot de passe) ✅ LIVRÉ (feat/b1-03-d4-01-password-field)
 
-Champ `<input type="password">` avec bouton toggle visibilité (Alpine.js).
-- Masqué sur liste et détail (affiche `••••••••`)
-- Option `->withConfirmation()` : second champ de confirmation avec contrainte `EqualTo`
-- Option `->hashOnSave()` : appelle `password_hash()` avant persist (ou délègue à un callable)
+Champ `<input type="password">` avec bouton toggle visibilité (Stimulus).
+- `renderValue()` → `—` (jamais le hash en liste) · `renderDetailValue()` → `••••••`
+- `->hideOnDetail()` : nouveau `LayoutTag::HIDE_ON_DETAIL` + `isShownOnDetail()` sur `FieldInterface`
+- `->withConfirmation()` : `RepeatedPasswordType` (compound) — deux sous-champs `first`/`second`, validation cross-field via `POST_SUBMIT`, transformer extrait `first` et hash
+- `->hashOnSave(\Closure)` : `CallbackTransformer` — capture le hash courant à `transform()` time et le restitue si le champ est laissé vide en édition (évite d'écraser le hash avec `''`)
+- Stimulus controller `lumine-password` : toggle `input.type` password↔text + ARIA-label
 
 ```php
 PasswordField::make('password')
     ->withConfirmation()
-    ->hashOnSave(fn($v) => password_hash($v, PASSWORD_BCRYPT))
+    ->hashOnSave(static fn (string $v): string => password_hash($v, PASSWORD_BCRYPT))
     ->hideOnIndex()
-    ->onlyOnDetail() // n'affiche rien
+    ->hideOnDetail()
 ```
 
 ### B1-04 — TagsField (saisie de tags libres)
@@ -90,13 +91,12 @@ TagsField::make('keywords')->separator(',')->allowNewTags()
 RangeField::make('priority')->min(1)->max(10)->step(1)
 ```
 
-### B1-06 — SlugField (slug auto-généré)
-**Priorité: Moyenne**
+### B1-06 — SlugField (slug auto-généré) ✅ LIVRÉ (commit 3c6324e, feat/b1-06-d1-05-slug-field)
 
 Champ text avec génération automatique de slug depuis un autre champ.
-- `->generatedFrom('name')` : écoute l'événement `input` Alpine sur le champ source
-- Verrouillé si non vide, bouton "Régénérer" pour forcer
-- Utilise `cocur/slugify` ou `symfony/string` `->slug()`
+- `->generatedFrom('name')` : écoute l'événement `input` Stimulus sur le champ source
+- Verrouillé si non vide, bouton "Régénérer" pour forcer (readOnly, pas disabled)
+- Slugification JS via `normalize('NFD') + /\p{M}/gu`
 
 ```php
 SlugField::make('slug')->generatedFrom('name')
