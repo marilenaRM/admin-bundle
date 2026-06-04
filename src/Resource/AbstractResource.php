@@ -19,6 +19,7 @@ use Symfony\Contracts\Service\Attribute\Required;
 abstract class AbstractResource
 {
     private ?\Closure $badgeCallback = null;
+    private string $badgeColor = 'primary';
     protected ?Security $security = null;
 
     public function __construct() {}
@@ -186,6 +187,18 @@ abstract class AbstractResource
         $this->badgeCallback = $callback(...);
 
         return $this;
+    }
+
+    protected function setBadgeColor(string $color): self
+    {
+        $this->badgeColor = $color;
+
+        return $this;
+    }
+
+    public function resolveBadgeColor(): string
+    {
+        return $this->badgeColor;
     }
 
     public function resolveBadge(EntityManagerInterface $em): int

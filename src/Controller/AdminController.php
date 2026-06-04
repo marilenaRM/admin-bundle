@@ -465,7 +465,7 @@ final class AdminController extends AbstractController
                         }
                         if ($uniqueResources !== []) {
                             $resolved[] = ['type' => 'group', 'label' => $item->getLabel(), 'icon' => $item->getIcon(), 'resources' => array_map(
-                                fn (AbstractResource $r) => ['resource' => $r, 'badge' => $r->resolveBadge($this->em)],
+                                fn (AbstractResource $r) => ['resource' => $r, 'badge' => $r->resolveBadge($this->em), 'badgeColor' => $r->resolveBadgeColor()],
                                 $uniqueResources,
                             )];
                         }
@@ -484,7 +484,7 @@ final class AdminController extends AbstractController
 
                     if ($ungrouped !== []) {
                         $resolved[] = ['type' => 'group', 'label' => '', 'icon' => '', 'resources' => array_map(
-                            fn (AbstractResource $r) => ['resource' => $r, 'badge' => $r->resolveBadge($this->em)],
+                            fn (AbstractResource $r) => ['resource' => $r, 'badge' => $r->resolveBadge($this->em), 'badgeColor' => $r->resolveBadgeColor()],
                             $ungrouped,
                         )];
                     }
@@ -495,7 +495,7 @@ final class AdminController extends AbstractController
         }
 
         return [['type' => 'group', 'label' => '', 'icon' => '', 'resources' => array_map(
-            fn (AbstractResource $r) => ['resource' => $r, 'badge' => $r->resolveBadge($this->em)],
+            fn (AbstractResource $r) => ['resource' => $r, 'badge' => $r->resolveBadge($this->em), 'badgeColor' => $r->resolveBadgeColor()],
             $this->registry->all(),
         )]];
     }

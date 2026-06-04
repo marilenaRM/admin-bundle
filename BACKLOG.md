@@ -940,6 +940,20 @@ Source : /code-review D7.
 
 ---
 
+## Demo App — Sprint D (Orders)
+
+### D3-01 — Entités Order + OrderItem ✅
+
+**Priority:** High | **Status:** Done (2026-06-04) | **Branch:** feat/d3-01-order-entities (commit c05c5ea)
+
+`app/src/Entity/OrderStatus.php` (enum Pending/Confirmed/Shipped/Delivered/Cancelled avec labels FR).
+`app/src/Entity/Order.php` — ManyToOne User (`onDelete: 'CASCADE'`), OneToMany OrderItem (cascade persist/remove, orphanRemoval), computed `getTotal()` (accumulation float + single `number_format`).
+`app/src/Entity/OrderItem.php` — ManyToOne Order + Product (`onDelete: 'SET NULL'` sur product), quantity int, unitPrice decimal(10,2), `getSubtotal()`.
+`User::$orders` : inverse OneToMany (lecture seule, suppression gérée par FK CASCADE DB).
+Fixtures : 15 commandes / 34 lignes avec statuts et dates variés.
+
+---
+
 ## Summary
 
 | Epic | User Stories | Priority |
