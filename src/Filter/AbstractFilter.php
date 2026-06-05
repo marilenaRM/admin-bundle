@@ -8,6 +8,7 @@ abstract class AbstractFilter implements FilterInterface
 {
     private string $label = '';
     private string $alias = 'e';
+    private ?string $field = null;
 
     final public function __construct(private readonly string $name) {}
 
@@ -26,6 +27,18 @@ abstract class AbstractFilter implements FilterInterface
     public function getAlias(): string
     {
         return $this->alias;
+    }
+
+    public function withField(string $field): static
+    {
+        $this->field = $field;
+
+        return $this;
+    }
+
+    public function getField(): string
+    {
+        return $this->field ?? $this->name;
     }
 
     public function setLabel(string $label): static

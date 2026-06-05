@@ -12,6 +12,8 @@ use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
 use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterInterface;
+use Sensiolabs\LumineAdminBundle\Filter\NumberRangeFilter;
+use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -67,6 +69,11 @@ final class ResourceListComponent
             if ($filter instanceof DateRangeFilter) {
                 $this->filters[$filter->getName() . '_from'] ??= '';
                 $this->filters[$filter->getName() . '_to'] ??= '';
+            } elseif ($filter instanceof NumberRangeFilter) {
+                $this->filters[$filter->getName() . '_min'] ??= '';
+                $this->filters[$filter->getName() . '_max'] ??= '';
+            } elseif ($filter instanceof SelectFilter && $filter->isMultiple()) {
+                $this->filters[$filter->getName()] ??= [];
             } else {
                 $this->filters[$filter->getName()] ??= '';
             }
@@ -222,6 +229,72 @@ final class ResourceListComponent
         }
 
         return $result;
+    }
+
+    /** @return array<string, array<int|string, string>> */
+    public function getSelectFilterChoicesMap(): array
+    {
+        $result = [];
+        foreach ($this->getResource()->configureFilters()->all() as $filter) {
+            if (!$filter instanceof SelectFilter) {
+                continue;
+            }
+            $result[$filter->getName()] = $this->resolveSelectChoices($filter);
+        }
+
+        return $result;
+    }
+
+    /** @return array<int|string, string> */
+    private function resolveSelectChoices(SelectFilter $filter): array
+    {
+        $raw = $filter->getRawOptions();
+
+        if (\is_array($raw)) {
+            return $raw;
+        }
+
+        if (\is_string($raw) && \is_a($raw, \BackedEnum::class, true)) {
+            $choices = [];
+            foreach ($raw::cases() as $case) {
+                $choices[$case->value] = \method_exists($case, 'label') ? $case->label() : $case->name;
+            }
+
+            return $choices;
+        }
+
+        if ($raw instanceof \Closure) {
+            try {
+                $resolved = $raw($this->em);
+            } catch (\Throwable) {
+                return [];
+            }
+            if (!\is_array($resolved) || $resolved === []) {
+                return [];
+            }
+            $first = \reset($resolved);
+            if (!\is_object($first)) {
+                return $resolved;
+            }
+            try {
+                $idField = $this->em->getClassMetadata($first::class)->getSingleIdentifierFieldName();
+            } catch (\Exception) {
+                $idField = 'id';
+            }
+            $choices = [];
+            foreach ($resolved as $entity) {
+                try {
+                    $id = $this->accessor->getValue($entity, $idField);
+                } catch (\Throwable) {
+                    continue;
+                }
+                $choices[$id] = (string) $entity;
+            }
+
+            return $choices;
+        }
+
+        return [];
     }
 
     #[LiveAction]

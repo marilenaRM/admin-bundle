@@ -88,6 +88,7 @@
     {% set filterDefs = this.filterDefinitions %}
     {% if filterDefs|length > 0 %}
         {% set entityChoices = this.entityFilterChoicesMap %}
+        {% set selectChoices = this.selectFilterChoicesMap %}
         {% set activeCount = this.activeFiltersCount %}
         <div data-lumine-filter-bar class="mb-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
             <div class="flex flex-wrap items-end gap-3">
@@ -139,6 +140,41 @@
                                        value="{{ filters[filter.name ~ '_to'] ?? '' }}"
                                        class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 px-3 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
                             </div>
+
+                        {% elseif filter.type == 'number_range' %}
+                            <div class="flex items-center gap-1">
+                                <input type="number"
+                                       data-model="on(change)|filters.{{ filter.name }}_min"
+                                       value="{{ filters[filter.name ~ '_min'] ?? '' }}"
+                                       placeholder="{{ 'filter.min'|trans({}, 'LumineAdminBundle') }}"
+                                       class="w-24 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 px-3 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                                <span class="text-xs text-gray-400">→</span>
+                                <input type="number"
+                                       data-model="on(change)|filters.{{ filter.name }}_max"
+                                       value="{{ filters[filter.name ~ '_max'] ?? '' }}"
+                                       placeholder="{{ 'filter.max'|trans({}, 'LumineAdminBundle') }}"
+                                       class="w-24 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 px-3 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                            </div>
+
+                        {% elseif filter.type == 'select' %}
+                            {% set choices = selectChoices[filter.name] ?? {} %}
+                            {% if filter.isMultiple %}
+                                <select multiple
+                                        data-model="on(change)|filters.{{ filter.name }}"
+                                        class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 pl-3 pr-2 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 min-w-[8rem] max-h-32">
+                                    {% for value, label in choices %}
+                                        <option value="{{ value }}" {% if value in (filters[filter.name] ?? []) %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            {% else %}
+                                <select data-model="on(change)|filters.{{ filter.name }}"
+                                        class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 pl-3 pr-8 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                                    <option value="">{{ 'filter.any'|trans({}, 'LumineAdminBundle') }}</option>
+                                    {% for value, label in choices %}
+                                        <option value="{{ value }}" {% if (filters[filter.name] ?? '') == value %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            {% endif %}
 
                         {% else %}
                             <input type="text"

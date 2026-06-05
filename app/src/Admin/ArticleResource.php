@@ -32,6 +32,7 @@ use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
 use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
+use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
 use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
@@ -105,6 +106,10 @@ final class ArticleResource extends AbstractResource
         return FilterCollection::make([
             TextFilter::new('title')->setLabel('Titre'),
             BooleanFilter::new('featured')->setLabel('À la une'),
+            SelectFilter::new('status')
+                ->setLabel('Statut')
+                ->options(ArticleStatus::class)
+                ->multiple(),
             DateRangeFilter::new('publishedAt')->setLabel('Publié entre'),
         ]);
     }

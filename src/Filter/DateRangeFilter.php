@@ -33,7 +33,7 @@ final class DateRangeFilter extends AbstractFilter
             $to = null;
         }
 
-        $field = sprintf('%s.%s', $this->getAlias(), $this->getName());
+        $field = sprintf('%s.%s', $this->getAlias(), $this->getField());
         $name = $this->getName();
 
         if ($from !== null && $to !== null) {

@@ -1,0 +1,92 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sensiolabs\LumineAdminBundle\Filter;
+
+use Doctrine\ORM\QueryBuilder;
+
+final class SelectFilter extends AbstractFilter
+{
+    /** @var array<int|string, string>|\Closure|class-string<\BackedEnum> */
+    private array|\Closure|string $rawOptions = [];
+
+    private bool $isMultiple = false;
+    private bool $isRelation = false;
+
+    /**
+     * @param array<int|string, string>|\Closure|class-string<\BackedEnum> $options
+     */
+    public function options(array|\Closure|string $options): static
+    {
+        $this->rawOptions = $options;
+
+        return $this;
+    }
+
+    public function multiple(bool $multiple = true): static
+    {
+        $this->isMultiple = $multiple;
+
+        return $this;
+    }
+
+    public function asRelation(bool $relation = true): static
+    {
+        $this->isRelation = $relation;
+
+        return $this;
+    }
+
+    /** @return array<int|string, string>|\Closure|class-string<\BackedEnum> */
+    public function getRawOptions(): array|\Closure|string
+    {
+        return $this->rawOptions;
+    }
+
+    public function isMultiple(): bool
+    {
+        return $this->isMultiple;
+    }
+
+    public function getType(): string
+    {
+        return 'select';
+    }
+
+    public function apply(QueryBuilder $qb, mixed $value): void
+    {
+        $param = 'filter_' . $this->getName();
+        $field = $this->isRelation
+            ? \sprintf('IDENTITY(%s.%s)', $this->getAlias(), $this->getField())
+            : \sprintf('%s.%s', $this->getAlias(), $this->getField());
+
+        if ($this->isMultiple && \is_array($value)) {
+            $values = \array_values(\array_filter($value, static fn ($v) => $v !== '' && $v !== null));
+            if ($values === []) {
+                return;
+            }
+            $qb
+                ->andWhere(\sprintf('%s IN (:%s)', $field, $param))
+                ->setParameter($param, $values);
+        } else {
+            $qb
+                ->andWhere(\sprintf('%s = :%s', $field, $param))
+                ->setParameter($param, $value);
+        }
+    }
+
+    public function isEmpty(mixed $value): bool
+    {
+        if ($this->isMultiple) {
+            if (!\is_array($value)) {
+                return true;
+            }
+            $nonEmpty = \array_filter($value, static fn ($v) => $v !== '' && $v !== null);
+
+            return $nonEmpty === [];
+        }
+
+        return parent::isEmpty($value);
+    }
+}

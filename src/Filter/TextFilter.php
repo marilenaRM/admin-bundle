@@ -12,7 +12,7 @@ final class TextFilter extends AbstractFilter
     {
         $param = 'filter_' . $this->getName();
         $qb
-            ->andWhere(sprintf('%s.%s LIKE :%s', $this->getAlias(), $this->getName(), $param))
+            ->andWhere(sprintf('%s.%s LIKE :%s', $this->getAlias(), $this->getField(), $param))
             ->setParameter($param, '%' . $value . '%');
     }
 }
