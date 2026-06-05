@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
+use App\Admin\RecentOrdersWidget;
 use App\Entity\Article;
 use App\Entity\ArticleStatus;
 use App\Entity\Media;
@@ -46,6 +47,9 @@ final class AppDashboard extends AbstractDashboard
                     'Hors stock' => $em->getRepository(Product::class)->count(['inStock' => false]),
                 ])
                 ->withColors(['#10b981', '#ef4444']),
+            PieChart::new('User Roles')
+                ->withData(['Admin' => 3, 'Editor' => 12, 'Viewer' => 27]),
+            new RecentOrdersWidget(),
         ];
     }
 
@@ -63,6 +67,9 @@ final class AppDashboard extends AbstractDashboard
             NavigationGroup::make('Utilisateurs')
                 ->setIcon('users')
                 ->add(UserResource::class),
+            NavigationGroup::make('Commerce')
+                ->setIcon('shopping-cart')
+                ->add(OrderResource::class),
             NavigationGroup::make('Médias')
                 ->setIcon('photo')
                 ->add(MediaResource::class),

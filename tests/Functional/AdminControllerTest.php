@@ -66,6 +66,20 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorExists('h1');
     }
 
+    public function testDashboardTableWidgetRendersOrders(): void
+    {
+        $this->createOrder('Alice Martin', '250.00');
+        $this->createOrder('Bob Durand', '99.90');
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'Dernières commandes');
+        $this->assertSelectorTextContains('body', 'Alice Martin');
+        $this->assertSelectorTextContains('body', 'Bob Durand');
+    }
+
     // --- Product list ---
 
     public function testProductList(): void

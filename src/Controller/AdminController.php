@@ -7,6 +7,7 @@ namespace Sensiolabs\LumineAdminBundle\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
 use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
+use Sensiolabs\LumineAdminBundle\Dashboard\Widget\AbstractTableWidget;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
 use Sensiolabs\LumineAdminBundle\Field\Section;
@@ -53,6 +54,9 @@ final class AdminController extends AbstractController
             foreach ($widgets as $widget) {
                 if (method_exists($widget, 'resolveCallable')) {
                     $widget->resolveCallable($this->em);
+                }
+                if ($widget instanceof AbstractTableWidget) {
+                    $widget->resolveRows($this->em, $this->registry, $this->accessor);
                 }
             }
 
