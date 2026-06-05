@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
 use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
@@ -557,6 +558,118 @@ final class AdminController extends AbstractController
         }
 
         return $sections;
+    }
+
+    public function modalActionForm(string $resourceSlug, int $id, string $action, Request $request): Response
+    {
+        $this->denyAccessUnlessGranted($this->security['guard_role']);
+
+        $resource = $this->getResource($resourceSlug);
+        $modalActions = $resource->configureModalActions();
+
+        if (!$modalActions->has($action)) {
+            throw $this->createNotFoundException(sprintf('Modal action "%s" not found.', $action));
+        }
+
+        $modalAction = $modalActions->get($action);
+
+        $requiredRole = $modalAction->getRequiredRole();
+        if ($requiredRole !== null) {
+            $this->denyAccessUnlessGranted($requiredRole);
+        }
+
+        $entity = $this->findEntityOrThrow($resource, $id);
+        $form = $this->buildModalActionForm($modalAction->getFields(), $resourceSlug, $action, $id);
+
+        return $this->render('@LumineAdmin/resource/modal_action_form.html.twig', [
+            'form' => $form,
+            'modalAction' => $modalAction,
+            'resourceSlug' => $resourceSlug,
+            'id' => $id,
+            'action' => $action,
+        ]);
+    }
+
+    public function modalActionSubmit(string $resourceSlug, int $id, string $action, Request $request): Response
+    {
+        $this->denyAccessUnlessGranted($this->security['guard_role']);
+
+        $resource = $this->getResource($resourceSlug);
+        $modalActions = $resource->configureModalActions();
+
+        if (!$modalActions->has($action)) {
+            throw $this->createNotFoundException(sprintf('Modal action "%s" not found.', $action));
+        }
+
+        $modalAction = $modalActions->get($action);
+
+        $requiredRole = $modalAction->getRequiredRole();
+        if ($requiredRole !== null) {
+            $this->denyAccessUnlessGranted($requiredRole);
+        }
+
+        $entity = $this->findEntityOrThrow($resource, $id);
+        $form = $this->buildModalActionForm($modalAction->getFields(), $resourceSlug, $action, $id);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            try {
+                $modalAction->execute($entity, $form->getData(), $this->em);
+                $this->em->flush();
+            } catch (\LogicException|\InvalidArgumentException $e) {
+                $this->em->clear();
+                $this->addFlash('error', $e->getMessage());
+
+                return $this->render('@LumineAdmin/resource/modal_action_form.html.twig', [
+                    'form' => $form,
+                    'modalAction' => $modalAction,
+                    'resourceSlug' => $resourceSlug,
+                    'id' => $id,
+                    'action' => $action,
+                ], new Response(status: 422));
+            } catch (\Exception $e) {
+                $this->em->clear();
+                $this->addFlash('error', $this->translator->trans('flash.modal_action_error', [], 'LumineAdminBundle'));
+
+                return $this->render('@LumineAdmin/resource/modal_action_form.html.twig', [
+                    'form' => $form,
+                    'modalAction' => $modalAction,
+                    'resourceSlug' => $resourceSlug,
+                    'id' => $id,
+                    'action' => $action,
+                ], new Response(status: 422));
+            }
+
+            $this->addFlash('success', $this->translator->trans('flash.modal_action_done', ['%label%' => $modalAction->getLabel()], 'LumineAdminBundle'));
+
+            return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
+        }
+
+        return $this->render('@LumineAdmin/resource/modal_action_form.html.twig', [
+            'form' => $form,
+            'modalAction' => $modalAction,
+            'resourceSlug' => $resourceSlug,
+            'id' => $id,
+            'action' => $action,
+        ], new Response(status: 422));
+    }
+
+    private function buildModalActionForm(array $fields, string $resourceSlug, string $action, int $id): \Symfony\Component\Form\FormInterface
+    {
+        $builder = $this->createFormBuilder(null, [
+            'attr' => ['novalidate' => 'novalidate'],
+            'action' => $this->generateUrl('admin_modal_action_submit', [
+                'resourceSlug' => $resourceSlug,
+                'id' => $id,
+                'action' => $action,
+            ]),
+        ]);
+
+        foreach ($fields as $field) {
+            $builder->add($field->getName(), $field->getFormType(), $field->getFormOptions());
+        }
+
+        return $builder->getForm();
     }
 
     private function buildEntityForm(FieldCollection $collection, object $entity): \Symfony\Component\Form\FormInterface

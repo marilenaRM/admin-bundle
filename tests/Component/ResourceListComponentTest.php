@@ -22,10 +22,10 @@ final class ResourceListComponentTest extends KernelTestCase
     {
         static::bootKernel();
         $em = static::getContainer()->get(EntityManagerInterface::class);
-        $meta = $em->getMetadataFactory()->getAllMetadata();
-        $tool = new SchemaTool($em);
-        $tool->dropSchema($meta);
-        $tool->createSchema($meta);
+        $conn = $em->getConnection();
+        $conn->executeStatement('DROP SCHEMA public CASCADE');
+        $conn->executeStatement('CREATE SCHEMA public');
+        (new SchemaTool($em))->createSchema($em->getMetadataFactory()->getAllMetadata());
         static::ensureKernelShutdown();
     }
 

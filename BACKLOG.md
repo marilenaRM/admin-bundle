@@ -940,6 +940,22 @@ Source : /code-review D7.
 
 ---
 
+### US-089 — Fix test isolation DB : `setUpBeforeClass` résistant aux FK orphelines ✅
+
+**Priority:** High | **Status:** Done (2026-06-05) | **Branch:** feat/b5-02-modal-action
+
+Remplacé `dropSchema($meta)` + `createSchema($meta)` par `DROP SCHEMA public CASCADE` + `CREATE SCHEMA public` via DBAL dans `AdminControllerTest` et `ResourceListComponentTest`.
+
+---
+
+### US-090 — B5-02 ModalAction (Stimulus + Turbo Frame) + D2-04 + D3-04 ✅
+
+**Priority:** High | **Status:** Done (2026-06-05) | **Branch:** feat/b5-02-modal-action
+
+`ModalAction::make(name)->setLabel()->setIcon()->form([])->action(callable)->requireRole()`. `ModalActionCollection implements \IteratorAggregate`. 2 routes (GET form + POST submit). Stimulus `lumine_modal_action_controller.js` (controller sur `<body>`, `<dialog>` avec `showModal()`). Turbo Frame `modal-action-frame` pour chargement dynamique + gestion 422. `Product::applyDiscount(int $percent)`. `Order::cancel(string $reason)` + `OrderResource`.
+
+---
+
 ## Demo App — Sprint D (Orders)
 
 ### D3-01 — Entités Order + OrderItem ✅

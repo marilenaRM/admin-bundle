@@ -24,6 +24,9 @@ class Order
     #[ORM\Column(type: 'string', enumType: OrderStatus::class)]
     private OrderStatus $status = OrderStatus::Pending;
 
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $cancelledReason = null;
+
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
@@ -49,6 +52,8 @@ class Order
 
     public function getStatus(): OrderStatus { return $this->status; }
     public function setStatus(OrderStatus $status): static { $this->status = $status; return $this; }
+
+    public function getCancelledReason(): ?string { return $this->cancelledReason; }
 
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
     public function setCreatedAt(\DateTimeImmutable $createdAt): static { $this->createdAt = $createdAt; return $this; }
@@ -78,5 +83,14 @@ class Order
             $total += (float) $item->getUnitPrice() * $item->getQuantity();
         }
         return number_format($total, 2, '.', '');
+    }
+
+    public function cancel(string $reason): void
+    {
+        if ($this->status === OrderStatus::Cancelled) {
+            throw new \LogicException('La commande est déjà annulée.');
+        }
+        $this->status = OrderStatus::Cancelled;
+        $this->cancelledReason = $reason;
     }
 }
