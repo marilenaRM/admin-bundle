@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SensioLabs Admin Bundle — Product Backlog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:13px}
+body{background:#0B0D0F;color:#E4E4F0;font-family:'Plus Jakarta Sans',sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#1C1F28;border-radius:2px}
+*{scrollbar-width:thin;scrollbar-color:#1C1F28 transparent}
+</style>
+</head>
+<body>
+<div id="root" style="height:100%;display:flex;flex-direction:column"></div>
+<script type="text/babel">
+const {useState,useMemo} = React;
+
+// ─── PALETTE ───────────────────────────────────────────────
+const C = {
+  bg:'#0B0D0F',bgAlt:'#0D0F13',card:'#12151A',cardHi:'#14171E',
+  border:'#1C1F28',borderHi:'#2A2D3A',
+  purple:'#634BCC',purpleHi:'#7A62DC',purpleDim:'rgba(99,75,204,0.13)',
+  text:'#E4E4F0',muted:'#5A5E70',hi:'#9A9EB8',
+  green:'#3FB950',amber:'#E3B341',blue:'#58A6FF',red:'#F85149',teal:'#3BB8A8',
+};
+const MONO = "'JetBrains Mono',monospace";
+const EC = {E1:'#7B63D4',E2:'#4A8FE8',E3:'#3DB8A4',E4:'#C46FAB',E5:'#E06B6B',E6:'#D4A44A',E7:'#5BB86A',E8:'#4DB5C0',E9:'#7B77D9',E10:'#9A8FB8'};
+const PC = {Critical:C.red,High:C.amber,Medium:C.blue,Low:C.muted};
+const PHASE_C = {MVP:C.purple,  'Phase 2':C.teal, Transversal:C.muted};
+
+// ─── TEAM ──────────────────────────────────────────────────
+const TEAM = [
+  {role:'Product Owner',ini:'PO',color:C.purple,
+   resp:['Vision produit & roadmap','Priorisation du backlog','Définition des critères d\'acceptation','Arbitrages fonctionnels','Définition of Done'],
+   note:'Livrer la valeur maximale à chaque sprint. Le MVP passe avant tout.'},
+  {role:'Scrum Master',ini:'SM',color:C.blue,
+   resp:['Facilitation des cérémonies','Suppression des blocages','Suivi de la vélocité','Protection de l\'équipe','Rétrospective & amélioration continue'],
+   note:'Vélocité cible : 45–55 SP / sprint. Sprints de 2 semaines.'},
+  {role:'Tech Lead',ini:'TL',color:C.green,
+   resp:['Architecture technique','Choix technologiques','Revues de code','Gestion de la dette technique','Documentation technique'],
+   note:'Symfony 6.4/7 natif, AbstractBundle, AssetMapper, Tailwind 3, UX Live Components.'},
+];
+
+// ─── EPICS ─────────────────────────────────────────────────
+const EPICS = [
+  {id:'E1',title:'Architecture & Bundle Core',phase:'MVP',sp:21,sprints:[1],
+   desc:'Fondation du bundle : AbstractBundle, ConfigTreeBuilder, service tags, AdminResourceRegistry et AdminExtension.',
+   risks:'Compatibilité simultanée Symfony 6.4 ↔ 7.x'},
+  {id:'E2',title:'AbstractAdminResource & CRUD Engine',phase:'MVP',sp:37,sprints:[2],
+   desc:'Classe de base AbstractAdminResource, génération automatique des routes CRUD depuis le registre, override findDataCollection/findDataItem.',
+   risks:'Équilibre flexibilité vs convention pour les overrides'},
+  {id:'E3',title:'Système de champs (Field System)',phase:'MVP',sp:22,sprints:[2],
+   desc:'Types de champs : TextField, NumberField, DateTimeField, BooleanField, RelationField + système LayoutTag pour le positionnement contextuel.',
+   risks:'Extensibilité pour les champs personnalisés'},
+  {id:'E4',title:'Interface Utilisateur & Templates',phase:'MVP',sp:52,sprints:[3],
+   desc:'Intégration Tailwind via AssetMapper, templates Twig (layout, list, create, edit, show), mode sombre, responsive mobile.',
+   risks:'Personnalisation thème sans fork des templates internes'},
+  {id:'E5',title:'Sécurité & Contrôle d\'accès',phase:'MVP',sp:21,sprints:[4],
+   desc:'Protection globale par rôle, droits par action CRUD, route de login configurable, masquage UI conditionnel.',
+   risks:'Compatibilité avec les différents security providers Symfony'},
+  {id:'E6',title:'Live Components & UX Interactif',phase:'Phase 2',sp:32,sprints:[5],
+   desc:'Filtrage temps réel, pagination, tri colonnes, confirmations suppression, flash messages — via symfony/ux-live-component.',
+   risks:'Dépendance forte à symfony/ux-live-component'},
+  {id:'E7',title:'Graphiques & Dashboard',phase:'Phase 2',sp:32,sprints:[5],
+   desc:'Dashboard configurable (DashboardResource), widgets StatsCard, PieChart, LineChart, BarChart via Chart.js + AssetMapper.',
+   risks:'Choix librairie graphique compatible AssetMapper'},
+  {id:'E8',title:'Console & Maker Bundle',phase:'MVP',sp:26,sprints:[4],
+   desc:'Commande make:admin:resource avec détection automatique des champs Doctrine depuis ClassMetadata, mode interactif.',
+   risks:'Dépendance optionnelle à symfony/maker-bundle'},
+  {id:'E9',title:'Tests & Qualité',phase:'Transversal',sp:26,sprints:[6],
+   desc:'Tests unitaires Fields/Registry, tests fonctionnels CRUD, CI/CD GitHub Actions (matrix PHP×Symfony), couverture > 80%.',
+   risks:'Maintenance des fixtures Doctrine dans le bundle'},
+  {id:'E10',title:'Documentation & Developer Experience',phase:'Transversal',sp:13,sprints:[6],
+   desc:'README Quick Start, référence champs/configuration, exemples commentés, CHANGELOG, CONTRIBUTING, issue templates.',
+   risks:'Maintenir la doc synchronisée avec les évolutions du code'},
+];
+
+// ─── STORIES ───────────────────────────────────────────────
+const STORIES = [
+  // ── E1 ──
+  {id:'US-001',epicId:'E1',sprint:1,sp:3,priority:'Critical',
+   title:'Structure du bundle Symfony',
+   role:'développeur intégrant le bundle',
+   goal:'une arborescence src/ conforme aux conventions Symfony (PSR-4)',
+   value:'le bundle soit compatible Symfony Flex dès l\'installation',
+   ac:['src/ contient Controller/, DependencyInjection/, Fields/, Registry/, Maker/, Forms/, Attributes/','AdminBundle.php extends AbstractBundle','composer.json autoload PSR-4 SensioLabs\\AdminBundle\\','Enregistrable dans config/bundles.php'],
+   tech:'AbstractBundle · PSR-4 · Symfony Flex skeleton'},
+  {id:'US-002',epicId:'E1',sprint:1,sp:5,priority:'Critical',
+   title:'Configuration YAML via ConfigTreeBuilder',
+   role:'développeur',
+   goal:'configurer le bundle via config/packages/admin.yaml',
+   value:'je personnalise titre, route prefix, couleur, dark mode et sécurité sans toucher au code',
+   ac:['Options : title, route_prefix, primary_color, dark_mode, security.guard, security.login_route','Valeurs par défaut fonctionnelles (title="Admin", prefix="/admin")','Erreur explicite si config invalide','Config injectable comme service Symfony'],
+   tech:'DependencyInjection/Configuration.php · ConfigTreeBuilder · TreeBuilder'},
+  {id:'US-003',epicId:'E1',sprint:1,sp:8,priority:'Critical',
+   title:'Auto-découverte des AdminResource via service tags',
+   role:'développeur',
+   goal:'que mes classes AdminResource soient détectées automatiquement',
+   value:'je n\'ai pas à les déclarer manuellement dans services.yaml',
+   ac:['registerAutoConfigureAttribute() déclare #[AsAdminResource]','Tout service taggé admin.resource injecté dans AdminResourceRegistry','Fonctionne avec autoconfigure: true','Test unitaire de l\'enregistrement'],
+   tech:'AdminExtension.php · registerAutoConfigureAttribute() · CompilerPass'},
+  {id:'US-004',epicId:'E1',sprint:1,sp:5,priority:'High',
+   title:'AdminResourceRegistry — registre centralisé',
+   role:'développeur',
+   goal:'un registre injectable listant toutes les AdminResource déclarées',
+   value:'le bundle génère la navigation et les routes dynamiquement',
+   ac:['getAll() retourne toutes les ressources','get(string $name) retourne une ressource par nom','Exception lisible si ressource inconnue','Injectable comme service'],
+   tech:'Registry pattern · service tag collection · iterable'},
+
+  // ── E2 ──
+  {id:'US-005',epicId:'E2',sprint:2,sp:5,priority:'Critical',
+   title:'Classe AbstractAdminResource',
+   role:'développeur',
+   goal:'étendre AbstractAdminResource pour déclarer une ressource d\'administration',
+   value:'le bundle génère le CRUD complet automatiquement',
+   ac:['Méthodes abstraites : configureFields(), getEntityClass()','Méthodes à défaut : configureActions(), getTitle(), getLabel(), getIcon()','Attribut #[AsAdminResource] applicable','Injection Security et EntityManager possible'],
+   tech:'src/Resource/AbstractAdminResource.php · #[Attribute] PHP 8.1'},
+  {id:'US-006',epicId:'E2',sprint:2,sp:8,priority:'Critical',
+   title:'configureFields() avec API fluente',
+   role:'développeur',
+   goal:'déclarer les champs de ma resource en API fluente dans configureFields()',
+   value:'ces champs soient rendus dans list, create, edit et show sans template custom',
+   ac:['Retourne un iterable de FieldInterface','API fluente : TextField::new("name")->label("Nom")->required()','Champs injectés dans les templates via variable $fields','Filtrage par LayoutTag selon le contexte'],
+   tech:'FieldInterface · LayoutTag enum · AdminController variable injection'},
+  {id:'US-007',epicId:'E2',sprint:2,sp:5,priority:'High',
+   title:'configureActions() avec ActionCollection',
+   role:'développeur',
+   goal:'configurer les actions disponibles (INDEX, NEW, EDIT, DELETE, SHOW)',
+   value:'les boutons correspondants s\'affichent conditionnellement selon les droits',
+   ac:['Actions : INDEX, SHOW, NEW, EDIT, DELETE','configureActions() retourne une ActionCollection','Chaque action peut avoir un rôle requis via ->requireRole()','Actions non-autorisées absentes des templates'],
+   tech:'ActionCollection · Action enum · role-based visibility'},
+  {id:'US-008',epicId:'E2',sprint:2,sp:13,priority:'Critical',
+   title:'Génération automatique des routes CRUD',
+   role:'développeur',
+   goal:'que les routes /admin/{resource}/(list|new|edit|delete|show) soient créées automatiquement',
+   value:'je n\'ai pas à déclarer les routes manuellement',
+   ac:['RouteLoader génère les routes depuis AdminResourceRegistry','Routes : index, new, create, edit, update, delete, show','Préfixe configurable depuis admin.yaml','Nommage : admin_{resource}_{action}'],
+   tech:'RouteLoader · AdminController · préfixe configurable'},
+  {id:'US-009',epicId:'E2',sprint:2,sp:3,priority:'Medium',
+   title:'Override findDataCollection() pour requêtes custom',
+   role:'développeur',
+   goal:'surcharger findDataCollection() pour filtrer ou trier selon la logique métier',
+   value:'je gère des requêtes spécifiques sans perdre le bénéfice du bundle',
+   ac:['Défaut : findAll() Doctrine','Override libre avec QueryBuilder ou repository','Support pagination en paramètre optionnel'],
+   tech:'EntityManagerInterface · QueryBuilder · Doctrine Paginator'},
+  {id:'US-010',epicId:'E2',sprint:2,sp:3,priority:'Medium',
+   title:'Override findDataItem() pour récupération unitaire',
+   role:'développeur',
+   goal:'surcharger findDataItem($id) pour des identifiants composites',
+   value:'mes entités avec clés composites sont correctement gérées',
+   ac:['Défaut : find($id) Doctrine','404 automatique si entité non trouvée (ResourceNotFoundException)','Override libre'],
+   tech:'EntityManagerInterface · ResourceNotFoundException → 404'},
+
+  // ── E3 ──
+  {id:'US-011',epicId:'E3',sprint:2,sp:2,priority:'Critical',
+   title:'TextField',
+   role:'développeur',
+   goal:'utiliser TextField pour les propriétés string',
+   value:'elles soient rendues en <input type="text"> (form) et texte tronqué (liste)',
+   ac:['TextField::new("prop")->label("Label")->placeholder("...")','Options : maxLength, required, readOnly','Liste : troncature + tooltip si trop long','Form : <input type="text">'],
+   tech:'FieldInterface · Twig block field_text'},
+  {id:'US-012',epicId:'E3',sprint:2,sp:2,priority:'Critical',
+   title:'NumberField',
+   role:'développeur',
+   goal:'utiliser NumberField pour les propriétés numériques',
+   value:'elles soient formatées (décimales, unités) dans toutes les vues',
+   ac:['NumberField::new("price")->format("%.2f €")','Options : min, max, step, format','Form : <input type="number">'],
+   tech:'number_format · Twig block field_number'},
+  {id:'US-013',epicId:'E3',sprint:2,sp:3,priority:'High',
+   title:'DateTimeField & DateField',
+   role:'développeur',
+   goal:'utiliser DateTimeField/DateField pour les dates',
+   value:'les dates soient lisibles et bien formatées dans toutes les vues',
+   ac:['DateTimeField::new("createdAt")->format("d/m/Y H:i")','DateField::new("dob")->format("d/m/Y")','Form : datetime-local / date input','Format configurable par Resource'],
+   tech:'IntlDateFormatter · datetime-local HTML · Twig filter|date'},
+  {id:'US-014',epicId:'E3',sprint:2,sp:2,priority:'High',
+   title:'BooleanField',
+   role:'développeur',
+   goal:'utiliser BooleanField pour les propriétés booléennes',
+   value:'elles soient rendues en badge Oui/Non ou toggle switch',
+   ac:['BooleanField::new("isActive")->renderAsSwitch()','Liste : badge vert (Oui) / gris (Non)','Form : checkbox ou toggle Tailwind'],
+   tech:'Toggle Tailwind CSS · badge styles'},
+  {id:'US-015',epicId:'E3',sprint:2,sp:8,priority:'High',
+   title:'RelationField (ManyToOne / ManyToMany)',
+   role:'développeur',
+   goal:'utiliser RelationField pour les associations Doctrine',
+   value:'les relations soient rendues en <select> dans les formulaires et en label en liste',
+   ac:['RelationField::new("category")->targetEntity(Category::class)','Form : <select> peuplé via EntityRepository','Liste : __toString de l\'entité liée','Support ManyToOne et ManyToMany (multiple)'],
+   tech:'EntityRepository · Symfony ChoiceType · __toString'},
+  {id:'US-016',epicId:'E3',sprint:2,sp:5,priority:'High',
+   title:'Système LayoutTag — visibilité contextuelle',
+   role:'développeur',
+   goal:'spécifier où chaque champ apparaît via des LayoutTags',
+   value:'un champ est visible en liste mais pas dans le formulaire selon ma configuration',
+   ac:['LayoutTags : TABLE_COLUMN, FORM_FIELD, DETAIL_FIELD','API fluente : ->hideOnIndex(), ->hideOnForm(), ->onlyOnDetail()','Filtrage dans les templates selon le contexte','Par défaut : champ visible partout'],
+   tech:'LayoutTag enum · FieldInterface::getLayoutTags() · Twig filter'},
+
+  // ── E4 ──
+  {id:'US-017',epicId:'E4',sprint:3,sp:8,priority:'Critical',
+   title:'Intégrer Tailwind CSS via AssetMapper',
+   role:'développeur',
+   goal:'que le bundle embarque Tailwind via AssetMapper sans configuration supplémentaire',
+   value:'les templates sont stylés out-of-the-box, sans conflit avec l\'app consommatrice',
+   ac:['assets/admin.css avec directives Tailwind','importmap compatible AssetMapper','Pas de conflit avec le Tailwind de l\'application hôte','CSS précompilé ou CDN play en fallback'],
+   tech:'AssetMapper · importmap.php · Tailwind standalone CLI'},
+  {id:'US-018',epicId:'E4',sprint:3,sp:5,priority:'Critical',
+   title:'Layout principal (layout.html.twig)',
+   role:'utilisateur admin',
+   goal:'un layout cohérent avec sidebar, header et zone de contenu',
+   value:'toutes les pages admin partagent le même cadre visuel',
+   ac:['Blocks Twig : head, body, sidebar, content, flashes','Sidebar avec navigation générée depuis AdminResourceRegistry','Header avec titre configuré + nom utilisateur connecté','Responsive mobile'],
+   tech:'Twig inheritance · block system · AdminResourceRegistry'},
+  {id:'US-019',epicId:'E4',sprint:3,sp:13,priority:'Critical',
+   title:'Vue liste (list.html.twig)',
+   role:'utilisateur admin',
+   goal:'une page liste avec tableau des entités et actions par ligne',
+   value:'je visualise toutes mes données et accède aux actions en un coup d\'œil',
+   ac:['Colonnes générées depuis champs TABLE_COLUMN','Actions par ligne : Voir, Éditer, Supprimer (si autorisé)','Bouton "Créer" si action NEW autorisée','Message si liste vide · slot pagination prévu'],
+   tech:'list.html.twig · LayoutTag::TABLE_COLUMN · Twig for loop'},
+  {id:'US-020',epicId:'E4',sprint:3,sp:8,priority:'Critical',
+   title:'Vues formulaires (create.html.twig & edit.html.twig)',
+   role:'utilisateur admin',
+   goal:'des formulaires de création et d\'édition générés automatiquement',
+   value:'je crée et modifie des entités sans coder de template Twig',
+   ac:['Symfony Form généré depuis champs FORM_FIELD','Erreurs de validation inline','Sauvegarder / Annuler avec redirect vers liste','Titre différencié : "Créer [Label]" vs "Modifier #ID"'],
+   tech:'Symfony Forms · form_row Twig · CSRF protection'},
+  {id:'US-021',epicId:'E4',sprint:3,sp:5,priority:'Medium',
+   title:'Vue détail (show.html.twig)',
+   role:'utilisateur admin',
+   goal:'une page détail en lecture seule listant toutes les propriétés',
+   value:'je consulte une entité sans entrer en mode édition accidentellement',
+   ac:['Champs DETAIL_FIELD en mode lecture','Boutons Éditer / Retour à la liste','Rendu typé : badge boolean, date formatée, relation label'],
+   tech:'show.html.twig · LayoutTag::DETAIL_FIELD'},
+  {id:'US-022',epicId:'E4',sprint:3,sp:8,priority:'Medium',
+   title:'Mode sombre (dark mode)',
+   role:'utilisateur admin',
+   goal:'basculer entre mode clair et sombre',
+   value:'l\'interface est confortable quel que soit l\'éclairage ou mes préférences',
+   ac:['Toggle dark/light dans le header','Persistance via localStorage','Classes Tailwind dark: appliquées sur <html>','Configurable par défaut dans admin.yaml : dark_mode: true'],
+   tech:'Tailwind dark mode · localStorage · Stimulus controller'},
+  {id:'US-023',epicId:'E4',sprint:3,sp:5,priority:'Medium',
+   title:'Interface responsive (mobile/tablette)',
+   role:'utilisateur admin',
+   goal:'accéder à l\'administration depuis mobile ou tablette',
+   value:'je gère des urgences depuis n\'importe quel appareil',
+   ac:['Sidebar en drawer sur mobile avec hamburger','Tableau scrollable horizontalement sur petit écran','Formulaires adaptés mobile','Breakpoints Tailwind sm/md/lg'],
+   tech:'Tailwind responsive · Stimulus drawer controller'},
+
+  // ── E5 ──
+  {id:'US-024',epicId:'E5',sprint:4,sp:5,priority:'Critical',
+   title:'Protection globale de la zone admin par rôle',
+   role:'administrateur système',
+   goal:'que toute la zone /admin soit restreinte aux utilisateurs autorisés',
+   value:'les données sensibles sont protégées des accès non autorisés',
+   ac:['is_granted(security.guard) vérifié sur toutes les routes admin','Rôle configurable dans admin.yaml','Redirection vers login_route si non authentifié','AccessDeniedException si mauvais rôle'],
+   tech:'security.yaml access_control · Voter dans AdminController'},
+  {id:'US-025',epicId:'E5',sprint:4,sp:8,priority:'High',
+   title:'Rôles par action CRUD',
+   role:'développeur',
+   goal:'définir des rôles spécifiques pour create, edit, delete, view indépendamment',
+   value:'un modérateur consulte sans pouvoir supprimer',
+   ac:['configureActions() → action->requireRole("ROLE_EDITOR")','Boutons masqués si rôle insuffisant côté UI','HTTP 403 si accès direct à une route non-autorisée','Test fonctionnel avec utilisateur sans rôle (403)'],
+   tech:'Action::requireRole() · AuthorizationCheckerInterface · Voter'},
+  {id:'US-026',epicId:'E5',sprint:4,sp:3,priority:'High',
+   title:'Route de login configurable',
+   role:'développeur',
+   goal:'spécifier ma route de login dans admin.yaml',
+   value:'les non-connectés sont redirigés vers le bon formulaire de l\'application',
+   ac:['admin.yaml : security.login_route: app_login','Redirection automatique depuis routes admin protégées','Valeur par défaut : "app_login"'],
+   tech:'SecurityException · RedirectResponse'},
+  {id:'US-027',epicId:'E5',sprint:4,sp:5,priority:'High',
+   title:'Masquage UI des actions non-autorisées',
+   role:'utilisateur admin',
+   goal:'ne voir que les boutons pour lesquels j\'ai les droits',
+   value:'l\'interface ne me propose jamais des actions qui vont échouer',
+   ac:['is_granted() disponible dans les templates Twig','Boutons Éditer/Supprimer absents si rôle insuffisant','Bouton Créer absent si action NEW non-autorisée','Validation côté serveur indépendante de l\'UI'],
+   tech:'is_granted() Twig · template conditionals · Voter'},
+
+  // ── E6 ──
+  {id:'US-028',epicId:'E6',sprint:5,sp:13,priority:'High',
+   title:'Filtrage temps réel de la liste (Live Component)',
+   role:'utilisateur admin',
+   goal:'filtrer la liste via une barre de recherche sans rechargement de page',
+   value:'je trouve rapidement une entité dans une longue liste',
+   ac:['Barre de recherche en haut de liste','Recherche sur les champs marqués ->searchable()','Debounce 300ms sur la saisie','Compteur de résultats · réinitialisation filtre'],
+   tech:'symfony/ux-live-component · #[LiveProp] · #[LiveAction]'},
+  {id:'US-029',epicId:'E6',sprint:5,sp:8,priority:'High',
+   title:'Pagination de la liste',
+   role:'utilisateur admin',
+   goal:'paginer les résultats pour naviguer dans de larges datasets',
+   value:'les performances restent bonnes avec des milliers d\'entités',
+   ac:['20 résultats par page par défaut, configurable via setPageSize()','Navigation Précédent / Numéros / Suivant','Compatible filtrage temps réel','Total des résultats affiché'],
+   tech:'Doctrine Paginator · LiveComponent pagination · KnpPaginator optionnel'},
+  {id:'US-030',epicId:'E6',sprint:5,sp:5,priority:'Medium',
+   title:'Tri des colonnes du tableau',
+   role:'utilisateur admin',
+   goal:'trier la liste en cliquant sur un en-tête de colonne',
+   value:'j\'organise les données selon le critère qui m\'intéresse',
+   ac:['Clic colonne : ASC → DESC → reset','Indicateur visuel (flèche) sur la colonne active','Colonnes rendues sortable via ->sortable()','Compatible pagination + filtrage'],
+   tech:'LiveComponent sort state · QueryBuilder orderBy'},
+  {id:'US-031',epicId:'E6',sprint:5,sp:3,priority:'High',
+   title:'Confirmation modale avant suppression',
+   role:'utilisateur admin',
+   goal:'une confirmation avant de supprimer une entité',
+   value:'j\'évite les suppressions accidentelles irréversibles',
+   ac:['Clic "Supprimer" ouvre une modale de confirmation','Message : "Supprimer [label] ?" · Confirmer (rouge) / Annuler','Implémentation sans dépendance externe (Stimulus)'],
+   tech:'Stimulus controller · <dialog> HTML5 · Tailwind modal'},
+  {id:'US-032',epicId:'E6',sprint:5,sp:3,priority:'Medium',
+   title:'Flash messages de retour action',
+   role:'utilisateur admin',
+   goal:'voir une notification après chaque action (création, modif, suppression)',
+   value:'j\'ai un retour visuel immédiat confirmant le succès ou l\'erreur',
+   ac:['Flash messages Symfony dans layout.html.twig','Types : success (vert), error (rouge), warning (orange)','Auto-disparition après 4 secondes · fermeture manuelle'],
+   tech:'Symfony flash · Stimulus fadeout · Tailwind transition'},
+
+  // ── E7 ──
+  {id:'US-033',epicId:'E7',sprint:5,sp:8,priority:'Medium',
+   title:'Dashboard configurable (DashboardResource)',
+   role:'développeur',
+   goal:'configurer un dashboard avec des widgets de métriques',
+   value:'l\'admin dispose d\'une page d\'accueil avec les KPIs importants',
+   ac:['DashboardResource extends AbstractDashboard','configureDashboard() déclare les widgets (StatsCard, ChartWidget)','Page accessible à /admin/','Widgets réordonnables'],
+   tech:'AbstractDashboard · DashboardRegistry · dashboard.html.twig'},
+  {id:'US-034',epicId:'E7',sprint:5,sp:8,priority:'Medium',
+   title:'PieChart (camembert)',
+   role:'développeur',
+   goal:'afficher un graphique en camembert dans le dashboard',
+   value:'je visualise la répartition de mes données en un coup d\'œil',
+   ac:['PieChart::new("Titre")->data([label=>value])->colors([...])','Rendu Chart.js via importmap','Responsive · tooltip on hover'],
+   tech:'Chart.js Pie · canvas element · AssetMapper importmap'},
+  {id:'US-035',epicId:'E7',sprint:5,sp:8,priority:'Low',
+   title:'LineChart (courbe temporelle)',
+   role:'développeur',
+   goal:'afficher un graphique linéaire pour les tendances dans le temps',
+   value:'je visualise l\'évolution de mes métriques sur une période',
+   ac:['LineChart::new("Titre")->labels($months)->datasets($series)','Support multi-séries · axe X temporel','Responsive'],
+   tech:'Chart.js Line · dataset multi-series'},
+  {id:'US-036',epicId:'E7',sprint:5,sp:8,priority:'Low',
+   title:'BarChart (histogramme)',
+   role:'développeur',
+   goal:'afficher un histogramme pour comparer des valeurs entre catégories',
+   value:'je compare visuellement mes catégories sans exporter en Excel',
+   ac:['BarChart::new("Titre")->labels($cats)->data($vals)','Orientation configurable via ->horizontal()','Couleur configurable'],
+   tech:'Chart.js Bar · horizontal option'},
+
+  // ── E8 ──
+  {id:'US-037',epicId:'E8',sprint:4,sp:13,priority:'High',
+   title:'Commande make:admin:resource',
+   role:'développeur',
+   goal:'générer une AdminResource depuis la console Symfony',
+   value:'j\'ai un point de départ fonctionnel en quelques secondes',
+   ac:['php bin/console make:admin:resource User','Génère src/Admin/UserAdminResource.php','Classe générée extends AbstractAdminResource','Compatible MakerBundle interface (AbstractMaker)'],
+   tech:'AbstractMaker · MakerInterface · src/Maker/MakeAdminResource.php'},
+  {id:'US-038',epicId:'E8',sprint:4,sp:8,priority:'High',
+   title:'Détection automatique des champs depuis Doctrine',
+   role:'développeur',
+   goal:'que la commande make génère les bons champs depuis les métadonnées Doctrine',
+   value:'je n\'ai pas à déclarer manuellement chaque champ de mon entité',
+   ac:['Lecture ClassMetadata Doctrine de l\'entité cible','Mapping : string→TextField, int→NumberField, datetime→DateTimeField, bool→BooleanField, relation→RelationField','Commentaires explicatifs dans le code généré'],
+   tech:'EntityManagerInterface::getClassMetadata() · ClassMetadata::fieldMappings'},
+  {id:'US-039',epicId:'E8',sprint:4,sp:5,priority:'Medium',
+   title:'Mode interactif de make:admin:resource',
+   role:'développeur',
+   goal:'répondre à des questions guidées lors de l\'exécution de la commande',
+   value:'je configure la resource sans modifier le code généré',
+   ac:['Question entité cible (autocomplete depuis EntityManager)','Question inclure delete ? (oui/non)','Question rôle requis ? (défaut: ROLE_ADMIN)','Résumé affiché avant génération'],
+   tech:'SymfonyStyle · io->askQuestion() · autocomplete'},
+
+  // ── E9 ──
+  {id:'US-040',epicId:'E9',sprint:6,sp:5,priority:'High',
+   title:'Tests unitaires — Fields',
+   role:'développeur',
+   goal:'des tests unitaires couvrant tous les types de champs',
+   value:'je suis alerté immédiatement en cas de régression sur les Fields',
+   ac:['Test par Field : TextField, NumberField, DateTimeField, BooleanField, RelationField','Vérifie : nom, label, options, LayoutTags','PHPUnit 10+ · couverture > 90% sur le namespace Fields\\'],
+   tech:'PHPUnit · DataProvider · MockObject EntityManager'},
+  {id:'US-041',epicId:'E9',sprint:6,sp:8,priority:'High',
+   title:'Tests fonctionnels — routes CRUD',
+   role:'développeur',
+   goal:'des tests fonctionnels vérifiant le CRUD complet avec authentification',
+   value:'je suis assuré que le bundle fonctionne dans une vraie application Symfony',
+   ac:['Kernel de test avec entité Article (SQLite in-memory)','GET /admin/articles → 200, POST create → 302, DELETE → 302','Test sans authentification → 302 vers login','Test rôle insuffisant → 403'],
+   tech:'WebTestCase · BrowserKit · SQLite · Doctrine fixtures'},
+  {id:'US-042',epicId:'E9',sprint:6,sp:5,priority:'Medium',
+   title:'CI/CD GitHub Actions',
+   role:'contributeur open source',
+   goal:'un pipeline CI qui tourne les tests automatiquement sur chaque PR',
+   value:'la qualité du code est maintenue sans intervention manuelle',
+   ac:['Workflow .github/workflows/ci.yml','Matrix : PHP 8.1/8.2/8.3 × Symfony 6.4/7.0','Étapes : composer install, phpunit, php-cs-fixer check','Badge statut dans le README'],
+   tech:'GitHub Actions · shivammathur/setup-php · php-cs-fixer'},
+  {id:'US-043',epicId:'E9',sprint:6,sp:8,priority:'Medium',
+   title:'Couverture de code > 80%',
+   role:'Tech Lead',
+   goal:'une couverture de code globale supérieure à 80%',
+   value:'la confiance dans le bundle est élevée pour les utilisateurs et contributeurs',
+   ac:['phpunit --coverage-html coverage/ fonctionnel','Rapport Clover XML généré en CI','Codecov ou Coveralls intégré','Badge couverture dans le README'],
+   tech:'phpunit.xml coverage config · Xdebug ou PCOV · Codecov'},
+
+  // ── E10 ──
+  {id:'US-044',epicId:'E10',sprint:6,sp:5,priority:'High',
+   title:'README avec Quick Start (5 minutes)',
+   role:'développeur découvrant le bundle',
+   goal:'un README qui explique l\'intégration en 5 minutes',
+   value:'j\'évalue et adopte le bundle rapidement sans chercher de documentation externe',
+   ac:['Sections : Install, Config, Premier AdminResource, Screenshot','Commandes Symfony Flex complètes','Exemple UserAdminResource fonctionnel commenté','Badges : version Packagist, tests CI, couverture, licence MIT'],
+   tech:'Markdown · Shields.io badges · screenshot depuis les tests'},
+  {id:'US-045',epicId:'E10',sprint:6,sp:3,priority:'Medium',
+   title:'Référence des champs et de la configuration',
+   role:'développeur utilisant le bundle',
+   goal:'une documentation listant toutes les options de chaque Field et de admin.yaml',
+   value:'je trouve en 30 secondes comment configurer un champ ou une option',
+   ac:['Tableau par Field : option, type, défaut, description','Référence complète admin.yaml avec toutes les clés','/docs/fields.md et /docs/configuration.md'],
+   tech:'Markdown tables · DocBlock PHP synchronisé'},
+  {id:'US-046',epicId:'E10',sprint:6,sp:3,priority:'Medium',
+   title:'Exemples d\'utilisation commentés (/examples/)',
+   role:'développeur',
+   goal:'des exemples complets couvrant les cas d\'usage avancés',
+   value:'je comprends les patterns avancés sans lire tout le code source',
+   ac:['CRUD simple (Article)','Sécurité par rôles par action','RelationField ManyToOne + ManyToMany','Dashboard avec StatsCard et graphiques','README dédié par exemple'],
+   tech:'/examples/ · app Symfony minimale standalone'},
+  {id:'US-047',epicId:'E10',sprint:6,sp:2,priority:'Low',
+   title:'CHANGELOG & guidelines de contribution',
+   role:'contributeur open source',
+   goal:'un CHANGELOG clair et des guidelines pour contribuer',
+   value:'je sais exactement comment proposer une PR ou signaler un bug',
+   ac:['CHANGELOG.md au format "Keep a Changelog"','CONTRIBUTING.md : fork, branch, PR, tests, standards','Issue templates GitHub (bug report, feature request)','Licence MIT dans LICENSE'],
+   tech:'Keep a Changelog · GitHub issue templates · MIT License'},
+];
+
+// ─── SPRINTS META ──────────────────────────────────────────
+const SPRINTS_META = [
+  {n:1,label:'Sprint 1',dates:'S1–S2',goal:'Fondations — Bundle Core fonctionnel, config YAML, auto-découverte',velocity:21},
+  {n:2,label:'Sprint 2',dates:'S3–S4',goal:'CRUD Engine + Field System — AbstractAdminResource opérationnel',velocity:59},
+  {n:3,label:'Sprint 3',dates:'S5–S6',goal:'Interface — Templates Twig + Tailwind + Dark Mode',velocity:52},
+  {n:4,label:'Sprint 4',dates:'S7–S8',goal:'Sécurité + Maker — MVP complet prêt pour les early adopters',velocity:47},
+  {n:5,label:'Sprint 5',dates:'S9–S10',goal:'Live Components + Dashboard — UX interactif et graphiques',velocity:57},
+  {n:6,label:'Sprint 6',dates:'S11–S12',goal:'Tests + Docs — Qualité, CI/CD et documentation DX',velocity:39},
+];
+
+// ─── HELPERS ───────────────────────────────────────────────
+const s = (obj) => Object.assign({},obj);
+const totalSP = STORIES.reduce((a,s)=>a+s.sp,0);
+
+const Badge = ({children, bg='#1C1F28', color=C.hi, mono=false, style:st={}}) => (
+  <span style={{display:'inline-flex',alignItems:'center',padding:'2px 7px',borderRadius:4,fontSize:'0.75rem',fontWeight:600,
+    background:bg,color,fontFamily:mono?MONO:'inherit',...st}}>{children}</span>
+);
+const EpicTag = ({epicId}) => {
+  const e = EPICS.find(x=>x.id===epicId);
+  return <Badge bg={EC[epicId]+'22'} color={EC[epicId]}>{epicId} · {e?.title.split(' ')[0]}</Badge>;
+};
+const PrioBadge = ({p}) => <Badge bg={PC[p]+'1A'} color={PC[p]}>{p}</Badge>;
+const PhBadge = ({ph}) => <Badge bg={PHASE_C[ph]+'22'} color={PHASE_C[ph]}>{ph}</Badge>;
+const SpBadge = ({sp}) => (
+  <span style={{display:'inline-flex',alignItems:'center',justifyContent:'center',width:28,height:28,
+    borderRadius:'50%',background:C.purpleDim,color:C.purple,fontSize:'0.72rem',fontWeight:700,fontFamily:MONO}}>{sp}</span>
+);
+const Bar = ({val,max,color=C.purple,h=4}) => (
+  <div style={{background:C.border,borderRadius:h,height:h,overflow:'hidden'}}>
+    <div style={{width:`${Math.min(100,val/max*100)}%`,height:'100%',background:color,borderRadius:h,transition:'width .4s'}}/>
+  </div>
+);
+
+// ─── STORY MODAL ───────────────────────────────────────────
+const StoryModal = ({story, onClose}) => {
+  const epic = EPICS.find(e=>e.id===story.epicId);
+  const ec = EC[story.epicId];
+  return (
+    <div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(0,0,0,.65)',zIndex:1000,display:'flex',alignItems:'center',justifyContent:'center',padding:24}}>
+      <div onClick={e=>e.stopPropagation()} style={{background:C.card,border:`1px solid ${C.borderHi}`,borderRadius:12,width:'100%',maxWidth:620,maxHeight:'85vh',overflow:'auto',boxShadow:'0 24px 48px rgba(0,0,0,.5)'}}>
+        {/* header */}
+        <div style={{borderBottom:`1px solid ${C.border}`,padding:'16px 20px',display:'flex',gap:10,alignItems:'flex-start'}}>
+          <div style={{flex:1}}>
+            <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:8}}>
+              <Badge bg={ec+'22'} color={ec} mono>{story.id}</Badge>
+              <PrioBadge p={story.priority}/>
+              <PhBadge ph={epic.phase}/>
+              <Badge bg={C.border} color={C.hi} mono>Sprint {story.sprint}</Badge>
+              <SpBadge sp={story.sp}/>
+            </div>
+            <div style={{fontSize:'1rem',fontWeight:700,color:C.text,lineHeight:1.4}}>{story.title}</div>
+          </div>
+          <button onClick={onClose} style={{background:'none',border:'none',color:C.muted,cursor:'pointer',fontSize:'1.2rem',padding:4,lineHeight:1}}>✕</button>
+        </div>
+        {/* body */}
+        <div style={{padding:'16px 20px',display:'flex',flexDirection:'column',gap:14}}>
+          {/* user story */}
+          <div style={{background:C.bgAlt,borderRadius:8,padding:'12px 14px',borderLeft:`3px solid ${ec}`}}>
+            <div style={{fontSize:'0.7rem',color:C.muted,fontWeight:600,marginBottom:6,textTransform:'uppercase',letterSpacing:'0.06em'}}>User Story</div>
+            <div style={{color:C.hi,lineHeight:1.6,fontSize:'0.85rem'}}>
+              En tant que <strong style={{color:C.text}}>{story.role}</strong>,<br/>
+              je veux <strong style={{color:C.text}}>{story.goal}</strong>,<br/>
+              afin que <span style={{color:C.text}}>{story.value}</span>.
+            </div>
+          </div>
+          {/* AC */}
+          <div>
+            <div style={{fontSize:'0.7rem',color:C.muted,fontWeight:600,marginBottom:8,textTransform:'uppercase',letterSpacing:'0.06em'}}>Critères d'acceptation</div>
+            <div style={{display:'flex',flexDirection:'column',gap:5}}>
+              {story.ac.map((a,i)=>(
+                <div key={i} style={{display:'flex',gap:8,alignItems:'flex-start'}}>
+                  <span style={{color:C.green,fontSize:'0.75rem',marginTop:2,flexShrink:0}}>✓</span>
+                  <span style={{color:C.hi,fontSize:'0.82rem',lineHeight:1.5}}>{a}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          {/* tech */}
+          <div style={{background:C.bgAlt,borderRadius:8,padding:'10px 14px'}}>
+            <div style={{fontSize:'0.7rem',color:C.muted,fontWeight:600,marginBottom:5,textTransform:'uppercase',letterSpacing:'0.06em'}}>Notes Tech Lead</div>
+            <span style={{fontFamily:MONO,fontSize:'0.78rem',color:C.teal}}>{story.tech}</span>
+          </div>
+          {/* epic context */}
+          <div style={{borderTop:`1px solid ${C.border}`,paddingTop:12,display:'flex',gap:10,alignItems:'center'}}>
+            <div style={{width:8,height:8,borderRadius:'50%',background:ec,flexShrink:0}}></div>
+            <span style={{color:C.muted,fontSize:'0.78rem'}}>Épic : </span>
+            <span style={{color:ec,fontSize:'0.78rem',fontWeight:600}}>{epic.title}</span>
+            <span style={{marginLeft:'auto',color:C.muted,fontSize:'0.78rem'}}>Phase : </span>
+            <PhBadge ph={epic.phase}/>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ─── OVERVIEW TAB ──────────────────────────────────────────
+const OverviewTab = () => {
+  const mvpSP = EPICS.filter(e=>e.phase==='MVP').reduce((a,e)=>a+e.sp,0);
+  const p2SP = EPICS.filter(e=>e.phase==='Phase 2').reduce((a,e)=>a+e.sp,0);
+  return (
+    <div style={{padding:'24px 28px',display:'flex',flexDirection:'column',gap:24}}>
+      {/* KPIs */}
+      <div style={{display:'grid',gridTemplateColumns:'repeat(5,1fr)',gap:12}}>
+        {[
+          {label:'Épics',val:10,col:C.purple},
+          {label:'User Stories',val:47,col:C.blue},
+          {label:'Story Points',val:totalSP,col:C.amber},
+          {label:'Sprints',val:6,col:C.green},
+          {label:'SP / Sprint moy.',val:Math.round(totalSP/6),col:C.teal},
+        ].map(k=>(
+          <div key={k.label} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:10,padding:'16px 18px'}}>
+            <div style={{fontSize:'1.7rem',fontWeight:800,color:k.col,fontFamily:MONO,marginBottom:4}}>{k.val}</div>
+            <div style={{fontSize:'0.75rem',color:C.muted}}>{k.label}</div>
+          </div>
+        ))}
+      </div>
+      {/* Phases */}
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:12}}>
+        {[{ph:'MVP',sp:mvpSP,epics:['E1','E2','E3','E4','E5','E8'],sprints:'S1–S8 (4 sprints)',col:C.purple},
+          {ph:'Phase 2',sp:p2SP,epics:['E6','E7'],sprints:'S9–S10 (1 sprint)',col:C.teal},
+          {ph:'Transversal',sp:39,epics:['E9','E10'],sprints:'S11–S12 (1 sprint)',col:C.muted},
+        ].map(p=>(
+          <div key={p.ph} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:10,padding:'16px 18px'}}>
+            <PhBadge ph={p.ph}/>
+            <div style={{marginTop:12,fontSize:'1.4rem',fontWeight:800,fontFamily:MONO,color:p.col}}>{p.sp} SP</div>
+            <div style={{marginTop:4,fontSize:'0.78rem',color:C.hi}}>{p.sprints}</div>
+            <div style={{marginTop:10,display:'flex',gap:6,flexWrap:'wrap'}}>
+              {p.epics.map(e=><span key={e} style={{fontSize:'0.7rem',padding:'1px 6px',borderRadius:3,background:EC[e]+'22',color:EC[e],fontFamily:MONO}}>{e}</span>)}
+            </div>
+          </div>
+        ))}
+      </div>
+      {/* Team */}
+      <div>
+        <div style={{fontSize:'0.7rem',color:C.muted,fontWeight:600,textTransform:'uppercase',letterSpacing:'0.08em',marginBottom:12}}>Équipe projet</div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:12}}>
+          {TEAM.map(m=>(
+            <div key={m.role} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:10,padding:'16px 18px'}}>
+              <div style={{display:'flex',gap:12,alignItems:'center',marginBottom:12}}>
+                <div style={{width:40,height:40,borderRadius:'50%',background:m.color+'22',display:'flex',alignItems:'center',justifyContent:'center',
+                  fontSize:'0.85rem',fontWeight:800,color:m.color,fontFamily:MONO,flexShrink:0}}>{m.ini}</div>
+                <div>
+                  <div style={{fontWeight:700,color:C.text,fontSize:'0.88rem'}}>{m.role}</div>
+                  <div style={{fontSize:'0.72rem',color:m.color,marginTop:1}}>SensioLabs Admin Bundle</div>
+                </div>
+              </div>
+              <div style={{display:'flex',flexDirection:'column',gap:4,marginBottom:12}}>
+                {m.resp.map((r,i)=><div key={i} style={{fontSize:'0.78rem',color:C.hi,display:'flex',gap:6,alignItems:'center'}}>
+                  <span style={{color:m.color,fontSize:'0.65rem'}}>▸</span>{r}
+                </div>)}
+              </div>
+              <div style={{borderTop:`1px solid ${C.border}`,paddingTop:10,fontSize:'0.75rem',color:C.muted,fontStyle:'italic',lineHeight:1.5}}>{m.note}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      {/* Definition of Done */}
+      <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:10,padding:'16px 18px'}}>
+        <div style={{fontSize:'0.7rem',color:C.muted,fontWeight:600,textTransform:'uppercase',letterSpacing:'0.08em',marginBottom:12}}>Definition of Done — toute US</div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:8}}>
+          {['Code committé sur une branche feature/ (naming convention)','Revue de code Tech Lead approuvée','Tests unitaires écrits et passants',
+            'Tests fonctionnels couvrant les AC','php-cs-fixer passant sans erreur','Critères d\'acceptation validés par le PO',
+            'Documentation technique à jour (DocBlock, /docs/)','Pas de régression sur la suite de tests existante','Demo lors de la Sprint Review'].map((d,i)=>(
+            <div key={i} style={{display:'flex',gap:8,alignItems:'flex-start'}}>
+              <span style={{color:C.green,fontSize:'0.75rem',marginTop:1,flexShrink:0}}>✓</span>
+              <span style={{fontSize:'0.78rem',color:C.hi,lineHeight:1.5}}>{d}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ─── EPICS TAB ─────────────────────────────────────────────
+const EpicsTab = ({onFilter}) => (
+  <div style={{padding:'24px 28px',display:'grid',gridTemplateColumns:'repeat(2,1fr)',gap:14}}>
+    {EPICS.map(e=>{
+      const sts = STORIES.filter(s=>s.epicId===e.id);
+      const ec = EC[e.id];
+      return (
+        <div key={e.id} onClick={()=>onFilter(e.id)}
+          style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:10,padding:'16px 18px',cursor:'pointer',transition:'border-color .15s',position:'relative',overflow:'hidden'}}
+          onMouseEnter={el=>el.currentTarget.style.borderColor=ec+'88'}
+          onMouseLeave={el=>el.currentTarget.style.borderColor=C.border}>
+          <div style={{position:'absolute',top:0,left:0,width:3,height:'100%',background:ec,borderRadius:'10px 0 0 10px'}}></div>
+          <div style={{display:'flex',gap:8,alignItems:'center',marginBottom:10}}>
+            <span style={{fontFamily:MONO,fontSize:'0.72rem',color:ec,fontWeight:700,background:ec+'1A',padding:'2px 7px',borderRadius:4}}>{e.id}</span>
+            <PhBadge ph={e.phase}/>
+            <span style={{marginLeft:'auto',fontFamily:MONO,fontSize:'0.8rem',color:ec,fontWeight:700}}>{e.sp} SP</span>
+          </div>
+          <div style={{fontWeight:700,fontSize:'0.92rem',color:C.text,marginBottom:8}}>{e.title}</div>
+          <div style={{fontSize:'0.78rem',color:C.hi,lineHeight:1.6,marginBottom:10}}>{e.desc}</div>
+          <Bar val={e.sp} max={60} color={ec}/>
+          <div style={{display:'flex',justifyContent:'space-between',marginTop:8}}>
+            <div style={{fontSize:'0.72rem',color:C.muted}}>
+              {sts.length} US · Sprint{e.sprints.length>1?'s':''} {e.sprints.join(', ')}
+            </div>
+            <div style={{fontSize:'0.72rem',color:C.muted}}>
+              <span style={{color:PC.Critical}}>●</span> {sts.filter(s=>s.priority==='Critical').length}
+              {' '}<span style={{color:PC.High}}>●</span> {sts.filter(s=>s.priority==='High').length}
+              {' '}<span style={{color:PC.Medium}}>●</span> {sts.filter(s=>s.priority==='Medium').length}
+              {' '}<span style={{color:PC.Low}}>●</span> {sts.filter(s=>s.priority==='Low').length}
+            </div>
+          </div>
+          {e.risks&&<div style={{marginTop:8,padding:'6px 10px',borderRadius:6,background:'rgba(248,81,73,0.08)',border:'1px solid rgba(248,81,73,0.15)'}}>
+            <span style={{fontSize:'0.7rem',color:'#F85149'}}>⚠ Risque : </span>
+            <span style={{fontSize:'0.7rem',color:C.hi}}>{e.risks}</span>
+          </div>}
+        </div>
+      );
+    })}
+  </div>
+);
+
+// ─── BACKLOG TAB ───────────────────────────────────────────
+const BacklogTab = ({initEpic=''}) => {
+  const [epicF,setEpicF] = useState(initEpic);
+  const [prioF,setPrioF] = useState('');
+  const [sprintF,setSprintF] = useState('');
+  const [search,setSearch] = useState('');
+  const [modal,setModal] = useState(null);
+
+  const filtered = useMemo(()=>STORIES.filter(s=>{
+    if(epicF && s.epicId!==epicF) return false;
+    if(prioF && s.priority!==prioF) return false;
+    if(sprintF && s.sprint!==+sprintF) return false;
+    if(search && !s.title.toLowerCase().includes(search.toLowerCase())) return false;
+    return true;
+  }),[epicF,prioF,sprintF,search]);
+
+  const selSP = filtered.reduce((a,s)=>a+s.sp,0);
+  const selStyle = {background:'none',border:`1px solid ${C.border}`,color:C.hi,borderRadius:6,padding:'5px 10px',fontSize:'0.78rem',cursor:'pointer',fontFamily:'inherit',outline:'none'};
+
+  return (
+    <div style={{display:'flex',flexDirection:'column',height:'100%'}}>
+      {/* filters */}
+      <div style={{padding:'12px 28px',borderBottom:`1px solid ${C.border}`,display:'flex',gap:10,alignItems:'center',flexWrap:'wrap',background:C.bgAlt,flexShrink:0}}>
+        <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Rechercher…"
+          style={{...selStyle,width:180,background:C.card,padding:'5px 12px'}}/>
+        <select value={epicF} onChange={e=>setEpicF(e.target.value)} style={{...selStyle,background:C.card}}>
+          <option value="">Tous les épics</option>
+          {EPICS.map(e=><option key={e.id} value={e.id}>{e.id} — {e.title}</option>)}
+        </select>
+        <select value={prioF} onChange={e=>setPrioF(e.target.value)} style={{...selStyle,background:C.card}}>
+          <option value="">Toutes priorités</option>
+          {['Critical','High','Medium','Low'].map(p=><option key={p} value={p}>{p}</option>)}
+        </select>
+        <select value={sprintF} onChange={e=>setSprintF(e.target.value)} style={{...selStyle,background:C.card}}>
+          <option value="">Tous les sprints</option>
+          {[1,2,3,4,5,6].map(n=><option key={n} value={n}>Sprint {n}</option>)}
+        </select>
+        {(epicF||prioF||sprintF||search)&&
+          <button onClick={()=>{setEpicF('');setPrioF('');setSprintF('');setSearch('');}}
+            style={{...selStyle,color:C.red,borderColor:C.red+'44'}}>✕ Reset</button>}
+        <span style={{marginLeft:'auto',fontSize:'0.78rem',color:C.muted}}>
+          <strong style={{color:C.text,fontFamily:MONO}}>{filtered.length}</strong> US · <strong style={{color:C.purple,fontFamily:MONO}}>{selSP}</strong> SP
+        </span>
+      </div>
+      {/* table */}
+      <div style={{flex:1,overflow:'auto',padding:'0 28px 24px'}}>
+        <table style={{width:'100%',borderCollapse:'collapse',marginTop:16}}>
+          <thead>
+            <tr style={{borderBottom:`2px solid ${C.border}`}}>
+              {['ID','Épic','Sprint','User Story','Priorité','SP'].map(h=>(
+                <th key={h} style={{textAlign:'left',padding:'8px 10px',fontSize:'0.7rem',color:C.muted,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.07em',whiteSpace:'nowrap'}}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map(s=>(
+              <tr key={s.id} onClick={()=>setModal(s)}
+                style={{borderBottom:`1px solid ${C.border}`,cursor:'pointer',transition:'background .1s'}}
+                onMouseEnter={el=>el.currentTarget.style.background=C.cardHi}
+                onMouseLeave={el=>el.currentTarget.style.background='transparent'}>
+                <td style={{padding:'9px 10px',whiteSpace:'nowrap'}}>
+                  <span style={{fontFamily:MONO,fontSize:'0.72rem',color:EC[s.epicId],fontWeight:600}}>{s.id}</span>
+                </td>
+                <td style={{padding:'9px 10px'}}>
+                  <span style={{fontSize:'0.72rem',padding:'2px 6px',borderRadius:3,background:EC[s.epicId]+'1A',color:EC[s.epicId],fontFamily:MONO}}>{s.epicId}</span>
+                </td>
+                <td style={{padding:'9px 10px'}}>
+                  <span style={{fontFamily:MONO,fontSize:'0.72rem',color:C.muted}}>S{s.sprint}</span>
+                </td>
+                <td style={{padding:'9px 10px',maxWidth:380}}>
+                  <div style={{fontSize:'0.82rem',color:C.text,lineHeight:1.4,textWrap:'pretty'}}>{s.title}</div>
+                  <div style={{fontSize:'0.72rem',color:C.muted,marginTop:2}}>En tant que {s.role}</div>
+                </td>
+                <td style={{padding:'9px 10px',whiteSpace:'nowrap'}}>
+                  <PrioBadge p={s.priority}/>
+                </td>
+                <td style={{padding:'9px 10px'}}>
+                  <SpBadge sp={s.sp}/>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {filtered.length===0&&<div style={{textAlign:'center',padding:48,color:C.muted}}>Aucune US ne correspond aux filtres</div>}
+      </div>
+      {modal&&<StoryModal story={modal} onClose={()=>setModal(null)}/>}
+    </div>
+  );
+};
+
+// ─── SPRINTS TAB ───────────────────────────────────────────
+const SprintsTab = () => {
+  const [modal,setModal] = useState(null);
+  return (
+    <div style={{padding:'24px 28px',display:'flex',flexDirection:'column',gap:20}}>
+      {SPRINTS_META.map(sp=>{
+        const sts = STORIES.filter(s=>s.sprint===sp.n);
+        const byEpic = {};
+        sts.forEach(s=>{if(!byEpic[s.epicId])byEpic[s.epicId]=[];byEpic[s.epicId].push(s);});
+        const critCount = sts.filter(s=>s.priority==='Critical').length;
+        return (
+          <div key={sp.n} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:10,overflow:'hidden'}}>
+            {/* sprint header */}
+            <div style={{padding:'14px 18px',borderBottom:`1px solid ${C.border}`,display:'flex',gap:12,alignItems:'center',background:C.bgAlt}}>
+              <div style={{width:32,height:32,borderRadius:8,background:C.purpleDim,display:'flex',alignItems:'center',justifyContent:'center',fontFamily:MONO,fontWeight:800,fontSize:'0.85rem',color:C.purple,flexShrink:0}}>S{sp.n}</div>
+              <div style={{flex:1}}>
+                <div style={{fontWeight:700,color:C.text,fontSize:'0.88rem'}}>{sp.label} <span style={{color:C.muted,fontWeight:400,fontSize:'0.78rem'}}>— {sp.dates}</span></div>
+                <div style={{fontSize:'0.78rem',color:C.hi,marginTop:2}}>{sp.goal}</div>
+              </div>
+              <div style={{display:'flex',gap:8,alignItems:'center',flexShrink:0}}>
+                {critCount>0&&<Badge bg='rgba(248,81,73,0.12)' color={C.red}>{critCount} Critical</Badge>}
+                <Badge bg={C.purpleDim} color={C.purple} mono>{sp.velocity} SP</Badge>
+                <Badge bg={C.border} color={C.hi}>{sts.length} US</Badge>
+              </div>
+            </div>
+            {/* stories by epic */}
+            <div style={{padding:'14px 18px',display:'flex',flexDirection:'column',gap:12}}>
+              <Bar val={sp.velocity} max={65} color={C.purple} h={3}/>
+              {Object.entries(byEpic).map(([epicId,stories])=>{
+                const ec = EC[epicId];
+                const epic = EPICS.find(e=>e.id===epicId);
+                return (
+                  <div key={epicId}>
+                    <div style={{display:'flex',gap:8,alignItems:'center',marginBottom:7}}>
+                      <div style={{width:3,height:12,background:ec,borderRadius:2,flexShrink:0}}></div>
+                      <span style={{fontSize:'0.73rem',color:ec,fontWeight:700}}>{epicId}</span>
+                      <span style={{fontSize:'0.73rem',color:C.muted}}>{epic.title}</span>
+                    </div>
+                    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))',gap:8}}>
+                      {stories.map(s=>(
+                        <div key={s.id} onClick={()=>setModal(s)}
+                          style={{background:C.bgAlt,border:`1px solid ${C.border}`,borderRadius:7,padding:'9px 12px',cursor:'pointer',transition:'border-color .15s',borderLeft:`3px solid ${ec}`}}
+                          onMouseEnter={el=>el.currentTarget.style.borderColor=ec}
+                          onMouseLeave={el=>el.currentTarget.style.borderColor=C.border}>
+                          <div style={{display:'flex',gap:6,alignItems:'center',marginBottom:5}}>
+                            <span style={{fontFamily:MONO,fontSize:'0.68rem',color:ec}}>{s.id}</span>
+                            <PrioBadge p={s.priority}/>
+                            <SpBadge sp={s.sp}/>
+                          </div>
+                          <div style={{fontSize:'0.78rem',color:C.text,lineHeight:1.4}}>{s.title}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+      {modal&&<StoryModal story={modal} onClose={()=>setModal(null)}/>}
+    </div>
+  );
+};
+
+// ─── APP ───────────────────────────────────────────────────
+function App() {
+  const [tab,setTab] = useState('overview');
+  const [epicFilter,setEpicFilter] = useState('');
+
+  const tabs = [
+    {id:'overview',label:'Vue d\'ensemble'},
+    {id:'epics',label:'Épics'},
+    {id:'backlog',label:'Backlog'},
+    {id:'sprints',label:'Sprints'},
+  ];
+
+  const handleEpicFilter = (epicId) => {
+    setEpicFilter(epicId);
+    setTab('backlog');
+  };
+
+  return (
+    <div style={{display:'flex',flexDirection:'column',height:'100%',background:C.bg}}>
+      {/* header */}
+      <div style={{background:C.bgAlt,borderBottom:`1px solid ${C.border}`,padding:'0 28px',flexShrink:0}}>
+        <div style={{display:'flex',alignItems:'center',height:48,gap:16}}>
+          <div style={{display:'flex',alignItems:'center',gap:10}}>
+            <div style={{width:28,height:28,borderRadius:7,background:C.purpleDim,display:'flex',alignItems:'center',justifyContent:'center'}}>
+              <span style={{fontFamily:MONO,fontSize:'0.7rem',fontWeight:800,color:C.purple}}>SL</span>
+            </div>
+            <div>
+              <span style={{fontWeight:700,fontSize:'0.88rem',color:C.text}}>SensioLabs Admin Bundle</span>
+              <span style={{fontSize:'0.72rem',color:C.muted,marginLeft:8}}>Product Backlog — MVP Open Source</span>
+            </div>
+          </div>
+          <div style={{marginLeft:'auto',display:'flex',gap:8,alignItems:'center'}}>
+            <Badge bg={C.purpleDim} color={C.purple} mono>{totalSP} SP</Badge>
+            <Badge bg='rgba(63,185,80,0.12)' color={C.green}>6 Sprints · 12 semaines</Badge>
+            <Badge bg={C.border} color={C.hi}>PHP 8.1+ · Symfony 6.4/7</Badge>
+          </div>
+        </div>
+        {/* tabs */}
+        <div style={{display:'flex',gap:0,marginTop:2}}>
+          {tabs.map(t=>(
+            <button key={t.id} onClick={()=>setTab(t.id)}
+              style={{background:'none',border:'none',borderBottom:`2px solid ${tab===t.id?C.purple:'transparent'}`,color:tab===t.id?C.text:C.muted,padding:'8px 14px',fontSize:'0.82rem',fontWeight:tab===t.id?600:400,cursor:'pointer',transition:'color .15s',fontFamily:'inherit'}}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {/* content */}
+      <div style={{flex:1,overflow:'auto'}}>
+        {tab==='overview'&&<OverviewTab/>}
+        {tab==='epics'&&<EpicsTab onFilter={handleEpicFilter}/>}
+        {tab==='backlog'&&<BacklogTab key={epicFilter} initEpic={epicFilter}/>}
+        {tab==='sprints'&&<SprintsTab/>}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
