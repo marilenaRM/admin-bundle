@@ -151,6 +151,9 @@ final class ResourceListComponent
                 'values' => $values,
                 'rowActionUrls' => $rowActionUrls,
                 'isDeleted' => $resource->isEntityDeleted($entity),
+                'canEdit' => $resource->canEditRecord($entity),
+                'canDelete' => $resource->canDeleteRecord($entity),
+                'canShow' => $resource->canShowRecord($entity),
             ];
         }
 

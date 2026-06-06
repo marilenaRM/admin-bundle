@@ -916,6 +916,46 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorNotExists('[data-lumine-show-deleted]');
     }
 
+    // --- B8-02/D4-03: Record-level permissions ---
+
+    public function testCannotEditSuperAdminRecordAsAdmin(): void
+    {
+        $superAdmin = $this->createAdminUser('Super', 'super@record.com', ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN']);
+        $editor = $this->createAdminUser('Editor', 'editor@record.com', ['ROLE_ADMIN']);
+
+        $this->client->loginUser($editor);
+        $this->client->request('GET', "/admin/user/{$superAdmin->getId()}/edit");
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testSuperAdminCanEditSuperAdminRecord(): void
+    {
+        $target = $this->createAdminUser('Target Super', 'target.super@record.com', ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN']);
+        $currentSuper = $this->createAdminUser('Current Super', 'current.super@record.com', ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN']);
+
+        $this->client->loginUser($currentSuper);
+        $this->client->request('GET', "/admin/user/{$target->getId()}/edit");
+        $this->assertResponseIsSuccessful();
+    }
+
+    public function testAdminCanEditRegularAdminRecord(): void
+    {
+        $regularAdmin = $this->createAdminUser('Regular', 'regular@record.com', ['ROLE_ADMIN']);
+        $editor = $this->createAdminUser('Editor2', 'editor2@record.com', ['ROLE_ADMIN']);
+
+        $this->client->loginUser($editor);
+        $this->client->request('GET', "/admin/user/{$regularAdmin->getId()}/edit");
+        $this->assertResponseIsSuccessful();
+    }
+
+    public function testDefaultCanEditRecordDoesNotBlockRegularResource(): void
+    {
+        $product = $this->createProduct('Record-Level Product');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', "/admin/product/{$product->getId()}/edit");
+        $this->assertResponseIsSuccessful();
+    }
+
     // --- Helpers ---
 
     private function createAdminUser(

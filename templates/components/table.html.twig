@@ -69,13 +69,13 @@
                                                 </a>
                                             {% endfor %}
                                         {% endif %}
-                                        {% if actions.has('show') %}
+                                        {% if actions.has('show') and row.canShow %}
                                             <a href="{{ path('admin_resource_show', {resourceSlug: resourceSlug, id: row.id}) }}"
                                                class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
                                                 {{ 'action.show'|trans({}, 'LumineAdminBundle') }}
                                             </a>
                                         {% endif %}
-                                        {% if actions.has('edit') %}
+                                        {% if actions.has('edit') and row.canEdit %}
                                             <a href="{{ path('admin_resource_edit', {resourceSlug: resourceSlug, id: row.id}) }}"
                                                class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
                                                 {{ 'action.edit'|trans({}, 'LumineAdminBundle') }}
@@ -92,7 +92,7 @@
                                                         {{ 'action.restore'|trans({}, 'LumineAdminBundle') }}
                                                     </button>
                                                 </form>
-                                            {% else %}
+                                            {% elseif row.canDelete %}
                                                 <form method="post"
                                                       action="{{ path('admin_resource_delete', {resourceSlug: resourceSlug, id: row.id}) }}"
                                                       id="delete-form-{{ row.id }}">

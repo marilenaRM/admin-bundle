@@ -53,6 +53,21 @@ abstract class AbstractResource
         return true;
     }
 
+    public function canEditRecord(object $record): bool
+    {
+        return true;
+    }
+
+    public function canDeleteRecord(object $record): bool
+    {
+        return true;
+    }
+
+    public function canShowRecord(object $record): bool
+    {
+        return true;
+    }
+
     public function configureFilters(): FilterCollection
     {
         return FilterCollection::make();
