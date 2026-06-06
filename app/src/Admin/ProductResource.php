@@ -13,6 +13,7 @@ use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
 use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\EditAction;
+use Sensiolabs\LumineAdminBundle\Action\ExportAction;
 use Sensiolabs\LumineAdminBundle\Action\RowAction;
 use Sensiolabs\LumineAdminBundle\Action\RowActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\ShowAction;
@@ -102,6 +103,7 @@ final class ProductResource extends AbstractResource
             ShowAction::make(),
             EditAction::make(),
             DeleteAction::make(),
+            ExportAction::make()->withFormats(['csv', 'xlsx']),
         ]);
     }
 

@@ -750,6 +750,33 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
     }
 
+    // --- B5-04: ExportAction gating ---
+
+    public function testExportButtonAppearsWhenExportActionConfigured(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('a[href*="/product/export"]');
+    }
+
+    public function testExportButtonAbsentWhenExportActionNotConfigured(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/user');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorNotExists('a[href*="/user/export"]');
+    }
+
+    public function testExportCsvEndpointStillAccessibleRegardlessOfAction(): void
+    {
+        $this->createProduct('Exported Product');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product/export');
+        $this->assertResponseIsSuccessful();
+        $this->assertResponseHeaderSame('Content-Type', 'text/csv; charset=UTF-8');
+    }
+
     // --- CSV Export (US-073) ---
 
     private function getCsvContent(string $url): string
