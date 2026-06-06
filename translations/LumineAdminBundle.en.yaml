@@ -10,6 +10,7 @@ action.back: Back
 action.show: View
 action.export_csv: Export CSV
 action.export_xlsx: Export Excel
+action.import: Import CSV
 
 nav.dashboard: Dashboard
 nav.resources: Resources
@@ -75,3 +76,14 @@ tags.add_tag: 'Add tag'
 slug.regenerate: 'Regenerate slug'
 flash.modal_action_done: '"%label%" completed successfully.'
 flash.modal_action_error: 'An unexpected error occurred. Please try again.'
+flash.import_done: '%count% row(s) imported successfully.'
+
+import.title: 'Import CSV'
+import.choose_file: 'Choose a CSV file'
+import.expected_columns: 'Expected columns'
+import.submit: 'Import'
+import.results: 'Import results'
+import.success_count: '%count% row(s) imported'
+import.error_count: '%count% error(s)'
+import.errors_title: 'Errors'
+import.no_errors: 'No errors — import successful.'

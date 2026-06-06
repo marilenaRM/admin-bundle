@@ -38,6 +38,11 @@ final class AdminRouteLoader
             ['_controller' => $ctrl . '::export'],
             methods: ['GET'],
         ));
+        $routes->add('admin_resource_import', new Route(
+            $prefix . '/{resourceSlug}/import',
+            ['_controller' => $ctrl . '::import'],
+            methods: ['GET', 'POST'],
+        ));
         $routes->add('admin_resource_show', new Route(
             $prefix . '/{resourceSlug}/{id}',
             ['_controller' => $ctrl . '::show'],
