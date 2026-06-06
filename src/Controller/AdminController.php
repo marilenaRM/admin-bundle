@@ -17,6 +17,7 @@ use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationLink;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
+use Sensiolabs\LumineAdminBundle\Relation\AbstractRelationManager;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -147,6 +148,20 @@ final class AdminController extends AbstractController
                 : $field->renderValue($raw);
         }
 
+        $relationManagers = [];
+        foreach ($resource->configureRelationManagers() as $rmClass) {
+            $rm = new $rmClass();
+            $rows = $this->getRelatedEntities($entity, $rm->getRelationship());
+            $relationManagers[] = [
+                'manager'      => $rm,
+                'relationship' => $rm->getRelationship(),
+                'label'        => $rm->getLabel(),
+                'fields'       => $rm->configureFields()->getListFields($this->sfSecurity),
+                'actions'      => $rm->configureActions(),
+                'rows'         => $rows,
+            ];
+        }
+
         return $this->render('@LumineAdmin/resource/show.html.twig', [
             'resource' => $resource,
             'resources' => $this->registry->all(),
@@ -154,6 +169,8 @@ final class AdminController extends AbstractController
             'fieldSections' => $this->buildDetailSections($fieldCollection),
             'values' => $values,
             'navigationGroups' => $this->resolveNavigation(),
+            'relationManagers' => $relationManagers,
+            'accessor' => $this->accessor,
         ]);
     }
 
@@ -519,6 +536,113 @@ final class AdminController extends AbstractController
         return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
     }
 
+    public function relationNew(string $resourceSlug, int $id, string $relationship, Request $request): Response
+    {
+        $this->denyAccessUnlessGranted($this->security['guard_role']);
+
+        $resource = $this->getResource($resourceSlug);
+        $parent = $this->findEntityOrThrow($resource, $id);
+        $rm = $this->resolveRelationManager($resource, $relationship);
+
+        $relatedClass = $rm->getRelatedEntityClass($this->em, $parent);
+        $child = new $relatedClass();
+
+        $parentMeta = $this->em->getClassMetadata($resource->getEntityClass());
+        $assoc = $parentMeta->getAssociationMapping($relationship);
+        $mappedBy = $assoc['mappedBy'] ?? null;
+        if ($mappedBy !== null) {
+            $this->accessor->setValue($child, $mappedBy, $parent);
+        }
+
+        $parentCollection = $this->accessor->getValue($parent, $relationship);
+        if ($parentCollection instanceof \Doctrine\Common\Collections\Collection) {
+            $parentCollection->add($child);
+        }
+
+        $form = $this->buildEntityForm($rm->configureFields(), $child);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->em->persist($child);
+            $this->em->flush();
+            $this->addFlash('success', $this->translator->trans('flash.relation_created', [], 'LumineAdminBundle'));
+
+            return $this->redirectToRoute('admin_resource_show', ['resourceSlug' => $resourceSlug, 'id' => $id]);
+        }
+
+        return $this->render('@LumineAdmin/relation/form.html.twig', [
+            'resource'        => $resource,
+            'resources'       => $this->registry->all(),
+            'navigationGroups' => $this->resolveNavigation(),
+            'parent'          => $parent,
+            'relationManager' => $rm,
+            'relationship'    => $relationship,
+            'form'            => $form,
+            'fieldSections'   => $this->buildFormSections($rm->configureFields()),
+            'mode'            => 'new',
+        ]);
+    }
+
+    public function relationEdit(string $resourceSlug, int $id, string $relationship, int $relId, Request $request): Response
+    {
+        $this->denyAccessUnlessGranted($this->security['guard_role']);
+
+        $resource = $this->getResource($resourceSlug);
+        $parent = $this->findEntityOrThrow($resource, $id);
+        $rm = $this->resolveRelationManager($resource, $relationship);
+
+        $relatedClass = $rm->getRelatedEntityClass($this->em, $parent);
+        $child = $this->em->getRepository($relatedClass)->find($relId)
+            ?? throw $this->createNotFoundException();
+
+        $form = $this->buildEntityForm($rm->configureFields(), $child);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->em->flush();
+            $this->addFlash('success', $this->translator->trans('flash.relation_updated', [], 'LumineAdminBundle'));
+
+            return $this->redirectToRoute('admin_resource_show', ['resourceSlug' => $resourceSlug, 'id' => $id]);
+        }
+
+        return $this->render('@LumineAdmin/relation/form.html.twig', [
+            'resource'        => $resource,
+            'resources'       => $this->registry->all(),
+            'navigationGroups' => $this->resolveNavigation(),
+            'parent'          => $parent,
+            'relationManager' => $rm,
+            'relationship'    => $relationship,
+            'form'            => $form,
+            'fieldSections'   => $this->buildFormSections($rm->configureFields()),
+            'mode'            => 'edit',
+            'child'           => $child,
+            'relId'           => $relId,
+        ]);
+    }
+
+    public function relationDelete(string $resourceSlug, int $id, string $relationship, int $relId, Request $request): Response
+    {
+        $this->denyAccessUnlessGranted($this->security['guard_role']);
+
+        $resource = $this->getResource($resourceSlug);
+        $parent = $this->findEntityOrThrow($resource, $id);
+        $rm = $this->resolveRelationManager($resource, $relationship);
+
+        $relatedClass = $rm->getRelatedEntityClass($this->em, $parent);
+        $child = $this->em->getRepository($relatedClass)->find($relId)
+            ?? throw $this->createNotFoundException();
+
+        if (!$this->isCsrfTokenValid('relation_delete_' . $relId, $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
+        $this->em->remove($child);
+        $this->em->flush();
+        $this->addFlash('success', $this->translator->trans('flash.relation_deleted', [], 'LumineAdminBundle'));
+
+        return $this->redirectToRoute('admin_resource_show', ['resourceSlug' => $resourceSlug, 'id' => $id]);
+    }
+
     private function getResource(string $slug): AbstractResource
     {
         if (!$this->registry->has($slug)) {
@@ -561,6 +685,28 @@ final class AdminController extends AbstractController
         if ($requiredRole !== null) {
             $this->denyAccessUnlessGranted($requiredRole);
         }
+    }
+
+    private function resolveRelationManager(AbstractResource $resource, string $relationship): AbstractRelationManager
+    {
+        foreach ($resource->configureRelationManagers() as $rmClass) {
+            $rm = new $rmClass();
+            if ($rm->getRelationship() === $relationship) {
+                return $rm;
+            }
+        }
+
+        throw $this->createNotFoundException(sprintf('Relation manager "%s" not found.', $relationship));
+    }
+
+    private function getRelatedEntities(object $parentEntity, string $relationship): iterable
+    {
+        $value = $this->accessor->getValue($parentEntity, $relationship);
+        if ($value instanceof \Doctrine\Common\Collections\Collection) {
+            return $value->toArray();
+        }
+
+        return is_iterable($value) ? $value : [];
     }
 
     private ?array $resolvedNavigation = null;
@@ -818,5 +964,4 @@ final class AdminController extends AbstractController
 
         return $builder->getForm();
     }
-
 }

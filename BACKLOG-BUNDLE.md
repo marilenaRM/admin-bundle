@@ -417,7 +417,7 @@ Action qui redirige simplement vers une URL externe ou interne sans traitement s
 
 ## B6 — Relations avancées
 
-### B6-01 — RelationManager (HasMany inline)
+### B6-01 — RelationManager (HasMany inline) ✅
 **Priorité: Haute**
 
 Onglet ou panneau sur la vue détail/édition affichant les enregistrements liés avec CRUD inline.
@@ -425,6 +425,8 @@ Onglet ou panneau sur la vue détail/édition affichant les enregistrements lié
 - Actions create/edit/delete directement dans le panneau
 - Analogue au `RelationManager` de Filament
 - Config dans Resource : `configureRelationManagers(): array`
+
+> Livré — `AbstractRelationManager` (plain class, `new $rmClass()`), 3 routes `/relation/`, controller methods `relationNew/Edit/Delete`, panel server-rendered sur show.html.twig (`#relation-{relationship}`), CSRF token `relation_delete_{relId}`, template `@LumineAdmin/relation/form.html.twig`. Démo : `Comment` → `Article` via `ArticleCommentsRelationManager`.
 
 ```php
 // ArticleResource

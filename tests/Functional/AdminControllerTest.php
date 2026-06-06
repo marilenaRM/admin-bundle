@@ -6,6 +6,7 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Functional;
 
 use App\Entity\Article;
 use App\Entity\Category;
+use App\Entity\Comment;
 use App\Entity\Order;
 use App\Entity\OrderStatus;
 use App\Entity\Product;
@@ -1207,6 +1208,113 @@ final class AdminControllerTest extends WebTestCase
         $this->em->persist($order);
         $this->em->flush();
         return $order;
+    }
+
+    private function createComment(Article $article, string $author = 'Alice', string $content = 'Hello'): Comment
+    {
+        $comment = (new Comment())
+            ->setAuthor($author)
+            ->setContent($content)
+            ->setArticle($article);
+        $this->em->persist($comment);
+        $this->em->flush();
+        $this->em->clear();
+        return $comment;
+    }
+
+    // --- RelationManager (B6-01) ---
+
+    public function testArticleShowRendersCommentsPanel(): void
+    {
+        $article = $this->createArticle('Article With Comments');
+        $comment = $this->createComment($article, 'Alice', 'Hello');
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('GET', "/admin/article/{$article->getId()}");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('#relation-comments');
+        $this->assertSelectorTextContains('body', $comment->getAuthor());
+    }
+
+    public function testRelationNewFormRenders(): void
+    {
+        $article = $this->createArticle('Article For Relation');
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('GET', "/admin/article/{$article->getId()}/relation/comments/new");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('form');
+        $this->assertSelectorExists('input[name="form[author]"]');
+    }
+
+    public function testRelationCreate(): void
+    {
+        $article = $this->createArticle('Article For Create');
+        $this->client->loginUser($this->createAdminUser());
+
+        $crawler = $this->client->request('GET', "/admin/article/{$article->getId()}/relation/comments/new");
+        $form = $crawler->selectButton('Create')->form([
+            'form[author]' => 'Test Author',
+            'form[content]' => 'Test content',
+        ]);
+        $this->client->submit($form);
+        $this->assertResponseRedirects("/admin/article/{$article->getId()}");
+
+        $this->em->clear();
+        $comment = $this->em->getRepository(Comment::class)->findOneBy(['author' => 'Test Author']);
+        $this->assertNotNull($comment);
+    }
+
+    public function testRelationEditUpdates(): void
+    {
+        $article = $this->createArticle('Article For Edit');
+        $comment = $this->createComment($article, 'Original Author', 'Original content');
+        $commentId = $comment->getId();
+        $this->client->loginUser($this->createAdminUser());
+
+        $crawler = $this->client->request('GET', "/admin/article/{$article->getId()}/relation/comments/{$commentId}/edit");
+        $form = $crawler->selectButton('Save')->form([
+            'form[author]' => 'Updated Author',
+            'form[content]' => 'New content',
+        ]);
+        $this->client->submit($form);
+        $this->assertResponseRedirects("/admin/article/{$article->getId()}");
+
+        $this->em->clear();
+        $updated = $this->em->getRepository(Comment::class)->find($commentId);
+        $this->assertSame('Updated Author', $updated->getAuthor());
+    }
+
+    public function testRelationDelete(): void
+    {
+        $article = $this->createArticle('Article For Delete');
+        $comment = $this->createComment($article, 'To Delete', 'Bye');
+        $commentId = $comment->getId();
+        $this->client->loginUser($this->createAdminUser());
+
+        $crawler = $this->client->request('GET', "/admin/article/{$article->getId()}");
+        $token = $crawler->filter('form[id="rel-del-comments-' . $commentId . '"] input[name="_token"]')->attr('value');
+
+        $this->client->request('POST', "/admin/article/{$article->getId()}/relation/comments/{$commentId}/delete", [
+            '_token' => $token,
+        ]);
+        $this->assertResponseRedirects("/admin/article/{$article->getId()}");
+
+        $this->em->clear();
+        $this->assertNull($this->em->getRepository(Comment::class)->find($commentId));
+    }
+
+    public function testRelationDeleteInvalidCsrfReturns403(): void
+    {
+        $article = $this->createArticle('Article For Bad CSRF');
+        $comment = $this->createComment($article, 'Alice', 'Hello');
+        $commentId = $comment->getId();
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('POST', "/admin/article/{$article->getId()}/relation/comments/{$commentId}/delete", [
+            '_token' => 'bad-token',
+        ]);
+        $this->assertResponseStatusCodeSame(403);
     }
 
 }

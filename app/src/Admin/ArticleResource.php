@@ -125,6 +125,11 @@ final class ArticleResource extends AbstractResource
         ]);
     }
 
+    public function configureRelationManagers(): array
+    {
+        return [ArticleCommentsRelationManager::class];
+    }
+
     public function configureBulkActions(): BulkActionCollection
     {
         return BulkActionCollection::make([

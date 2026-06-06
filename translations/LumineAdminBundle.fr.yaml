@@ -87,3 +87,8 @@ import.success_count: '%count% ligne(s) importée(s)'
 import.error_count: '%count% erreur(s)'
 import.errors_title: 'Erreurs'
 import.no_errors: "Aucune erreur — import réussi."
+flash.relation_created: 'Élément lié créé avec succès.'
+flash.relation_updated: 'Élément lié mis à jour avec succès.'
+flash.relation_deleted: 'Élément lié supprimé avec succès.'
+relation.add: 'Ajouter'
+relation.empty: 'Aucun élément lié pour le moment'
