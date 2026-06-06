@@ -172,8 +172,8 @@
             <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700 text-sm">
                     <thead><tr>
-                        {% for field in rm.fields %}<th class="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400">{{ field.label }}</th>{% endfor %}
-                        <th class="px-4 py-3"></th>
+                        {% for field in rm.fields %}<th scope="col" class="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400">{{ field.label }}</th>{% endfor %}
+                        <th scope="col" class="px-4 py-3"><span class="sr-only">{{ 'action.actions'|trans({}, 'LumineAdminBundle') }}</span></th>
                     </tr></thead>
                     <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                         {% for row in rm.rows %}

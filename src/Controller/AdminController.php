@@ -170,7 +170,6 @@ final class AdminController extends AbstractController
             'values' => $values,
             'navigationGroups' => $this->resolveNavigation(),
             'relationManagers' => $relationManagers,
-            'accessor' => $this->accessor,
         ]);
     }
 
@@ -551,7 +550,17 @@ final class AdminController extends AbstractController
         $assoc = $parentMeta->getAssociationMapping($relationship);
         $mappedBy = $assoc['mappedBy'] ?? null;
         if ($mappedBy !== null) {
+            $rmFields = $rm->configureFields();
+            if ($rmFields->has($mappedBy)) {
+                throw new \LogicException(sprintf(
+                    'RelationManager "%s" must not expose the mapped-by field "%s" in configureFields().',
+                    $rm::class,
+                    $mappedBy
+                ));
+            }
             $this->accessor->setValue($child, $mappedBy, $parent);
+        } else {
+            $rmFields = $rm->configureFields();
         }
 
         $parentCollection = $this->accessor->getValue($parent, $relationship);
@@ -559,7 +568,7 @@ final class AdminController extends AbstractController
             $parentCollection->add($child);
         }
 
-        $form = $this->buildEntityForm($rm->configureFields(), $child);
+        $form = $this->buildEntityForm($rmFields, $child);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -578,7 +587,7 @@ final class AdminController extends AbstractController
             'relationManager' => $rm,
             'relationship'    => $relationship,
             'form'            => $form,
-            'fieldSections'   => $this->buildFormSections($rm->configureFields()),
+            'fieldSections'   => $this->buildFormSections($rmFields),
             'mode'            => 'new',
         ]);
     }
@@ -595,7 +604,10 @@ final class AdminController extends AbstractController
         $child = $this->em->getRepository($relatedClass)->find($relId)
             ?? throw $this->createNotFoundException();
 
-        $form = $this->buildEntityForm($rm->configureFields(), $child);
+        $this->assertChildBelongsToParent($resource, $relationship, $child, $parent);
+
+        $rmFields = $rm->configureFields();
+        $form = $this->buildEntityForm($rmFields, $child);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -613,7 +625,7 @@ final class AdminController extends AbstractController
             'relationManager' => $rm,
             'relationship'    => $relationship,
             'form'            => $form,
-            'fieldSections'   => $this->buildFormSections($rm->configureFields()),
+            'fieldSections'   => $this->buildFormSections($rmFields),
             'mode'            => 'edit',
             'child'           => $child,
             'relId'           => $relId,
@@ -631,6 +643,8 @@ final class AdminController extends AbstractController
         $relatedClass = $rm->getRelatedEntityClass($this->em, $parent);
         $child = $this->em->getRepository($relatedClass)->find($relId)
             ?? throw $this->createNotFoundException();
+
+        $this->assertChildBelongsToParent($resource, $relationship, $child, $parent);
 
         if (!$this->isCsrfTokenValid('relation_delete_' . $relId, $request->request->getString('_token'))) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
@@ -697,6 +711,15 @@ final class AdminController extends AbstractController
         }
 
         throw $this->createNotFoundException(sprintf('Relation manager "%s" not found.', $relationship));
+    }
+
+    private function assertChildBelongsToParent(AbstractResource $resource, string $relationship, object $child, object $parent): void
+    {
+        $assoc = $this->em->getClassMetadata($resource->getEntityClass())->getAssociationMapping($relationship);
+        $inversedBy = $assoc['inversedBy'] ?? null;
+        if ($inversedBy !== null && $this->accessor->getValue($child, $inversedBy) !== $parent) {
+            throw $this->createNotFoundException();
+        }
     }
 
     private function getRelatedEntities(object $parentEntity, string $relationship): iterable
