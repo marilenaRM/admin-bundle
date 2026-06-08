@@ -54,6 +54,8 @@ filter.any: Any
 filter.yes: 'Yes'
 filter.no: 'No'
 filter.reset: 'Reset filters'
+filter.min: 'Min'
+filter.max: 'Max'
 
 soft_delete.show_deleted: 'Show deleted'
 

@@ -31,7 +31,7 @@ final class EntityFilter extends AbstractFilter
     {
         $param = 'filter_' . $this->getName();
         $qb
-            ->andWhere(sprintf('IDENTITY(%s.%s) = :%s', $this->getAlias(), $this->getName(), $param))
+            ->andWhere(sprintf('IDENTITY(%s.%s) = :%s', $this->getAlias(), $this->getField(), $param))
             ->setParameter($param, $value);
     }
 

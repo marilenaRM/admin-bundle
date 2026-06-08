@@ -33,6 +33,8 @@ use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
 use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
+use Sensiolabs\LumineAdminBundle\Filter\NumberRangeFilter;
+use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
 use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
@@ -95,8 +97,15 @@ final class ProductResource extends AbstractResource
         return FilterCollection::make([
             TextFilter::new('name')->setLabel('Nom'),
             BooleanFilter::new('inStock')->setLabel('En stock'),
+            NumberRangeFilter::new('price')->setLabel('Prix (€)'),
             DateRangeFilter::new('createdAt')->setLabel('Créé entre'),
-            EntityFilter::new('category')->setLabel('Catégorie'),
+            EntityFilter::new('category')->setLabel('Catégorie (entity)'),
+            SelectFilter::new('category_filter')
+                ->withField('category')
+                ->setLabel('Catégorie (select)')
+                ->options(fn (\Doctrine\ORM\EntityManagerInterface $em) => $em->getRepository(Category::class)->findAll())
+                ->multiple()
+                ->asRelation(),
         ]);
     }
 
