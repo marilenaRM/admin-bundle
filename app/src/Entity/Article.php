@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Repository\ArticleRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Sensiolabs\LumineAdminBundle\SoftDelete\SoftDeletableInterface;
 use Symfony\Component\Validator\Constraints as Assert;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: ArticleRepository::class)]
 class Article implements SoftDeletableInterface
 {
     #[ORM\Id]

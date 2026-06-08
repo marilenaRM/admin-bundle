@@ -48,8 +48,15 @@ final class AdminController extends AbstractController
         $navigationGroups = $this->resolveNavigation();
 
         if ($dashboard !== null) {
+            $widgets = $dashboard->configureWidgets();
+            foreach ($widgets as $widget) {
+                if (method_exists($widget, 'resolveCallable')) {
+                    $widget->resolveCallable($this->em);
+                }
+            }
+
             return $this->render('@LumineAdmin/dashboard.html.twig', [
-                'widgets' => $dashboard->configureWidgets(),
+                'widgets' => $widgets,
                 'resources' => $resources,
                 'navigationGroups' => $navigationGroups,
             ]);

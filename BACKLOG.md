@@ -878,6 +878,37 @@ pour éviter le faux positif si le groupe de navigation est renommé.
 
 ---
 
+### US-086 — Dashboard : ajouter ResolvableWidgetInterface pour contrat explicite de callable
+
+**Priority:** Low | **Status:** Open
+
+`AdminController::dashboard()` utilise `method_exists($widget, 'resolveCallable')` (duck-typing).
+Extraire une interface `ResolvableWidgetInterface { resolveCallable(EntityManagerInterface): void; }`
+et remplacer le check par `$widget instanceof ResolvableWidgetInterface`.
+Source : /code-review D7.
+
+---
+
+### US-087 — StatsCard : indicateur neutre pour trend = 0.0
+
+**Priority:** Low | **Status:** Open
+
+`withTrend(0.0)` affiche ▲ 0% en vert (`trend >= 0` traite zéro comme positif).
+Afficher un indicateur neutre (→ ou gris) quand le trend est exactement 0.
+Source : /code-review D7.
+
+---
+
+### US-088 — PieChart « Produits en stock » : fusionner les 2 COUNT en un seul GROUP BY
+
+**Priority:** Low | **Status:** Open
+
+AppDashboard lance deux `count(['inStock' => true/false])` séparés pour le camembert stock.
+Remplacer par une seule requête `GROUP BY in_stock` via DQL ou DBAL.
+Source : /code-review D7.
+
+---
+
 ## Summary
 
 | Epic | User Stories | Priority |
