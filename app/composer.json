@@ -17,7 +17,7 @@
     "require": {
         "php": ">=8.3",
         "doctrine/doctrine-bundle": "^2.11",
-        "doctrine/orm": "^3.0",
+        "doctrine/orm": "^2.17 || ^3.0",
         "sensiolabs/lumine-admin-bundle": "*",
         "symfony/asset": "^6.4|^7.0",
         "symfony/asset-mapper": "^6.4|^7.0",
@@ -38,6 +38,7 @@
     },
     "require-dev": {
         "doctrine/doctrine-fixtures-bundle": "^3.5",
+        "phpstan/phpstan": "^2.1",
         "phpunit/phpunit": "^11.0",
         "symfony/browser-kit": "^6.4|^7.0",
         "symfony/css-selector": "^6.4|^7.0",
@@ -59,6 +60,16 @@
             "assets:install %PUBLIC_DIR%": "symfony-cmd",
             "importmap:install": "symfony-cmd"
         },
+        "test": [
+            "@test:prepare-db",
+            "@test:phpunit"
+        ],
+        "analyze": "php vendor/bin/phpstan analyse --configuration ../phpstan.neon",
+        "test:prepare-db": [
+            "DATABASE_URL='postgresql://app:app@db:5432/app_test?serverVersion=16&charset=utf8' php bin/console doctrine:database:create --if-not-exists --env=test",
+            "DATABASE_URL='postgresql://app:app@db:5432/app_test?serverVersion=16&charset=utf8' php bin/console doctrine:schema:update --force --env=test"
+        ],
+        "test:phpunit": "DATABASE_URL='postgresql://app:app@db:5432/app_test?serverVersion=16&charset=utf8' php vendor/bin/phpunit --configuration /srv/phpunit.xml.dist",
         "post-install-cmd": ["@auto-scripts"],
         "post-update-cmd": ["@auto-scripts"]
     },

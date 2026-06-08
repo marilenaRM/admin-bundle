@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace <?= $namespace ?>;
 
-use Maruf\AdminBundle\Action\ActionCollection;
-use Maruf\AdminBundle\Action\CreateAction;
+use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\CreateAction;
 <?php if ($include_delete): ?>
-use Maruf\AdminBundle\Action\DeleteAction;
+use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
 <?php endif; ?>
-use Maruf\AdminBundle\Action\EditAction;
-use Maruf\AdminBundle\Attribute\AsAdminResource;
-use Maruf\AdminBundle\Field\FieldCollection;
-use Maruf\AdminBundle\Field\BooleanField;
-use Maruf\AdminBundle\Field\DateTimeField;
-use Maruf\AdminBundle\Field\EmailField;
-use Maruf\AdminBundle\Field\NumberField;
-use Maruf\AdminBundle\Field\TextField;
-use Maruf\AdminBundle\Resource\AbstractResource;
+use Sensiolabs\LumineAdminBundle\Action\EditAction;
+use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
+use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Field\BooleanField;
+use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
+use Sensiolabs\LumineAdminBundle\Field\EmailField;
+use Sensiolabs\LumineAdminBundle\Field\NumberField;
+use Sensiolabs\LumineAdminBundle\Field\TextField;
+use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use <?= $entity_class ?>;
 
 #[AsAdminResource(label: '<?= $resource_label ?>')]

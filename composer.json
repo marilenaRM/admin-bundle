@@ -14,12 +14,15 @@
         "symfony/security-bundle": "^6.4|^7.0",
         "symfony/validator": "^6.4|^7.0",
         "symfony/ux-live-component": "^2.0",
-        "doctrine/orm": "^3.0",
+        "doctrine/orm": "^2.17 || ^3.0",
         "doctrine/doctrine-bundle": "^2.11"
     },
     "require-dev": {
         "symfony/maker-bundle": "^1.58",
         "phpunit/phpunit": "^11.0"
+    },
+    "suggest": {
+        "phpoffice/phpspreadsheet": "Required to enable Excel .xlsx exports."
     },
     "autoload": {
         "psr-4": {

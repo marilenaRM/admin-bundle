@@ -22,63 +22,61 @@ Le bundle expose deja une surface fonctionnelle large :
 - demo app Symfony utilisant les principales fonctionnalites;
 - tests unitaires, composants LiveComponent et fonctionnels.
 
-Le risque principal est la discipline de release : documentation incomplete, backlog historique incoherent, validation locale vide, absence de gate statique visible et politique d'API publique a clarifier.
+Le risque principal est la discipline de release : documentation incomplete, backlog historique incoherent, absence de gate statique visible et politique d'API publique a clarifier.
 
 ## P0 - Bloquants release
 
 ### BKL-001 - Implementer `bin/agent-check`
 
-Statut : a faire
+Statut : fait
 
-Constat : `bin/agent-check` existe mais est vide alors que `AGENTS.md` l'impose avant la fin d'une user story.
-
-Attendu :
+Livre :
 
 - executable shell non interactif;
-- utilise uniquement Docker pour PHP, Composer, Symfony Console, PHPUnit, PHPStan/Rector/CS si ajoutes;
-- lance au minimum les tests racine via l'app de demo;
-- documente les prerequis si les conteneurs doivent etre demarres;
+- utilise Docker pour Composer, Symfony Console et PHPUnit;
+- valide le `composer.json` racine et celui de l'app de demo;
+- lance les tests via l'app de demo;
+- lint le container, les templates bundle/demo et les YAML bundle/demo;
 - retourne un code non-zero au premier echec.
+
+Prerequis : les conteneurs Docker doivent etre demarres (`docker compose up -d` ou `make up`).
 
 ### BKL-002 - Reconciler README, docs et `composer.json`
 
-Statut : a faire
+Statut : fait
 
-Constats :
-
-- README, docs and Composer must consistently announce Doctrine ORM 2.17+ or 3.x support;
-- README liste `symfony/asset` et `symfony/asset-mapper` comme requirements, mais le bundle ne les requiert pas directement;
-- la table des routes dans `docs/configuration.md` ne couvre pas toutes les routes generees;
-- plusieurs APIs publiques implementees ne sont pas documentees.
-
-Attendu :
+Livre :
 
 - requirements coherents entre README, docs et Composer;
 - separation claire entre dependances du bundle, dependances de l'app consommatrice et dependances optionnelles;
+- `phpoffice/phpspreadsheet` declare comme suggestion Composer pour l'export XLSX;
 - route table a jour avec import, restore, relation managers et modal actions;
-- exemples synchronises avec les noms de classes et factories reels.
+- exemples et skeleton maker synchronises avec le namespace public actuel.
+
+Reste suivi par BKL-010 a BKL-017 : pages de reference dediees pour les APIs publiques avancees.
 
 ### BKL-003 - Declarer la politique d'API publique
 
-Statut : a faire
+Statut : fait
 
-Attendu :
+Livre :
 
-- documenter les points d'extension stables : `AbstractResource`, fields, filters, actions, dashboards, navigation, relation managers;
-- marquer explicitement les classes internes qui ne sont pas promises en BC;
-- clarifier la stabilite des noms de routes, templates et blocs Twig;
-- definir la politique de BC pour les methodes publiques/protegees.
+- `docs/public-api.md` documente les points d'extension stables : `AbstractResource`, fields, filters, actions, dashboards, navigation, relation managers et soft delete;
+- les classes internes non promises en BC sont explicitees;
+- la stabilite des noms de routes, templates et blocs Twig est clarifiee;
+- la politique de BC pour les methodes publiques/protegees est definie;
+- la convention Doctrine alias `e` et la limite actuelle aux IDs numeriques generes sont documentees.
 
 ### BKL-004 - Ajouter un gate de qualite statique
 
-Statut : a faire
+Statut : fait
 
-Attendu :
+Livre :
 
-- choisir PHPStan ou Psalm, niveau cible progressif;
-- ajouter une configuration adaptee au bundle et a l'app de demo;
-- integrer le gate dans CI et `bin/agent-check`;
-- exclure uniquement ce qui est justifie.
+- PHPStan choisi comme gate statique, avec niveau cible progressif `level: 0`;
+- configuration racine `phpstan.neon` couvrant le bundle, les tests et l'app de demo;
+- integration dans `bin/agent-check`, CI et script Composer `analyze` de l'app;
+- exclusions limitees aux integrations optionnelles non installees dans l'app de demo : PhpSpreadsheet et VichUploaderBundle.
 
 ### BKL-005 - Supprimer Alpine.js (DEC-006 accepted 2026-06-08)
 
@@ -287,6 +285,22 @@ Attendu :
 - soft delete exclu;
 - champs invalides avec erreur claire ou validation prealable.
 
+### BKL-027 - Ne plus imposer l'alias Doctrine `e`
+
+Statut : a faire
+
+Constat : `AbstractResource::findDataCollection()` documente actuellement l'obligation de retourner un `QueryBuilder` dont l'alias racine est `e`. C'est pratique pour le bundle, mais ce n'est pas une convention Doctrine officielle et cela surprend les applications qui utilisent des alias metier (`product`, `user`, etc.).
+
+Attendu :
+
+- detecter l'alias racine via `QueryBuilder::getRootAliases()` apres appel a `findDataCollection()`;
+- utiliser l'alias detecte pour search, sort, soft delete, count et export au lieu de coder `e` en dur;
+- adapter les filtres integres pour utiliser l'alias racine detecte par defaut;
+- supprimer l'obligation publique d'utiliser l'alias `e` et documenter que tout alias racine Doctrine valide est accepte;
+- lever une exception explicite si aucun alias racine exploitable n'est disponible;
+- ajouter des tests avec une resource custom retournant un alias autre que `e`;
+- mettre a jour `docs/public-api.md` et `docs/resources.md` quand cette derniere existe.
+
 ## P2 - Clarifications produit et DX
 
 ### BKL-030 - Support IDs string/UUID ou documentation de non-support
@@ -326,11 +340,11 @@ Options :
 
 ### BKL-033 - Declarer les dependances optionnelles Composer
 
-Statut : a faire
+Statut : partiel
 
 Attendu :
 
-- ajouter `suggest` pour `phpoffice/phpspreadsheet` si XLSX reste optionnel;
+- fait : `phpoffice/phpspreadsheet` est declare en `suggest` pour l'export XLSX;
 - documenter Chart.js/importmap cote app;
 - documenter Tailwind/AssetMapper/Stimulus/LiveComponent dans `docs/assets.md`.
 

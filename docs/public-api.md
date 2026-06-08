@@ -1,0 +1,229 @@
+# Public API and Backward Compatibility Policy
+
+This page defines which LumineAdminBundle extension points are covered by the public backward compatibility promise.
+
+The policy applies to the next stabilized public release. Until then, unclassified classes must be treated as internal implementation details.
+
+## Stability levels
+
+| Level | Meaning |
+|---|---|
+| Stable extension point | Applications may use, extend, or override it. Public and protected methods documented in this page are covered by backward compatibility. |
+| Stable value object or builder | Applications may instantiate and configure it through documented factories and fluent methods. The class itself is public, but subclassing is not supported unless explicitly stated. |
+| Customization surface | Applications may rely on the documented name or block for integration, but markup, CSS classes, JavaScript internals, and private template includes may change. |
+| Internal | Not covered by backward compatibility. These classes, services, methods, templates, and controllers may change between minor releases. |
+
+Backward compatibility covers signatures, return types, documented semantics, route names, configuration keys, and documented Twig blocks. It does not cover private properties, private services, generated HTML structure, CSS utility classes, or undocumented constructor details.
+
+## Stable extension points
+
+### Resources
+
+`Sensiolabs\LumineAdminBundle\Resource\AbstractResource` is the primary stable extension point. Application resources should extend it and be registered as autowired/autoconfigured services.
+
+Stable methods to implement or override:
+
+- `getEntityClass(): string`
+- `configureFields(): FieldCollection`
+- `configureActions(): ActionCollection`
+- `configureFilters(): FilterCollection`
+- `configureBulkActions(): BulkActionCollection`
+- `configureRowActions(): RowActionCollection`
+- `configureModalActions(): ModalActionCollection`
+- `configureRelationManagers(): array`
+- `findDataCollection(EntityManagerInterface $em): QueryBuilder`
+- `findDataItem(EntityManagerInterface $em, int|string $id): ?object`
+- `canCreate(): bool|string`
+- `canEdit(): bool|string`
+- `canDelete(): bool|string`
+- `canShow(): bool|string`
+- `canEditRecord(object $record): bool`
+- `canDeleteRecord(object $record): bool`
+- `canShowRecord(object $record): bool`
+- `isGloballySearchable(): bool`
+- `configureGlobalSearchFields(): array`
+
+The `findDataCollection()` query builder must expose the root entity with alias `e`. Search, sort, filters, soft-delete conditions, list counts, and exports are layered onto that alias.
+
+Generated record routes currently require numeric IDs. Although `findDataItem()` accepts `int|string`, UUID/string IDs are not part of the generated routing contract yet.
+
+`AsAdminResource` is a stable attribute for declaring label, slug, icon, and order metadata.
+
+### Fields
+
+The field classes in `Sensiolabs\LumineAdminBundle\Field` are stable value objects/builders:
+
+- `TextField`, `EmailField`, `TextareaField`
+- `NumberField`, `MoneyField`, `RangeField`
+- `BooleanField`, `ChoiceField`, `EnumField`
+- `DateTimeField`
+- `RelationField`, `OneToManyField`, `CollectionField`
+- `FileField`, `ImageField`
+- `RichTextField`, `ColorField`, `PasswordField`, `TagsField`, `SlugField`, `KeyValueField`
+- layout objects: `Section`, `Tabs`, `Tab`, `Wizard`, `Step`
+- collections/interfaces used by resources: `FieldCollection`, `FieldInterface`, `FieldOrSectionInterface`
+
+Applications may use the documented `new()` factory and fluent configuration methods. Subclassing concrete field classes is not supported because the base constructor is final. New field types should implement `FieldInterface` or extend `AbstractField` only when they can follow the existing field contract.
+
+Field visibility and read-only callbacks are UI behavior. They must not be treated as a security boundary.
+
+### Filters
+
+The filter classes in `Sensiolabs\LumineAdminBundle\Filter` are stable value objects/builders:
+
+- `TextFilter`
+- `BooleanFilter`
+- `DateRangeFilter`
+- `NumberRangeFilter`
+- `EntityFilter`
+- `SelectFilter`
+- `FilterCollection`
+- `FilterInterface`
+
+Applications may use `new()`, `setLabel()`, `setAlias()`, and `withField()` as documented. The default alias is `e`, matching the resource query convention. Custom filters may implement `FilterInterface` or extend `AbstractFilter`.
+
+### Actions
+
+The action classes in `Sensiolabs\LumineAdminBundle\Action` are stable value objects/builders:
+
+- CRUD actions: `CreateAction`, `ShowAction`, `EditAction`, `DeleteAction`
+- data actions: `ExportAction`, `ImportAction`
+- custom actions: `RowAction`, `BulkAction`, `BulkDeleteAction`, `ModalAction`
+- collections/interfaces: `ActionCollection`, `RowActionCollection`, `BulkActionCollection`, `ModalActionCollection`, `ActionInterface`, `BulkActionInterface`
+
+Applications may use the documented `make()` factory and fluent configuration methods. Subclassing concrete action classes is not supported because the base constructor is final. Custom actions should use the dedicated custom action classes or implement the relevant interface.
+
+Action roles configured with `requireRole()` are stable. The exact controller orchestration remains internal.
+
+### Dashboards and widgets
+
+`Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard` is a stable extension point. Applications may implement:
+
+- `configureWidgets(): array`
+- `configureNavigation(): array`
+
+The following widget classes and interfaces are stable builders:
+
+- `StatsCard`
+- `PieChart`
+- `LineChart`
+- `BarChart`
+- `AbstractTableWidget`
+- `WidgetInterface`
+- `ChartWidgetInterface`
+
+Dashboard services are discovered through autoconfiguration.
+
+### Navigation
+
+The following navigation classes are stable value objects/builders:
+
+- `NavigationGroup`
+- `NavigationLink`
+- `NavigationSeparator`
+- `NavigationItemInterface`
+
+Applications may return them from `AbstractDashboard::configureNavigation()`. Resource badge configuration through the protected `setBadge()` and `setBadgeColor()` methods on `AbstractResource` is stable for resource subclasses.
+
+### Relation managers
+
+`Sensiolabs\LumineAdminBundle\Relation\AbstractRelationManager` is a stable extension point for related-record CRUD on resource detail pages.
+
+Stable methods to implement or override:
+
+- `configureFields(): FieldCollection`
+- `configureActions(): ActionCollection`
+- `getRelationship(): string`
+- `getLabel(): string`
+- `getRelatedEntityClass(EntityManagerInterface $em, object $parentEntity): string`
+
+Generated relation routes currently require numeric parent and related IDs.
+
+### Soft delete
+
+`SoftDeletableInterface` is a stable optional integration point. Entities implementing it are treated as soft-deletable by the bundle.
+
+The fallback convention that detects a `deletedAt` property is supported, but `SoftDeletableInterface` is the preferred public contract.
+
+## Routes
+
+Route names generated by the bundle are stable public API:
+
+| Name | Stability notes |
+|---|---|
+| `admin_dashboard` | Stable name. Path follows `lumine_admin.route_prefix`. |
+| `admin_resource_list` | Stable name. |
+| `admin_resource_new` | Stable name. |
+| `admin_resource_export` | Stable name. |
+| `admin_resource_import` | Stable name. |
+| `admin_resource_show` | Stable name. Numeric `id` requirement. |
+| `admin_resource_edit` | Stable name. Numeric `id` requirement. |
+| `admin_resource_delete` | Stable name. Numeric `id` requirement, POST. |
+| `admin_resource_restore` | Stable name. Numeric `id` requirement, POST. |
+| `admin_resource_bulk` | Stable name, POST. |
+| `admin_relation_new` | Stable name. Numeric parent `id` requirement. |
+| `admin_relation_edit` | Stable name. Numeric `id` and `relId` requirements. |
+| `admin_relation_delete` | Stable name. Numeric `id` and `relId` requirements, POST. |
+| `admin_modal_action_form` | Stable name. Numeric `id` requirement, GET. |
+| `admin_modal_action_submit` | Stable name. Numeric `id` requirement, POST. |
+
+Route paths may change only with a documented backward compatibility plan. Route requirements, supported HTTP methods, and parameter names are part of the public contract once documented.
+
+## Templates and Twig blocks
+
+The following Twig blocks in `@LumineAdmin/layout.html.twig` are stable customization surfaces:
+
+- `title`
+- `stylesheets`
+- `breadcrumb`
+- `content`
+
+Applications may override the top-level page templates if needed:
+
+- `@LumineAdmin/layout.html.twig`
+- `@LumineAdmin/dashboard.html.twig`
+- `@LumineAdmin/resource/list.html.twig`
+- `@LumineAdmin/resource/new.html.twig`
+- `@LumineAdmin/resource/edit.html.twig`
+- `@LumineAdmin/resource/show.html.twig`
+- `@LumineAdmin/resource/import.html.twig`
+- `@LumineAdmin/relation/form.html.twig`
+
+Component and partial templates under `@LumineAdmin/components/**`, widget templates, and the bundled form theme are customization surfaces, not full BC contracts. They may be overridden by applications, but their internal markup, CSS classes, includes, data attributes, and local variable names may change between minor releases.
+
+The LiveComponent root templates for `Admin:ResourceList` and `Admin:GlobalSearch` will keep rendering `{{ attributes }}` on their root element.
+
+## Internal classes and services
+
+The following classes are internal implementation details unless another section explicitly lists them as public:
+
+- controllers in `Sensiolabs\LumineAdminBundle\Controller`
+- registries in `Sensiolabs\LumineAdminBundle\Registry` and `Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry`
+- LiveComponent classes in `Sensiolabs\LumineAdminBundle\Component`
+- route loader implementation in `Sensiolabs\LumineAdminBundle\Routing`
+- form types in `Sensiolabs\LumineAdminBundle\Form\Type`
+- Twig extension classes in `Sensiolabs\LumineAdminBundle\Twig`
+- maker internals in `Sensiolabs\LumineAdminBundle\Maker`
+- service IDs, tags, and container parameters not documented in `docs/configuration.md`
+- Stimulus controller internals under `assets/controllers`
+
+The bundle class `LumineAdminBundle` is public only as the Symfony bundle entry point. Its internal configuration loading, prepend wiring, service imports, and private parameters are not application extension points.
+
+## Public and protected method policy
+
+For classes marked as stable extension points, documented public and protected methods are covered by backward compatibility. The bundle may add new optional methods or arguments only when PHP compatibility allows existing subclasses and callers to continue working.
+
+For classes marked as stable builders/value objects, documented public methods are covered by backward compatibility. Protected methods are not an extension contract unless this page explicitly says so.
+
+For internal classes, public methods are public for framework integration or testing convenience only. They are not covered by backward compatibility.
+
+## Breaking changes and deprecations
+
+A backward compatibility break includes:
+
+- removing or renaming a stable class, interface, route name, configuration key, Twig block, or documented method;
+- narrowing accepted argument types or widening required return types on stable APIs;
+- changing documented semantics of permissions, filters, route parameters, or resource hooks;
+- removing a documented template customization surface without replacement.
+
+Backward compatibility breaks must be called out in the changelog and release notes. When practical, the bundle should provide a deprecation period before removal.

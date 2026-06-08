@@ -1,0 +1,30 @@
+#!/usr/bin/env sh
+
+set -eu
+
+docker compose exec -T php sh -lc 'git config --global --get-all safe.directory | grep -qx /srv || git config --global --add safe.directory /srv'
+
+run() {
+    printf "\n\033[1;34m%s\033[0m\n" "$*"
+    docker compose exec -T php "$@"
+}
+
+run_at() {
+    workdir="$1"
+    shift
+
+    printf "\n\033[1;34m(cd %s) %s\033[0m\n" "$workdir" "$*"
+    docker compose exec -T --workdir "$workdir" php "$@"
+}
+
+run_at /srv composer validate
+run composer validate
+run_at /srv php app/vendor/bin/phpstan analyse --configuration phpstan.neon
+run composer test
+run php bin/console lint:container
+run php bin/console lint:twig /srv/templates
+run php bin/console lint:twig templates
+run php bin/console lint:yaml --parse-tags /srv/config
+run php bin/console lint:yaml config
+
+printf "\n\033[1;32magent-check passed\033[0m\n"

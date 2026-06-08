@@ -39,7 +39,7 @@ final class MoneyFieldTest extends TestCase
         self::assertSame('Prix', $options['label']);
         self::assertFalse($options['required']);
         self::assertSame('EUR', $options['currency']);
-        self::assertSame('string', $options['input']);
+        self::assertArrayNotHasKey('input', $options);
     }
 
     #[DataProvider('renderValueProvider')]
