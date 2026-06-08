@@ -95,7 +95,8 @@ Sous-taches :
 - [x] BKL-005-4 — lumine-collapsible controller (_section.html.twig collapsible)
   - Implemented: lumine_collapsible_controller.js (Stimulus), _section.html.twig collapsible branch rewritten (no Alpine.js)
 - [ ] BKL-005-4-debt — lumine-collapsible: add functional test asserting data-controller="lumine-collapsible" rendered when section.isCollapsible() = true [review-debt]
-- [ ] BKL-005-5 — Retirer la balise `<script>` Alpine de layout.html.twig
+- [x] BKL-005-5 — Retirer la balise `<script>` Alpine de layout.html.twig
+  - Implemented: removed `alpinejs` entry from app/importmap.php — zero Alpine usage remaining
 
 ## P1 - Documentation publique manquante
 

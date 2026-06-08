@@ -16,9 +16,6 @@ return [
         'path' => './assets/app.js',
         'entrypoint' => true,
     ],
-    'alpinejs' => [
-        'version' => '3.15.12',
-    ],
     '@hotwired/stimulus' => [
         'version' => '3.2.2',
     ],
