@@ -18,7 +18,7 @@ use Sensiolabs\LumineAdminBundle\Action\ShowAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
-use Sensiolabs\LumineAdminBundle\Field\CollectionField;
+use Sensiolabs\LumineAdminBundle\Field\TagsField;
 use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
 use Sensiolabs\LumineAdminBundle\Field\EnumField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
@@ -32,7 +32,6 @@ use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
 use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
-use Symfony\Component\Form\Extension\Core\Type\TextType;
 
 #[AsAdminResource(label: 'Articles', icon: 'document-text', order: 10)]
 final class ArticleResource extends AbstractResource
@@ -88,7 +87,7 @@ final class ArticleResource extends AbstractResource
                         ->setLabel('Vues')
                         ->setSortable()
                         ->hideOnForm(),
-                    CollectionField::forType('keywords', TextType::class)
+                    TagsField::make('keywords')
                         ->setLabel('Mots-clés')
                         ->hideOnIndex(),
                 ]),

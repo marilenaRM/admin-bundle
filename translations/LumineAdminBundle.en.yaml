@@ -66,3 +66,5 @@ section.expand: 'Expand section'
 bulk.items_selected: 'item(s) selected'
 bulk.clear: 'Clear selection'
 flash.bulk_done: 'Bulk action completed successfully.'
+
+tags.add_tag: 'Add tag'
