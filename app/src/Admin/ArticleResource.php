@@ -14,6 +14,7 @@ use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
 use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\EditAction;
+use Sensiolabs\LumineAdminBundle\Action\ExportAction;
 use Sensiolabs\LumineAdminBundle\Action\ShowAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
@@ -110,6 +111,7 @@ final class ArticleResource extends AbstractResource
             ShowAction::make(),
             EditAction::make(),
             DeleteAction::make(),
+            ExportAction::make(),
         ]);
     }
 
