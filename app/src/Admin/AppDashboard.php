@@ -61,6 +61,9 @@ final class AppDashboard extends AbstractDashboard
                 ->add(ProductResource::class)
                 ->add(CategoryResource::class)
                 ->add(TagResource::class),
+            NavigationGroup::make('Commandes')
+                ->setIcon('shopping-cart')
+                ->add(OrderResource::class),
             NavigationGroup::make('Contenu')
                 ->setIcon('document-text')
                 ->add(ArticleResource::class),

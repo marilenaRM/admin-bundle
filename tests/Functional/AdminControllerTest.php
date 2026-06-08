@@ -8,6 +8,7 @@ use App\Entity\Article;
 use App\Entity\Category;
 use App\Entity\Comment;
 use App\Entity\Order;
+use App\Entity\OrderItem;
 use App\Entity\OrderStatus;
 use App\Entity\Product;
 use App\Entity\Tag;
@@ -40,7 +41,7 @@ final class AdminControllerTest extends WebTestCase
         $this->client = static::createClient();
         $this->em = static::getContainer()->get(EntityManagerInterface::class);
         $conn = $this->em->getConnection();
-        $conn->executeStatement('TRUNCATE TABLE "user", product, category, tag, article, orders RESTART IDENTITY CASCADE');
+        $conn->executeStatement('TRUNCATE TABLE "user", product, category, tag, article, "order", order_item RESTART IDENTITY CASCADE');
         $this->em->clear();
     }
 
@@ -1150,6 +1151,32 @@ final class AdminControllerTest extends WebTestCase
         @unlink($tmpFile);
     }
 
+    // --- Order resource ---
+
+    public function testOrderResourceListIsAccessible(): void
+    {
+        $admin = $this->createAdminUser();
+        $this->createOrder($admin, OrderStatus::Pending);
+        $this->createOrder($admin, OrderStatus::Confirmed);
+        $this->client->loginUser($admin);
+        $this->client->request('GET', '/admin/order');
+        $this->assertResponseIsSuccessful();
+    }
+
+    public function testOrderResourceShowDisplaysRelationManager(): void
+    {
+        $admin = $this->createAdminUser();
+        $order = $this->createOrder($admin, OrderStatus::Pending);
+        $this->createOrderItem($order, 2, '15.00');
+        $orderId = $order->getId();
+        $this->em->clear();
+
+        $this->client->loginUser($admin);
+        $this->client->request('GET', "/admin/order/{$orderId}");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('table');
+    }
+
     // --- Helpers ---
 
     private function createAdminUser(
@@ -1202,12 +1229,23 @@ final class AdminControllerTest extends WebTestCase
         return $tag;
     }
 
-    private function createOrder(User $customer): Order
+    private function createOrder(User $customer, OrderStatus $status = OrderStatus::Pending): Order
     {
-        $order = (new Order())->setCustomer($customer);
+        $order = (new Order())->setCustomer($customer)->setStatus($status);
         $this->em->persist($order);
         $this->em->flush();
         return $order;
+    }
+
+    private function createOrderItem(Order $order, int $quantity, string $unitPrice): OrderItem
+    {
+        $item = (new OrderItem())
+            ->setOrder($order)
+            ->setQuantity($quantity)
+            ->setUnitPrice($unitPrice);
+        $this->em->persist($item);
+        $this->em->flush();
+        return $item;
     }
 
     private function createComment(Article $article, string $author = 'Alice', string $content = 'Hello'): Comment
@@ -1315,6 +1353,27 @@ final class AdminControllerTest extends WebTestCase
             '_token' => 'bad-token',
         ]);
         $this->assertResponseStatusCodeSame(403);
+    }
+
+    private function createOrder(User $customer, OrderStatus $status = OrderStatus::Pending): Order
+    {
+        $order = (new Order())
+            ->setCustomer($customer)
+            ->setStatus($status);
+        $this->em->persist($order);
+        $this->em->flush();
+        return $order;
+    }
+
+    private function createOrderItem(Order $order, int $quantity = 1, string $unitPrice = '10.00'): OrderItem
+    {
+        $item = (new OrderItem())
+            ->setOrder($order)
+            ->setQuantity($quantity)
+            ->setUnitPrice($unitPrice);
+        $this->em->persist($item);
+        $this->em->flush();
+        return $item;
     }
 
 }
