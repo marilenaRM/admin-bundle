@@ -69,14 +69,14 @@ Livre :
 
 ### BKL-004 - Ajouter un gate de qualite statique
 
-Statut : a faire
+Statut : fait
 
-Attendu :
+Livre :
 
-- choisir PHPStan ou Psalm, niveau cible progressif;
-- ajouter une configuration adaptee au bundle et a l'app de demo;
-- integrer le gate dans CI et `bin/agent-check`;
-- exclure uniquement ce qui est justifie.
+- PHPStan choisi comme gate statique, avec niveau cible progressif `level: 0`;
+- configuration racine `phpstan.neon` couvrant le bundle, les tests et l'app de demo;
+- integration dans `bin/agent-check`, CI et script Composer `analyze` de l'app;
+- exclusions limitees aux integrations optionnelles non installees dans l'app de demo : PhpSpreadsheet et VichUploaderBundle.
 
 ### BKL-005 - Supprimer Alpine.js (DEC-006 accepted 2026-06-08)
 

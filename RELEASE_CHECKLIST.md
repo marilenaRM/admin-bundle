@@ -26,7 +26,7 @@ Cette checklist doit etre verte avant de tagger une release publique stabilisee.
 - [ ] CI teste Symfony 6.4 et 7.x supportes.
 - [ ] CI teste PHP 8.3 au minimum.
 - [ ] CI lance PHPUnit.
-- [ ] CI lance static analysis.
+- [x] CI lance static analysis.
 - [ ] CI lance coding style ou lint equivalent.
 - [ ] CI valide les assets frontend necessaires.
 - [ ] CI publie ou genere la couverture sans rendre la release dependante d'un service externe.

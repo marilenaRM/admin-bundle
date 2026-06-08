@@ -17,16 +17,19 @@ make install
 
 App: **http://localhost:8081** — `admin@example.com` / `admin`
 
-## Running tests
+## Running validation
+
+```bash
+./bin/agent-check
+```
+
+This is the canonical local gate. It runs Composer validation, PHPStan, PHPUnit,
+Symfony container/Twig/YAML lints through Docker.
+
+For a faster test-only pass:
 
 ```bash
 make test
-```
-
-Or directly in the container:
-
-```bash
-docker exec adminbundle-php-1 php /srv/app/bin/phpunit --configuration /srv/phpunit.xml.dist --testdox
 ```
 
 Tests require PostgreSQL — use Docker, not a local install.
@@ -36,7 +39,7 @@ Tests require PostgreSQL — use Docker, not a local install.
 1. Create a branch: `git checkout -b feat/my-feature`
 2. Write tests first (functional in `tests/Functional/`, unit in `tests/Unit/`)
 3. Implement in `src/`
-4. Run the test suite — all 99 tests must pass
+4. Run `./bin/agent-check`
 5. Open a pull request
 
 ## Coding standards

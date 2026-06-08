@@ -33,7 +33,6 @@ final class MoneyField extends AbstractField
     {
         return array_merge(parent::getFormOptions(), [
             'currency' => $this->currency,
-            'input' => 'string',
         ]);
     }
 
