@@ -125,6 +125,16 @@ final class ArticleResource extends AbstractResource
         ]);
     }
 
+    public function isGloballySearchable(): bool
+    {
+        return true;
+    }
+
+    public function configureGlobalSearchFields(): array
+    {
+        return ['title', 'content'];
+    }
+
     public function configureRelationManagers(): array
     {
         return [ArticleCommentsRelationManager::class];

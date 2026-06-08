@@ -259,6 +259,17 @@ abstract class AbstractResource
         return $this->readAttribute()?->order ?? 0;
     }
 
+    public function isGloballySearchable(): bool
+    {
+        return false;
+    }
+
+    /** @return list<string> */
+    public function configureGlobalSearchFields(): array
+    {
+        return [];
+    }
+
     private function readAttribute(): ?AsAdminResource
     {
         $attrs = (new \ReflectionClass($this))->getAttributes(AsAdminResource::class);
