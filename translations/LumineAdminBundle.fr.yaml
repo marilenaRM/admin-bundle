@@ -34,6 +34,8 @@ pagination.of: sur
 pagination.previous: '← Précédent'
 pagination.next: 'Suivant →'
 
+modal_action.submit: 'Valider'
+
 modal.confirm_deletion: 'Confirmer la suppression'
 modal.delete_warning: "Cette action est irréversible. L'entrée sera définitivement supprimée."
 
@@ -69,3 +71,5 @@ flash.bulk_done: 'Action groupée effectuée avec succès.'
 
 tags.add_tag: 'Ajouter un tag'
 slug.regenerate: 'Régénérer le slug'
+flash.modal_action_done: '"%label%" effectuée avec succès.'
+flash.modal_action_error: 'Une erreur inattendue est survenue. Veuillez réessayer.'

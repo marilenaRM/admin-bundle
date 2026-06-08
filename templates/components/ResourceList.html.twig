@@ -4,8 +4,9 @@
 {% set rows        = this.rows %}
 {% set total       = this.total %}
 {% set perPage     = this.perPage %}
-{% set bulkActions = this.bulkActions %}
-{% set rowActions  = this.rowActions %}
+{% set bulkActions    = this.bulkActions %}
+{% set rowActions     = this.rowActions %}
+{% set modalActions   = this.modalActions %}
 <div {{ attributes }}>
     <div data-loading class="hidden fixed top-4 right-4 z-50 flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-2 shadow-lg text-sm text-gray-600 dark:text-gray-300">
         <svg class="h-4 w-4 animate-spin text-primary-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">

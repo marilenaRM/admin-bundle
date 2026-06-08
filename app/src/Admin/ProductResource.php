@@ -15,6 +15,8 @@ use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\EditAction;
 use Sensiolabs\LumineAdminBundle\Action\ExportAction;
 use Sensiolabs\LumineAdminBundle\Action\RowAction;
+use Sensiolabs\LumineAdminBundle\Action\ModalAction;
+use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\RowActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\ShowAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
@@ -24,6 +26,7 @@ use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\MoneyField;
 use Sensiolabs\LumineAdminBundle\Field\RelationField;
 use Sensiolabs\LumineAdminBundle\Field\Section;
+use Sensiolabs\LumineAdminBundle\Field\NumberField;
 use Sensiolabs\LumineAdminBundle\Field\TextareaField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
@@ -124,6 +127,22 @@ final class ProductResource extends AbstractResource
                     'resourceSlug' => 'product',
                     'id' => $entity->getId(),
                 ]),
+        ]);
+    }
+
+    public function configureModalActions(): ModalActionCollection
+    {
+        return ModalActionCollection::make([
+            ModalAction::make('applyDiscount')
+                ->setLabel('Appliquer remise')
+                ->setIcon('percent')
+                ->form([
+                    NumberField::new('percent')
+                        ->setLabel('% de remise')
+                        ->setMin(1)
+                        ->setMax(100),
+                ])
+                ->action(fn (object $record, array $data, EntityManagerInterface $em) => $record->applyDiscount((int) $data['percent'])),
         ]);
     }
 }

@@ -48,6 +48,14 @@ class Product
 
     public function getId(): ?int { return $this->id; }
     public function getName(): string { return $this->name; }
+    public function applyDiscount(int $percent): void
+    {
+        if ($percent < 1 || $percent > 100) {
+            throw new \InvalidArgumentException('Le pourcentage doit être entre 1 et 100.');
+        }
+        $this->price = number_format((float) $this->price * (1 - $percent / 100), 2, '.', '');
+    }
+
     public function setName(string $name): static { $this->name = $name; return $this; }
     public function getPrice(): string { return $this->price; }
     public function setPrice(string $price): static { $this->price = $price; return $this; }

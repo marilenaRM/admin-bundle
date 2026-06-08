@@ -100,6 +100,11 @@ final class ResourceListComponent
         return $this->getResource()->configureRowActions()->all();
     }
 
+    public function getModalActions(): \Sensiolabs\LumineAdminBundle\Action\ModalActionCollection
+    {
+        return $this->getResource()->configureModalActions();
+    }
+
     public function getIdField(): string
     {
         return $this->em->getClassMetadata($this->getResource()->getEntityClass())

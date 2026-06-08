@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\RowActionCollection;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
@@ -82,6 +83,11 @@ abstract class AbstractResource
     public function configureRowActions(): RowActionCollection
     {
         return RowActionCollection::make();
+    }
+
+    public function configureModalActions(): ModalActionCollection
+    {
+        return ModalActionCollection::make();
     }
 
     public function findDataCollection(EntityManagerInterface $em): QueryBuilder

@@ -65,6 +65,18 @@ final class AdminRouteLoader
             ['_controller' => $ctrl . '::bulkAction'],
             methods: ['POST'],
         ));
+        $routes->add('admin_modal_action_form', new Route(
+            $prefix . '/{resourceSlug}/{id}/modal/{action}',
+            ['_controller' => $ctrl . '::modalActionForm'],
+            requirements: ['id' => '\d+'],
+            methods: ['GET'],
+        ));
+        $routes->add('admin_modal_action_submit', new Route(
+            $prefix . '/{resourceSlug}/{id}/modal/{action}',
+            ['_controller' => $ctrl . '::modalActionSubmit'],
+            requirements: ['id' => '\d+'],
+            methods: ['POST'],
+        ));
 
         return $routes;
     }

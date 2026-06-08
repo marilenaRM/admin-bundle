@@ -19,7 +19,8 @@
     {% block stylesheets %}{% endblock %}
     {{ importmap('app') }}
 </head>
-<body class="bg-gray-50 dark:bg-gray-900 font-sans">
+<body class="bg-gray-50 dark:bg-gray-900 font-sans"
+      data-controller="lumine-modal-action">
 
     <div x-show="sidebarOpen"
          x-transition:enter="transition-opacity ease-linear duration-200"
@@ -70,7 +71,7 @@
     </div>
 
     {% include '@LumineAdmin/components/confirm_delete_modal.html.twig' %}
-
+    {% include '@LumineAdmin/components/modal_action_modal.html.twig' %}
 
 </body>
 </html>

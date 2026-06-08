@@ -6,6 +6,8 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Functional;
 
 use App\Entity\Article;
 use App\Entity\Category;
+use App\Entity\Order;
+use App\Entity\OrderStatus;
 use App\Entity\Product;
 use App\Entity\Tag;
 use App\Entity\User;
@@ -23,10 +25,10 @@ final class AdminControllerTest extends WebTestCase
     {
         static::bootKernel();
         $em = static::getContainer()->get(EntityManagerInterface::class);
-        $meta = $em->getMetadataFactory()->getAllMetadata();
-        $tool = new SchemaTool($em);
-        $tool->dropSchema($meta);
-        $tool->createSchema($meta);
+        $conn = $em->getConnection();
+        $conn->executeStatement('DROP SCHEMA public CASCADE');
+        $conn->executeStatement('CREATE SCHEMA public');
+        (new SchemaTool($em))->createSchema($em->getMetadataFactory()->getAllMetadata());
         static::ensureKernelShutdown();
     }
 
@@ -36,7 +38,7 @@ final class AdminControllerTest extends WebTestCase
         $this->client = static::createClient();
         $this->em = static::getContainer()->get(EntityManagerInterface::class);
         $conn = $this->em->getConnection();
-        $conn->executeStatement('TRUNCATE TABLE "user", product, category, tag, article RESTART IDENTITY CASCADE');
+        $conn->executeStatement('TRUNCATE TABLE "user", product, category, tag, article, orders RESTART IDENTITY CASCADE');
         $this->em->clear();
     }
 
@@ -983,6 +985,85 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
     }
 
+    // --- Modal actions ---
+
+    public function testModalActionFormRenderedForProduct(): void
+    {
+        $product = $this->createProduct('Laptop', '100.00');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', "/admin/product/{$product->getId()}/modal/applyDiscount");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('form');
+    }
+
+    public function testModalActionSubmitAppliesDiscountOnProduct(): void
+    {
+        $product = $this->createProduct('Laptop', '100.00');
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', "/admin/product/{$product->getId()}/modal/applyDiscount");
+        $this->assertResponseIsSuccessful();
+
+        $form = $crawler->selectButton('Submit')->form(['form[percent]' => '20']);
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/product');
+
+        $this->em->clear();
+        $updated = $this->em->getRepository(Product::class)->find($product->getId());
+        $this->assertSame('80.00', $updated->getPrice());
+    }
+
+    public function testModalActionUnknownActionReturns404(): void
+    {
+        $product = $this->createProduct('Laptop');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', "/admin/product/{$product->getId()}/modal/nonexistent");
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    public function testOrderModalActionFormRendered(): void
+    {
+        $user = $this->createAdminUser('Order User', 'order.user@test.com');
+        $order = $this->createOrder($user);
+        $this->client->loginUser($this->createAdminUser('Admin2', 'admin2@test.com'));
+        $this->client->request('GET', "/admin/order/{$order->getId()}/modal/cancelOrder");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('form');
+    }
+
+    public function testOrderModalActionCancelsOrder(): void
+    {
+        $user = $this->createAdminUser('Order User2', 'order.user2@test.com');
+        $order = $this->createOrder($user);
+        $this->client->loginUser($this->createAdminUser('Admin3', 'admin3@test.com'));
+        $crawler = $this->client->request('GET', "/admin/order/{$order->getId()}/modal/cancelOrder");
+        $this->assertResponseIsSuccessful();
+
+        $form = $crawler->selectButton('Submit')->form(['form[reason]' => 'Client request']);
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/order');
+
+        $this->em->clear();
+        $updated = $this->em->getRepository(Order::class)->find($order->getId());
+        $this->assertSame(OrderStatus::Cancelled, $updated->getStatus());
+        $this->assertSame('Client request', $updated->getCancelledReason());
+    }
+
+    public function testOrderModalActionAlreadyCancelledReturns422(): void
+    {
+        $user = $this->createAdminUser('Order User3', 'order.user3@test.com');
+        $order = $this->createOrder($user);
+        $order->cancel('Première annulation');
+        $this->em->flush();
+
+        $this->client->loginUser($this->createAdminUser('Admin4', 'admin4@test.com'));
+        $crawler = $this->client->request('GET', "/admin/order/{$order->getId()}/modal/cancelOrder");
+        $this->assertResponseIsSuccessful();
+
+        $form = $crawler->selectButton('Submit')->form(['form[reason]' => 'Deuxième tentative']);
+        $this->client->submit($form);
+        $this->assertResponseStatusCodeSame(422);
+    }
+
     // --- Helpers ---
 
     private function createAdminUser(
@@ -1033,6 +1114,14 @@ final class AdminControllerTest extends WebTestCase
         $this->em->persist($tag);
         $this->em->flush();
         return $tag;
+    }
+
+    private function createOrder(User $customer): Order
+    {
+        $order = (new Order())->setCustomer($customer);
+        $this->em->persist($order);
+        $this->em->flush();
+        return $order;
     }
 
 }
