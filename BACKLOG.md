@@ -852,6 +852,14 @@ Bundle : `ColorField` (B1-02), `RangeField` (B1-05), `KeyValueField` + `KeyValue
 
 ---
 
+### D3-02 — OrderResource avec Wizard layout et RelationManager ✅
+
+**Priority:** High | **Status:** Done (2026-06-08) | **Branch:** feat/d3-02-order-resource-wizard
+
+`OrderResource` registered at slug `order`, label 'Commandes', icon `shopping-cart`. Wizard 2 étapes (FieldCollection n'accepte pas les noms de champs dupliqués entre étapes) : Step 1 'Client' (customer RelationField + status EnumField coloré pending=yellow/confirmed=blue/shipped=purple/delivered=green/cancelled=red), Step 2 'Informations' (createdAt DateTimeField readOnly). `OrderItemRelationManager` sur la page show : product (RelationField nullable), quantity (NumberField), unitPrice (MoneyField). Actions : CreateAction, EditAction, DeleteAction. Dépend de D3-01 (entités Order/OrderItem/OrderStatus) et B6-01 (AbstractRelationManager).
+
+---
+
 ### US-086 — RangeField : ajouter validation serveur min/max/step
 
 **Priority:** Low | **Status:** Open
