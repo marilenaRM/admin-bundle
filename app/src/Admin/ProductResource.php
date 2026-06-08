@@ -76,6 +76,7 @@ final class ProductResource extends AbstractResource
                         ->setLabel('En stock'),
                 ]),
             Section::make('Classification')
+                ->collapsible()
                 ->fields([
                     RelationField::forEntity('category', Category::class, 'name')
                         ->setLabel('Catégorie')
