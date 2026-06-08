@@ -293,24 +293,26 @@ TextareaField::make('description')->columnSpan('full')
 
 ## B4 — Filtres (nouvelles stratégies)
 
-### B4-01 — NumberRangeFilter
+### B4-01 — NumberRangeFilter ✅ (PR#20 OPEN)
 **Priorité: Haute**
 
 Deux inputs numériques (min/max) pour filtrer une colonne numérique ou monétaire.
 - Même pattern que DateRangeFilter
 - Applique `BETWEEN` ou `>= / <=` selon les valeurs renseignées
+- Auto-swap bornes inversées ; bind `Types::DECIMAL` (string, pas float)
 
 ```php
 NumberRangeFilter::make('price')->label('Prix (€)')
 ```
 
-### B4-02 — SelectFilter / EnumFilter
+### B4-02 — SelectFilter / EnumFilter ✅ (PR#20 OPEN)
 **Priorité: Haute**
 
 Select ou checkboxes multi-sélection pour filtrer par choix multiples.
-- `->options()` : tableau statique ou Closure
+- `->options()` : tableau statique, Closure (EM injecté) ou BackedEnum class-string
 - `->multiple()` : génère `IN (:values)` au lieu de `= :value`
-- Remplacement propre de l'EntityFilter avec support enum natif
+- `->asRelation()` : utilise `IDENTITY()` pour FK
+- `->withField()` : découple la clé de registre du chemin DQL (hérité d'AbstractFilter)
 
 ```php
 SelectFilter::make('status')
@@ -466,8 +468,8 @@ Amélioration de RelationField many-to-many pour gérer les données de la table
 
 ## B7 — Dashboard enrichi
 
-### B7-01 — TableWidget (tableau dans le dashboard)
-**Priorité: Haute**
+### B7-01 — TableWidget (tableau dans le dashboard) ✅
+**Priorité: Haute — LIVRÉ**
 
 Widget affichant un tableau de données (N derniers enregistrements) dans le dashboard.
 - Extend `AbstractTableWidget` → `configureResource()` + `configureLimit()`
