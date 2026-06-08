@@ -512,7 +512,7 @@ final class AdminController extends AbstractController
     {
         return $this->buildSections(
             $collection,
-            fn (FieldInterface $f) => !$f->isHidden($this->sfSecurity),
+            fn (FieldInterface $f) => $f->isShownOnDetail() && !$f->isHidden($this->sfSecurity),
         );
     }
 

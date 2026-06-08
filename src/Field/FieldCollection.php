@@ -87,7 +87,7 @@ final class FieldCollection implements \IteratorAggregate, \Countable
     {
         return array_values(array_filter(
             $this->fieldMap,
-            fn (FieldInterface $f) => $security === null || !$f->isHidden($security),
+            fn (FieldInterface $f) => $f->isShownOnDetail() && ($security === null || !$f->isHidden($security)),
         ));
     }
 

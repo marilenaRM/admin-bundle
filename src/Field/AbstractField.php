@@ -64,6 +64,12 @@ abstract class AbstractField implements FieldInterface
         return $this;
     }
 
+    public function hideOnDetail(): static
+    {
+        $this->layoutTags[] = LayoutTag::HIDE_ON_DETAIL;
+        return $this;
+    }
+
     public function hideWhen(\Closure $condition): static
     {
         $this->hideWhenCondition = $condition;
@@ -116,6 +122,11 @@ abstract class AbstractField implements FieldInterface
     {
         return !in_array(LayoutTag::HIDE_ON_FORM, $this->layoutTags, true)
             && !in_array(LayoutTag::ONLY_ON_DETAIL, $this->layoutTags, true);
+    }
+
+    public function isShownOnDetail(): bool
+    {
+        return !in_array(LayoutTag::HIDE_ON_DETAIL, $this->layoutTags, true);
     }
 
     public function getFormOptions(): array
