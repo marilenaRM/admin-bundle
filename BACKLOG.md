@@ -88,7 +88,9 @@ Sous-taches :
 
 - [x] BKL-005-1 — lumine-toast controller (flash_messages) — DONE feat/b5-01
   - Implemented: lumine_toast_controller.js (Stimulus), flash_messages.html.twig rewritten, flash include moved before </body>
-- [ ] BKL-005-2 — lumine-confirm-modal controller (confirm_delete_modal + dispatchers edit/show/table)
+- [x] BKL-005-2 — lumine-confirm-modal controller (confirm_delete_modal + dispatchers edit/show/table) — DONE feat/bkl-005-2
+  - Implemented: lumine_confirm_modal_controller.js (Stimulus, native <dialog>, enterFrom/enterTo classes, prefers-reduced-motion guard), confirm_delete_modal.html.twig rewritten (ARIA), 4 Alpine @click dispatchers migrated to data-action params
+- [ ] BKL-005-2-debt — lumine-confirm-modal: add leave/exit CSS transition on dialog close [review-debt]
 - [ ] BKL-005-3 — lumine-layout controller (dark mode + sidebar mobile, layout.html.twig + sidebar.html.twig)
 - [ ] BKL-005-4 — lumine-collapsible controller (_section.html.twig collapsible)
 - [ ] BKL-005-5 — Retirer la balise `<script>` Alpine de layout.html.twig
