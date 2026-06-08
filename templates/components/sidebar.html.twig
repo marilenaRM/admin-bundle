@@ -1,5 +1,8 @@
-<aside class="fixed inset-y-0 left-0 z-30 w-64 transform bg-slate-900 transition-transform duration-200 ease-in-out lg:translate-x-0"
-       :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
+<aside id="lumine-sidebar"
+       data-lumine-layout-target="sidebar"
+       inert
+       aria-hidden="true"
+       class="fixed inset-y-0 left-0 z-30 w-64 transform -translate-x-full lg:translate-x-0 bg-slate-900">
 
     <div class="flex h-16 items-center justify-between px-6 border-b border-slate-700">
         <a href="{{ path('admin_dashboard') }}" class="flex items-center gap-2 text-white font-bold text-lg">
@@ -9,7 +12,7 @@
             </svg>
             <span>{{ admin.title }}</span>
         </a>
-        <button @click="sidebarOpen = false" class="text-slate-400 hover:text-white lg:hidden">
+        <button data-action="click->lumine-layout#closeSidebar" class="text-slate-400 hover:text-white lg:hidden">
             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
             </svg>
