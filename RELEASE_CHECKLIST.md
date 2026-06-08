@@ -14,11 +14,11 @@ Cette checklist doit etre verte avant de tagger une release publique stabilisee.
 
 ## 2. Validation locale
 
-- [ ] `bin/agent-check` existe, est executable et non vide.
-- [ ] `bin/agent-check` utilise Docker pour tout tooling PHP.
-- [ ] `bin/agent-check` echoue au premier probleme bloquant.
+- [x] `bin/agent-check` existe, est executable et non vide.
+- [x] `bin/agent-check` utilise Docker pour tout tooling PHP.
+- [x] `bin/agent-check` echoue au premier probleme bloquant.
 - [ ] La commande documentee fonctionne sur une checkout propre.
-- [ ] Le Makefile et `bin/agent-check` ne divergent pas sur la commande de test principale.
+- [x] Le Makefile et `bin/agent-check` ne divergent pas sur la commande de test principale.
 
 ## 3. CI
 
@@ -152,8 +152,6 @@ Cette checklist doit etre verte avant de tagger une release publique stabilisee.
 - [ ] Le tag release correspond au changelog.
 
 ## Commande finale attendue
-
-Quand `bin/agent-check` sera implemente :
 
 ```bash
 ./bin/agent-check

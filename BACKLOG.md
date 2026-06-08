@@ -22,23 +22,24 @@ Le bundle expose deja une surface fonctionnelle large :
 - demo app Symfony utilisant les principales fonctionnalites;
 - tests unitaires, composants LiveComponent et fonctionnels.
 
-Le risque principal est la discipline de release : documentation incomplete, backlog historique incoherent, validation locale vide, absence de gate statique visible et politique d'API publique a clarifier.
+Le risque principal est la discipline de release : documentation incomplete, backlog historique incoherent, absence de gate statique visible et politique d'API publique a clarifier.
 
 ## P0 - Bloquants release
 
 ### BKL-001 - Implementer `bin/agent-check`
 
-Statut : a faire
+Statut : fait
 
-Constat : `bin/agent-check` existe mais est vide alors que `AGENTS.md` l'impose avant la fin d'une user story.
-
-Attendu :
+Livre :
 
 - executable shell non interactif;
-- utilise uniquement Docker pour PHP, Composer, Symfony Console, PHPUnit, PHPStan/Rector/CS si ajoutes;
-- lance au minimum les tests racine via l'app de demo;
-- documente les prerequis si les conteneurs doivent etre demarres;
+- utilise Docker pour Composer, Symfony Console et PHPUnit;
+- valide le `composer.json` racine et celui de l'app de demo;
+- lance les tests via l'app de demo;
+- lint le container, les templates bundle/demo et les YAML bundle/demo;
 - retourne un code non-zero au premier echec.
+
+Prerequis : les conteneurs Docker doivent etre demarres (`docker compose up -d` ou `make up`).
 
 ### BKL-002 - Reconciler README, docs et `composer.json`
 
