@@ -63,12 +63,12 @@ Cette checklist doit etre verte avant de tagger une release publique stabilisee.
 
 ## 6. API publique et BC
 
-- [ ] Les extension points stables sont documentes.
-- [ ] Les classes internes sont marquees ou documentees comme internes.
-- [ ] Les noms de routes supportes sont explicites.
-- [ ] Les templates/blocs Twig personnalisables sont explicites.
-- [ ] La convention alias Doctrine `e` pour `findDataCollection()` est documentee.
-- [ ] La limite ou le support des IDs string/UUID est tranche.
+- [x] Les extension points stables sont documentes.
+- [x] Les classes internes sont marquees ou documentees comme internes.
+- [x] Les noms de routes supportes sont explicites.
+- [x] Les templates/blocs Twig personnalisables sont explicites.
+- [x] La convention alias Doctrine `e` pour `findDataCollection()` est documentee.
+- [x] La limite ou le support des IDs string/UUID est tranche.
 - [ ] Les duplicate resource slugs echouent avec une exception claire.
 - [ ] Les champs global search invalides echouent avec une erreur claire ou sont valides.
 - [ ] Les dependances optionnelles ont un comportement teste.

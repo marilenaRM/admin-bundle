@@ -175,6 +175,7 @@ Optional:
 
 - [Field reference](docs/fields.md)
 - [Configuration reference](docs/configuration.md)
+- [Public API and BC policy](docs/public-api.md)
 - [Examples](examples/)
 - [CHANGELOG](CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md)

@@ -1,5 +1,7 @@
 # Configuration Reference
 
+For the route-name, template, and backward compatibility contract, see the [Public API and BC policy](public-api.md).
+
 ## Installation
 
 ### With Symfony Flex (recommended)

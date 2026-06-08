@@ -57,14 +57,15 @@ Reste suivi par BKL-010 a BKL-017 : pages de reference dediees pour les APIs pub
 
 ### BKL-003 - Declarer la politique d'API publique
 
-Statut : a faire
+Statut : fait
 
-Attendu :
+Livre :
 
-- documenter les points d'extension stables : `AbstractResource`, fields, filters, actions, dashboards, navigation, relation managers;
-- marquer explicitement les classes internes qui ne sont pas promises en BC;
-- clarifier la stabilite des noms de routes, templates et blocs Twig;
-- definir la politique de BC pour les methodes publiques/protegees.
+- `docs/public-api.md` documente les points d'extension stables : `AbstractResource`, fields, filters, actions, dashboards, navigation, relation managers et soft delete;
+- les classes internes non promises en BC sont explicitees;
+- la stabilite des noms de routes, templates et blocs Twig est clarifiee;
+- la politique de BC pour les methodes publiques/protegees est definie;
+- la convention Doctrine alias `e` et la limite actuelle aux IDs numeriques generes sont documentees.
 
 ### BKL-004 - Ajouter un gate de qualite statique
 
@@ -283,6 +284,22 @@ Attendu :
 - permissions `canShow`;
 - soft delete exclu;
 - champs invalides avec erreur claire ou validation prealable.
+
+### BKL-027 - Ne plus imposer l'alias Doctrine `e`
+
+Statut : a faire
+
+Constat : `AbstractResource::findDataCollection()` documente actuellement l'obligation de retourner un `QueryBuilder` dont l'alias racine est `e`. C'est pratique pour le bundle, mais ce n'est pas une convention Doctrine officielle et cela surprend les applications qui utilisent des alias metier (`product`, `user`, etc.).
+
+Attendu :
+
+- detecter l'alias racine via `QueryBuilder::getRootAliases()` apres appel a `findDataCollection()`;
+- utiliser l'alias detecte pour search, sort, soft delete, count et export au lieu de coder `e` en dur;
+- adapter les filtres integres pour utiliser l'alias racine detecte par defaut;
+- supprimer l'obligation publique d'utiliser l'alias `e` et documenter que tout alias racine Doctrine valide est accepte;
+- lever une exception explicite si aucun alias racine exploitable n'est disponible;
+- ajouter des tests avec une resource custom retournant un alias autre que `e`;
+- mettre a jour `docs/public-api.md` et `docs/resources.md` quand cette derniere existe.
 
 ## P2 - Clarifications produit et DX
 

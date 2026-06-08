@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI/CD workflow (GitHub Actions, PHP 8.3, PostgreSQL 16)
 - `docs/fields.md` — field reference
 - `docs/configuration.md` — configuration reference
+- `docs/public-api.md` — public API and backward compatibility policy
 - `examples/` — annotated usage examples
 
 ---

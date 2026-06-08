@@ -231,3 +231,18 @@ Consequences :
 - README et docs doivent annoncer Doctrine ORM 2.17+ ou 3.x;
 - CI doit tester les deux lignes Doctrine ORM;
 - les nouveaux changements Doctrine doivent rester compatibles ORM 2.17+ et ORM 3.x ou annoncer explicitement un BC break.
+
+## DEC-016 - Detecter l'alias racine Doctrine au lieu d'imposer `e`
+
+Statut : proposed
+
+Contexte : `findDataCollection()` impose aujourd'hui l'alias racine `e` parce que le bundle ajoute ensuite recherche, tri, filtres, soft delete, count et export sur le `QueryBuilder`. Cette contrainte est simple mais pas idiomatique pour les applications Doctrine, qui utilisent souvent des alias metier.
+
+Decision proposee : remplacer l'obligation publique d'alias `e` par une detection de l'alias racine via `QueryBuilder::getRootAliases()`. Comme le bundle n'a pas encore de base utilisateur stabilisee, aucune compatibilite specifique avec l'ancien contrat `e` n'est necessaire au-dela du fait que `e` reste naturellement accepte comme n'importe quel alias racine Doctrine valide.
+
+Consequences :
+
+- les resources custom pourront retourner `createQueryBuilder('product')` sans casser les comportements de liste/export;
+- les filtres integres devront recevoir ou resoudre l'alias racine detecte;
+- une exception claire devra couvrir les query builders sans alias racine exploitable;
+- `docs/public-api.md` devra etre mise a jour quand BKL-027 sera implementee.
