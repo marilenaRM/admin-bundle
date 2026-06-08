@@ -43,6 +43,24 @@ final class AdminRouteLoader
             ['_controller' => $ctrl . '::import'],
             methods: ['GET', 'POST'],
         ));
+        $routes->add('admin_relation_new', new Route(
+            $prefix . '/{resourceSlug}/{id}/relation/{relationship}/new',
+            ['_controller' => $ctrl . '::relationNew'],
+            requirements: ['id' => '\d+'],
+            methods: ['GET', 'POST'],
+        ));
+        $routes->add('admin_relation_edit', new Route(
+            $prefix . '/{resourceSlug}/{id}/relation/{relationship}/{relId}/edit',
+            ['_controller' => $ctrl . '::relationEdit'],
+            requirements: ['id' => '\d+', 'relId' => '\d+'],
+            methods: ['GET', 'POST'],
+        ));
+        $routes->add('admin_relation_delete', new Route(
+            $prefix . '/{resourceSlug}/{id}/relation/{relationship}/{relId}/delete',
+            ['_controller' => $ctrl . '::relationDelete'],
+            requirements: ['id' => '\d+', 'relId' => '\d+'],
+            methods: ['POST'],
+        ));
         $routes->add('admin_resource_show', new Route(
             $prefix . '/{resourceSlug}/{id}',
             ['_controller' => $ctrl . '::show'],

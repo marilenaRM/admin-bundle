@@ -6,6 +6,7 @@ namespace App\DataFixtures;
 
 use App\Entity\Article;
 use App\Entity\ArticleStatus;
+use App\Entity\Comment;
 use App\Entity\Media;
 use App\Entity\MediaType;
 use App\Entity\Category;
@@ -148,6 +149,7 @@ final class AppFixtures extends Fixture
             ],
         ];
 
+        $firstArticle = null;
         foreach ($articles as $data) {
             $article = new Article();
             $article->setTitle($data['title']);
@@ -160,6 +162,19 @@ final class AppFixtures extends Fixture
             $article->setPublishedAt($data['publishedAt']);
             $article->setKeywords($data['keywords']);
             $manager->persist($article);
+            $firstArticle ??= $article;
+        }
+
+        foreach ([
+            ['Alice', 'Super article, très instructif !'],
+            ['Bob', 'Je recommande vivement cette lecture.'],
+            ['Carol', 'Merci pour ce contenu de qualité.'],
+        ] as [$author, $content]) {
+            $comment = new Comment();
+            $comment->setAuthor($author);
+            $comment->setContent($content);
+            $comment->setArticle($firstArticle);
+            $manager->persist($comment);
         }
 
         $medias = [

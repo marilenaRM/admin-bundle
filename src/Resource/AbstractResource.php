@@ -90,6 +90,12 @@ abstract class AbstractResource
         return ModalActionCollection::make();
     }
 
+    /** @return list<class-string<\Sensiolabs\LumineAdminBundle\Relation\AbstractRelationManager>> */
+    public function configureRelationManagers(): array
+    {
+        return [];
+    }
+
     public function findDataCollection(EntityManagerInterface $em): QueryBuilder
     {
         return $em->getRepository($this->getEntityClass())->createQueryBuilder('e');
