@@ -49,6 +49,7 @@ flash.updated: '"%label%" modifié avec succès.'
 flash.deleted: 'Entrée supprimée avec succès.'
 flash.soft_deleted: 'Entrée déplacée dans la corbeille.'
 flash.restored: 'Entrée restaurée avec succès.'
+flash.dismiss: 'Fermer'
 
 filter.label: Filtres
 filter.any: Tous

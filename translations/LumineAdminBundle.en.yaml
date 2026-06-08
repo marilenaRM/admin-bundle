@@ -49,6 +49,7 @@ flash.updated: '"%label%" updated successfully.'
 flash.deleted: 'Entry deleted successfully.'
 flash.soft_deleted: 'Entry moved to trash.'
 flash.restored: 'Entry restored successfully.'
+flash.dismiss: 'Dismiss'
 
 filter.label: Filters
 filter.any: Any

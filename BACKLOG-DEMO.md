@@ -367,9 +367,10 @@ NavigationGroup::make('Configuration', 'cog')
     // Settings
 ```
 
-### D9-03 — Toasts de confirmation (remplacement flash)
-Vérifier que toutes les actions CRUD déclenchent des toasts (success/error) non bloquants.
-- Dépend de **B5-01**
+### D9-03 — Toasts de confirmation (remplacement flash) ✅ (2026-06-08)
+Toutes les actions CRUD déclenchent des toasts (success/error) non bloquants via `lumine_toast_controller.js`.
+`flash_messages.html.twig` réécrit (Stimulus), `layout.html.twig` : include avant `</body>`.
+  - Implemented: reuses lumine_toast_controller.js from B5-01
 
 ---
 
