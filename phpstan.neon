@@ -1,0 +1,23 @@
+parameters:
+    level: 0
+    paths:
+        - src
+        - tests
+        - app/src
+    bootstrapFiles:
+        - app/vendor/autoload.php
+    tmpDir: var/phpstan
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        # PhpSpreadsheet is an optional Composer suggestion used only for XLSX export.
+        -
+            identifier: class.notFound
+            path: src/Controller/AdminController.php
+
+        # VichUploaderBundle is detected at runtime when installed by the host app.
+        -
+            identifier: class.notFound
+            path: src/Field/FileField.php
+        -
+            identifier: class.notFound
+            path: src/Field/ImageField.php

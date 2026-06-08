@@ -19,6 +19,7 @@ run_at() {
 
 run_at /srv composer validate
 run composer validate
+run_at /srv php app/vendor/bin/phpstan analyse --configuration phpstan.neon
 run composer test
 run php bin/console lint:container
 run php bin/console lint:twig /srv/templates

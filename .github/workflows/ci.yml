@@ -53,9 +53,6 @@ jobs:
       - name: Prepare phpunit.xml (CI database host)
         run: sed 's/@db:5432/@127.0.0.1:5432/' phpunit.xml.dist > phpunit.xml
 
-      - name: Run static analysis
-        run: php app/vendor/bin/phpstan analyse --configuration phpstan.neon
-
       - name: Create test database and schema
         run: |
           DATABASE_URL="postgresql://app:app@127.0.0.1:5432/app_test?serverVersion=16&charset=utf8" \
