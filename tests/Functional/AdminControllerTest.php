@@ -139,6 +139,22 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSame('A great laptop', $product->getDescription());
     }
 
+    public function testCollapsibleSectionRendersDataController(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product/new');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('[data-controller="lumine-collapsible"]');
+    }
+
+    public function testNonCollapsibleSectionOmitsDataController(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product/new');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorCount(1, '[data-controller="lumine-collapsible"]');
+    }
+
     // --- Product edit ---
 
     public function testProductEditForm(): void

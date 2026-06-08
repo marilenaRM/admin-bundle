@@ -46,7 +46,7 @@ Statut : a faire
 
 Constats :
 
-- README annonce Doctrine ORM 2.x ou 3.x, mais le package requiert `doctrine/orm: ^3.0`;
+- README, docs and Composer must consistently announce Doctrine ORM 2.17+ or 3.x support;
 - README liste `symfony/asset` et `symfony/asset-mapper` comme requirements, mais le bundle ne les requiert pas directement;
 - la table des routes dans `docs/configuration.md` ne couvre pas toutes les routes generees;
 - plusieurs APIs publiques implementees ne sont pas documentees.
@@ -94,7 +94,9 @@ Sous-taches :
 - [x] BKL-005-3 — lumine-layout controller (dark mode + sidebar mobile, layout.html.twig + sidebar.html.twig) — DONE feat/bkl-005-3-lumine-layout-controller
 - [x] BKL-005-4 — lumine-collapsible controller (_section.html.twig collapsible)
   - Implemented: lumine_collapsible_controller.js (Stimulus), _section.html.twig collapsible branch rewritten (no Alpine.js)
-- [ ] BKL-005-4-debt — lumine-collapsible: add functional test asserting data-controller="lumine-collapsible" rendered when section.isCollapsible() = true [review-debt]
+- [x] BKL-005-4-debt — lumine-collapsible: add functional test asserting data-controller="lumine-collapsible" rendered when section.isCollapsible() = true [review-debt]
+  - Implemented: functional tests testCollapsibleSectionRendersDataController and testNonCollapsibleSectionOmitsDataController added; Classification section marked collapsible in demo ProductResource
+- [ ] BKL-005-6-debt — lumine-collapsible: fix transition value default mismatch (JS default 300 vs template 200) and add e.target guard on transitionend handler [review-debt]
 - [x] BKL-005-5 — Retirer la balise `<script>` Alpine de layout.html.twig
   - Implemented: removed `alpinejs` entry from app/importmap.php — zero Alpine usage remaining
 
