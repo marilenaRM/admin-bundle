@@ -289,6 +289,134 @@ final class AdminController extends AbstractController
         return $response;
     }
 
+    public function import(string $resourceSlug, Request $request): Response
+    {
+        $this->denyAccessUnlessGranted($this->security['guard_role']);
+
+        $resource = $this->getResource($resourceSlug);
+        $actions = $resource->configureActions();
+
+        if (!$actions->has('import')) {
+            throw $this->createAccessDeniedException('Action "import" is not configured for this resource.');
+        }
+
+        $permission = $resource->canCreate();
+        if ($permission === false) {
+            throw $this->createAccessDeniedException('Access denied for action "import".');
+        }
+        if (is_string($permission)) {
+            $this->denyAccessUnlessGranted($permission);
+        }
+
+        $action = $actions->get('import');
+        if (!$action instanceof \Sensiolabs\LumineAdminBundle\Action\ImportAction) {
+            throw new \LogicException(sprintf('Action "import" must be an instance of %s.', \Sensiolabs\LumineAdminBundle\Action\ImportAction::class));
+        }
+
+        $requiredRole = $action->getRequiredRole();
+        if ($requiredRole !== null) {
+            $this->denyAccessUnlessGranted($requiredRole);
+        }
+
+        $importAction = $action;
+        $results = null;
+
+        if ($request->isMethod('POST')) {
+            if (!$this->isCsrfTokenValid('import_' . $resourceSlug, $request->request->getString('_token'))) {
+                throw $this->createAccessDeniedException('Invalid CSRF token.');
+            }
+
+            $file = $request->files->get('csv_file');
+            if ($file !== null && $file->isValid()) {
+                $results = $this->processCsvImport($importAction, $file->getPathname());
+                if ($results['success'] > 0) {
+                    $this->addFlash('success', $this->translator->trans(
+                        'flash.import_done',
+                        ['%count%' => $results['success']],
+                        'LumineAdminBundle'
+                    ));
+                }
+            } else {
+                $results = ['total' => 0, 'success' => 0, 'errors' => ['No valid file uploaded.']];
+            }
+        }
+
+        return $this->render('@LumineAdmin/resource/import.html.twig', [
+            'resource' => $resource,
+            'resources' => $this->registry->all(),
+            'results' => $results,
+            'navigationGroups' => $this->resolveNavigation(),
+        ]);
+    }
+
+    /**
+     * @return array{total: int, success: int, errors: list<string>}
+     */
+    private function processCsvImport(\Sensiolabs\LumineAdminBundle\Action\ImportAction $importAction, string $filePath): array
+    {
+        $results = ['total' => 0, 'success' => 0, 'errors' => []];
+        $columns = $importAction->getColumns();
+        $handler = $importAction->getHandler();
+
+        if ($handler === null || $columns === []) {
+            $results['errors'][] = 'ImportAction is not properly configured (missing columns or handler).';
+            return $results;
+        }
+
+        $handle = fopen($filePath, 'r');
+        if ($handle === false) {
+            $results['errors'][] = 'Could not open the uploaded file.';
+            return $results;
+        }
+
+        try {
+            fgetcsv($handle); // skip header row
+            $lineNumber = 1;
+            $batch = 0;
+            $chunkSize = $importAction->getChunkSize();
+            $columnCount = count($columns);
+
+            while (($row = fgetcsv($handle)) !== false) {
+                ++$lineNumber;
+                ++$results['total'];
+
+                $mapped = array_combine($columns, array_slice(array_pad($row, $columnCount, ''), 0, $columnCount));
+
+                try {
+                    $error = $handler($mapped, $this->em);
+                    if ($error !== null) {
+                        $results['errors'][] = sprintf('Line %d: %s', $lineNumber, $error);
+                    } else {
+                        ++$results['success'];
+                        ++$batch;
+                        if ($batch >= $chunkSize) {
+                            try {
+                                $this->em->flush();
+                            } catch (\Exception $e) {
+                                $results['errors'][] = sprintf('Batch flush failed: %s', $e->getMessage());
+                            }
+                            $batch = 0;
+                        }
+                    }
+                } catch (\Exception $e) {
+                    $results['errors'][] = sprintf('Line %d: %s', $lineNumber, $e->getMessage());
+                }
+            }
+
+            if ($batch > 0) {
+                try {
+                    $this->em->flush();
+                } catch (\Exception $e) {
+                    $results['errors'][] = sprintf('Final flush failed: %s', $e->getMessage());
+                }
+            }
+        } finally {
+            fclose($handle);
+        }
+
+        return $results;
+    }
+
     public function bulkAction(string $resourceSlug, string $action, Request $request): Response
     {
         $this->denyAccessUnlessGranted($this->security['guard_role']);

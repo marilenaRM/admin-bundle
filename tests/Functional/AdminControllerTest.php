@@ -11,6 +11,7 @@ use App\Entity\OrderStatus;
 use App\Entity\Product;
 use App\Entity\Tag;
 use App\Entity\User;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -1076,6 +1077,76 @@ final class AdminControllerTest extends WebTestCase
         $form = $crawler->selectButton('Submit')->form(['form[reason]' => 'Deuxième tentative']);
         $this->client->submit($form);
         $this->assertResponseStatusCodeSame(422);
+    }
+
+    // --- B5-03/D4-04: ImportAction ---
+
+    public function testImportPageIsAccessible(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/user/import');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('input[type="file"][name="csv_file"]');
+    }
+
+    public function testImportPageReturns403ForResourceWithoutImportAction(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product/import');
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testImportRequiresAuthentication(): void
+    {
+        $this->client->request('GET', '/admin/user/import');
+        $this->assertResponseRedirects();
+    }
+
+    public function testImportCsvCreatesUsers(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/user/import');
+        $token = $crawler->filter('input[name="_token"]')->attr('value');
+
+        $tmpFile = tempnam(sys_get_temp_dir(), 'import_test_') . '.csv';
+        file_put_contents($tmpFile, "name,email,roles\nAlice Import,alice@import.test,ROLE_USER\nBob Import,bob@import.test,ROLE_ADMIN\n");
+
+        $file = new UploadedFile($tmpFile, 'users.csv', 'text/csv', null, true);
+        $this->client->request('POST', '/admin/user/import', ['_token' => $token], ['csv_file' => $file]);
+
+        $this->assertResponseIsSuccessful();
+
+        $this->em->clear();
+        $alice = $this->em->getRepository(User::class)->findOneBy(['email' => 'alice@import.test']);
+        $bob   = $this->em->getRepository(User::class)->findOneBy(['email' => 'bob@import.test']);
+        $this->assertNotNull($alice);
+        $this->assertNotNull($bob);
+        $this->assertSame('Alice Import', $alice->getName());
+
+        @unlink($tmpFile);
+    }
+
+    public function testImportCsvWithInvalidRowsShowsErrors(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/user/import');
+        $token = $crawler->filter('input[name="_token"]')->attr('value');
+
+        $tmpFile = tempnam(sys_get_temp_dir(), 'import_test_') . '.csv';
+        file_put_contents($tmpFile, "name,email,roles\n,bad-email,\nValid Name,valid@import.test,\n");
+
+        $file = new UploadedFile($tmpFile, 'users.csv', 'text/csv', null, true);
+        $this->client->request('POST', '/admin/user/import', ['_token' => $token], ['csv_file' => $file]);
+
+        $this->assertResponseIsSuccessful();
+        $content = $this->client->getResponse()->getContent();
+        $this->assertStringContainsString('Line 2', $content);
+
+        $this->em->clear();
+        $valid = $this->em->getRepository(User::class)->findOneBy(['email' => 'valid@import.test']);
+        $this->assertNotNull($valid, 'Valid row should still be imported');
+
+        @unlink($tmpFile);
     }
 
     // --- Helpers ---

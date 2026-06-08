@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Admin;
 
 use App\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
 use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\EditAction;
+use Sensiolabs\LumineAdminBundle\Action\ImportAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
@@ -65,6 +67,24 @@ final class UserResource extends AbstractResource
             CreateAction::make(),
             EditAction::make(),
             DeleteAction::make(),
+            ImportAction::make()
+                ->withColumns(['name', 'email', 'roles'])
+                ->withHandler(function (array $row, EntityManagerInterface $em): ?string {
+                    if (empty($row['name']) || empty($row['email'])) {
+                        return 'Columns "name" and "email" are required.';
+                    }
+                    if (!filter_var($row['email'], FILTER_VALIDATE_EMAIL)) {
+                        return sprintf('Invalid email address: "%s".', $row['email']);
+                    }
+                    $roles = array_values(array_filter(array_map('trim', explode('|', (string) ($row['roles'] ?? '')))));
+                    $user = new User();
+                    $user->setName($row['name']);
+                    $user->setEmail($row['email']);
+                    $user->setPassword('');
+                    $user->setRoles($roles);
+                    $em->persist($user);
+                    return null;
+                }),
         ]);
     }
 

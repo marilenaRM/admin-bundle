@@ -10,6 +10,7 @@ action.back: Retour
 action.show: Voir
 action.export_csv: Exporter CSV
 action.export_xlsx: Exporter Excel
+action.import: Importer CSV
 
 nav.dashboard: 'Tableau de bord'
 nav.resources: Ressources
@@ -75,3 +76,14 @@ tags.add_tag: 'Ajouter un tag'
 slug.regenerate: 'Régénérer le slug'
 flash.modal_action_done: '"%label%" effectuée avec succès.'
 flash.modal_action_error: 'Une erreur inattendue est survenue. Veuillez réessayer.'
+flash.import_done: '%count% ligne(s) importée(s) avec succès.'
+
+import.title: 'Importer CSV'
+import.choose_file: 'Choisir un fichier CSV'
+import.expected_columns: 'Colonnes attendues'
+import.submit: 'Importer'
+import.results: "Résultats de l'import"
+import.success_count: '%count% ligne(s) importée(s)'
+import.error_count: '%count% erreur(s)'
+import.errors_title: 'Erreurs'
+import.no_errors: "Aucune erreur — import réussi."
