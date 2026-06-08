@@ -3,23 +3,29 @@ import { Controller } from '@hotwired/stimulus';
 export default class extends Controller {
     static targets = ['dialog'];
     static values  = { transition: { type: Number, default: 200 } };
-    static classes = ['enter', 'enterFrom', 'enterTo'];
+    static classes = ['enter', 'enterFrom', 'enterTo', 'leave', 'leaveFrom', 'leaveTo'];
 
-    #formId    = null;
-    #opener    = null;
-    #confirmed = false;
-    #handler   = null;
+    #formId        = null;
+    #opener        = null;
+    #confirmed     = false;
+    #handler       = null;
+    #cancelHandler = null;
+    #leaving       = false;
 
     connect() {
         this.#handler = (e) => this.open({ params: { formId: e.detail?.formId ?? null } });
         window.addEventListener('lumine-confirm-modal:open', this.#handler);
         window.addEventListener('admin:confirm-delete', this.#handler);
+        this.#cancelHandler = (e) => { e.preventDefault(); this.#leaveTransition(); };
+        this.dialogTarget.addEventListener('cancel', this.#cancelHandler);
     }
 
     disconnect() {
         window.removeEventListener('lumine-confirm-modal:open', this.#handler);
         window.removeEventListener('admin:confirm-delete', this.#handler);
         this.#handler = null;
+        this.dialogTarget.removeEventListener('cancel', this.#cancelHandler);
+        this.#cancelHandler = null;
     }
 
     open({ params: { formId } }) {
@@ -35,16 +41,16 @@ export default class extends Controller {
 
     confirm() {
         this.#confirmed = true;
-        this.dialogTarget.close();
+        this.#leaveTransition();
     }
 
     cancel() {
-        this.dialogTarget.close();
+        this.#leaveTransition();
     }
 
     backdropClick(event) {
         if (event.target === this.dialogTarget) {
-            this.dialogTarget.close();
+            this.#leaveTransition();
         }
     }
 
@@ -68,10 +74,48 @@ export default class extends Controller {
             const cleanup = setTimeout(() => {
                 this.dialogTarget.classList.remove(...this.enterClasses, ...this.enterToClasses);
             }, this.transitionValue + 50);
-            this.dialogTarget.addEventListener('transitionend', () => {
+            const onEnterEnd = (e) => {
+                if (e.target !== this.dialogTarget) return;
+                this.dialogTarget.removeEventListener('transitionend', onEnterEnd);
                 clearTimeout(cleanup);
                 this.dialogTarget.classList.remove(...this.enterClasses, ...this.enterToClasses);
-            }, { once: true });
+            };
+            this.dialogTarget.addEventListener('transitionend', onEnterEnd);
         });
+    }
+
+    #leaveTransition() {
+        if (this.#leaving) return;
+        this.#leaving = true;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            this.#leaving = false;
+            this.dialogTarget.close();
+            return;
+        }
+        if (!this.hasLeaveClass) {
+            this.#leaving = false;
+            this.dialogTarget.close();
+            return;
+        }
+        this.dialogTarget.classList.add(...this.leaveFromClasses);
+        requestAnimationFrame(() => {
+            this.dialogTarget.classList.add(...this.leaveClasses);
+            this.dialogTarget.classList.remove(...this.leaveFromClasses);
+            this.dialogTarget.classList.add(...this.leaveToClasses);
+            const fallback = setTimeout(() => this.#finishLeave(), this.transitionValue + 100);
+            const onTransitionEnd = (e) => {
+                if (e.target !== this.dialogTarget) return;
+                this.dialogTarget.removeEventListener('transitionend', onTransitionEnd);
+                clearTimeout(fallback);
+                this.#finishLeave();
+            };
+            this.dialogTarget.addEventListener('transitionend', onTransitionEnd);
+        });
+    }
+
+    #finishLeave() {
+        this.#leaving = false;
+        this.dialogTarget.classList.remove(...this.leaveClasses, ...this.leaveToClasses);
+        this.dialogTarget.close();
     }
 }
