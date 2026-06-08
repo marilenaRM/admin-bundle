@@ -114,10 +114,19 @@
 {% endmacro %}
 
 {% if section.isCollapsible %}
-    <div x-data="{ open: true }" class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
+    <div data-controller="lumine-collapsible"
+         data-lumine-collapsible-label-collapse-value="{{ 'section.collapse'|trans({}, 'LumineAdminBundle') }}"
+         data-lumine-collapsible-label-expand-value="{{ 'section.expand'|trans({}, 'LumineAdminBundle') }}"
+         data-lumine-collapsible-body-hidden-class="hidden"
+         data-lumine-collapsible-icon-rotated-class="rotate-180"
+         data-lumine-collapsible-icon-transition-class="transition-transform duration-200"
+         data-lumine-collapsible-transition-value="200"
+         class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
         <button type="button"
-                @click="open = !open"
-                :aria-label="open ? '{{ 'section.collapse'|trans({}, 'LumineAdminBundle') }}' : '{{ 'section.expand'|trans({}, 'LumineAdminBundle') }}'"
+                data-lumine-collapsible-target="button"
+                data-action="click->lumine-collapsible#toggle"
+                aria-expanded="true"
+                aria-label="{{ 'section.collapse'|trans({}, 'LumineAdminBundle') }}"
                 class="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-gray-50 dark:hover:bg-gray-700/50 transition">
             <div>
                 <span class="text-sm font-semibold text-gray-900 dark:text-white">{{ section.title }}</span>
@@ -125,13 +134,14 @@
                     <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{{ section.getDescription }}</p>
                 {% endif %}
             </div>
-            <svg :class="open ? 'rotate-180' : ''"
-                 class="h-4 w-4 shrink-0 text-gray-400 transition-transform duration-200"
+            <svg data-lumine-collapsible-target="icon"
+                 class="h-4 w-4 shrink-0 text-gray-400 rotate-180"
                  fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
             </svg>
         </button>
-        <div x-show="open" x-transition class="border-t border-gray-100 dark:border-gray-700 px-5 py-5">
+        <div data-lumine-collapsible-target="body"
+             class="border-t border-gray-100 dark:border-gray-700 px-5 py-5">
             <div class="{{ innerClass }}">
                 {% for field in sectionFields %}
                     {{ _self.field_row(form[field.name]) }}

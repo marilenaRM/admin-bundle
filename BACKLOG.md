@@ -92,7 +92,9 @@ Sous-taches :
   - Implemented: lumine_confirm_modal_controller.js (Stimulus, native <dialog>, enterFrom/enterTo classes, prefers-reduced-motion guard), confirm_delete_modal.html.twig rewritten (ARIA), 4 Alpine @click dispatchers migrated to data-action params
 - [ ] BKL-005-2-debt — lumine-confirm-modal: add leave/exit CSS transition on dialog close [review-debt]
 - [x] BKL-005-3 — lumine-layout controller (dark mode + sidebar mobile, layout.html.twig + sidebar.html.twig) — DONE feat/bkl-005-3-lumine-layout-controller
-- [ ] BKL-005-4 — lumine-collapsible controller (_section.html.twig collapsible)
+- [x] BKL-005-4 — lumine-collapsible controller (_section.html.twig collapsible)
+  - Implemented: lumine_collapsible_controller.js (Stimulus), _section.html.twig collapsible branch rewritten (no Alpine.js)
+- [ ] BKL-005-4-debt — lumine-collapsible: add functional test asserting data-controller="lumine-collapsible" rendered when section.isCollapsible() = true [review-debt]
 - [ ] BKL-005-5 — Retirer la balise `<script>` Alpine de layout.html.twig
 
 ## P1 - Documentation publique manquante
