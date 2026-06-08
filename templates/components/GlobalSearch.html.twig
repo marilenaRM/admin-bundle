@@ -1,0 +1,43 @@
+<div {{ attributes }} class="relative">
+    <div class="relative">
+        <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+        </svg>
+        <input type="search"
+               data-model="debounce(300)|query"
+               value="{{ query }}"
+               placeholder="{{ 'global_search.placeholder'|trans({}, 'LumineAdminBundle') }}"
+               class="block w-56 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 py-2 pl-10 pr-10 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+        <span data-loading class="hidden absolute right-3 top-1/2 -translate-y-1/2">
+            <svg class="h-4 w-4 animate-spin text-primary-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+        </span>
+    </div>
+
+    {% set results = this.results %}
+    {% if results is not empty %}
+        <div class="absolute top-full left-0 z-50 mt-1 w-80 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg overflow-hidden">
+            {% for group in results %}
+                <div class="px-3 pt-3 pb-1">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-1">{{ group.resource_label }}</p>
+                    {% for item in group.items %}
+                        <a href="{{ item.url }}" class="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                            <svg class="h-4 w-4 shrink-0 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                            </svg>
+                            <span class="truncate">{{ item.label }}</span>
+                        </a>
+                    {% endfor %}
+                </div>
+                {% if not loop.last %}<hr class="border-gray-100 dark:border-gray-700">{% endif %}
+            {% endfor %}
+            <div class="px-3 pb-2 pt-1 text-xs text-gray-400 dark:text-gray-500 text-right">{{ 'global_search.max_per_resource'|trans({}, 'LumineAdminBundle') }}</div>
+        </div>
+    {% elseif query|length >= 2 %}
+        <div class="absolute top-full left-0 z-50 mt-1 w-80 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg overflow-hidden">
+            <div class="px-3 py-3 text-sm text-gray-400 dark:text-gray-500">{{ 'global_search.no_results'|trans({'%term%': query}, 'LumineAdminBundle') }}</div>
+        </div>
+    {% endif %}
+</div>

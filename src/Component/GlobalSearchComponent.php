@@ -1,0 +1,116 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sensiolabs\LumineAdminBundle\Component;
+
+use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
+use Symfony\UX\LiveComponent\Attribute\LiveProp;
+use Symfony\UX\LiveComponent\DefaultActionTrait;
+
+#[AsLiveComponent(name: 'Admin:GlobalSearch', template: '@LumineAdmin/components/GlobalSearch.html.twig')]
+final class GlobalSearchComponent
+{
+    use DefaultActionTrait;
+
+    #[LiveProp(writable: true)]
+    public string $query = '';
+
+    public function __construct(
+        private readonly ResourceRegistry $registry,
+        private readonly EntityManagerInterface $em,
+        private readonly PropertyAccessorInterface $accessor,
+        private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly Security $security,
+    ) {}
+
+    /**
+     * @return list<array{resource_label: string, resource_icon: string, items: list<array{label: string, url: string}>}>
+     */
+    public function getResults(): array
+    {
+        if (mb_strlen(trim($this->query)) < 2) {
+            return [];
+        }
+
+        $term = trim($this->query);
+        $groups = [];
+
+        foreach ($this->registry->all() as $resource) {
+            if (!$resource->isGloballySearchable()) {
+                continue;
+            }
+
+            $canShow = $resource->canShow();
+            if ($canShow === false) {
+                continue;
+            }
+
+            if (is_string($canShow) && !$this->security->isGranted($canShow)) {
+                continue;
+            }
+
+            $fields = $resource->configureGlobalSearchFields();
+            if ($fields === []) {
+                continue;
+            }
+
+            $qb = $this->em->createQueryBuilder()
+                ->select('e')
+                ->from($resource->getEntityClass(), 'e')
+                ->setMaxResults(5);
+
+            if ($resource->isSoftDeletable()) {
+                $qb->andWhere('e.deletedAt IS NULL');
+            }
+
+            $orX = $qb->expr()->orX();
+            foreach ($fields as $i => $field) {
+                $orX->add(sprintf('e.%s LIKE :term_%d', $field, $i));
+                $qb->setParameter(sprintf('term_%d', $i), '%' . $term . '%');
+            }
+            $qb->where($orX);
+
+            $entities = $qb->getQuery()->getResult();
+            if ($entities === []) {
+                continue;
+            }
+
+            $idField = $this->em->getClassMetadata($resource->getEntityClass())->getSingleIdentifierFieldName();
+            $items = [];
+
+            foreach ($entities as $entity) {
+                $entityId = $this->accessor->getValue($entity, $idField);
+                $firstField = $fields[0];
+                try {
+                    $label = (string) $this->accessor->getValue($entity, $firstField);
+                } catch (\Throwable) {
+                    $label = '#' . $entityId;
+                }
+
+                $items[] = [
+                    'label' => $label,
+                    'url'   => $this->urlGenerator->generate(
+                        'admin_resource_show',
+                        ['resourceSlug' => $resource->getSlug(), 'id' => $entityId]
+                    ),
+                ];
+            }
+
+            if ($items !== []) {
+                $groups[] = [
+                    'resource_label' => $resource->getLabel(),
+                    'resource_icon'  => $resource->getIcon(),
+                    'items'          => $items,
+                ];
+            }
+        }
+
+        return $groups;
+    }
+}

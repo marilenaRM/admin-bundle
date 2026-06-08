@@ -88,6 +88,16 @@ final class UserResource extends AbstractResource
         ]);
     }
 
+    public function isGloballySearchable(): bool
+    {
+        return true;
+    }
+
+    public function configureGlobalSearchFields(): array
+    {
+        return ['name', 'email'];
+    }
+
     public function canDelete(): bool|string
     {
         return 'ROLE_SUPER_ADMIN';

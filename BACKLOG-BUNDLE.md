@@ -320,7 +320,7 @@ SelectFilter::make('status')
     ->multiple()
 ```
 
-### B4-03 — Recherche globale (Global Search)
+### B4-03 — Recherche globale (Global Search) ✅
 **Priorité: Haute**
 
 Barre de recherche dans la navbar qui interroge tous les resources ayant `->globallySearchable()`.
@@ -328,6 +328,7 @@ Barre de recherche dans la navbar qui interroge tous les resources ayant `->glob
 - Résultats groupés par resource avec icône et lien vers la fiche
 - Champs interrogés : configurable par resource via `configureGlobalSearchFields()`
 - Debounce 300ms, min 2 caractères
+- Implémenté via `GlobalSearchComponent` (#[AsLiveComponent]) · 7 tests · soft-delete guard · IDOR canShow() guard
 
 ```php
 // Dans AbstractResource

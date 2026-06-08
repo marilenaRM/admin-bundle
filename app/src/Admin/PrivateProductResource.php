@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Admin;
+
+use App\Entity\Product;
+use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\ShowAction;
+use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
+use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Field\TextField;
+use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+
+#[AsAdminResource(label: 'Produits Privés', icon: 'lock-closed', slug: 'private-product', order: 999)]
+final class PrivateProductResource extends AbstractResource
+{
+    public function getEntityClass(): string
+    {
+        return Product::class;
+    }
+
+    public function canShow(): bool|string
+    {
+        return 'ROLE_SUPER_ADMIN';
+    }
+
+    public function isGloballySearchable(): bool
+    {
+        return true;
+    }
+
+    public function configureGlobalSearchFields(): array
+    {
+        return ['description'];
+    }
+
+    public function configureFields(): FieldCollection
+    {
+        return FieldCollection::make([
+            TextField::new('name')->setLabel('Nom'),
+        ]);
+    }
+
+    public function configureActions(): ActionCollection
+    {
+        return ActionCollection::make([
+            ShowAction::make(),
+        ]);
+    }
+}
