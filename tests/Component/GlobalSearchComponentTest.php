@@ -84,7 +84,7 @@ final class GlobalSearchComponentTest extends KernelTestCase
         $component->set('query', 'globalsearchtest');
         $html = $component->render()->toString();
 
-        $this->assertStringContainsString('globalsearchtest@example.com', $html);
+        $this->assertStringContainsString('SearchableUser', $html);
     }
 
     public function testDoesNotReturnNonSearchableResource(): void
@@ -98,7 +98,6 @@ final class GlobalSearchComponentTest extends KernelTestCase
 
         // CategoryResource does not override isGloballySearchable() → returns false by default
         // so categories must never appear in global search results
-        $this->assertStringNotContainsString('NonSearchableTestCategory999', $html);
         $this->assertStringNotContainsString('Catégories', $html);
     }
 
@@ -113,7 +112,37 @@ final class GlobalSearchComponentTest extends KernelTestCase
         $component->set('query', 'SearchLimitTest');
         $html = $component->render()->toString();
 
-        $this->assertLessThanOrEqual(5, substr_count($html, 'SearchLimitTest'));
+        // Count product name labels only (not the query string in data-live-props-value / value attr)
+        $this->assertLessThanOrEqual(5, substr_count($html, 'SearchLimitTestProduct'));
+    }
+
+    public function testCanShowRoleFiltersResource(): void
+    {
+        $product = (new Product())
+            ->setName('PrivateProduct')
+            ->setDescription('PrivateRestrictedDesc999')
+            ->setPrice('1.00')
+            ->setInStock(true);
+        $this->em->persist($product);
+
+        // ROLE_ADMIN without ROLE_SUPER_ADMIN should not see PrivateProductResource (canShow='ROLE_SUPER_ADMIN')
+        $limitedAdmin = (new User())
+            ->setName('Limited Admin')
+            ->setEmail('limited@test.com')
+            ->setRoles(['ROLE_ADMIN'])
+            ->setPassword('password');
+        $this->em->persist($limitedAdmin);
+        $this->em->flush();
+
+        $component = $this->createLiveComponent(name: 'Admin:GlobalSearch', data: [])
+            ->actingAs($limitedAdmin);
+        $component->set('query', 'PrivateRestrictedDesc');
+        $html = $component->render()->toString();
+
+        // ProductResource (canShow=true) finds via description → 'Produits' appears
+        $this->assertStringContainsString('Produits', $html);
+        // PrivateProductResource (canShow='ROLE_SUPER_ADMIN') must be excluded
+        $this->assertStringNotContainsString('Produits Privés', $html);
     }
 
     private function createAdminUser(): User

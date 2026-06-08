@@ -65,6 +65,10 @@ final class GlobalSearchComponent
                 ->from($resource->getEntityClass(), 'e')
                 ->setMaxResults(5);
 
+            if ($resource->isSoftDeletable()) {
+                $qb->andWhere('e.deletedAt IS NULL');
+            }
+
             $orX = $qb->expr()->orX();
             foreach ($fields as $i => $field) {
                 $orX->add(sprintf('e.%s LIKE :term_%d', $field, $i));
@@ -81,14 +85,13 @@ final class GlobalSearchComponent
             $items = [];
 
             foreach ($entities as $entity) {
+                $entityId = $this->accessor->getValue($entity, $idField);
                 $firstField = $fields[0];
                 try {
                     $label = (string) $this->accessor->getValue($entity, $firstField);
                 } catch (\Throwable) {
-                    $label = '#' . $this->accessor->getValue($entity, $idField);
+                    $label = '#' . $entityId;
                 }
-
-                $entityId = $this->accessor->getValue($entity, $idField);
 
                 $items[] = [
                     'label' => $label,
