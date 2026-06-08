@@ -40,7 +40,8 @@ final class ProductResource extends AbstractResource
     public function __construct()
     {
         parent::__construct();
-        $this->setBadge(fn (EntityManagerInterface $em) => $em->getRepository(Product::class)->count([]));
+        $this->setBadge(fn (EntityManagerInterface $em) => $em->getRepository(Product::class)->count(['inStock' => false]));
+        $this->setBadgeColor('red');
     }
 
     public function getEntityClass(): string
