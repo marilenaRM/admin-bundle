@@ -139,6 +139,17 @@ final class ProductResource extends AbstractResource
         ]);
     }
 
+    public function isGloballySearchable(): bool
+    {
+        return true;
+    }
+
+    /** @return list<string> */
+    public function configureGlobalSearchFields(): array
+    {
+        return ['name', 'description'];
+    }
+
     public function configureModalActions(): ModalActionCollection
     {
         return ModalActionCollection::make([

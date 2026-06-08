@@ -71,8 +71,10 @@ final class AdminControllerTest extends WebTestCase
 
     public function testDashboardTableWidgetRendersOrders(): void
     {
-        $this->createOrder('Alice Martin', '250.00');
-        $this->createOrder('Bob Durand', '99.90');
+        $alice = $this->createAdminUser('Alice Martin', 'alice@test.com');
+        $bob = $this->createAdminUser('Bob Durand', 'bob@test.com');
+        $this->createOrder($alice);
+        $this->createOrder($bob);
 
         $this->client->loginUser($this->createAdminUser());
         $this->client->request('GET', '/admin');
@@ -660,8 +662,8 @@ final class AdminControllerTest extends WebTestCase
 
     public function testNavigationBadgeShownWhenCountIsPositive(): void
     {
-        $this->createProduct('Laptop');
-        $this->createProduct('Mouse');
+        $this->createProduct('Laptop', '100.00', false);
+        $this->createProduct('Mouse', '50.00', false);
         $this->client->loginUser($this->createAdminUser());
         $this->client->request('GET', '/admin/product');
         $this->assertResponseIsSuccessful();
@@ -1237,7 +1239,7 @@ final class AdminControllerTest extends WebTestCase
         return $order;
     }
 
-    private function createOrderItem(Order $order, int $quantity, string $unitPrice): OrderItem
+    private function createOrderItem(Order $order, int $quantity = 1, string $unitPrice = '10.00'): OrderItem
     {
         $item = (new OrderItem())
             ->setOrder($order)
@@ -1353,27 +1355,6 @@ final class AdminControllerTest extends WebTestCase
             '_token' => 'bad-token',
         ]);
         $this->assertResponseStatusCodeSame(403);
-    }
-
-    private function createOrder(User $customer, OrderStatus $status = OrderStatus::Pending): Order
-    {
-        $order = (new Order())
-            ->setCustomer($customer)
-            ->setStatus($status);
-        $this->em->persist($order);
-        $this->em->flush();
-        return $order;
-    }
-
-    private function createOrderItem(Order $order, int $quantity = 1, string $unitPrice = '10.00'): OrderItem
-    {
-        $item = (new OrderItem())
-            ->setOrder($order)
-            ->setQuantity($quantity)
-            ->setUnitPrice($unitPrice);
-        $this->em->persist($item);
-        $this->em->flush();
-        return $item;
     }
 
 }

@@ -162,11 +162,13 @@ Formulaire en 3 étapes :
 `MoneyField::make('total')->sum()` — affiche le total général en bas du tableau.
 - Dépend de **B2-05**
 
-### D3-04 — ModalAction : "Annuler la commande"
+### D3-04 — ModalAction : "Annuler la commande" ✅ (2026-06-08)
 Demande une raison (TextareaField) avant d'annuler.
+`OrderResource::configureModalActions()` — ModalAction `cancelOrder` avec TextareaField reason, appelle `Order::cancel($reason)`.
 
-### D3-05 — ExportAction sur Orders
+### D3-05 — ExportAction sur Orders ✅ (2026-06-08)
 Bouton "Exporter CSV" filtré selon les filtres actifs.
+`OrderResource::configureActions()` — ExportAction ajouté.
 
 ---
 

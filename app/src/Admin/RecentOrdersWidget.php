@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
+use App\Entity\OrderStatus;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\AbstractTableWidget;
+use Sensiolabs\LumineAdminBundle\Field\EnumField;
 use Sensiolabs\LumineAdminBundle\Field\MoneyField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 
@@ -28,9 +30,9 @@ final class RecentOrdersWidget extends AbstractTableWidget
     public function configureColumns(): array
     {
         return [
-            TextField::new('customerName')->setLabel('Client'),
+            TextField::new('customer.name')->setLabel('Client'),
             MoneyField::new('total')->setLabel('Total')->setCurrency('EUR'),
-            TextField::new('status')->setLabel('Statut'),
+            EnumField::forEnum('status', OrderStatus::class)->setLabel('Statut'),
         ];
     }
 }

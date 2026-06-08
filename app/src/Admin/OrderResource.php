@@ -7,16 +7,21 @@ namespace App\Admin;
 use App\Entity\Order;
 use App\Entity\OrderStatus;
 use App\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
 use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\EditAction;
+use Sensiolabs\LumineAdminBundle\Action\ExportAction;
+use Sensiolabs\LumineAdminBundle\Action\ModalAction;
+use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\ShowAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
 use Sensiolabs\LumineAdminBundle\Field\EnumField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\RelationField;
+use Sensiolabs\LumineAdminBundle\Field\TextareaField;
 use Sensiolabs\LumineAdminBundle\Field\Wizard;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
@@ -58,6 +63,20 @@ final class OrderResource extends AbstractResource
             ShowAction::make(),
             EditAction::make(),
             DeleteAction::make(),
+            ExportAction::make(),
+        ]);
+    }
+
+    public function configureModalActions(): ModalActionCollection
+    {
+        return ModalActionCollection::make([
+            ModalAction::make('cancelOrder')
+                ->setLabel('Annuler la commande')
+                ->setIcon('x-circle')
+                ->form([
+                    TextareaField::new('reason')->setLabel('Raison'),
+                ])
+                ->action(fn (object $record, array $data, EntityManagerInterface $em) => $record->cancel($data['reason'])),
         ]);
     }
 
