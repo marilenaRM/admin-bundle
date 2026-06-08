@@ -8,13 +8,14 @@ on:
 
 jobs:
   tests:
-    name: PHP ${{ matrix.php }} / Symfony ${{ matrix.symfony }}
+    name: PHP ${{ matrix.php }} / Symfony ${{ matrix.symfony }} / Doctrine ORM ${{ matrix.doctrine-orm }}
     runs-on: ubuntu-latest
 
     strategy:
       matrix:
         php: ['8.3']
         symfony: ['6.4.*', '7.0.*', '7.1.*']
+        doctrine-orm: ['^2.17', '^3.0']
 
     services:
       postgres:
@@ -42,7 +43,9 @@ jobs:
           coverage: pcov
 
       - name: Install app dependencies
-        run: composer install --working-dir=app --prefer-dist --no-progress
+        run: |
+          composer require doctrine/orm:${{ matrix.doctrine-orm }} --working-dir=app --no-update --no-interaction
+          composer update --working-dir=app --prefer-dist --no-progress --no-interaction
         env:
           SYMFONY_REQUIRE: ${{ matrix.symfony }}
 
@@ -60,7 +63,7 @@ jobs:
         run: php app/vendor/bin/phpunit --configuration phpunit.xml
 
       - name: Upload coverage to Codecov
-        if: matrix.php == '8.3' && matrix.symfony == '7.1.*'
+        if: matrix.php == '8.3' && matrix.symfony == '7.1.*' && matrix.doctrine-orm == '^3.0'
         uses: codecov/codecov-action@v4
         with:
           files: var/coverage/clover.xml

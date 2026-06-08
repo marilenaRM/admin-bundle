@@ -6,6 +6,19 @@
 
 ```bash
 composer require sensiolabs/lumine-admin-bundle
+composer require symfony/asset symfony/asset-mapper symfony/ux-live-component symfonycasts/tailwind-bundle
+```
+
+For chart widgets, install Chart.js in your importmap:
+
+```bash
+php bin/console importmap:require chart.js
+```
+
+Excel `.xlsx` export is optional and requires PhpSpreadsheet:
+
+```bash
+composer require phpoffice/phpspreadsheet
 ```
 
 Flex automatically generates:
@@ -128,9 +141,31 @@ Route name used for the "Back to login" link and the access-denied redirect.
 
 ---
 
+## Requirements
+
+The bundle package requires:
+
+- PHP 8.3+
+- Symfony FrameworkBundle, TwigBundle, Form, Security, Validator and Translation 6.4 or 7.x
+- Doctrine ORM 2.17+ or 3.x with DoctrineBundle 2.11+
+- Symfony UX LiveComponent
+
+The consuming application must also provide the frontend/runtime integration used by the templates:
+
+- `symfony/asset`
+- `symfony/asset-mapper`
+- `symfonycasts/tailwind-bundle`
+- Chart.js in importmap if chart widgets are used
+
+Optional:
+
+- `phpoffice/phpspreadsheet` for Excel `.xlsx` export
+
+---
+
 ## Routes
 
-Seven routes are generated automatically from `route_prefix`:
+Routes are generated automatically from `route_prefix`:
 
 | Name | Path | Method | Action |
 |---|---|---|---|
@@ -138,24 +173,33 @@ Seven routes are generated automatically from `route_prefix`:
 | `admin_resource_list` | `/admin/{resourceSlug}` | GET | List (LiveComponent) |
 | `admin_resource_new` | `/admin/{resourceSlug}/new` | GET/POST | Create |
 | `admin_resource_export` | `/admin/{resourceSlug}/export` | GET | CSV export (`?format=xlsx` for Excel if `phpoffice/phpspreadsheet` is installed) |
+| `admin_resource_import` | `/admin/{resourceSlug}/import` | GET/POST | CSV import |
+| `admin_relation_new` | `/admin/{resourceSlug}/{id}/relation/{relationship}/new` | GET/POST | Create related record |
+| `admin_relation_edit` | `/admin/{resourceSlug}/{id}/relation/{relationship}/{relId}/edit` | GET/POST | Edit related record |
+| `admin_relation_delete` | `/admin/{resourceSlug}/{id}/relation/{relationship}/{relId}/delete` | POST | Delete related record |
 | `admin_resource_show` | `/admin/{resourceSlug}/{id}` | GET | Detail |
 | `admin_resource_edit` | `/admin/{resourceSlug}/{id}/edit` | GET/POST | Edit |
 | `admin_resource_delete` | `/admin/{resourceSlug}/{id}/delete` | POST | Delete |
+| `admin_resource_restore` | `/admin/{resourceSlug}/{id}/restore` | POST | Restore a soft-deleted record |
 | `admin_resource_bulk` | `/admin/{resourceSlug}/bulk/{action}` | POST | Bulk action |
+| `admin_modal_action_form` | `/admin/{resourceSlug}/{id}/modal/{action}` | GET | Modal action form |
+| `admin_modal_action_submit` | `/admin/{resourceSlug}/{id}/modal/{action}` | POST | Modal action submit |
+
+Generated record routes currently require numeric `id` and `relId` values.
 
 Import them in your app:
 
 ```yaml
 # config/routes/admin.yaml
 _admin:
-    resource: '@LumineAdmin/config/routes.yaml'
+    resource: '@LumineAdminBundle/config/routes.yaml'
 ```
 
 ---
 
 ## Dashboard
 
-Extend `AbstractDashboard` and tag it with `#[AsService]` (autoconfiguration handles this automatically):
+Extend `AbstractDashboard` and register the class as an autowired/autoconfigured service:
 
 ```php
 use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
@@ -169,8 +213,12 @@ final class AppDashboard extends AbstractDashboard
     public function configureWidgets(): array
     {
         return [
-            StatsCard::new('Users', 142)->withDescription('Total registered'),
-            StatsCard::new('Orders', 38)->withDescription('This month'),
+            StatsCard::new('Users')
+                ->withValue(142)
+                ->withDescription('Total registered'),
+            StatsCard::new('Orders')
+                ->withValue(38)
+                ->withDescription('This month'),
             PieChart::new('Status')
                 ->withData(['Active' => 120, 'Inactive' => 22])
                 ->withColors(['#6366f1', '#e5e7eb']),

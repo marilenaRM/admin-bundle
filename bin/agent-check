@@ -1,0 +1,16 @@
+#!/usr/bin/env sh
+
+set -eu
+
+run() {
+    printf "\n\033[1;34m%s\033[0m\n" "$*"
+    docker compose exec -T php "$@"
+}
+
+run composer validate
+run composer test
+run php bin/console lint:container
+run php bin/console lint:twig templates
+run php bin/console lint:yaml config
+
+printf "\n\033[1;32magent-check passed\033[0m\n"

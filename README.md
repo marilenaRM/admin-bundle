@@ -7,7 +7,7 @@
 
 Modern Symfony admin panel — auto-generated CRUD from annotated Resource classes.
 
-**CRUD auto-generated · Live search · Sidebar · Tailwind CSS v4 · Alpine.js · Chart.js dashboard**
+**CRUD auto-generated · Live search · Sidebar · Tailwind CSS v4 · Symfony UX · Chart.js dashboard**
 
 ---
 
@@ -17,7 +17,19 @@ Modern Symfony admin panel — auto-generated CRUD from annotated Resource class
 
 ```bash
 composer require sensiolabs/lumine-admin-bundle
-composer require symfony/ux-live-component symfonycasts/tailwind-bundle
+composer require symfony/asset symfony/asset-mapper symfony/ux-live-component symfonycasts/tailwind-bundle
+```
+
+For chart widgets, install Chart.js in your importmap:
+
+```bash
+php bin/console importmap:require chart.js
+```
+
+Excel `.xlsx` export is optional:
+
+```bash
+composer require phpoffice/phpspreadsheet
 ```
 
 > **With Symfony Flex** — `config/packages/lumine_admin.yaml` and `config/routes/lumine_admin.yaml` are generated automatically. Skip to step 4.
@@ -113,13 +125,16 @@ Open **`/admin`** — done.
 | CRUD | Auto-generated list, create, edit, delete, show |
 | Live search | Debounced AJAX via Symfony UX LiveComponent |
 | Sorting & pagination | Column sort, configurable per page |
-| Fields | TextField, EmailField, TextareaField, NumberField, MoneyField, BooleanField, DateTimeField, ChoiceField, EnumField, RelationField (ManyToOne, ManyToMany, OneToMany), CollectionField, FileField, ImageField |
-| Form layout | `Section` — labeled collapsible card groups; `Tabs` — Alpine.js tab navigation with validation error badges and URL-hash persistence |
-| Actions | CreateAction, EditAction, DeleteAction, ShowAction + per-action role |
+| Fields | TextField, EmailField, TextareaField, NumberField, MoneyField, BooleanField, DateTimeField, ChoiceField, EnumField, RelationField, OneToManyField, CollectionField, FileField, ImageField, RichTextField, ColorField, PasswordField, TagsField, RangeField, SlugField, KeyValueField |
+| Form layout | `Section`, `Tabs`, `Wizard` — grouped forms with validation-aware navigation and URL-hash persistence |
+| Actions | CreateAction, EditAction, DeleteAction, ShowAction, ExportAction, ImportAction + per-action role |
 | Bulk actions | BulkDeleteAction + custom BulkAction(callable) — checkboxes, select-all, bar with CSRF protection |
 | Row actions | RowAction(route + params callable) — custom buttons per row linking to any route |
-| Column filters | TextFilter, BooleanFilter, DateRangeFilter, EntityFilter — filter bar UI with active count badge, reset button, URL-persisted via LiveComponent |
-| Dashboard | StatsCard, PieChart, LineChart, BarChart via Chart.js |
+| Modal actions | ModalAction(form + callable) — row-level modal forms with CSRF protection |
+| Column filters | TextFilter, BooleanFilter, DateRangeFilter, NumberRangeFilter, EntityFilter, SelectFilter — filter bar UI with active count badge, reset button, URL-persisted via LiveComponent |
+| Global search | Cross-resource LiveComponent search via `isGloballySearchable()` and `configureGlobalSearchFields()` |
+| Dashboard | StatsCard, PieChart, LineChart, BarChart, table widgets via Chart.js |
+| Relations | RelationField and relation managers for related-record CRUD from a detail page |
 | Navigation | `configureNavigation()` — group sidebar resources via `NavigationGroup`, add external links via `NavigationLink`, insert dividers via `NavigationSeparator`; `setBadge(callable)` adds a live counter badge on any resource link |
 | Maker | `make:admin:resource` — interactive, autocomplete entity names |
 | Dark mode | Toggle in navbar, persisted to `localStorage` |
@@ -134,10 +149,15 @@ Open **`/admin`** — done.
 
 - PHP 8.3+
 - Symfony 6.4 | 7.x
-- Doctrine ORM 2.x | 3.x
+- Doctrine ORM 2.17+ | 3.x
 - `symfony/ux-live-component`
-- `symfonycasts/tailwind-bundle`
 - `symfony/asset-mapper` + `symfony/asset`
+- `symfonycasts/tailwind-bundle`
+- Chart.js in importmap for chart widgets
+
+Optional:
+
+- `phpoffice/phpspreadsheet` for Excel `.xlsx` export
 
 ---
 
