@@ -68,3 +68,4 @@ bulk.clear: 'Clear selection'
 flash.bulk_done: 'Bulk action completed successfully.'
 
 tags.add_tag: 'Add tag'
+slug.regenerate: 'Regenerate slug'

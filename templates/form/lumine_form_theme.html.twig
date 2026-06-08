@@ -32,6 +32,30 @@
     </div>
 {%- endblock lumine_tags_widget -%}
 
+{%- block lumine_slug_widget -%}
+    <div data-controller="lumine-slug"
+         data-lumine-slug-source-field-value="{{ source_field }}"
+         class="flex items-center gap-2">
+        <input type="text"
+               id="{{ id }}"
+               name="{{ full_name }}"
+               value="{{ value }}"
+               autocomplete="off"
+               data-lumine-slug-target="input"
+               class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-mono shadow-sm placeholder:text-gray-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white transition"
+               {% if required %}required="required"{% endif %}
+               {% for attrname, attrvalue in attr %}{{ attrname }}="{{ attrvalue }}" {% endfor %}/>
+        <button type="button"
+                title="{{ 'slug.regenerate'|trans({}, 'LumineAdminBundle') }}"
+                data-action="click->lumine-slug#regenerate"
+                class="inline-flex shrink-0 items-center rounded-lg border border-gray-300 bg-white p-2 text-gray-600 shadow-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/>
+            </svg>
+        </button>
+    </div>
+{%- endblock lumine_slug_widget -%}
+
 {% block form_errors -%}
 {%- if errors|length > 0 -%}
 <ul data-form-error>
