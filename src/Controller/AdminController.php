@@ -123,6 +123,11 @@ final class AdminController extends AbstractController
         $this->denyUnauthorizedAction($resource, 'show');
 
         $entity = $this->findEntityOrThrow($resource, $id);
+
+        if (!$resource->canShowRecord($entity)) {
+            throw $this->createAccessDeniedException(sprintf('Access denied for record #%s (show).', $id));
+        }
+
         $fieldCollection = $resource->configureFields();
 
         $values = [];
@@ -155,6 +160,11 @@ final class AdminController extends AbstractController
         $this->denyUnauthorizedAction($resource, 'edit');
 
         $entity = $this->findEntityOrThrow($resource, $id);
+
+        if (!$resource->canEditRecord($entity)) {
+            throw $this->createAccessDeniedException(sprintf('Access denied for record #%s (edit).', $id));
+        }
+
         $fieldCollection = $resource->configureFields();
         $form = $this->buildEntityForm($fieldCollection, $entity);
         $form->handleRequest($request);
@@ -317,6 +327,10 @@ final class AdminController extends AbstractController
         }
 
         $entity = $this->findEntityOrThrow($resource, $id);
+
+        if (!$resource->canDeleteRecord($entity)) {
+            throw $this->createAccessDeniedException(sprintf('Access denied for record #%s (delete).', $id));
+        }
 
         if ($resource->isSoftDeletable()) {
             $resource->softDelete($entity);

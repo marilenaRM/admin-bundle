@@ -63,4 +63,13 @@ final class UserResource extends AbstractResource
     {
         return 'ROLE_SUPER_ADMIN';
     }
+
+    public function canEditRecord(object $record): bool
+    {
+        if (!$record instanceof User) {
+            return true;
+        }
+        return !in_array('ROLE_SUPER_ADMIN', $record->getRoles(), true)
+            || $this->security->isGranted('ROLE_SUPER_ADMIN');
+    }
 }
