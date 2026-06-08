@@ -21,6 +21,9 @@
         "symfony/maker-bundle": "^1.58",
         "phpunit/phpunit": "^11.0"
     },
+    "suggest": {
+        "phpoffice/phpspreadsheet": "Required to enable Excel .xlsx exports."
+    },
     "autoload": {
         "psr-4": {
             "Sensiolabs\\LumineAdminBundle\\": "src/"

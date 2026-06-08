@@ -43,21 +43,17 @@ Prerequis : les conteneurs Docker doivent etre demarres (`docker compose up -d` 
 
 ### BKL-002 - Reconciler README, docs et `composer.json`
 
-Statut : a faire
+Statut : fait
 
-Constats :
-
-- README, docs and Composer must consistently announce Doctrine ORM 2.17+ or 3.x support;
-- README liste `symfony/asset` et `symfony/asset-mapper` comme requirements, mais le bundle ne les requiert pas directement;
-- la table des routes dans `docs/configuration.md` ne couvre pas toutes les routes generees;
-- plusieurs APIs publiques implementees ne sont pas documentees.
-
-Attendu :
+Livre :
 
 - requirements coherents entre README, docs et Composer;
 - separation claire entre dependances du bundle, dependances de l'app consommatrice et dependances optionnelles;
+- `phpoffice/phpspreadsheet` declare comme suggestion Composer pour l'export XLSX;
 - route table a jour avec import, restore, relation managers et modal actions;
-- exemples synchronises avec les noms de classes et factories reels.
+- exemples et skeleton maker synchronises avec le namespace public actuel.
+
+Reste suivi par BKL-010 a BKL-017 : pages de reference dediees pour les APIs publiques avancees.
 
 ### BKL-003 - Declarer la politique d'API publique
 
@@ -327,11 +323,11 @@ Options :
 
 ### BKL-033 - Declarer les dependances optionnelles Composer
 
-Statut : a faire
+Statut : partiel
 
 Attendu :
 
-- ajouter `suggest` pour `phpoffice/phpspreadsheet` si XLSX reste optionnel;
+- fait : `phpoffice/phpspreadsheet` est declare en `suggest` pour l'export XLSX;
 - documenter Chart.js/importmap cote app;
 - documenter Tailwind/AssetMapper/Stimulus/LiveComponent dans `docs/assets.md`.
 

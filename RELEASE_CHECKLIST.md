@@ -34,14 +34,14 @@ Cette checklist doit etre verte avant de tagger une release publique stabilisee.
 
 ## 4. Composer et dependances
 
-- [ ] `composer.json` requirements correspondent au README.
+- [x] `composer.json` requirements correspondent au README.
 - [ ] `app/composer.json` reste coherent avec le bundle teste.
-- [ ] Doctrine ORM supporte dans README correspond a la contrainte Composer.
-- [ ] `symfony/asset` et `symfony/asset-mapper` sont soit requis, soit documentes comme requirements d'application.
-- [ ] `symfony/ux-live-component` est documente comme requirement.
-- [ ] `symfonycasts/tailwind-bundle` est documente comme requirement d'integration UI.
-- [ ] `phpoffice/phpspreadsheet` est declare en `suggest` si XLSX reste optionnel.
-- [ ] Chart.js/importmap est documente cote app.
+- [x] Doctrine ORM supporte dans README correspond a la contrainte Composer.
+- [x] `symfony/asset` et `symfony/asset-mapper` sont soit requis, soit documentes comme requirements d'application.
+- [x] `symfony/ux-live-component` est documente comme requirement.
+- [x] `symfonycasts/tailwind-bundle` est documente comme requirement d'integration UI.
+- [x] `phpoffice/phpspreadsheet` est declare en `suggest` si XLSX reste optionnel.
+- [x] Chart.js/importmap est documente cote app.
 - [ ] Alpine.js est retire du contrat public : tous les templates utilisent Stimulus uniquement (B5-02/B5-03/B5-04).
 
 ## 5. Documentation utilisateur
@@ -49,7 +49,7 @@ Cette checklist doit etre verte avant de tagger une release publique stabilisee.
 - [ ] README Quick Start est executable.
 - [ ] README features refletent l'etat reel du code.
 - [ ] `docs/configuration.md` liste toutes les options.
-- [ ] `docs/configuration.md` liste toutes les routes generees avec methodes.
+- [x] `docs/configuration.md` liste toutes les routes generees avec methodes.
 - [ ] `docs/fields.md` couvre tous les fields publics.
 - [ ] `docs/resources.md` existe.
 - [ ] `docs/actions.md` existe.

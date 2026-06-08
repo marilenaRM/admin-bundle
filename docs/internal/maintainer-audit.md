@@ -75,7 +75,7 @@ Before tagging a stable release, each public class family needs an explicit supp
 
 5. Optional dependency behavior needs a formal policy.
 
-   XLSX export checks for `PhpOffice\PhpSpreadsheet` at runtime and exposes `lumine_xlsx_available` globally, but `phpoffice/phpspreadsheet` is not declared as `suggest`. Similar expectations should be documented for Chart.js/importmap/Tailwind/Stimulus/LiveComponent integration.
+   XLSX export checks for `PhpOffice\PhpSpreadsheet` at runtime and exposes `lumine_xlsx_available` globally. `phpoffice/phpspreadsheet` is declared as `suggest`; similar expectations should be documented for Chart.js/importmap/Tailwind/Stimulus/LiveComponent integration.
 
 ## High-Priority Findings
 

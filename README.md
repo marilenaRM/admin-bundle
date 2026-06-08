@@ -17,6 +17,11 @@ Modern Symfony admin panel — auto-generated CRUD from annotated Resource class
 
 ```bash
 composer require sensiolabs/lumine-admin-bundle
+```
+
+The bundle package requires Symfony, Doctrine ORM and Symfony UX LiveComponent. The admin UI templates also expect these packages in the consuming application:
+
+```bash
 composer require symfony/asset symfony/asset-mapper symfony/ux-live-component symfonycasts/tailwind-bundle
 ```
 
@@ -147,17 +152,22 @@ Open **`/admin`** — done.
 
 ## Requirements
 
+Bundle package:
+
 - PHP 8.3+
 - Symfony 6.4 | 7.x
 - Doctrine ORM 2.17+ | 3.x
 - `symfony/ux-live-component`
+
+Consuming application UI integration:
+
 - `symfony/asset-mapper` + `symfony/asset`
 - `symfonycasts/tailwind-bundle`
 - Chart.js in importmap for chart widgets
 
 Optional:
 
-- `phpoffice/phpspreadsheet` for Excel `.xlsx` export
+- `phpoffice/phpspreadsheet` for Excel `.xlsx` export, declared as a Composer suggestion
 
 ---
 

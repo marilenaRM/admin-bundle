@@ -6,6 +6,11 @@
 
 ```bash
 composer require sensiolabs/lumine-admin-bundle
+```
+
+The package requires Symfony, Doctrine ORM and Symfony UX LiveComponent. Install the frontend/runtime packages expected by the bundled UI templates in your application:
+
+```bash
 composer require symfony/asset symfony/asset-mapper symfony/ux-live-component symfonycasts/tailwind-bundle
 ```
 
@@ -150,7 +155,7 @@ The bundle package requires:
 - Doctrine ORM 2.17+ or 3.x with DoctrineBundle 2.11+
 - Symfony UX LiveComponent
 
-The consuming application must also provide the frontend/runtime integration used by the templates:
+The consuming application must also provide the frontend/runtime integration used by the templates. These packages are not direct bundle requirements:
 
 - `symfony/asset`
 - `symfony/asset-mapper`
@@ -159,7 +164,7 @@ The consuming application must also provide the frontend/runtime integration use
 
 Optional:
 
-- `phpoffice/phpspreadsheet` for Excel `.xlsx` export
+- `phpoffice/phpspreadsheet` for Excel `.xlsx` export, declared as a Composer suggestion
 
 ---
 
@@ -167,24 +172,25 @@ Optional:
 
 Routes are generated automatically from `route_prefix`:
 
-| Name | Path | Method | Action |
+| Name | Path | Route methods | Action |
 |---|---|---|---|
-| `admin_dashboard` | `/admin` | GET | Dashboard |
-| `admin_resource_list` | `/admin/{resourceSlug}` | GET | List (LiveComponent) |
-| `admin_resource_new` | `/admin/{resourceSlug}/new` | GET/POST | Create |
+| `admin_dashboard` | `/admin` | ANY | Dashboard |
+| `admin_resource_list` | `/admin/{resourceSlug}` | ANY | List (LiveComponent) |
+| `admin_resource_new` | `/admin/{resourceSlug}/new` | ANY | Create |
 | `admin_resource_export` | `/admin/{resourceSlug}/export` | GET | CSV export (`?format=xlsx` for Excel if `phpoffice/phpspreadsheet` is installed) |
 | `admin_resource_import` | `/admin/{resourceSlug}/import` | GET/POST | CSV import |
 | `admin_relation_new` | `/admin/{resourceSlug}/{id}/relation/{relationship}/new` | GET/POST | Create related record |
 | `admin_relation_edit` | `/admin/{resourceSlug}/{id}/relation/{relationship}/{relId}/edit` | GET/POST | Edit related record |
 | `admin_relation_delete` | `/admin/{resourceSlug}/{id}/relation/{relationship}/{relId}/delete` | POST | Delete related record |
-| `admin_resource_show` | `/admin/{resourceSlug}/{id}` | GET | Detail |
-| `admin_resource_edit` | `/admin/{resourceSlug}/{id}/edit` | GET/POST | Edit |
+| `admin_resource_show` | `/admin/{resourceSlug}/{id}` | ANY | Detail |
+| `admin_resource_edit` | `/admin/{resourceSlug}/{id}/edit` | ANY | Edit |
 | `admin_resource_delete` | `/admin/{resourceSlug}/{id}/delete` | POST | Delete |
 | `admin_resource_restore` | `/admin/{resourceSlug}/{id}/restore` | POST | Restore a soft-deleted record |
 | `admin_resource_bulk` | `/admin/{resourceSlug}/bulk/{action}` | POST | Bulk action |
 | `admin_modal_action_form` | `/admin/{resourceSlug}/{id}/modal/{action}` | GET | Modal action form |
 | `admin_modal_action_submit` | `/admin/{resourceSlug}/{id}/modal/{action}` | POST | Modal action submit |
 
+`ANY` means the current route loader does not restrict the HTTP method at the routing layer.
 Generated record routes currently require numeric `id` and `relId` values.
 
 Import them in your app:

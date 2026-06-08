@@ -13,18 +13,18 @@ declare(strict_types=1);
 namespace App\Admin;
 
 use App\Entity\User;
-use Maruf\AdminBundle\Action\ActionCollection;
-use Maruf\AdminBundle\Action\CreateAction;
-use Maruf\AdminBundle\Action\DeleteAction;
-use Maruf\AdminBundle\Action\EditAction;
-use Maruf\AdminBundle\Action\ShowAction;
-use Maruf\AdminBundle\Attribute\AsAdminResource;
-use Maruf\AdminBundle\Field\BooleanField;
-use Maruf\AdminBundle\Field\DateTimeField;
-use Maruf\AdminBundle\Field\EmailField;
-use Maruf\AdminBundle\Field\FieldCollection;
-use Maruf\AdminBundle\Field\TextField;
-use Maruf\AdminBundle\Resource\AbstractResource;
+use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\CreateAction;
+use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
+use Sensiolabs\LumineAdminBundle\Action\EditAction;
+use Sensiolabs\LumineAdminBundle\Action\ShowAction;
+use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
+use Sensiolabs\LumineAdminBundle\Field\BooleanField;
+use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
+use Sensiolabs\LumineAdminBundle\Field\EmailField;
+use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Field\TextField;
+use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
 #[AsAdminResource(label: 'Users', icon: 'users', order: 1)]
 final class UserResource extends AbstractResource
