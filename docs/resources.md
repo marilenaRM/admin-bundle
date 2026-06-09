@@ -1,0 +1,410 @@
+# Resource Reference
+
+For the public API and backward compatibility contract, see the [Public API and BC policy](public-api.md).
+
+Resources are the main extension point of LumineAdminBundle. A resource maps one Doctrine entity class to one admin section and declares the fields, actions, filters, permissions and optional workflows available for that entity.
+
+## Resource Lifecycle
+
+Create a class that extends `AbstractResource`, register it as an autowired/autoconfigured service, and optionally add `#[AsAdminResource]` metadata:
+
+```php
+namespace App\Admin;
+
+use App\Entity\Product;
+use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\CreateAction;
+use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
+use Sensiolabs\LumineAdminBundle\Action\EditAction;
+use Sensiolabs\LumineAdminBundle\Action\ExportAction;
+use Sensiolabs\LumineAdminBundle\Action\ImportAction;
+use Sensiolabs\LumineAdminBundle\Action\ShowAction;
+use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
+use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Field\MoneyField;
+use Sensiolabs\LumineAdminBundle\Field\TextField;
+use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+
+#[AsAdminResource(label: 'Products', slug: 'product', icon: 'shopping-bag', order: 10)]
+final class ProductResource extends AbstractResource
+{
+    public function getEntityClass(): string
+    {
+        return Product::class;
+    }
+
+    public function configureFields(): FieldCollection
+    {
+        return FieldCollection::make([
+            TextField::new('name')->setSearchable()->setSortable(),
+            MoneyField::new('price')->setCurrency('EUR')->setSortable(),
+        ]);
+    }
+
+    public function configureActions(): ActionCollection
+    {
+        return ActionCollection::make([
+            CreateAction::make(),
+            ShowAction::make(),
+            EditAction::make(),
+            DeleteAction::make(),
+        ]);
+    }
+}
+```
+
+With the default route prefix, this resource is available at `/admin/product`.
+
+If the attribute is omitted or partial:
+
+- `label` falls back to the resource class name without the `Resource` suffix plus `s`.
+- `slug` falls back to the lowercased entity short class name.
+- `icon` defaults to `squares-2x2`.
+- `order` defaults to `0`.
+
+Autodiscovery depends on normal Symfony service registration. A typical application uses:
+
+```yaml
+# config/services.yaml
+App\Admin\:
+    resource: '../src/Admin/'
+    autowire: true
+    autoconfigure: true
+```
+
+## Required Methods
+
+### `getEntityClass()`
+
+Return the Doctrine entity FQCN managed by the resource:
+
+```php
+public function getEntityClass(): string
+{
+    return Product::class;
+}
+```
+
+The bundle uses this class for repositories, metadata, form binding, list counts, generated CRUD screens and default `findDataItem()` lookup.
+
+### `configureFields()`
+
+Return a `FieldCollection` containing fields and optional layout objects:
+
+```php
+public function configureFields(): FieldCollection
+{
+    return FieldCollection::make([
+        TextField::new('name')
+            ->setLabel('Name')
+            ->setSearchable()
+            ->setSortable(),
+        MoneyField::new('price')
+            ->setCurrency('EUR')
+            ->setSortable(),
+    ]);
+}
+```
+
+Fields drive the list, detail and form views. Field visibility methods such as `hideOnIndex()`, `hideOnForm()`, `onlyOnDetail()` and role-based visibility affect UI rendering only. They are not a security boundary; use resource or action permissions for authorization.
+
+For the complete field list, see the [Field reference](fields.md).
+
+### `configureActions()`
+
+Return the primary CRUD and data actions enabled for the resource:
+
+```php
+public function configureActions(): ActionCollection
+{
+    return ActionCollection::make([
+        CreateAction::make(),
+        ShowAction::make(),
+        EditAction::make(),
+        DeleteAction::make(),
+        ExportAction::make()->withFormats(['csv', 'xlsx']),
+        ImportAction::make()->withColumns(['name', 'email'])->withHandler($handler),
+    ]);
+}
+```
+
+An action must be configured before its route can be used. For example, `admin_resource_edit` exists globally, but a resource without `EditAction::make()` denies edit access.
+
+Action-level roles can be added with `->requireRole('ROLE_NAME')`. Resource-level permission hooks still run for CRUD, import/export and restore as described below.
+
+## Optional Hooks
+
+### Filters
+
+Override `configureFilters()` to add the filter bar on the list page:
+
+```php
+use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
+use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
+use Sensiolabs\LumineAdminBundle\Filter\NumberRangeFilter;
+use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
+
+public function configureFilters(): FilterCollection
+{
+    return FilterCollection::make([
+        TextFilter::new('name'),
+        BooleanFilter::new('inStock'),
+        NumberRangeFilter::new('price')->setLabel('Price'),
+    ]);
+}
+```
+
+Filters are applied to the query returned by `findDataCollection()`. The default filter alias is `e`, matching the resource query convention.
+
+### Bulk Actions
+
+Override `configureBulkActions()` to enable actions on selected rows:
+
+```php
+use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
+
+public function configureBulkActions(): BulkActionCollection
+{
+    return BulkActionCollection::make([
+        BulkDeleteAction::make(),
+    ]);
+}
+```
+
+Bulk actions are submitted through `admin_resource_bulk`, require a valid CSRF token, and may define a role with `->requireRole()`.
+
+### Row Actions
+
+Override `configureRowActions()` to add links per row:
+
+```php
+use Sensiolabs\LumineAdminBundle\Action\RowAction;
+use Sensiolabs\LumineAdminBundle\Action\RowActionCollection;
+
+public function configureRowActions(): RowActionCollection
+{
+    return RowActionCollection::make([
+        RowAction::make('show_product')
+            ->setLabel('Details')
+            ->setRoute('admin_resource_show', fn (object $entity) => [
+                'resourceSlug' => 'product',
+                'id' => $entity->getId(),
+            ]),
+    ]);
+}
+```
+
+Row actions generate URLs only. If they point to a protected route, the target route is still responsible for authorization.
+
+### Modal Actions
+
+Override `configureModalActions()` for record-level forms submitted from the list:
+
+```php
+use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\Action\ModalAction;
+use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
+use Sensiolabs\LumineAdminBundle\Field\NumberField;
+
+public function configureModalActions(): ModalActionCollection
+{
+    return ModalActionCollection::make([
+        ModalAction::make('applyDiscount')
+            ->setLabel('Apply discount')
+            ->form([
+                NumberField::new('percent')->setMin(1)->setMax(100),
+            ])
+            ->action(static function (object $record, array $data, EntityManagerInterface $em): void {
+                $record->applyDiscount((int) $data['percent']);
+            }),
+    ]);
+}
+```
+
+Modal actions may define `->requireRole()`. The current controller checks the configured modal action and its role, then loads the record and executes the callback on valid form submission.
+
+### Relation Managers
+
+Override `configureRelationManagers()` to render related-record CRUD on the detail page:
+
+```php
+public function configureRelationManagers(): array
+{
+    return [OrderItemRelationManager::class];
+}
+```
+
+Relation managers extend `AbstractRelationManager` and define their own `configureFields()`, `configureActions()` and relationship name:
+
+```php
+use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\CreateAction;
+use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
+use Sensiolabs\LumineAdminBundle\Action\EditAction;
+use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Field\NumberField;
+use Sensiolabs\LumineAdminBundle\Field\TextField;
+use Sensiolabs\LumineAdminBundle\Relation\AbstractRelationManager;
+
+final class OrderItemRelationManager extends AbstractRelationManager
+{
+    protected string $relationship = 'items';
+
+    public function configureFields(): FieldCollection
+    {
+        return FieldCollection::make([
+            TextField::new('productName'),
+            NumberField::new('quantity'),
+        ]);
+    }
+
+    public function configureActions(): ActionCollection
+    {
+        return ActionCollection::make([
+            CreateAction::make(),
+            EditAction::make(),
+            DeleteAction::make(),
+        ]);
+    }
+}
+```
+
+The relation routes currently require numeric parent and related IDs. Edit and delete assert that the related record belongs to the parent before applying changes.
+
+### Global Search
+
+Resources are not globally searchable by default. Enable global search explicitly:
+
+```php
+public function isGloballySearchable(): bool
+{
+    return true;
+}
+
+public function configureGlobalSearchFields(): array
+{
+    return ['name', 'description'];
+}
+```
+
+Global search queries the configured fields with `LIKE`, excludes soft-deleted records, limits each resource to five results and links results to `admin_resource_show`. The first configured field is used as the result label.
+
+Global search also checks `canShow()`: resources returning `false` are skipped, and string return values are treated as Symfony roles.
+
+## Permissions
+
+Every admin page first requires `lumine_admin.security.guard_role`. Resource methods then provide per-resource and per-record authorization.
+
+### Resource-Level Permissions
+
+Override `canCreate()`, `canEdit()`, `canDelete()` and `canShow()`:
+
+```php
+public function canDelete(): bool|string
+{
+    return 'ROLE_SUPER_ADMIN';
+}
+
+public function canEdit(): bool|string
+{
+    return $this->security?->isGranted('IS_AUTHENTICATED_FULLY') === true;
+}
+```
+
+Return values:
+
+- `true` allows the action.
+- `false` denies the action.
+- A `string` is passed to Symfony Security as a required role or attribute.
+
+`CreateAction`, `EditAction`, `DeleteAction` and `ShowAction` also support `->requireRole()`. Both the resource hook and the configured action role must allow access.
+
+Current data-action mapping:
+
+| Workflow | Resource-level hook |
+|---|---|
+| Create | `canCreate()` |
+| Edit | `canEdit()` |
+| Delete | `canDelete()` |
+| Restore | `canDelete()` |
+| Show | `canShow()` |
+| Export | `canShow()` |
+| Import | `canCreate()` |
+| Global search visibility | `canShow()` |
+
+Bulk actions and modal actions use their own configured `->requireRole()` when present. Row actions are links and rely on the target route.
+
+### Record-Level Permissions
+
+Override record hooks when authorization depends on the entity instance:
+
+```php
+public function canEditRecord(object $record): bool
+{
+    return $record instanceof User
+        && !in_array('ROLE_SUPER_ADMIN', $record->getRoles(), true);
+}
+```
+
+Available record hooks:
+
+- `canShowRecord(object $record): bool`
+- `canEditRecord(object $record): bool`
+- `canDeleteRecord(object $record): bool`
+
+These hooks run after the resource-level check and after the record is loaded. They affect list row controls and direct show, edit and delete routes.
+
+## Custom Data Queries
+
+### `findDataCollection()`
+
+Override `findDataCollection()` to customize the list/export base query:
+
+```php
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\QueryBuilder;
+
+public function findDataCollection(EntityManagerInterface $em): QueryBuilder
+{
+    return $em->getRepository($this->getEntityClass())
+        ->createQueryBuilder('e')
+        ->andWhere('e.inStock = true');
+}
+```
+
+The root entity alias must be `e`. This is required because list search, sorting, filters, soft-delete conditions, list counts and exports add DQL fragments using the `e` alias.
+
+The query should select the resource root entity. It may add joins, fixed conditions or custom ordering, but the bundle may override ordering when the user sorts a column or when the default identifier ordering is applied.
+
+The list component and export currently assume a single Doctrine identifier field for counting, row IDs and default ordering.
+
+### `findDataItem()`
+
+Override `findDataItem()` to customize single-record lookup:
+
+```php
+public function findDataItem(EntityManagerInterface $em, int|string $id): ?object
+{
+    $product = $em->getRepository($this->getEntityClass())->find($id);
+
+    return $product instanceof Product && $product->isInStock() ? $product : null;
+}
+```
+
+This hook is used by show, edit, delete, restore and modal action routes.
+
+Although the method accepts `int|string`, generated record routes currently require numeric IDs with `\d+` route requirements. UUID and other string identifiers are therefore not supported by generated resource, relation or modal routes yet.
+
+## Soft Delete
+
+If the entity implements `SoftDeletableInterface`, or has a `deletedAt` property, the resource is treated as soft-deletable.
+
+Soft-deletable resources:
+
+- exclude deleted records from list, export and global search unless list criteria request deleted records;
+- soft-delete records by setting `deletedAt`;
+- expose restore behavior through the generated restore route when delete is configured;
+- can override `softDelete()`, `restore()` or the detection methods only if the default convention is not enough.
+
+Prefer implementing `SoftDeletableInterface` for a stable public contract. The `deletedAt` property convention is supported as a fallback.
