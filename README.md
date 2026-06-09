@@ -179,6 +179,7 @@ Optional:
 - [Filter reference](docs/filters.md)
 - [Layout reference](docs/layouts.md)
 - [Relation reference](docs/relations.md)
+- [Dashboard reference](docs/dashboard.md)
 - [Configuration reference](docs/configuration.md)
 - [Public API and BC policy](docs/public-api.md)
 - [Examples](examples/)
