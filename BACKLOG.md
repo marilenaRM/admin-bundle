@@ -132,15 +132,16 @@ Livre :
 
 ### BKL-012 - Creer `docs/filters.md`
 
-Statut : a faire
+Statut : fait
 
-Contenu attendu :
+Livre :
 
 - `TextFilter`, `BooleanFilter`, `DateRangeFilter`, `NumberRangeFilter`, `EntityFilter`, `SelectFilter`;
 - etat URL LiveComponent;
 - filtres multiples;
 - enum/select;
 - limites des champs relationnels et champs non-string.
+- README reference la nouvelle page de documentation.
 
 ### BKL-013 - Creer `docs/layouts.md`
 

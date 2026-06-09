@@ -176,6 +176,7 @@ Optional:
 - [Field reference](docs/fields.md)
 - [Resource reference](docs/resources.md)
 - [Action reference](docs/actions.md)
+- [Filter reference](docs/filters.md)
 - [Configuration reference](docs/configuration.md)
 - [Public API and BC policy](docs/public-api.md)
 - [Examples](examples/)
