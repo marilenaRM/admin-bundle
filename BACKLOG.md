@@ -157,15 +157,16 @@ Livre :
 
 ### BKL-014 - Creer `docs/relations.md`
 
-Statut : a faire
+Statut : fait
 
-Contenu attendu :
+Livre :
 
 - `RelationField` many-to-one/many-to-many/read-only;
 - `OneToManyField`;
 - relation managers;
 - routes relationnelles;
 - contraintes d'association et ownership check.
+- README reference la nouvelle page de documentation.
 
 ### BKL-015 - Creer `docs/dashboard.md`
 

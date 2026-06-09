@@ -12,36 +12,37 @@ Last checked: 2026-06-09
 - `BKL-010 - Creer docs/resources.md` is implemented on branch `feat/bkl-010-resources-docs` and PR #38.
 - `BKL-011 - Creer docs/actions.md` is implemented on branch `feat/bkl-011-actions-docs`.
 - `BKL-012 - Creer docs/filters.md` is implemented on branch `feat/bkl-012-filters-docs`.
+- `BKL-013 - Creer docs/layouts.md` is done.
+- `BKL-014 - Creer docs/relations.md` is implemented on branch `feat/bkl-014-relations-docs`.
 
 ## Next User Story
 
 The next user story is:
 
-### BKL-013 - Creer `docs/layouts.md`
+### BKL-015 - Creer `docs/dashboard.md`
 
 Source: `BACKLOG.md`
 
 Expected scope:
 
-- Document `Section`, `Tabs` and `Wizard`.
-- Document form/detail behavior.
-- Document hash persistence.
-- Document validation error display.
-- Document known UX limitations.
+- Document `AbstractDashboard`.
+- Document stats, pie, line, bar and table widgets.
+- Document dynamic callbacks resolved with Doctrine.
+- Document navigation groups, links and separators.
+- Document navigation badges.
 
 Useful context:
 
-- `BACKLOG.md`, BKL-013.
+- `BACKLOG.md`, BKL-015.
 - `docs/public-api.md`.
 - `docs/configuration.md`.
 - `docs/resources.md`.
-- `docs/fields.md`.
-- `src/Resource/AbstractResource.php`.
-- `src/Field/Section.php`, `src/Field/Tabs.php`, `src/Field/Wizard.php`.
-- `templates/components/_section.html.twig`, `templates/components/_tabs.html.twig`, `templates/components/_wizard.html.twig`.
-- `templates/resource/new.html.twig`, `templates/resource/edit.html.twig`, `templates/resource/show.html.twig`.
-- `assets/controllers/lumine_tabs_controller.js`, `assets/controllers/lumine_wizard_controller.js`.
-- Existing demo resources in `app/src/Admin/`.
+- `src/Dashboard/AbstractDashboard.php`.
+- `src/Dashboard/Widget/`.
+- `src/Navigation/`.
+- `templates/dashboard.html.twig`.
+- `templates/components/widgets/`.
+- Existing dashboard integration in `app/src/Admin/`.
 
 ## Operational Notes
 
