@@ -15,36 +15,37 @@ Last checked: 2026-06-09
 - `BKL-013 - Creer docs/layouts.md` is done.
 - `BKL-014 - Creer docs/relations.md` is implemented on branch `feat/bkl-014-relations-docs`.
 - `BKL-015 - Creer docs/dashboard.md` is implemented on branch `feat/bkl-015-dashboard-docs`.
+- `BKL-016 - Creer docs/security.md` is implemented on branch `feat/bkl-016-security-docs`.
 
 ## Next User Story
 
 The next user story is:
 
-### BKL-016 - Creer `docs/security.md`
+### BKL-017 - Creer `docs/assets.md`
 
 Source: `BACKLOG.md`
 
 Expected scope:
 
-- Document `lumine_admin.security.guard_role`.
-- Document roles per action.
-- Document `canCreate()`, `canEdit()`, `canDelete()` and `canShow()`.
-- Document record-level hooks.
-- Document export, import and modal action security behavior.
-- Document hidden/read-only fields as UX behavior, not security.
+- Document Tailwind v4 `@source`.
+- Document AssetMapper/importmap.
+- Document bundled Stimulus controllers.
+- Document LiveComponent requirements.
+- Document Chart.js.
+- Document Alpine.js according to BKL-005.
 
 Useful context:
 
-- `BACKLOG.md`, BKL-016.
+- `BACKLOG.md`, BKL-017.
 - `docs/public-api.md`.
 - `docs/configuration.md`.
-- `docs/resources.md`.
-- `docs/actions.md`.
-- `src/Resource/AbstractResource.php`.
-- `src/Action/`.
-- `src/Controller/AdminController.php`.
-- `templates/resource/`.
-- Existing security examples in `app/src/Admin/`.
+- `docs/dashboard.md`.
+- `README.md`.
+- `composer.json`.
+- `assets/controllers/`.
+- `templates/`.
+- `app/importmap.php`.
+- `app/assets/`.
 
 ## Operational Notes
 

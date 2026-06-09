@@ -183,9 +183,9 @@ Livre :
 
 ### BKL-016 - Creer `docs/security.md`
 
-Statut : a faire
+Statut : fait
 
-Contenu attendu :
+Livre :
 
 - `lumine_admin.security.guard_role`;
 - roles par action;
@@ -193,6 +193,7 @@ Contenu attendu :
 - hooks record-level;
 - comportement export/import/modal actions;
 - champs hidden/read-only : UX vs securite.
+- README reference la nouvelle page de documentation.
 
 ### BKL-017 - Creer `docs/assets.md`
 

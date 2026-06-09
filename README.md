@@ -180,6 +180,7 @@ Optional:
 - [Layout reference](docs/layouts.md)
 - [Relation reference](docs/relations.md)
 - [Dashboard reference](docs/dashboard.md)
+- [Security reference](docs/security.md)
 - [Configuration reference](docs/configuration.md)
 - [Public API and BC policy](docs/public-api.md)
 - [Examples](examples/)
