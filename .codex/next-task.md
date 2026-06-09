@@ -11,32 +11,36 @@ Last checked: 2026-06-09
 - `BKL-005 - Supprimer Alpine.js` tracked subtasks listed in `BACKLOG.md` are done.
 - `BKL-010 - Creer docs/resources.md` is implemented on branch `feat/bkl-010-resources-docs` and PR #38.
 - `BKL-011 - Creer docs/actions.md` is implemented on branch `feat/bkl-011-actions-docs`.
+- `BKL-012 - Creer docs/filters.md` is implemented on branch `feat/bkl-012-filters-docs`.
 
 ## Next User Story
 
 The next user story is:
 
-### BKL-012 - Creer `docs/filters.md`
+### BKL-013 - Creer `docs/layouts.md`
 
 Source: `BACKLOG.md`
 
 Expected scope:
 
-- Document `TextFilter`, `BooleanFilter`, `DateRangeFilter`, `NumberRangeFilter`, `EntityFilter` and `SelectFilter`.
-- Document LiveComponent URL state.
-- Document multiple filters.
-- Document enum/select filters.
-- Document relation-field and non-string-field limitations.
+- Document `Section`, `Tabs` and `Wizard`.
+- Document form/detail behavior.
+- Document hash persistence.
+- Document validation error display.
+- Document known UX limitations.
 
 Useful context:
 
-- `BACKLOG.md`, BKL-012.
+- `BACKLOG.md`, BKL-013.
 - `docs/public-api.md`.
 - `docs/configuration.md`.
 - `docs/resources.md`.
-- `src/Filter/`.
-- `src/Component/ResourceListComponent.php`.
+- `docs/fields.md`.
 - `src/Resource/AbstractResource.php`.
+- `src/Field/Section.php`, `src/Field/Tabs.php`, `src/Field/Wizard.php`.
+- `templates/components/_section.html.twig`, `templates/components/_tabs.html.twig`, `templates/components/_wizard.html.twig`.
+- `templates/resource/new.html.twig`, `templates/resource/edit.html.twig`, `templates/resource/show.html.twig`.
+- `assets/controllers/lumine_tabs_controller.js`, `assets/controllers/lumine_wizard_controller.js`.
 - Existing demo resources in `app/src/Admin/`.
 
 ## Operational Notes
