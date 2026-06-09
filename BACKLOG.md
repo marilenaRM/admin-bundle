@@ -112,7 +112,7 @@ Livre :
 - les methodes obligatoires `getEntityClass()`, `configureFields()` et `configureActions()` sont couvertes;
 - les hooks optionnels sont documentes : filters, bulk actions, row actions, modal actions, relation managers et global search;
 - les permissions resource-level et record-level sont explicitees;
-- `findDataCollection()` documente l'obligation d'alias Doctrine `e`;
+- `findDataCollection()` documente la limitation actuelle autour de l'alias Doctrine `e`, sans en faire un objectif d'API durable;
 - `findDataItem()` documente la limite actuelle des routes generees aux IDs numeriques;
 - README reference la nouvelle page de documentation.
 

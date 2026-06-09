@@ -154,7 +154,7 @@ public function configureFilters(): FilterCollection
 }
 ```
 
-Filters are applied to the query returned by `findDataCollection()`. The default filter alias is `e`, matching the resource query convention.
+Filters are applied to the query returned by `findDataCollection()`. The current implementation uses `e` as the default filter alias because list queries still assume that root alias.
 
 ### Bulk Actions
 
@@ -373,7 +373,9 @@ public function findDataCollection(EntityManagerInterface $em): QueryBuilder
 }
 ```
 
-The root entity alias must be `e`. This is required because list search, sorting, filters, soft-delete conditions, list counts and exports add DQL fragments using the `e` alias.
+Current limitation: the root entity alias must be `e`.
+
+This is not intended to be a long-term public API constraint. The current list search, sorting, filters, soft-delete conditions, list counts and exports still add DQL fragments using the `e` alias. Until that implementation is changed, custom queries returned by `findDataCollection()` need to keep `e` as the root alias.
 
 The query should select the resource root entity. It may add joins, fixed conditions or custom ordering, but the bundle may override ordering when the user sorts a column or when the default identifier ordering is applied.
 
