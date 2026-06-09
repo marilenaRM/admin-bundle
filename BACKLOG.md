@@ -118,9 +118,9 @@ Livre :
 
 ### BKL-011 - Creer `docs/actions.md`
 
-Statut : a faire
+Statut : fait
 
-Contenu attendu :
+Livre :
 
 - `CreateAction`, `ShowAction`, `EditAction`, `DeleteAction`;
 - `ExportAction` CSV/XLSX et dependance optionnelle PhpSpreadsheet;
@@ -128,6 +128,7 @@ Contenu attendu :
 - `BulkAction` et `BulkDeleteAction`;
 - `RowAction`;
 - `ModalAction`, formulaire, roles, erreurs.
+- README reference la nouvelle page de documentation.
 
 ### BKL-012 - Creer `docs/filters.md`
 
