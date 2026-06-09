@@ -145,9 +145,9 @@ Livre :
 
 ### BKL-013 - Creer `docs/layouts.md`
 
-Statut : a faire
+Statut : fait
 
-Contenu attendu :
+Livre :
 
 - `Section`, `Tabs`, `Wizard`;
 - comportement formulaire/detail;
