@@ -95,7 +95,8 @@ Sous-taches :
   - Implemented: lumine_collapsible_controller.js (Stimulus), _section.html.twig collapsible branch rewritten (no Alpine.js)
 - [x] BKL-005-4-debt — lumine-collapsible: add functional test asserting data-controller="lumine-collapsible" rendered when section.isCollapsible() = true [review-debt]
   - Implemented: functional tests testCollapsibleSectionRendersDataController and testNonCollapsibleSectionOmitsDataController added; Classification section marked collapsible in demo ProductResource
-- [ ] BKL-005-6-debt — lumine-collapsible: fix transition value default mismatch (JS default 300 vs template 200) and add e.target guard on transitionend handler [review-debt]
+- [x] BKL-005-6-debt — lumine-collapsible: fix transition value default mismatch (JS default 300 vs template 200) and add e.target guard on transitionend handler [review-debt]
+  - Implemented: Stimulus default aligned to 200ms and transitionend cleanup guarded to the icon target.
 - [x] BKL-005-5 — Retirer la balise `<script>` Alpine de layout.html.twig
   - Implemented: removed `alpinejs` entry from app/importmap.php — zero Alpine usage remaining
 
@@ -301,6 +302,22 @@ Attendu :
 - lever une exception explicite si aucun alias racine exploitable n'est disponible;
 - ajouter des tests avec une resource custom retournant un alias autre que `e`;
 - mettre a jour `docs/public-api.md` et `docs/resources.md` quand cette derniere existe.
+
+### BKL-028 - Ajouter une suite de tests JS Stimulus
+
+Statut : a faire
+
+Constat : `BKL-005-6-debt` corrige un comportement interne de `lumine-collapsible` (`transitionend` et valeur Stimulus par defaut), mais la suite actuelle couvre seulement le rendu fonctionnel PHP/Twig du controller. Aucun outil de test JS leger n'est encore configure pour verifier les controllers Stimulus isoles.
+
+Attendu :
+
+- ajouter un setup minimal Vitest + JSDOM pour les controllers Stimulus fournis par le bundle;
+- exposer un script non interactif pour lancer ces tests depuis Docker;
+- integrer ce script dans `bin/agent-check` uniquement si le cout CI reste faible et stable;
+- ajouter un test `lumine_collapsible_controller` qui verifie le default `transition` a 200ms;
+- ajouter un test qui verifie que le cleanup `transitionend` ignore les evenements dont `event.target` n'est pas l'icone cible;
+- documenter brievement dans le workflow mainteneur comment lancer les tests JS;
+- ne pas introduire Playwright pour ce besoin : le test attendu porte sur une logique Stimulus isolee, pas sur un workflow navigateur complet.
 
 ## P2 - Clarifications produit et DX
 
