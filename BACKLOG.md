@@ -170,15 +170,16 @@ Livre :
 
 ### BKL-015 - Creer `docs/dashboard.md`
 
-Statut : a faire
+Statut : fait
 
-Contenu attendu :
+Livre :
 
 - `AbstractDashboard`;
 - widgets stats, pie, line, bar, table;
 - callbacks dynamiques resolus avec Doctrine;
 - navigation groups, links, separators;
 - badges de navigation.
+- README reference la nouvelle page de documentation.
 
 ### BKL-016 - Creer `docs/security.md`
 

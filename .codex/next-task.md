@@ -14,35 +14,37 @@ Last checked: 2026-06-09
 - `BKL-012 - Creer docs/filters.md` is implemented on branch `feat/bkl-012-filters-docs`.
 - `BKL-013 - Creer docs/layouts.md` is done.
 - `BKL-014 - Creer docs/relations.md` is implemented on branch `feat/bkl-014-relations-docs`.
+- `BKL-015 - Creer docs/dashboard.md` is implemented on branch `feat/bkl-015-dashboard-docs`.
 
 ## Next User Story
 
 The next user story is:
 
-### BKL-015 - Creer `docs/dashboard.md`
+### BKL-016 - Creer `docs/security.md`
 
 Source: `BACKLOG.md`
 
 Expected scope:
 
-- Document `AbstractDashboard`.
-- Document stats, pie, line, bar and table widgets.
-- Document dynamic callbacks resolved with Doctrine.
-- Document navigation groups, links and separators.
-- Document navigation badges.
+- Document `lumine_admin.security.guard_role`.
+- Document roles per action.
+- Document `canCreate()`, `canEdit()`, `canDelete()` and `canShow()`.
+- Document record-level hooks.
+- Document export, import and modal action security behavior.
+- Document hidden/read-only fields as UX behavior, not security.
 
 Useful context:
 
-- `BACKLOG.md`, BKL-015.
+- `BACKLOG.md`, BKL-016.
 - `docs/public-api.md`.
 - `docs/configuration.md`.
 - `docs/resources.md`.
-- `src/Dashboard/AbstractDashboard.php`.
-- `src/Dashboard/Widget/`.
-- `src/Navigation/`.
-- `templates/dashboard.html.twig`.
-- `templates/components/widgets/`.
-- Existing dashboard integration in `app/src/Admin/`.
+- `docs/actions.md`.
+- `src/Resource/AbstractResource.php`.
+- `src/Action/`.
+- `src/Controller/AdminController.php`.
+- `templates/resource/`.
+- Existing security examples in `app/src/Admin/`.
 
 ## Operational Notes
 
