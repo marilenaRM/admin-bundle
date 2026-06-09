@@ -38,6 +38,11 @@ Useful context:
 - `src/Controller/AdminController.php`.
 - Existing demo resources in `app/src/Admin/`.
 
+## Operational Notes
+
+- Some repository files may be owned by `root`/`nobody` on the host, notably docs files generated through Docker. If `apply_patch` cannot write a file because of permissions, perform the minimal edit through `docker compose exec php` against `/srv/...`, then verify the host diff.
+- The current `findDataCollection()` alias `e` requirement is a temporary implementation limitation, not a desired long-term API constraint. `BACKLOG.md` tracks the technical removal under `BKL-027 - Ne plus imposer l'alias Doctrine e`.
+
 Validation remains:
 
 ```bash
