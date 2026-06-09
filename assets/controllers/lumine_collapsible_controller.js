@@ -4,7 +4,7 @@ export default class extends Controller {
     static targets = ['button', 'body', 'icon'];
     static values  = {
         open:          { type: Boolean, default: true  },
-        transition:    { type: Number,  default: 300   },
+        transition:    { type: Number,  default: 200   },
         labelCollapse: String,
         labelExpand:   String,
     };
@@ -47,10 +47,16 @@ export default class extends Controller {
             const cleanup = setTimeout(() => {
                 this.iconTarget.classList.remove(...this.iconTransitionClasses);
             }, this.transitionValue + 50);
-            this.iconTarget.addEventListener('transitionend', () => {
+            const onTransitionEnd = (event) => {
+                if (event.target !== this.iconTarget) {
+                    return;
+                }
+
                 clearTimeout(cleanup);
+                this.iconTarget.removeEventListener('transitionend', onTransitionEnd);
                 this.iconTarget.classList.remove(...this.iconTransitionClasses);
-            }, { once: true });
+            };
+            this.iconTarget.addEventListener('transitionend', onTransitionEnd);
         });
     }
 }

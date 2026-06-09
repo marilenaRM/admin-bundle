@@ -95,7 +95,8 @@ Sous-taches :
   - Implemented: lumine_collapsible_controller.js (Stimulus), _section.html.twig collapsible branch rewritten (no Alpine.js)
 - [x] BKL-005-4-debt — lumine-collapsible: add functional test asserting data-controller="lumine-collapsible" rendered when section.isCollapsible() = true [review-debt]
   - Implemented: functional tests testCollapsibleSectionRendersDataController and testNonCollapsibleSectionOmitsDataController added; Classification section marked collapsible in demo ProductResource
-- [ ] BKL-005-6-debt — lumine-collapsible: fix transition value default mismatch (JS default 300 vs template 200) and add e.target guard on transitionend handler [review-debt]
+- [x] BKL-005-6-debt — lumine-collapsible: fix transition value default mismatch (JS default 300 vs template 200) and add e.target guard on transitionend handler [review-debt]
+  - Implemented: Stimulus default aligned to 200ms and transitionend cleanup guarded to the icon target.
 - [x] BKL-005-5 — Retirer la balise `<script>` Alpine de layout.html.twig
   - Implemented: removed `alpinejs` entry from app/importmap.php — zero Alpine usage remaining
 
