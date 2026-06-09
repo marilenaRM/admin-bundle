@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-06-08
+Derniere mise a jour : 2026-06-09
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -104,16 +104,17 @@ Sous-taches :
 
 ### BKL-010 - Creer `docs/resources.md`
 
-Statut : a faire
+Statut : fait
 
-Contenu attendu :
+Livre :
 
-- cycle de vie d'une resource;
-- `getEntityClass()`, `configureFields()`, `configureActions()`;
-- hooks optionnels : filters, bulk actions, row actions, modal actions, relation managers, global search;
-- permissions resource-level et record-level;
-- `findDataCollection()` avec obligation d'alias `e`;
-- `findDataItem()` et limites actuelles sur les IDs.
+- `docs/resources.md` documente le cycle de vie d'une resource;
+- les methodes obligatoires `getEntityClass()`, `configureFields()` et `configureActions()` sont couvertes;
+- les hooks optionnels sont documentes : filters, bulk actions, row actions, modal actions, relation managers et global search;
+- les permissions resource-level et record-level sont explicitees;
+- `findDataCollection()` documente l'obligation d'alias Doctrine `e`;
+- `findDataItem()` documente la limite actuelle des routes generees aux IDs numeriques;
+- README reference la nouvelle page de documentation.
 
 ### BKL-011 - Creer `docs/actions.md`
 
