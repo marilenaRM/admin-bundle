@@ -138,9 +138,9 @@ Wizard::make()
 
 The wizard is rendered by the bundled `lumine-wizard` Stimulus controller. All step panels remain in the DOM for normal Symfony form submission; the controller only manages visible panels, step buttons and previous/next controls.
 
-Users can move forward with the Next button and move back with Previous or by clicking an already reached step. Future step buttons are disabled until reached. This is a client-side navigation guard only; it is not a validation boundary and does not prevent submitting invalid data if another control submits the form.
+Users can move forward with the Next button and move back with Previous or by clicking a previous step. Step buttons after the current step are disabled. This is a client-side navigation guard only; it is not a validation boundary and does not prevent submitting invalid data if another control submits the form.
 
-Like tabs, the wizard writes a URL hash with the layout key and the zero-based step index, for example `#lumine-wizard-1-1`. Hash navigation can reopen the current or a previously reached step. On a form with validation errors, the wizard opens the first step containing an error.
+Like tabs, the wizard writes a URL hash with the layout key and the zero-based step index, for example `#lumine-wizard-1-1`. On initial page load, a valid wizard hash opens the matching step. After the controller has connected, hash changes can only move back to the current or a previous step. On a form with validation errors, the wizard opens the first step containing an error.
 
 On the detail page, wizard steps are expanded into separate read-only blocks instead of an interactive stepper.
 
@@ -165,6 +165,7 @@ Layouts are intentionally simple and have these current limits:
 - Layouts cannot be nested inside other layouts. `Section::fields()`, `Tabs::tab()` and `Wizard::step()` are documented for field objects.
 - Hash persistence uses generated layout positions such as `tabs-1` and `lumine-wizard-1`. Reordering layouts can therefore change previously shared hashes.
 - The wizard is not a transactional multi-page flow. All fields are submitted in one Symfony form.
+- The wizard does not keep a separate "visited steps" history. If a user goes back to an earlier step, later step buttons are disabled again until the user advances with Next.
 - Tabs and wizard steps keep hidden panels in the DOM. This preserves form submission, but it also means browser autofill or native focus behavior can still interact with hidden form controls in some browsers.
 - Section column counts above the explicitly styled defaults rely on generated Tailwind utility class names. In a consuming app, make sure Tailwind includes the bundled templates through the documented `@source` rule.
 - Layouts are a UI grouping mechanism, not a security boundary. Use resource permissions, action roles and validation for authorization and data integrity.
