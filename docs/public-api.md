@@ -43,7 +43,7 @@ Stable methods to implement or override:
 - `isGloballySearchable(): bool`
 - `configureGlobalSearchFields(): array`
 
-The `findDataCollection()` query builder must expose the root entity with alias `e`. Search, sort, filters, soft-delete conditions, list counts, and exports are layered onto that alias.
+Current implementation limitation: `findDataCollection()` must expose the root entity with alias `e`. Search, sort, filters, soft-delete conditions, list counts, and exports are layered onto that alias today. This alias requirement is not intended as a long-term public API constraint.
 
 Generated record routes currently require numeric IDs. Although `findDataItem()` accepts `int|string`, UUID/string IDs are not part of the generated routing contract yet.
 
@@ -80,7 +80,7 @@ The filter classes in `Sensiolabs\LumineAdminBundle\Filter` are stable value obj
 - `FilterCollection`
 - `FilterInterface`
 
-Applications may use `new()`, `setLabel()`, `setAlias()`, and `withField()` as documented. The default alias is `e`, matching the resource query convention. Custom filters may implement `FilterInterface` or extend `AbstractFilter`.
+Applications may use `new()`, `setLabel()`, `setAlias()`, and `withField()` as documented. The default alias is `e`, matching the current resource query limitation. Custom filters may implement `FilterInterface` or extend `AbstractFilter`.
 
 ### Actions
 
