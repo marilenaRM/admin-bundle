@@ -18,29 +18,27 @@ Last checked: 2026-06-09
 - `BKL-016 - Creer docs/security.md` is implemented on branch `feat/bkl-016-security-docs`.
 - `BKL-017 - Creer docs/assets.md` is done.
 - `BKL-020 - Tester la configuration du bundle` is implemented on branch `test/bkl-020-bundle-configuration`.
+- `BKL-021 - Tester le route loader` is implemented on branch `test/bkl-021-route-loader`.
 
 ## Next User Story
 
 The next user story is:
 
-### BKL-021 - Tester le route loader
+### BKL-022 - Faire echouer les slugs dupliques
 
 Source: `BACKLOG.md`
 
 Expected scope:
 
-- Test route names.
-- Test paths with custom prefix.
-- Test HTTP methods.
-- Test ID constraints.
-- Test consistency with documentation.
+- Add an explicit exception when two admin resources resolve to the same slug.
+- Add unit coverage for the duplicate slug case.
+- Include both conflicting resource classes in the exception message.
 
 Useful context:
 
-- `docs/configuration.md`.
-- `src/Routing/AdminRouteLoader.php`.
-- `config/routes.yaml`.
-- Existing functional/unit tests under `tests/`.
+- `src/Registry/ResourceRegistry.php`.
+- `src/Attribute/AsAdminResource.php`.
+- Existing registry/resource tests under `tests/`.
 
 ## Operational Notes
 

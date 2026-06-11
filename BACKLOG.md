@@ -224,15 +224,15 @@ Livre :
 
 ### BKL-021 - Tester le route loader
 
-Statut : a faire
+Statut : fait
 
-Attendu :
+Livre :
 
 - noms de routes;
 - chemins avec prefix custom;
 - methodes HTTP;
 - contraintes ID;
-- coherence avec la documentation.
+- coherence avec la documentation `docs/configuration.md`.
 
 ### BKL-022 - Faire echouer les slugs dupliques
 
