@@ -245,6 +245,18 @@ The index view renders a download link. The form shows the current filename and 
 > Ensure the web server user has write access to `public/` — or pre-create the directories in your deploy script.
 > If creation fails, a `RuntimeException` is thrown (HTTP 500). There is currently no graceful flash-error fallback; see [B2-04](#b2-04).
 
+#### Orphan file deletion
+
+To automatically delete the previous file when a new file replaces it:
+
+```php
+FileField::new('document')
+    ->setUploadDir('uploads/contracts')
+    ->setDeleteOrphans(true)
+```
+
+Default is `false`. Works on both `FileField` and `ImageField`.
+
 ### ImageField
 
 Extends `FileField`. Restricts MIME types to images and renders a thumbnail on index.
@@ -259,6 +271,15 @@ ImageField::new('photo')
 ```
 
 The form shows the current image preview + a replacement file input.
+
+> **Security — SVG opt-in:** `image/svg+xml` is excluded from the default MIME list because SVG files can contain embedded JavaScript (stored XSS). To allow SVG uploads, opt-in explicitly and ensure your application sanitizes SVG content before serving it:
+>
+> ```php
+> ImageField::new('logo')
+>     ->setAllowedMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'])
+> ```
+>
+> **Warning:** Never serve user-uploaded SVG files directly without sanitization.
 
 ### VichUploaderBundle integration (optional)
 

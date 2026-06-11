@@ -7,9 +7,11 @@ namespace Sensiolabs\LumineAdminBundle\Form\Type;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\CallbackTransformer;
+use Symfony\Component\Form\Event\PostSubmitEvent;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -40,29 +42,62 @@ class FileUploadType extends AbstractType
             ]);
 
         $uploadDir = $options['upload_dir'];
-        $projectDir = $this->projectDir;
+        $absoluteDir = $this->projectDir . '/public/' . $uploadDir;
+        $deleteOrphans = $options['delete_orphans'];
+
+        $state = new class {
+            public ?UploadedFile $pendingFile = null;
+            public ?string $pendingFilename = null;
+            public ?string $oldFilename = null;
+        };
 
         $builder->addModelTransformer(new CallbackTransformer(
             static fn (?string $filename): array => [
                 'file' => null,
                 'current_filename' => $filename ?? '',
             ],
-            static function (array $data) use ($uploadDir, $projectDir): ?string {
+            static function (array $data) use ($state): ?string {
+                $state->oldFilename = $data['current_filename'] !== '' ? $data['current_filename'] : null;
+
                 if (isset($data['file']) && $data['file'] instanceof UploadedFile) {
                     $extension = $data['file']->guessExtension() ?? 'bin';
-                    $filename = uniqid('', true) . '.' . $extension;
-                    $absoluteDir = $projectDir . '/public/' . $uploadDir;
-                    if (!is_dir($absoluteDir) && !mkdir($absoluteDir, 0o775, true) && !is_dir($absoluteDir)) {
-                        throw new \RuntimeException(sprintf('Unable to create upload directory "%s".', $absoluteDir));
-                    }
-                    $data['file']->move($absoluteDir, $filename);
+                    $state->pendingFile = $data['file'];
+                    $state->pendingFilename = uniqid('', true) . '.' . $extension;
 
-                    return $filename;
+                    return $state->pendingFilename;
                 }
 
                 return $data['current_filename'] !== '' ? $data['current_filename'] : null;
             }
         ));
+
+        $builder->addEventListener(
+            FormEvents::POST_SUBMIT,
+            static function (PostSubmitEvent $event) use ($state, $absoluteDir, $deleteOrphans): void {
+                if (!$event->getForm()->isValid()) {
+                    $state->pendingFile = null;
+                    $state->pendingFilename = null;
+
+                    return;
+                }
+
+                if ($state->pendingFile !== null && $state->pendingFilename !== null) {
+                    if (!is_dir($absoluteDir) && !mkdir($absoluteDir, 0o775, true) && !is_dir($absoluteDir)) {
+                        throw new \RuntimeException(sprintf('Unable to create upload directory "%s".', $absoluteDir));
+                    }
+
+                    $state->pendingFile->move($absoluteDir, $state->pendingFilename);
+
+                    if ($deleteOrphans && $state->oldFilename !== null) {
+                        $oldPath = $absoluteDir . '/' . basename($state->oldFilename);
+                        if (is_file($oldPath)) {
+                            @unlink($oldPath);
+                        }
+                    }
+                }
+            },
+            -1
+        );
     }
 
     public function buildView(FormView $view, FormInterface $form, array $options): void
@@ -76,9 +111,11 @@ class FileUploadType extends AbstractType
             'upload_dir' => 'uploads',
             'allowed_mime_types' => null,
             'max_size' => null,
+            'delete_orphans' => false,
         ]);
         $resolver->setAllowedTypes('allowed_mime_types', ['null', 'array']);
         $resolver->setAllowedTypes('max_size', ['null', 'string']);
+        $resolver->setAllowedTypes('delete_orphans', 'bool');
     }
 
     public function getBlockPrefix(): string

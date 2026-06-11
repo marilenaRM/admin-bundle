@@ -11,6 +11,7 @@ class FileField extends AbstractField
     protected ?string $uploadDir = null;
     protected ?array $allowedMimeTypes = null;
     protected ?string $maxSize = null;
+    protected bool $deleteOrphans = false;
 
     public function setUploadDir(string $dir): static
     {
@@ -37,6 +38,13 @@ class FileField extends AbstractField
         return $this;
     }
 
+    public function setDeleteOrphans(bool $delete = true): static
+    {
+        $this->deleteOrphans = $delete;
+
+        return $this;
+    }
+
     public function getFormType(): string
     {
         if ($this->hasVichFile()) {
@@ -56,6 +64,7 @@ class FileField extends AbstractField
             'upload_dir' => $this->getEffectiveUploadDir(),
             'allowed_mime_types' => $this->allowedMimeTypes,
             'max_size' => $this->maxSize,
+            'delete_orphans' => $this->deleteOrphans,
         ]);
     }
 

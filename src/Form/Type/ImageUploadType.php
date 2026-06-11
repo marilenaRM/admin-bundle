@@ -12,7 +12,7 @@ final class ImageUploadType extends FileUploadType
     {
         parent::configureOptions($resolver);
         $resolver->setDefault('upload_dir', 'uploads/images');
-        $resolver->setDefault('allowed_mime_types', ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml']);
+        $resolver->setDefault('allowed_mime_types', ['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
     }
 
     public function getBlockPrefix(): string

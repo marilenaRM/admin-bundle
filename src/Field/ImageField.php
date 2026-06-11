@@ -8,7 +8,7 @@ use Sensiolabs\LumineAdminBundle\Form\Type\ImageUploadType;
 
 final class ImageField extends FileField
 {
-    private const array DEFAULT_MIME_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml'];
+    private const array DEFAULT_MIME_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 
     private int $thumbnailWidth = 48;
     private int $thumbnailHeight = 48;

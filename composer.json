@@ -11,6 +11,7 @@
         "symfony/translation": "^6.4|^7.0",
         "symfony/twig-bundle": "^6.4|^7.0",
         "symfony/form": "^6.4|^7.0",
+        "symfony/mime": "^6.4|^7.0",
         "symfony/security-bundle": "^6.4|^7.0",
         "symfony/validator": "^6.4|^7.0",
         "symfony/ux-live-component": "^2.0",
