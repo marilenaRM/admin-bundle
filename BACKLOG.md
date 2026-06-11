@@ -298,7 +298,7 @@ Livre :
 
 ### BKL-027 - Ne plus imposer l'alias Doctrine `e`
 
-Statut : a faire
+Statut : fait
 
 Constat : `AbstractResource::findDataCollection()` documente actuellement l'obligation de retourner un `QueryBuilder` dont l'alias racine est `e`. C'est pratique pour le bundle, mais ce n'est pas une convention Doctrine officielle et cela surprend les applications qui utilisent des alias metier (`product`, `user`, etc.).
 
@@ -311,6 +311,8 @@ Attendu :
 - lever une exception explicite si aucun alias racine exploitable n'est disponible;
 - ajouter des tests avec une resource custom retournant un alias autre que `e`;
 - mettre a jour `docs/public-api.md` et `docs/resources.md` quand cette derniere existe.
+
+Livre : detection de l'alias racine via `getRootAliases()` dans `buildFilteredQueryBuilder()` et `getTotal()` ; exception `\\LogicException` si aucun alias disponible ; propagation aux filtres avec garde `getAlias() === 'e'` ; resource `CustomAliasProductResource` + 4 tests composant + 1 test unitaire \\LogicException ; docs `public-api.md` et `resources.md` mises a jour.
 
 ### BKL-028 - Ajouter une suite de tests JS Stimulus
 
@@ -327,6 +329,15 @@ Attendu :
 - ajouter un test qui verifie que le cleanup `transitionend` ignore les evenements dont `event.target` n'est pas l'icone cible;
 - documenter brievement dans le workflow mainteneur comment lancer les tests JS;
 - ne pas introduire Playwright pour ce besoin : le test attendu porte sur une logique Stimulus isolee, pas sur un workflow navigateur complet.
+
+### BKL-027-1-debt - Filter alias mutation immutable [review-debt]
+
+Statut : a faire
+
+Constat : `buildFilteredQueryBuilder()` appelle `$filter->setAlias($alias)` directement sur l'instance retournee par `configureFilters()`. Aujourd'hui sans risque car toutes les implementations connues de `configureFilters()` retournent une `FilterCollection` fraiche a chaque appel. Mais rien dans le contrat de `FilterInterface`/`AbstractFilter` n'empeche une resource de mettre en cache sa `FilterCollection` comme propriete, ce qui causerait une mutation permanente de l'alias.
+
+Attendu :
+- introduire un mecanisme d'application de l'alias sans mutation (ex. cloner le filtre, passer l'alias en parametre a `apply()`, ou ajouter un contrat explicite interdisant le cache de `FilterCollection` dans la doc publique).
 
 ## P2 - Clarifications produit et DX
 

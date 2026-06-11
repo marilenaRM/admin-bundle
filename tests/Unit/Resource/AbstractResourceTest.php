@@ -103,4 +103,36 @@ final class AbstractResourceTest extends TestCase
 
         self::assertSame(0, $resource->resolveBadge($em));
     }
+
+    public function testBuildFilteredQueryBuilderThrowsLogicExceptionWhenNoRootAlias(): void
+    {
+        $qb = $this->createMock(\Doctrine\ORM\QueryBuilder::class);
+        $qb->method('getRootAliases')->willReturn([]);
+
+        $classMetadata = $this->createMock(\Doctrine\ORM\Mapping\ClassMetadata::class);
+        $classMetadata->method('getSingleIdentifierFieldName')->willReturn('id');
+
+        $em = $this->createMock(EntityManagerInterface::class);
+        $em->method('getClassMetadata')->willReturn($classMetadata);
+
+        $resource = new class($qb) extends AbstractResource {
+            public function __construct(private readonly \Doctrine\ORM\QueryBuilder $mockQb)
+            {
+                parent::__construct();
+            }
+
+            public function getEntityClass(): string { return \stdClass::class; }
+            public function configureFields(): FieldCollection { return FieldCollection::make(); }
+            public function configureActions(): ActionCollection { return ActionCollection::make(); }
+
+            public function findDataCollection(EntityManagerInterface $em): \Doctrine\ORM\QueryBuilder
+            {
+                return $this->mockQb;
+            }
+        };
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('without any usable root alias');
+        $resource->buildFilteredQueryBuilder($em, FieldCollection::make(), []);
+    }
 }

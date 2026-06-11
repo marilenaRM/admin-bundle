@@ -156,7 +156,7 @@ public function configureFilters(): FilterCollection
 }
 ```
 
-Filters are applied to the query returned by `findDataCollection()`. The current implementation uses `e` as the default filter alias because list queries still assume that root alias.
+Filters are applied to the query returned by `findDataCollection()`. The default filter alias is `e`; filters keeping that default are automatically rewritten to the detected root alias of the resource query before being applied. Call `setAlias()` explicitly on a filter to use a specific alias and bypass the rewrite.
 
 ### Bulk Actions
 
@@ -375,9 +375,16 @@ public function findDataCollection(EntityManagerInterface $em): QueryBuilder
 }
 ```
 
-Current limitation: the root entity alias must be `e`.
+The root entity alias may be any valid Doctrine alias. The bundle detects it via `QueryBuilder::getRootAliases()` and uses the detected alias when layering search, sorting, filters, soft-delete conditions, list counts and exports. The alias `e` is used above only for illustration; any alias works:
 
-This is not intended to be a long-term public API constraint. The current list search, sorting, filters, soft-delete conditions, list counts and exports still add DQL fragments using the `e` alias. Until that implementation is changed, custom queries returned by `findDataCollection()` need to keep `e` as the root alias.
+```php
+public function findDataCollection(EntityManagerInterface $em): QueryBuilder
+{
+    return $em->getRepository(Product::class)->createQueryBuilder('product');
+}
+```
+
+If the returned `QueryBuilder` has no root alias, the bundle throws an explicit `\LogicException`.
 
 The query should select the resource root entity. It may add joins, fixed conditions or custom ordering, but the bundle may override ordering when the user sorts a column or when the default identifier ordering is applied.
 
