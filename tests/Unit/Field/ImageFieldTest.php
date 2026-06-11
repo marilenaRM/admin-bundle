@@ -35,6 +35,16 @@ final class ImageFieldTest extends TestCase
         self::assertNull($options['max_size']);
     }
 
+    public function testDefaultMimeTypesDoNotIncludeSvg(): void
+    {
+        $options = $this->field->getFormOptions();
+
+        self::assertFalse(
+            in_array('image/svg+xml', $options['allowed_mime_types'], true),
+            'image/svg+xml must not be a default allowed MIME type.',
+        );
+    }
+
     public function testSetUploadDir(): void
     {
         $options = ImageField::new('photo')->setUploadDir('images/products')->getFormOptions();

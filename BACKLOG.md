@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-06-09
+Derniere mise a jour : 2026-06-11
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -406,6 +406,19 @@ Options :
 
 - creer `.codex/roadmap.md` comme pointeur vers `ROADMAP.md`;
 - modifier les instructions projet si elles doivent pointer vers le fichier racine.
+
+### BKL-042 - Securiser le pipeline d'upload (COR-01)
+
+Statut : fait
+
+Attendu :
+
+- SVG retire des defauts ImageUploadType et ImageField;
+- deplacement fichier differe au POST_SUBMIT avec priorite -1 et rollback sur echec validation;
+- option delete_orphans configuree;
+- tests : MIME refuse → aucun fichier sur disque; remplacement → ancien fichier supprime.
+
+Livre : SVG retire des defauts ImageUploadType/ImageField ; deplacement fichier differe au POST_SUBMIT (priorite -1) avec rollback sur echec validation ; option delete_orphans ; tests : MIME refuse → aucun fichier sur disque ; remplacement → ancien fichier supprime.
 
 ## Done recemment verifie par audit
 
