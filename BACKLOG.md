@@ -352,13 +352,15 @@ Implémentation : ajout de `AbstractFilter::withAlias(): static` (clone-based) +
 
 ### BKL-027-2-debt - withField() mutating vs with* naming convention [review-debt]
 
-Statut : a faire
+Statut : [x] livré feat/BKL-027-2-debt-withfield-immutable
 
 Constat : `withField()` dans `AbstractFilter` utilise le préfixe `with*` (convention immutable) mais mute `$this` et retourne `$this`. Depuis l'ajout de `withAlias()` (clone-based), l'incohérence est visible : un appelant peut supposer que `withField()` retourne aussi un clone.
 
 Attendu :
 - Soit renommer `withField()` en `setField()` pour aligner sur la convention mutable.
 - Soit rendre `withField()` immutable par clone, comme `withAlias()`.
+
+Implémentation : `withField()` rendu immutable via clone (même pattern que `withAlias()`). Deux tests d'immutabilité ajoutés dans `AbstractFilterTest`.
 
 ## P2 - Clarifications produit et DX
 

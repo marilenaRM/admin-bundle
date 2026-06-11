@@ -39,9 +39,10 @@ abstract class AbstractFilter implements FilterInterface
 
     public function withField(string $field): static
     {
-        $this->field = $field;
+        $clone = clone $this;
+        $clone->field = $field;
 
-        return $this;
+        return $clone;
     }
 
     public function getField(): string
