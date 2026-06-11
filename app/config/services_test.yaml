@@ -8,3 +8,8 @@ services:
         resource: '../../tests/Fixtures/Admin/ModalActions/'
         autowire: true
         autoconfigure: true
+
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\RelationManagers\:
+        resource: '../../tests/Fixtures/Admin/RelationManagers/'
+        autowire: true
+        autoconfigure: true

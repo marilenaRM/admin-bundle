@@ -1500,6 +1500,7 @@ final class AdminControllerTest extends WebTestCase
         $this->em->clear();
         $comment = $this->em->getRepository(Comment::class)->findOneBy(['author' => 'Test Author']);
         $this->assertNotNull($comment);
+        $this->assertSame($article->getId(), $comment->getArticle()?->getId());
     }
 
     public function testRelationEditUpdates(): void
@@ -1552,6 +1553,71 @@ final class AdminControllerTest extends WebTestCase
             '_token' => 'bad-token',
         ]);
         $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testRelationNewDoesNotExposeMappedByField(): void
+    {
+        $article = $this->createArticle('Article For Hidden Parent Field');
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('GET', "/admin/article/{$article->getId()}/relation/comments/new");
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorNotExists('select[name="form[article]"]');
+    }
+
+    public function testRelationEditRejectsChildFromAnotherParent(): void
+    {
+        $firstArticle = $this->createArticle('First Article');
+        $secondArticle = $this->createArticle('Second Article');
+        $comment = $this->createComment($secondArticle, 'Wrong Parent', 'Cross parent edit');
+        $firstArticleId = $firstArticle->getId();
+        $commentId = $comment->getId();
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('GET', "/admin/article/{$firstArticleId}/relation/comments/{$commentId}/edit");
+
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    public function testRelationDeleteRejectsChildFromAnotherParentBeforeCsrf(): void
+    {
+        $firstArticle = $this->createArticle('First Article For Delete');
+        $secondArticle = $this->createArticle('Second Article For Delete');
+        $comment = $this->createComment($secondArticle, 'Wrong Parent', 'Cross parent delete');
+        $firstArticleId = $firstArticle->getId();
+        $commentId = $comment->getId();
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('POST', "/admin/article/{$firstArticleId}/relation/comments/{$commentId}/delete", [
+            '_token' => 'bad-token',
+        ]);
+
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    public function testRelationManagerRejectsExposedMappedByField(): void
+    {
+        $article = $this->createArticle('Article With Exposed Parent Field');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->catchExceptions(false);
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('must not expose the mapped-by field "article"');
+
+        $this->client->request('GET', "/admin/article-mapped-by-relation/{$article->getId()}/relation/comments/new");
+    }
+
+    public function testRelationManagerRejectsUnknownAssociation(): void
+    {
+        $article = $this->createArticle('Article With Broken Relation Manager');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->catchExceptions(false);
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('references unknown association "missingComments"');
+
+        $this->client->request('GET', "/admin/article-broken-relation/{$article->getId()}");
     }
 
 }
