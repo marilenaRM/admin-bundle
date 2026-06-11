@@ -27,4 +27,8 @@ run php bin/console lint:twig templates
 run php bin/console lint:yaml --parse-tags /srv/config
 run php bin/console lint:yaml config
 
+# JS tests — run on host; skips gracefully if npm is absent.
+printf "\n\033[1;34mJS tests (Vitest)\033[0m\n"
+./bin/test-js
+
 printf "\n\033[1;32magent-check passed\033[0m\n"
