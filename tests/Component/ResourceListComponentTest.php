@@ -307,4 +307,75 @@ final class ResourceListComponentTest extends KernelTestCase
 
         return $product;
     }
+
+    public function testCustomAliasSearch(): void
+    {
+        $this->createProduct('Laptop');
+        $this->createProduct('Mouse');
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product-custom-alias'],
+        )->actingAs($this->createAdminUser());
+
+        $component->set('q', 'Laptop');
+        $html = $component->render()->toString();
+
+        $this->assertStringContainsString('Laptop', $html);
+        $this->assertStringNotContainsString('Mouse', $html);
+    }
+
+    public function testCustomAliasSortAsc(): void
+    {
+        $this->createProduct('Zebra');
+        $this->createProduct('Apple');
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product-custom-alias'],
+        )->actingAs($this->createAdminUser());
+
+        $component->set('sort', 'name');
+        $component->set('dir', 'ASC');
+        $html = $component->render()->toString();
+
+        $this->assertStringContainsString('Apple', $html);
+        $this->assertStringContainsString('Zebra', $html);
+        $this->assertLessThan(strpos($html, 'Zebra'), strpos($html, 'Apple'));
+    }
+
+    public function testCustomAliasFilter(): void
+    {
+        $this->createProduct('Laptop');
+        $this->createProduct('Mouse');
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product-custom-alias'],
+        )->actingAs($this->createAdminUser());
+
+        $component->set('filters', ['name' => 'Laptop']);
+        $html = $component->render()->toString();
+
+        $this->assertStringContainsString('Laptop', $html);
+        $this->assertStringNotContainsString('Mouse', $html);
+    }
+
+    public function testCustomAliasTotalCount(): void
+    {
+        $this->createProduct('P1');
+        $this->createProduct('P2');
+        $this->createProduct('P3');
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product-custom-alias'],
+        )->actingAs($this->createAdminUser());
+
+        $html = $component->render()->toString();
+
+        $this->assertStringContainsString('P1', $html);
+        $this->assertStringContainsString('P2', $html);
+        $this->assertStringContainsString('P3', $html);
+    }
 }

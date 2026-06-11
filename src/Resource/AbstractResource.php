@@ -12,6 +12,7 @@ use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\RowActionCollection;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Filter\AbstractFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
 use Sensiolabs\LumineAdminBundle\SoftDelete\SoftDeletableInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -156,8 +157,17 @@ abstract class AbstractResource
         $idField = $em->getClassMetadata($this->getEntityClass())->getSingleIdentifierFieldName();
         $qb = $this->findDataCollection($em);
 
+        $rootAliases = $qb->getRootAliases();
+        $alias = $rootAliases[0] ?? null;
+        if ($alias === null || $alias === '') {
+            throw new \LogicException(sprintf(
+                'Resource "%s" returned a QueryBuilder from findDataCollection() without any usable root alias. The query builder must define a root entity (e.g. createQueryBuilder(\'product\')).',
+                static::class,
+            ));
+        }
+
         if ($this->isSoftDeletable() && !($criteria['showDeleted'] ?? false)) {
-            $qb->andWhere('e.deletedAt IS NULL');
+            $qb->andWhere($alias . '.deletedAt IS NULL');
         }
 
         $q = trim($criteria['q'] ?? '');
@@ -165,7 +175,7 @@ abstract class AbstractResource
         if ($q !== '' && $searchableFields !== []) {
             $conditions = [];
             foreach ($searchableFields as $field) {
-                $conditions[] = sprintf('e.%s LIKE :q', $field->getName());
+                $conditions[] = sprintf('%s.%s LIKE :q', $alias, $field->getName());
             }
             $qb->andWhere(implode(' OR ', $conditions))->setParameter('q', '%' . $q . '%');
         }
@@ -174,6 +184,9 @@ abstract class AbstractResource
         foreach ($this->configureFilters()->all() as $filter) {
             $value = $filter->extractFromFilters($activeFilters);
             if (!$filter->isEmpty($value)) {
+                if ($filter instanceof AbstractFilter && $filter->getAlias() === 'e') {
+                    $filter->setAlias($alias);
+                }
                 $filter->apply($qb, $value);
             }
         }
@@ -183,12 +196,12 @@ abstract class AbstractResource
         if ($sort !== '' && $fields->has($sort)) {
             $sortField = $fields->get($sort);
             if ($sortField->isSortable() && !$sortField->isHidden($this->security)) {
-                $qb->orderBy('e.' . $sort, $dir);
+                $qb->orderBy($alias . '.' . $sort, $dir);
             } else {
-                $qb->orderBy('e.' . $idField, 'DESC');
+                $qb->orderBy($alias . '.' . $idField, 'DESC');
             }
         } else {
-            $qb->orderBy('e.' . $idField, 'DESC');
+            $qb->orderBy($alias . '.' . $idField, 'DESC');
         }
 
         return $qb;

@@ -120,8 +120,11 @@ final class ResourceListComponent
 
     public function getTotal(): int
     {
-        return (int) (clone $this->buildQueryBuilder())
-            ->select('COUNT(e)')
+        $countQb = clone $this->buildQueryBuilder();
+        $alias = $countQb->getRootAliases()[0];
+
+        return (int) $countQb
+            ->select(sprintf('COUNT(%s)', $alias))
             ->resetDQLPart('orderBy')
             ->getQuery()
             ->getSingleScalarResult();
