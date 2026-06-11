@@ -1,0 +1,210 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sensiolabs\LumineAdminBundle\Tests\Unit\DependencyInjection;
+
+use PHPUnit\Framework\TestCase;
+use Doctrine\ORM\EntityManagerInterface;
+use Psr\Container\ContainerInterface;
+use Sensiolabs\LumineAdminBundle\Controller\AdminController;
+use Sensiolabs\LumineAdminBundle\LumineAdminBundle;
+use Sensiolabs\LumineAdminBundle\Routing\AdminRouteLoader;
+use Sensiolabs\LumineAdminBundle\Twig\AdminExtension;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Extension\Extension;
+use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+final class LumineAdminBundleTest extends TestCase
+{
+    public function testDefaultConfigurationLoadsExpectedParameters(): void
+    {
+        $container = $this->loadBundle();
+
+        self::assertSame('Administration', $container->getParameter('lumine_admin.title'));
+        self::assertSame('/admin', $container->getParameter('lumine_admin.route_prefix'));
+        self::assertSame('indigo', $container->getParameter('lumine_admin.primary_color'));
+        self::assertFalse($container->getParameter('lumine_admin.dark_mode'));
+        self::assertSame([
+            'guard_role' => 'ROLE_ADMIN',
+            'login_route' => 'app_login',
+        ], $container->getParameter('lumine_admin.security'));
+    }
+
+    public function testCustomConfigurationLoadsExpectedParameters(): void
+    {
+        $container = $this->loadBundle([
+            'title' => 'Back Office',
+            'route_prefix' => '/back-office',
+            'primary_color' => 'emerald',
+            'dark_mode' => true,
+            'security' => [
+                'guard_role' => 'ROLE_BACK_OFFICE',
+                'login_route' => 'security_login',
+            ],
+        ]);
+
+        self::assertSame('Back Office', $container->getParameter('lumine_admin.title'));
+        self::assertSame('/back-office', $container->getParameter('lumine_admin.route_prefix'));
+        self::assertSame('emerald', $container->getParameter('lumine_admin.primary_color'));
+        self::assertTrue($container->getParameter('lumine_admin.dark_mode'));
+        self::assertSame([
+            'guard_role' => 'ROLE_BACK_OFFICE',
+            'login_route' => 'security_login',
+        ], $container->getParameter('lumine_admin.security'));
+    }
+
+    public function testServicesReceiveConfigurationParametersThroughAutowiringAttributes(): void
+    {
+        $container = $this->loadBundle([
+            'title' => 'Operations',
+            'route_prefix' => '/ops',
+            'primary_color' => 'rose',
+            'dark_mode' => true,
+            'security' => [
+                'guard_role' => 'ROLE_OPS',
+                'login_route' => 'ops_login',
+            ],
+        ], publicServiceIds: [
+            AdminController::class,
+            AdminExtension::class,
+            AdminRouteLoader::class,
+        ], compile: true);
+
+        $adminExtension = $container->getDefinition(AdminExtension::class);
+        self::assertSame('Operations', $adminExtension->getArgument(0));
+        self::assertSame('rose', $adminExtension->getArgument(1));
+        self::assertTrue($adminExtension->getArgument(2));
+
+        $routeLoader = $container->getDefinition(AdminRouteLoader::class);
+        self::assertSame('/ops', $routeLoader->getArgument(0));
+
+        $controller = $container->getDefinition(AdminController::class);
+        self::assertSame([
+            'guard_role' => 'ROLE_OPS',
+            'login_route' => 'ops_login',
+        ], $controller->getArgument(6));
+    }
+
+    public function testPrependRegistersFrameworkAndTwigIntegration(): void
+    {
+        $container = $this->newContainerWithExtensions('framework', 'twig');
+
+        $this->bundle()->getContainerExtension()?->prepend($container);
+
+        self::assertSame([
+            [
+                'translator' => ['paths' => [\dirname(__DIR__, 3) . '/translations']],
+                'asset_mapper' => ['paths' => [\dirname(__DIR__, 3) . '/assets']],
+            ],
+        ], $container->getExtensionConfig('framework'));
+        self::assertSame([
+            [
+                'globals' => [
+                    'lumine_xlsx_available' => class_exists(\PhpOffice\PhpSpreadsheet\Spreadsheet::class),
+                ],
+                'form_themes' => ['@LumineAdmin/form/lumine_form_theme.html.twig'],
+            ],
+        ], $container->getExtensionConfig('twig'));
+    }
+
+    public function testPrependRegistersStimulusIntegrationWhenExtensionIsAvailable(): void
+    {
+        $container = $this->newContainerWithExtensions('framework', 'twig', 'stimulus');
+
+        $this->bundle()->getContainerExtension()?->prepend($container);
+
+        self::assertSame([
+            [
+                'controller_paths' => [\dirname(__DIR__, 3) . '/assets/controllers'],
+            ],
+        ], $container->getExtensionConfig('stimulus'));
+    }
+
+    public function testPrependSkipsStimulusIntegrationWhenExtensionIsUnavailable(): void
+    {
+        $container = $this->newContainerWithExtensions('framework', 'twig');
+
+        $this->bundle()->getContainerExtension()?->prepend($container);
+
+        self::assertSame([], $container->getExtensionConfig('stimulus'));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param list<string>         $publicServiceIds
+     */
+    private function loadBundle(array $config = [], array $publicServiceIds = [], bool $compile = false): ContainerBuilder
+    {
+        $container = $this->newContainer();
+        $this->bundle()->build($container);
+        $this->bundle()->getContainerExtension()?->load([$config], $container);
+
+        foreach ($publicServiceIds as $id) {
+            $container->getDefinition($id)->setPublic(true);
+        }
+
+        if ($compile) {
+            $container->compile();
+        }
+
+        return $container;
+    }
+
+    private function bundle(): LumineAdminBundle
+    {
+        return new LumineAdminBundle();
+    }
+
+    private function newContainerWithExtensions(string ...$aliases): ContainerBuilder
+    {
+        $container = $this->newContainer();
+
+        foreach ($aliases as $alias) {
+            $container->registerExtension(new NoopExtension($alias));
+        }
+
+        return $container;
+    }
+
+    private function newContainer(): ContainerBuilder
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.environment', 'test');
+        $container->setParameter('kernel.debug', true);
+        $container->setParameter('kernel.project_dir', \dirname(__DIR__, 3) . '/app');
+        $container->setParameter('kernel.build_dir', \dirname(__DIR__, 3) . '/app/var/cache/test');
+        $container->setParameter('kernel.cache_dir', \dirname(__DIR__, 3) . '/app/var/cache/test');
+        $container->setParameter('kernel.logs_dir', \dirname(__DIR__, 3) . '/app/var/log');
+        $container->register(EntityManagerInterface::class)->setSynthetic(true);
+        $container->register(PropertyAccessorInterface::class)->setSynthetic(true);
+        $container->register(UrlGeneratorInterface::class)->setSynthetic(true);
+        $container->register(TranslatorInterface::class)->setSynthetic(true);
+        $container->register(Security::class)->setSynthetic(true);
+        $container->setAlias(ContainerInterface::class, 'service_container');
+
+        return $container;
+    }
+}
+
+final class NoopExtension extends Extension
+{
+    public function __construct(private readonly string $alias)
+    {
+    }
+
+    public function getAlias(): string
+    {
+        return $this->alias;
+    }
+
+    /**
+     * @param array<array<string, mixed>> $configs
+     */
+    public function load(array $configs, ContainerBuilder $container): void
+    {
+    }
+}
