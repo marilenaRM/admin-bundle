@@ -5,12 +5,19 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Tests\Component;
 
 use App\Entity\Article;
+use App\Entity\ArticleStatus;
 use App\Entity\Category;
 use App\Entity\Product;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
+use Sensiolabs\LumineAdminBundle\Component\GlobalSearchComponent;
+use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
+use Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\GlobalSearch\BadFieldSearchResource;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
 
 final class GlobalSearchComponentTest extends KernelTestCase
@@ -199,5 +206,91 @@ final class GlobalSearchComponentTest extends KernelTestCase
         $this->em->flush();
 
         return $category;
+    }
+
+    public function testCanShowFalseExcludesResource(): void
+    {
+        $product = new Product();
+        $product->setName('CanShowFalseProductGS999');
+        $product->setPrice('1.00');
+        $product->setInStock(true);
+        $this->em->persist($product);
+        $this->em->flush();
+
+        $user = $this->createAdminUser();
+        $html = $this->createLiveComponent(name: 'Admin:GlobalSearch', data: [])
+            ->actingAs($user)
+            ->set('query', 'CanShowFalseProduct')
+            ->render()
+            ->toString();
+
+        // The base ProductResource (canShow=true) must find the result
+        self::assertStringContainsString('CanShowFalseProductGS999', $html);
+        // The CanShowFalseGSResource label must NOT appear (resource skipped due to canShow=false)
+        self::assertStringNotContainsString('CanShowFalseGSResource', $html);
+    }
+
+    public function testSoftDeletedArticleExcludedFromGlobalSearch(): void
+    {
+        $active = new Article();
+        $active->setTitle('GSActiveTitleXYZ789');
+        $active->setContent('active content');
+        $active->setStatus(ArticleStatus::Draft);
+        $this->em->persist($active);
+
+        $deleted = new Article();
+        $deleted->setTitle('GSSoftDeletedTitleXYZ789');
+        $deleted->setContent('deleted content');
+        $deleted->setStatus(ArticleStatus::Draft);
+        $deleted->setDeletedAt(new \DateTimeImmutable());
+        $this->em->persist($deleted);
+        $this->em->flush();
+
+        $user = $this->createAdminUser();
+        $html = $this->createLiveComponent(name: 'Admin:GlobalSearch', data: [])
+            ->actingAs($user)
+            ->set('query', 'GSActiveTitleXYZ789')
+            ->render()
+            ->toString();
+
+        self::assertStringContainsString('GSActiveTitleXYZ789', $html);
+
+        $html2 = $this->createLiveComponent(name: 'Admin:GlobalSearch', data: [])
+            ->actingAs($user)
+            ->set('query', 'GSSoftDeletedTitleXYZ789')
+            ->render()
+            ->toString();
+
+        // The soft-deleted article must not appear in the result items (truncate spans)
+        // The title string may still appear in the search input value or "No results" text
+        self::assertStringContainsString('No results', $html2);
+    }
+
+    public function testInvalidFieldThrowsInvalidArgumentException(): void
+    {
+        $product = new Product();
+        $product->setName('BadFieldTestProduct');
+        $product->setPrice('1.00');
+        $product->setInStock(true);
+        $this->em->persist($product);
+        $this->em->flush();
+
+        // Build a registry with only BadFieldSearchResource so it does not pollute other tests
+        $badResource = new BadFieldSearchResource();
+        $registry = new ResourceRegistry([$badResource]);
+
+        $component = new GlobalSearchComponent(
+            $registry,
+            $this->em,
+            static::getContainer()->get(PropertyAccessorInterface::class),
+            static::getContainer()->get(UrlGeneratorInterface::class),
+            static::getContainer()->get(Security::class),
+        );
+        $component->query = 'BadFieldTest';
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessageMatches('/declares invalid global search fields/');
+
+        $component->getResults();
     }
 }

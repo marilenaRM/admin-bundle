@@ -286,14 +286,15 @@ Livre :
 
 ### BKL-026 - Couvrir global search
 
-Statut : a faire
+Statut : fait
 
-Attendu :
+Livre :
 
-- resources non searchable ignorees;
-- permissions `canShow`;
-- soft delete exclu;
-- champs invalides avec erreur claire ou validation prealable.
+- resources non searchable ignorees (deja couvert) ;
+- permissions `canShow` : test `testCanShowFalseExcludesResource` ;
+- soft delete exclu : test `testSoftDeletedArticleExcludedFromGlobalSearch` ;
+- champs invalides : validation eager via `ClassMetadata` dans `GlobalSearchComponent::getResults()`, levee d'`InvalidArgumentException` avec liste des champs invalides ; test `testInvalidFieldThrowsInvalidArgumentException`.
+- bugfix : `$qb->where($orX)` → `$qb->andWhere($orX)` pour ne pas ecraser le filtre soft-delete.
 
 ### BKL-027 - Ne plus imposer l'alias Doctrine `e`
 

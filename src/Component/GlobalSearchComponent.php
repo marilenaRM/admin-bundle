@@ -60,6 +60,16 @@ final class GlobalSearchComponent
                 continue;
             }
 
+            $classMetadata = $this->em->getClassMetadata($resource->getEntityClass());
+            $invalidFields = array_filter($fields, fn (string $f) => !$classMetadata->hasField($f) && !$classMetadata->hasAssociation($f));
+            if ($invalidFields !== []) {
+                throw new \InvalidArgumentException(sprintf(
+                    'Resource "%s" declares invalid global search fields: %s.',
+                    $resource->getSlug(),
+                    implode(', ', $invalidFields),
+                ));
+            }
+
             $qb = $this->em->createQueryBuilder()
                 ->select('e')
                 ->from($resource->getEntityClass(), 'e')
@@ -74,7 +84,7 @@ final class GlobalSearchComponent
                 $orX->add(sprintf('e.%s LIKE :term_%d', $field, $i));
                 $qb->setParameter(sprintf('term_%d', $i), '%' . $term . '%');
             }
-            $qb->where($orX);
+            $qb->andWhere($orX);
 
             $entities = $qb->getQuery()->getResult();
             if ($entities === []) {
