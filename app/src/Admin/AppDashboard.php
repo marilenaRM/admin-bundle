@@ -70,9 +70,6 @@ final class AppDashboard extends AbstractDashboard
             NavigationGroup::make('Utilisateurs')
                 ->setIcon('users')
                 ->add(UserResource::class),
-            NavigationGroup::make('Commerce')
-                ->setIcon('shopping-cart')
-                ->add(OrderResource::class),
             NavigationGroup::make('Médias')
                 ->setIcon('photo')
                 ->add(MediaResource::class),
