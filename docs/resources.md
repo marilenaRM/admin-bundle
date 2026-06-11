@@ -62,6 +62,8 @@ If the attribute is omitted or partial:
 - `icon` defaults to `squares-2x2`.
 - `order` defaults to `0`.
 
+Resource slugs must be unique across all registered admin resources. If two resources resolve to the same slug, the bundle fails during resource registry initialization and reports both conflicting resource classes.
+
 Autodiscovery depends on normal Symfony service registration. A typical application uses:
 
 ```yaml

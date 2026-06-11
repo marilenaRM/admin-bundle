@@ -24,7 +24,17 @@ final class ResourceRegistry
         }
 
         foreach ($this->tagged as $resource) {
-            $this->resources[$resource->getSlug()] = $resource;
+            $slug = $resource->getSlug();
+            if (isset($this->resources[$slug])) {
+                throw new \LogicException(sprintf(
+                    'Duplicate admin resource slug "%s" for "%s" and "%s". Configure a unique slug with the AsAdminResource attribute.',
+                    $slug,
+                    $this->resources[$slug]::class,
+                    $resource::class,
+                ));
+            }
+
+            $this->resources[$slug] = $resource;
         }
 
         uasort($this->resources, fn (AbstractResource $a, AbstractResource $b) => $a->getOrder() <=> $b->getOrder());

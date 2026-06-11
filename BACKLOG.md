@@ -236,11 +236,11 @@ Livre :
 
 ### BKL-022 - Faire echouer les slugs dupliques
 
-Statut : a faire
+Statut : fait
 
 Constat : `ResourceRegistry` ecrase silencieusement une resource si deux resources ont le meme slug.
 
-Attendu :
+Livre :
 
 - exception explicite;
 - test unitaire;

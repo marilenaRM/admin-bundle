@@ -19,26 +19,29 @@ Last checked: 2026-06-09
 - `BKL-017 - Creer docs/assets.md` is done.
 - `BKL-020 - Tester la configuration du bundle` is implemented on branch `test/bkl-020-bundle-configuration`.
 - `BKL-021 - Tester le route loader` is implemented on branch `test/bkl-021-route-loader`.
+- `BKL-022 - Faire echouer les slugs dupliques` is implemented on branch `test/bkl-022-duplicate-resource-slugs`.
 
 ## Next User Story
 
 The next user story is:
 
-### BKL-022 - Faire echouer les slugs dupliques
+### BKL-023 - Couvrir import/export
 
 Source: `BACKLOG.md`
 
 Expected scope:
 
-- Add an explicit exception when two admin resources resolve to the same slug.
-- Add unit coverage for the duplicate slug case.
-- Include both conflicting resource classes in the exception message.
+- Add coverage for export permissions.
+- Cover allowed export formats and behavior when PhpSpreadsheet is unavailable.
+- Cover CSV/XLSX formula-injection protection for `=`, `+`, `-`, `@`.
+- Cover import success, row errors, batch errors and missing columns.
 
 Useful context:
 
-- `src/Registry/ResourceRegistry.php`.
-- `src/Attribute/AsAdminResource.php`.
-- Existing registry/resource tests under `tests/`.
+- `src/Controller/AdminController.php`.
+- `src/Action/ExportAction.php`.
+- `src/Action/ImportAction.php`.
+- Existing functional tests under `tests/Functional/`.
 
 ## Operational Notes
 
