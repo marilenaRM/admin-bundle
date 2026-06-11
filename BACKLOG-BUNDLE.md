@@ -1,3 +1,7 @@
+> **ARCHIVE — Ce fichier est conservé à titre historique.**
+> La source de vérité du projet est désormais dans les fichiers racine :
+> [`BACKLOG.md`](BACKLOG.md) · [`ROADMAP.md`](ROADMAP.md) · [`DECISIONS.md`](DECISIONS.md) · [`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md)
+
 # LumineAdminBundle — Bundle Backlog (Roadmap Filament-parity)
 
 > Objectif : hisser le bundle au niveau de Filament (Laravel) en richesse de composants,
