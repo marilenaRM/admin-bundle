@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\Action\ExportAction;
 use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
 use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\AbstractTableWidget;
@@ -221,6 +222,26 @@ final class AdminController extends AbstractController
             $this->denyAccessUnlessGranted($permission);
         }
 
+        $actions = $resource->configureActions();
+        if (!$actions->has('export')) {
+            throw $this->createAccessDeniedException('Action "export" is not configured for this resource.');
+        }
+
+        $action = $actions->get('export');
+        if (!$action instanceof ExportAction) {
+            throw new \LogicException(sprintf('Action "export" must be an instance of %s.', ExportAction::class));
+        }
+
+        $requiredRole = $action->getRequiredRole();
+        if ($requiredRole !== null) {
+            $this->denyAccessUnlessGranted($requiredRole);
+        }
+
+        $format = $request->query->getString('format', 'csv');
+        if (!$action->hasFormat($format)) {
+            throw $this->createNotFoundException(sprintf('Export format "%s" is not allowed for this resource.', $format));
+        }
+
         $allFields = $resource->configureFields();
         $fields = $allFields->getListFields($this->sfSecurity);
 
@@ -233,7 +254,7 @@ final class AdminController extends AbstractController
 
         $headers = array_map(fn ($f) => $f->getLabel(), $fields);
 
-        if ($request->query->getString('format') === 'xlsx') {
+        if ($format === 'xlsx') {
             if (!class_exists(\PhpOffice\PhpSpreadsheet\Spreadsheet::class)) {
                 throw new \Symfony\Component\HttpKernel\Exception\HttpException(
                     501,
@@ -257,7 +278,7 @@ final class AdminController extends AbstractController
                     } catch (\Throwable) {
                         $value = null;
                     }
-                    $cellValue = html_entity_decode(strip_tags($field->renderValue($value)), ENT_QUOTES | ENT_HTML5);
+                    $cellValue = $this->sanitizeExportCellValue(html_entity_decode(strip_tags($field->renderValue($value)), ENT_QUOTES | ENT_HTML5));
                     $sheet->setCellValueExplicit([$col, $rowIndex], $cellValue, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
                     ++$col;
                 }
@@ -290,7 +311,7 @@ final class AdminController extends AbstractController
                     } catch (\Throwable) {
                         $value = null;
                     }
-                    $row[] = html_entity_decode(strip_tags($field->renderValue($value)), ENT_QUOTES | ENT_HTML5);
+                    $row[] = $this->sanitizeExportCellValue(html_entity_decode(strip_tags($field->renderValue($value)), ENT_QUOTES | ENT_HTML5));
                 }
                 fputcsv($handle, $row);
                 $this->em->detach($entity);
@@ -303,6 +324,15 @@ final class AdminController extends AbstractController
         $response->headers->set('Content-Disposition', HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $filename));
 
         return $response;
+    }
+
+    private function sanitizeExportCellValue(string $value): string
+    {
+        if ($value === '') {
+            return $value;
+        }
+
+        return in_array($value[0], ['=', '+', '-', '@'], true) ? '\'' . $value : $value;
     }
 
     public function import(string $resourceSlug, Request $request): Response

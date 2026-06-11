@@ -153,7 +153,7 @@ use Sensiolabs\LumineAdminBundle\Action\ExportAction;
 ExportAction::make()->withFormats(['csv', 'xlsx']);
 ```
 
-The export endpoint checks the global guard role and `canShow()`. It exports list fields using the current search, sort and filter query parameters. The configured `ExportAction` controls button rendering and available formats in the UI.
+The export endpoint checks the global guard role, requires `ExportAction` to be configured, checks `canShow()`, applies `ExportAction::requireRole()` when set and rejects formats not declared by `withFormats()`. It exports list fields using the current search, sort and filter query parameters.
 
 Record-level `canShowRecord()` is not applied to each exported row by the current implementation. If exports must exclude records per user, enforce that in `findDataCollection()` or a Doctrine-level query restriction.
 
