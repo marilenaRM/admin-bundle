@@ -24,6 +24,14 @@ abstract class AbstractFilter implements FilterInterface
         return $this;
     }
 
+    public function withAlias(string $alias): static
+    {
+        $clone = clone $this;
+        $clone->alias = $alias;
+
+        return $clone;
+    }
+
     public function getAlias(): string
     {
         return $this->alias;
