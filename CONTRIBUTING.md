@@ -34,6 +34,23 @@ make test
 
 Tests require PostgreSQL — use Docker, not a local install.
 
+## Running JS tests
+
+Stimulus controllers are tested with [Vitest](https://vitest.dev/) + JSDOM.
+No browser is required — tests run entirely on the host machine.
+
+**Prerequisites**: Node 18+ and npm available on the host.
+
+```bash
+# Install devDependencies once:
+npm install
+
+# Run the Vitest suite:
+./bin/test-js
+```
+
+The test suite lives in `tests/js/`. `bin/agent-check` calls `bin/test-js` automatically and skips the step gracefully if `npm` is not installed.
+
 ## Adding a feature
 
 1. Create a branch: `git checkout -b feat/my-feature`
@@ -69,7 +86,8 @@ config/        services.yaml, routes.yaml
 tests/
 ├── Functional/   WebTestCase — full HTTP tests
 ├── Component/    LiveComponent tests
-└── Unit/         Field, Action, Resource, Maker unit tests
+├── Unit/         Field, Action, Resource, Maker unit tests
+└── js/           Vitest unit tests for Stimulus controllers
 app/           Minimal Symfony 7 test application
 docs/          Field and configuration reference
 examples/      Annotated usage examples

@@ -316,7 +316,7 @@ Livre : detection de l'alias racine via `getRootAliases()` dans `buildFilteredQu
 
 ### BKL-028 - Ajouter une suite de tests JS Stimulus
 
-Statut : a faire
+Statut : fait
 
 Constat : `BKL-005-6-debt` corrige un comportement interne de `lumine-collapsible` (`transitionend` et valeur Stimulus par defaut), mais la suite actuelle couvre seulement le rendu fonctionnel PHP/Twig du controller. Aucun outil de test JS leger n'est encore configure pour verifier les controllers Stimulus isoles.
 
@@ -329,6 +329,15 @@ Attendu :
 - ajouter un test qui verifie que le cleanup `transitionend` ignore les evenements dont `event.target` n'est pas l'icone cible;
 - documenter brievement dans le workflow mainteneur comment lancer les tests JS;
 - ne pas introduire Playwright pour ce besoin : le test attendu porte sur une logique Stimulus isolee, pas sur un workflow navigateur complet.
+
+Livre :
+
+- `package.json` racine avec devDependencies vitest, jsdom, @hotwired/stimulus;
+- `vitest.config.js` a la racine avec environment jsdom et include `tests/js/**/*.test.js`;
+- `bin/test-js` non interactif, skip gracieux si npm absent;
+- `bin/agent-check` appelle `bin/test-js` apres les lints PHP;
+- `tests/js/lumine_collapsible_controller.test.js` avec deux tests : default transition=200 et guard e.target sur transitionend;
+- section "Running JS tests" ajoutee dans CONTRIBUTING.md.
 
 ### BKL-027-1-debt - Filter alias mutation immutable [review-debt]
 

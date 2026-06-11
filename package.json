@@ -1,0 +1,13 @@
+{
+  "name": "lumine-admin-bundle",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:js": "vitest run"
+  },
+  "devDependencies": {
+    "@hotwired/stimulus": "^3.2.0",
+    "jsdom": "^25.0.0",
+    "vitest": "^2.0.0"
+  }
+}

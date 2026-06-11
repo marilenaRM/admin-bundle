@@ -1,0 +1,18 @@
+#!/usr/bin/env sh
+
+set -eu
+
+cd "$(dirname "$0")/.."
+
+if ! command -v npm >/dev/null 2>&1; then
+    printf '\033[1;33mSkipping JS tests: npm not found on host.\033[0m\n'
+    exit 0
+fi
+
+if [ ! -d node_modules ]; then
+    printf '\033[1;34mInstalling JS devDependencies...\033[0m\n'
+    npm install --prefer-offline
+fi
+
+printf '\033[1;34mRunning Vitest...\033[0m\n'
+npx vitest run
