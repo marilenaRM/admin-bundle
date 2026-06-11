@@ -16,36 +16,30 @@ Last checked: 2026-06-09
 - `BKL-014 - Creer docs/relations.md` is implemented on branch `feat/bkl-014-relations-docs`.
 - `BKL-015 - Creer docs/dashboard.md` is implemented on branch `feat/bkl-015-dashboard-docs`.
 - `BKL-016 - Creer docs/security.md` is implemented on branch `feat/bkl-016-security-docs`.
+- `BKL-017 - Creer docs/assets.md` is done.
 
 ## Next User Story
 
 The next user story is:
 
-### BKL-017 - Creer `docs/assets.md`
+### BKL-020 - Tester la configuration du bundle
 
 Source: `BACKLOG.md`
 
 Expected scope:
 
-- Document Tailwind v4 `@source`.
-- Document AssetMapper/importmap.
-- Document bundled Stimulus controllers.
-- Document LiveComponent requirements.
-- Document Chart.js.
-- Document Alpine.js according to BKL-005.
+- Test default `lumine_admin` values.
+- Test custom configuration values.
+- Test container parameter injection.
+- Test prepended translator/assets/twig/stimulus integration.
 
 Useful context:
 
-- `BACKLOG.md`, BKL-017.
-- `docs/public-api.md`.
 - `docs/configuration.md`.
-- `docs/dashboard.md`.
-- `README.md`.
-- `composer.json`.
-- `assets/controllers/`.
-- `templates/`.
-- `app/importmap.php`.
-- `app/assets/`.
+- `src/LumineAdminBundle.php`.
+- `config/services.yaml`.
+- `app/config/packages/lumine_admin.yaml`.
+- Existing functional/unit tests under `tests/`.
 
 ## Operational Notes
 

@@ -23,6 +23,24 @@ The demo app also scans the local bundle templates:
 
 Use the `@source` rules that match your project layout. If Tailwind does not scan the bundle templates, the generated admin UI renders without the expected utility classes.
 
+## AssetMapper and Importmap
+
+The bundled UI is designed for Symfony AssetMapper and importmap. The application entrypoint must be rendered in the base layout:
+
+```twig
+{{ importmap('app') }}
+```
+
+The demo app uses a conventional entrypoint:
+
+```js
+// assets/app.js
+import './stimulus_bootstrap.js';
+import './styles/app.css';
+```
+
+AssetMapper exposes the application entrypoint, local application assets and package assets declared by importmap. The bundle templates call `asset()` only for public paths such as uploaded files; the JavaScript behavior is loaded through Stimulus and importmap.
+
 ## JavaScript Runtime
 
 The consuming application needs Symfony UX's Stimulus bootstrap and the LiveComponent runtime in its importmap:
@@ -43,34 +61,57 @@ return [
     '@symfony/ux-live-component' => [
         'path' => './vendor/symfony/ux-live-component/assets/dist/live_controller.js',
     ],
+    'chart.js/auto' => [
+        'version' => '4.5.1',
+    ],
+    '@kurkle/color' => [
+        'version' => '0.3.4',
+    ],
 ]
 ```
 
-The demo app entrypoint imports the Stimulus bootstrap and the shared CSS:
+Chart entries are only required when chart widgets are used.
 
-```js
-// app/assets/app.js
-import './stimulus_bootstrap.js';
-import './styles/app.css';
+The demo app's `assets/controllers.json` enables Symfony UX LiveComponent and auto-imports its CSS:
+
+```json
+{
+    "controllers": {
+        "@symfony/ux-live-component": {
+            "live": {
+                "enabled": true,
+                "fetch": "eager",
+                "autoimport": {
+                    "@symfony/ux-live-component/dist/live.min.css": true
+                }
+            }
+        }
+    }
+}
 ```
 
-The bundle controllers live under `assets/controllers/` and are registered through the standard Stimulus bundle loader. The current controller set covers:
+The bundle controllers live under `assets/controllers/` and are registered through the standard Stimulus bundle loader. The current controller set is:
 
-- layout and dark mode
-- sidebar open/close on mobile
-- flash toasts
-- confirm delete dialog
-- bulk selection
-- modal actions
-- tabs and wizard navigation
-- collapsible sections
-- tags, slug, password and rich-text widgets
-- collection entry management
-- chart rendering
+| Controller | Responsibility |
+|---|---|
+| `chart` | Chart.js dashboard widgets |
+| `lumine-bulk` | Select-all and bulk action state |
+| `lumine-collapsible` | Collapsible form sections |
+| `lumine-collection` | Collection field row add/remove |
+| `lumine-confirm-modal` | Native confirm dialog for destructive actions |
+| `lumine-layout` | Dark mode and mobile sidebar state |
+| `lumine-modal-action` | Row modal action loading/submission |
+| `lumine-password` | Password visibility toggle |
+| `lumine-rich-text` | Rich text textarea toolbar behavior |
+| `lumine-slug` | Slug generation helper |
+| `lumine-tabs` | Form/detail tabs and URL hash state |
+| `lumine-tags` | Tags input behavior |
+| `lumine-toast` | Flash toast dismissal |
+| `lumine-wizard` | Wizard step navigation |
 
 ## LiveComponent
 
-`symfony/ux-live-component` is required by the bundle package and used for the resource list and global search. The application must load the LiveComponent runtime through its importmap and include the generated LiveComponent CSS from the package.
+`symfony/ux-live-component` is required by the bundle package and used for the resource list and global search. The application must load the LiveComponent runtime through importmap and enable the controller in `assets/controllers.json`, including the `@symfony/ux-live-component/dist/live.min.css` auto-import.
 
 LiveComponent powers:
 
@@ -87,13 +128,13 @@ Chart widgets require Chart.js in the consumer application importmap:
 php bin/console importmap:require chart.js
 ```
 
-The bundled chart controller expects `chart.js/auto` and the associated color helper from the importmap. Without it, dashboard chart widgets cannot initialize.
+The bundled chart controller imports `chart.js/auto`. Importmap adds the associated `@kurkle/color` package as a transitive dependency. Without those entries, dashboard chart widgets cannot initialize.
 
 ## Stimulus Controllers
 
 The bundle's frontend interactions are implemented with Stimulus controllers, not Alpine.js. That includes the sidebar, tabs, wizard, toast, confirm modal, bulk actions, collection rows, tags, slug, password, rich text and chart widgets.
 
-Keep custom JavaScript in the application if you need extra behavior. The bundle does not expose Alpine-specific hooks or a public Alpine contract.
+Per DEC-006, Alpine.js is not a bundle dependency and is not part of the public frontend contract. Keep custom JavaScript in the application if you need extra behavior; adding Alpine.js to the application is optional application code and does not affect LumineAdminBundle.
 
 ## Practical Setup
 
