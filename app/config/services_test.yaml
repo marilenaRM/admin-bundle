@@ -3,3 +3,8 @@ services:
         resource: '../../tests/Fixtures/Admin/ImportExport/'
         autowire: true
         autoconfigure: true
+
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\ModalActions\:
+        resource: '../../tests/Fixtures/Admin/ModalActions/'
+        autowire: true
+        autoconfigure: true

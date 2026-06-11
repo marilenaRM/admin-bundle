@@ -21,29 +21,29 @@ Last checked: 2026-06-11
 - `BKL-021 - Tester le route loader` is implemented on branch `test/bkl-021-route-loader`.
 - `BKL-022 - Faire echouer les slugs dupliques` is implemented on branch `test/bkl-022-duplicate-resource-slugs`.
 - `BKL-023 - Couvrir import/export` is implemented on branch `test/bkl-023-import-export-coverage`.
+- `BKL-024 - Couvrir modal actions` is implemented on branch `test/bkl-024-modal-actions-coverage`.
 
 ## Next User Story
 
 The next user story is:
 
-### BKL-024 - Couvrir modal actions
+### BKL-025 - Couvrir relation managers
 
 Source: `BACKLOG.md`
 
 Expected scope:
 
-- Cover unknown modal action.
-- Cover required role.
-- Cover invalid validation.
-- Cover domain exception.
-- Cover success and flush.
-- Cover interaction with record-level permissions according to the decision.
+- Cover relational create/edit/delete.
+- Cover ownership check.
+- Cover delete CSRF.
+- Cover mapped-by not exposed.
+- Cover configuration errors.
 
 Useful context:
 
 - `src/Controller/AdminController.php`.
-- `src/Action/ModalAction.php`.
-- `src/Action/ModalActionCollection.php`.
+- `src/Relation/AbstractRelationManager.php`.
+- Existing relation manager resources under `app/src/Admin/`.
 - Existing functional tests under `tests/Functional/`.
 
 ## Operational Notes

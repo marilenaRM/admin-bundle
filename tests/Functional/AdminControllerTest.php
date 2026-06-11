@@ -1117,6 +1117,71 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseStatusCodeSame(404);
     }
 
+    public function testModalActionRequiredRoleIsEnforced(): void
+    {
+        $product = $this->createProduct('Restricted modal product');
+        $this->client->loginUser($this->createAdminUser('Modal Admin', 'modal-admin@test.com', ['ROLE_ADMIN']));
+
+        $this->client->request('GET', "/admin/product-modal/{$product->getId()}/modal/restricted");
+
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testModalActionInvalidValidationReturns422(): void
+    {
+        $product = $this->createProduct('Validation modal product');
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', "/admin/product-modal/{$product->getId()}/modal/validateRequired");
+        $this->assertResponseIsSuccessful();
+
+        $form = $crawler->selectButton('Submit')->form(['form[name]' => '']);
+        $this->client->submit($form);
+
+        $this->assertResponseStatusCodeSame(422);
+
+        $this->em->clear();
+        $updated = $this->em->getRepository(Product::class)->find($product->getId());
+        $this->assertSame('Validation modal product', $updated->getName());
+    }
+
+    public function testModalActionDomainExceptionReturns422(): void
+    {
+        $product = $this->createProduct('Domain modal product', '100.00');
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', "/admin/product-modal/{$product->getId()}/modal/failDomain");
+        $this->assertResponseIsSuccessful();
+
+        $form = $crawler->selectButton('Submit')->form(['form[percent]' => '101']);
+        $this->client->submit($form);
+
+        $this->assertResponseStatusCodeSame(422);
+
+        $this->em->clear();
+        $updated = $this->em->getRepository(Product::class)->find($product->getId());
+        $this->assertSame('100.00', $updated->getPrice());
+    }
+
+    public function testModalActionSuccessFlushesWithoutRecordLevelPermissionCheck(): void
+    {
+        $product = $this->createProduct('Record denied modal product');
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('GET', "/admin/product-modal/{$product->getId()}/edit");
+        $this->assertResponseStatusCodeSame(403);
+
+        $crawler = $this->client->request('GET', "/admin/product-modal/{$product->getId()}/modal/rename");
+        $this->assertResponseIsSuccessful();
+
+        $form = $crawler->selectButton('Submit')->form(['form[name]' => 'Renamed through modal']);
+        $this->client->submit($form);
+
+        $this->assertResponseRedirects('/admin/product-modal');
+
+        $this->em->clear();
+        $updated = $this->em->getRepository(Product::class)->find($product->getId());
+        $this->assertSame('Renamed through modal', $updated->getName());
+    }
+
     public function testOrderModalActionFormRendered(): void
     {
         $user = $this->createAdminUser('Order User', 'order.user@test.com');

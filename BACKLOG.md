@@ -261,16 +261,16 @@ Livre :
 
 ### BKL-024 - Couvrir modal actions
 
-Statut : a faire
+Statut : fait
 
-Attendu :
+Livre :
 
 - action inconnue;
 - role requis;
 - validation invalide;
 - exception domaine;
 - succes et flush;
-- interaction avec permissions record-level selon decision.
+- interaction avec permissions record-level selon decision documentee.
 
 ### BKL-025 - Couvrir relation managers
 
