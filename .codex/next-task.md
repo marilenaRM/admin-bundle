@@ -17,28 +17,29 @@ Last checked: 2026-06-09
 - `BKL-015 - Creer docs/dashboard.md` is implemented on branch `feat/bkl-015-dashboard-docs`.
 - `BKL-016 - Creer docs/security.md` is implemented on branch `feat/bkl-016-security-docs`.
 - `BKL-017 - Creer docs/assets.md` is done.
+- `BKL-020 - Tester la configuration du bundle` is implemented on branch `test/bkl-020-bundle-configuration`.
 
 ## Next User Story
 
 The next user story is:
 
-### BKL-020 - Tester la configuration du bundle
+### BKL-021 - Tester le route loader
 
 Source: `BACKLOG.md`
 
 Expected scope:
 
-- Test default `lumine_admin` values.
-- Test custom configuration values.
-- Test container parameter injection.
-- Test prepended translator/assets/twig/stimulus integration.
+- Test route names.
+- Test paths with custom prefix.
+- Test HTTP methods.
+- Test ID constraints.
+- Test consistency with documentation.
 
 Useful context:
 
 - `docs/configuration.md`.
-- `src/LumineAdminBundle.php`.
-- `config/services.yaml`.
-- `app/config/packages/lumine_admin.yaml`.
+- `src/Routing/AdminRouteLoader.php`.
+- `config/routes.yaml`.
 - Existing functional/unit tests under `tests/`.
 
 ## Operational Notes

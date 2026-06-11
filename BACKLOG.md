@@ -213,9 +213,9 @@ Livre :
 
 ### BKL-020 - Tester la configuration du bundle
 
-Statut : a faire
+Statut : fait
 
-Attendu :
+Livre :
 
 - defaults de `lumine_admin`;
 - valeurs personnalisees;
