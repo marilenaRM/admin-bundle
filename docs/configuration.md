@@ -193,7 +193,7 @@ Routes are generated automatically from `route_prefix`:
 | `admin_modal_action_submit` | `/admin/{resourceSlug}/{id}/modal/{action}` | POST | Modal action submit |
 
 `ANY` means the current route loader does not restrict the HTTP method at the routing layer.
-Generated record routes currently require numeric `id` and `relId` values.
+The `id` and `relId` route parameters accept any non-slash string value (numeric IDs, UUIDs, slugs). Override `findDataItem()` in your resource to resolve the identifier accordingly.
 
 Import them in your app:
 

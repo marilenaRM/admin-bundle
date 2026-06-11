@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-06-11 (BKL-033/040/041 fermés)
+Derniere mise a jour : 2026-06-11 (BKL-030 livré, BKL-043 review-debt ajouté)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -366,14 +366,11 @@ Implémentation : `withField()` rendu immutable via clone (même pattern que `wi
 
 ### BKL-030 - Support IDs string/UUID ou documentation de non-support
 
-Statut : a decider
+Statut : fait
 
 Constat : `findDataItem()` accepte `int|string`, mais plusieurs routes imposent `\d+`.
 
-Options :
-
-- ouvrir les requirements de routes aux IDs string;
-- conserver IDs numeriques uniquement pour cette version et documenter la limite.
+Implémenté : remplacement de tous les requirements `\d+` par `[^/]+` dans `AdminRouteLoader`; signatures `int|string $id` uniformisées dans `AdminController`; documentation mise à jour.
 
 ### BKL-031 - Clarifier l'autorisation d'export
 
@@ -443,6 +440,14 @@ Options :
 
 - creer `.codex/roadmap.md` comme pointeur vers `ROADMAP.md`;
 - modifier les instructions projet si elles doivent pointer vers le fichier racine.
+
+### BKL-043 - Uniformiser `restore()` avec `findEntityOrThrow()` [review-debt]
+
+Statut : a faire
+
+Constat : `AdminController::restore()` appelle `$resource->findDataItem()` directement avec `?? throw`, au lieu de `findEntityOrThrow()` comme tous les autres endpoints — divergence de cohérence interne.
+
+Action : remplacer l'appel inline dans `restore()` par `findEntityOrThrow($resource, $id)`.
 
 ### BKL-042 - Securiser le pipeline d'upload (COR-01)
 

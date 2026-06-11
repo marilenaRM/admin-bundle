@@ -566,7 +566,7 @@ final class AdminController extends AbstractController
         return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
     }
 
-    public function relationNew(string $resourceSlug, int $id, string $relationship, Request $request): Response
+    public function relationNew(string $resourceSlug, int|string $id, string $relationship, Request $request): Response
     {
         $this->denyAccessUnlessGranted($this->security['guard_role']);
 
@@ -622,7 +622,7 @@ final class AdminController extends AbstractController
         ]);
     }
 
-    public function relationEdit(string $resourceSlug, int $id, string $relationship, int $relId, Request $request): Response
+    public function relationEdit(string $resourceSlug, int|string $id, string $relationship, int|string $relId, Request $request): Response
     {
         $this->denyAccessUnlessGranted($this->security['guard_role']);
 
@@ -662,7 +662,7 @@ final class AdminController extends AbstractController
         ]);
     }
 
-    public function relationDelete(string $resourceSlug, int $id, string $relationship, int $relId, Request $request): Response
+    public function relationDelete(string $resourceSlug, int|string $id, string $relationship, int|string $relId, Request $request): Response
     {
         $this->denyAccessUnlessGranted($this->security['guard_role']);
 
@@ -942,7 +942,7 @@ final class AdminController extends AbstractController
         return $sections;
     }
 
-    public function modalActionForm(string $resourceSlug, int $id, string $action, Request $request): Response
+    public function modalActionForm(string $resourceSlug, int|string $id, string $action, Request $request): Response
     {
         $this->denyAccessUnlessGranted($this->security['guard_role']);
 
@@ -972,7 +972,7 @@ final class AdminController extends AbstractController
         ]);
     }
 
-    public function modalActionSubmit(string $resourceSlug, int $id, string $action, Request $request): Response
+    public function modalActionSubmit(string $resourceSlug, int|string $id, string $action, Request $request): Response
     {
         $this->denyAccessUnlessGranted($this->security['guard_role']);
 
@@ -1036,7 +1036,7 @@ final class AdminController extends AbstractController
         ], new Response(status: 422));
     }
 
-    private function buildModalActionForm(array $fields, string $resourceSlug, string $action, int $id): \Symfony\Component\Form\FormInterface
+    private function buildModalActionForm(array $fields, string $resourceSlug, string $action, int|string $id): \Symfony\Component\Form\FormInterface
     {
         $builder = $this->createFormBuilder(null, [
             'attr' => ['novalidate' => 'novalidate'],
