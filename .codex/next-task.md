@@ -1,6 +1,6 @@
 # Next Task
 
-Last checked: 2026-06-09
+Last checked: 2026-06-11
 
 ## Current State
 
@@ -20,33 +20,38 @@ Last checked: 2026-06-09
 - `BKL-020 - Tester la configuration du bundle` is implemented on branch `test/bkl-020-bundle-configuration`.
 - `BKL-021 - Tester le route loader` is implemented on branch `test/bkl-021-route-loader`.
 - `BKL-022 - Faire echouer les slugs dupliques` is implemented on branch `test/bkl-022-duplicate-resource-slugs`.
+- `BKL-023 - Couvrir import/export` is implemented on branch `test/bkl-023-import-export-coverage`.
 
 ## Next User Story
 
 The next user story is:
 
-### BKL-023 - Couvrir import/export
+### BKL-024 - Couvrir modal actions
 
 Source: `BACKLOG.md`
 
 Expected scope:
 
-- Add coverage for export permissions.
-- Cover allowed export formats and behavior when PhpSpreadsheet is unavailable.
-- Cover CSV/XLSX formula-injection protection for `=`, `+`, `-`, `@`.
-- Cover import success, row errors, batch errors and missing columns.
+- Cover unknown modal action.
+- Cover required role.
+- Cover invalid validation.
+- Cover domain exception.
+- Cover success and flush.
+- Cover interaction with record-level permissions according to the decision.
 
 Useful context:
 
 - `src/Controller/AdminController.php`.
-- `src/Action/ExportAction.php`.
-- `src/Action/ImportAction.php`.
+- `src/Action/ModalAction.php`.
+- `src/Action/ModalActionCollection.php`.
 - Existing functional tests under `tests/Functional/`.
 
 ## Operational Notes
 
 - Some repository files may be owned by `root`/`nobody` on the host, notably docs files generated through Docker. If `apply_patch` cannot write a file because of permissions, perform the minimal edit through `docker compose exec php` against `/srv/...`, then verify the host diff.
 - The current `findDataCollection()` alias `e` requirement is a temporary implementation limitation, not a desired long-term API constraint. `BACKLOG.md` tracks the technical removal under `BKL-027 - Ne plus imposer l'alias Doctrine e`.
+- Functional tests that need extra admin resources should place them under `tests/Fixtures/Admin/...` and register them through `app/config/services_test.yaml`, not under `app/src/Admin`, to avoid polluting the demo UI.
+- Tests covering optional dependencies such as PhpSpreadsheet should guard with `class_exists()` and avoid direct class references that PHPStan cannot discover when the dependency is absent.
 
 Validation remains:
 

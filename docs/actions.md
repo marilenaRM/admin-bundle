@@ -110,7 +110,7 @@ Supported formats:
 | `csv` | Built in | `admin_resource_export` |
 | `xlsx` | Requires `phpoffice/phpspreadsheet` | `admin_resource_export?format=xlsx` |
 
-CSV is the default export format. XLSX links are rendered only when PhpSpreadsheet is installed and the action allows `xlsx`.
+CSV is the default export format. XLSX links are rendered only when PhpSpreadsheet is installed and the action allows `xlsx`. The export endpoint rejects formats that are not declared by `withFormats()`.
 
 Install the optional dependency in the consuming application when Excel export is needed:
 
@@ -118,9 +118,9 @@ Install the optional dependency in the consuming application when Excel export i
 composer require phpoffice/phpspreadsheet
 ```
 
-Exported data comes from the resource list fields and uses the active search, sort and filter query parameters. Values are rendered through the field renderer, stripped of HTML and written as strings. The generated filename uses the resource slug and current date.
+Exported data comes from the resource list fields and uses the active search, sort and filter query parameters. Values are rendered through the field renderer, stripped of HTML and written as strings. CSV and XLSX exports prefix values starting with `=`, `+`, `-` or `@` with a single quote to avoid spreadsheet formula injection. The generated filename uses the resource slug and current date.
 
-Effective authorization for the export endpoint is the global guard role plus `canShow()`. The configured action controls button rendering and available formats in the UI.
+Effective authorization for the export endpoint is the global guard role, a configured `ExportAction`, `canShow()`, the action `requireRole()` when set, and an allowed format.
 
 ## `ImportAction`
 

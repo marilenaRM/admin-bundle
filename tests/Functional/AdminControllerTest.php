@@ -805,13 +805,18 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorNotExists('a[href*="/user/export"]');
     }
 
-    public function testExportCsvEndpointStillAccessibleRegardlessOfAction(): void
+    public function testExportCsvEndpointRequiresExportAction(): void
     {
-        $this->createProduct('Exported Product');
         $this->client->loginUser($this->createAdminUser());
-        $this->client->request('GET', '/admin/product/export');
-        $this->assertResponseIsSuccessful();
-        $this->assertResponseHeaderSame('Content-Type', 'text/csv; charset=UTF-8');
+        $this->client->request('GET', '/admin/user/export');
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testExportActionRequiredRoleBlocksExport(): void
+    {
+        $this->client->loginUser($this->createAdminUser('Export Admin', 'export-admin@test.com', ['ROLE_ADMIN']));
+        $this->client->request('GET', '/admin/product-export-restricted/export');
+        $this->assertResponseStatusCodeSame(403);
     }
 
     // --- CSV Export (US-073) ---
@@ -859,6 +864,26 @@ final class AdminControllerTest extends WebTestCase
         $this->assertGreaterThan(0, count($columns));
     }
 
+    public function testExportCsvEscapesFormulaInjectionPrefixes(): void
+    {
+        foreach (['=SUM(A1:A2)', '+SUM(A1:A2)', '-SUM(A1:A2)', '@SUM(A1:A2)'] as $name) {
+            $this->createProduct($name);
+        }
+
+        $this->client->loginUser($this->createAdminUser());
+        $content = $this->getCsvContent('/admin/product/export?sort=name&dir=ASC');
+
+        $this->assertResponseIsSuccessful();
+        $lines = array_filter(explode("\n", ltrim($content, "\xEF\xBB\xBF")));
+        array_shift($lines);
+        $exportedNames = array_map(static fn (string $line): string => str_getcsv($line)[0], $lines);
+
+        $this->assertContains("'=SUM(A1:A2)", $exportedNames);
+        $this->assertContains("'+SUM(A1:A2)", $exportedNames);
+        $this->assertContains("'-SUM(A1:A2)", $exportedNames);
+        $this->assertContains("'@SUM(A1:A2)", $exportedNames);
+    }
+
     public function testExportCsvRequiresAuthentication(): void
     {
         $this->client->request('GET', '/admin/product/export');
@@ -883,6 +908,43 @@ final class AdminControllerTest extends WebTestCase
         $this->client->loginUser($this->createAdminUser());
         $this->client->request('GET', '/admin/product/export?format=xlsx');
         $this->assertResponseStatusCodeSame(501);
+    }
+
+    public function testExportXlsxFormatMustBeAllowed(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/order/export?format=xlsx');
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    public function testExportDefaultCsvFormatMustBeAllowed(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product-xlsx-only/export');
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    public function testExportXlsxEscapesFormulaInjectionPrefixes(): void
+    {
+        if (!class_exists(\PhpOffice\PhpSpreadsheet\Spreadsheet::class)) {
+            $this->markTestSkipped('phpoffice/phpspreadsheet is not installed.');
+        }
+
+        $this->createProduct('=SUM(A1:A2)');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product/export?format=xlsx');
+
+        $this->assertResponseIsSuccessful();
+        $tmpFile = tempnam(sys_get_temp_dir(), 'xlsx_export_') . '.xlsx';
+        file_put_contents($tmpFile, (string) $this->client->getInternalResponse()->getContent());
+
+        try {
+            $ioFactory = 'PhpOffice\\PhpSpreadsheet\\IOFactory';
+            $spreadsheet = $ioFactory::load($tmpFile);
+            $this->assertSame("'=SUM(A1:A2)", $spreadsheet->getActiveSheet()->getCell('A2')->getValue());
+        } finally {
+            @unlink($tmpFile);
+        }
     }
 
     // --- Soft delete (US-075) ---
@@ -1169,6 +1231,42 @@ final class AdminControllerTest extends WebTestCase
         @unlink($tmpFile);
     }
 
+    public function testImportCsvWithMissingColumnsConfigurationShowsError(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        $content = $this->submitImportCsv('user-import-broken', "name,email\nBroken,broken@test.com\n");
+
+        $this->assertResponseIsSuccessful();
+        $this->assertStringContainsString('ImportAction is not properly configured', $content);
+    }
+
+    public function testImportCsvShowsBatchFlushErrors(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        $content = $this->submitImportCsv(
+            'user-import-batch-failing',
+            "name,email\nBatch One,duplicate-batch@test.com\nBatch Two,duplicate-batch@test.com\n"
+        );
+
+        $this->assertResponseIsSuccessful();
+        $this->assertStringContainsString('Batch flush failed', $content);
+    }
+
+    public function testImportCsvShowsFinalFlushErrors(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        $content = $this->submitImportCsv(
+            'user-import-final-failing',
+            "name,email\nFinal One,duplicate-final@test.com\nFinal Two,duplicate-final@test.com\n"
+        );
+
+        $this->assertResponseIsSuccessful();
+        $this->assertStringContainsString('Final flush failed', $content);
+    }
+
     // --- Order resource ---
 
     public function testOrderResourceListIsAccessible(): void
@@ -1276,6 +1374,24 @@ final class AdminControllerTest extends WebTestCase
         $this->em->flush();
         $this->em->clear();
         return $comment;
+    }
+
+    private function submitImportCsv(string $resourceSlug, string $csv): string
+    {
+        $crawler = $this->client->request('GET', sprintf('/admin/%s/import', $resourceSlug));
+        $token = $crawler->filter('input[name="_token"]')->attr('value');
+
+        $tmpFile = tempnam(sys_get_temp_dir(), 'import_test_') . '.csv';
+        file_put_contents($tmpFile, $csv);
+
+        try {
+            $file = new UploadedFile($tmpFile, 'users.csv', 'text/csv', null, true);
+            $this->client->request('POST', sprintf('/admin/%s/import', $resourceSlug), ['_token' => $token], ['csv_file' => $file]);
+
+            return (string) $this->client->getResponse()->getContent();
+        } finally {
+            @unlink($tmpFile);
+        }
     }
 
     // --- RelationManager (B6-01) ---

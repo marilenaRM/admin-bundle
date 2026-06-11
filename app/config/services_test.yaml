@@ -1,0 +1,5 @@
+services:
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\ImportExport\:
+        resource: '../../tests/Fixtures/Admin/ImportExport/'
+        autowire: true
+        autoconfigure: true

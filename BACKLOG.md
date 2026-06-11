@@ -248,15 +248,16 @@ Livre :
 
 ### BKL-023 - Couvrir import/export
 
-Statut : a faire
+Statut : fait
 
-Attendu :
+Livre :
 
-- permissions export;
-- formats autorises;
+- permissions export : action configuree, `canShow()` et `ExportAction::requireRole()`;
+- formats autorises par `ExportAction::withFormats()`;
 - comportement sans PhpSpreadsheet;
 - protection injection CSV/XLSX pour `=`, `+`, `-`, `@`;
-- import success, erreurs ligne, erreurs batch, colonnes manquantes.
+- import success, erreurs ligne, erreurs batch, erreurs final flush et colonnes/handler manquants;
+- fixtures de resources import/export chargees uniquement en environnement `test`.
 
 ### BKL-024 - Couvrir modal actions
 
