@@ -13,3 +13,7 @@ services:
         resource: '../../tests/Fixtures/Admin/RelationManagers/'
         autowire: true
         autoconfigure: true
+
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\GlobalSearch\InvalidFieldSearchResource:
+        autowire: true
+        autoconfigure: true
