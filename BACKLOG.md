@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-06-11
+Derniere mise a jour : 2026-06-11 (BKL-033/040/041 fermés)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -401,7 +401,7 @@ Options :
 
 ### BKL-033 - Declarer les dependances optionnelles Composer
 
-Statut : partiel
+Statut : fait
 
 Attendu :
 
@@ -426,7 +426,7 @@ Implémentation : suppression du groupe `Commerce` dupliqué dans `AppDashboard:
 
 ### BKL-040 - Marquer les anciens backlogs comme historiques
 
-Statut : a faire
+Statut : fait
 
 Attendu :
 
@@ -435,7 +435,7 @@ Attendu :
 
 ### BKL-041 - Mettre a jour `.codex/roadmap.md` ou references AGENTS
 
-Statut : a faire
+Statut : fait
 
 Constat : `AGENTS.md` demande de lire `.codex/roadmap.md`, mais ce fichier n'existe pas.
 
