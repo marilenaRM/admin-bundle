@@ -411,7 +411,7 @@ Attendu :
 
 ### BKL-034 - Nettoyer la navigation de demo
 
-Statut : a faire
+Statut : [x] livré feat/BKL-034-clean-demo-navigation
 
 Constat : `OrderResource` est ajoute dans deux groupes de navigation (`Commandes` et `Commerce`). Le code deduplique, mais l'exemple est ambigu.
 
@@ -419,6 +419,8 @@ Attendu :
 
 - un seul groupe responsable;
 - demo plus lisible comme reference.
+
+Implémentation : suppression du groupe `Commerce` dupliqué dans `AppDashboard::configureNavigation()` — `OrderResource` reste uniquement dans `Commandes`.
 
 ## P3 - Backlog historique a archiver
 
