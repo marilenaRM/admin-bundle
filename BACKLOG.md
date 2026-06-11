@@ -197,16 +197,17 @@ Livre :
 
 ### BKL-017 - Creer `docs/assets.md`
 
-Statut : a faire
+Statut : fait
 
-Contenu attendu :
+Livre :
 
-- Tailwind v4 `@source`;
-- AssetMapper/importmap;
-- Stimulus controllers fournis;
-- LiveComponent requirements;
-- Chart.js;
-- Alpine.js selon decision BKL-005.
+- `docs/assets.md` documente Tailwind v4 `@source`;
+- integration AssetMapper/importmap et entrypoint `{{ importmap('app') }}`;
+- controllers Stimulus fournis et responsabilites;
+- requirements Symfony UX LiveComponent et auto-import CSS;
+- Chart.js via importmap pour les widgets dashboard;
+- absence d'Alpine.js comme dependance publique selon DEC-006/BKL-005;
+- references Alpine.js residuelles retirees de `docs/fields.md`.
 
 ## P1 - Tests et robustesse
 

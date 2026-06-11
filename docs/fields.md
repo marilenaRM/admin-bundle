@@ -224,7 +224,7 @@ CollectionField::forType('phoneNumbers', PhoneNumberType::class)
     ->onlyOnDetail()   // hide on index; show on detail view and form
 ```
 
-The form uses Symfony's `CollectionType` with `by_reference=false`. The UI renders with Alpine.js: existing entries have inline remove buttons, the "Add entry" button clones Symfony's `data-prototype`. `entryType` must be a compound Symfony form type for multi-field entries.
+The form uses Symfony's `CollectionType` with `by_reference=false`. The UI is handled by the bundled `lumine-collection` Stimulus controller: existing entries have inline remove buttons, and the "Add entry" button clones Symfony's `data-prototype`. `entryType` must be a compound Symfony form type for multi-field entries.
 
 ### FileField
 
@@ -358,7 +358,7 @@ use Sensiolabs\LumineAdminBundle\Field\Section;
 
 Section::make('Contenu')
     ->description('Corps principal de l\'article')  // optional subtitle
-    ->collapsible()                                  // Alpine.js accordion, open by default
+    ->collapsible()                                  // Stimulus accordion, open by default
     ->columns(2)                                     // CSS Grid — defaults to 1
     ->fields([
         TextareaField::new('content')->setLabel('Contenu')->hideOnIndex(),
@@ -372,7 +372,7 @@ Section::make('Contenu')
 |---|---|
 | `Section::make(string $title)` | Named constructor |
 | `->description(string $text)` | Optional subtitle shown under the title |
-| `->collapsible(bool $collapsible = true)` | Adds Alpine.js toggle, expanded by default |
+| `->collapsible(bool $collapsible = true)` | Adds a Stimulus toggle, expanded by default |
 | `->columns(int $n)` | Inner CSS Grid columns (min. 1) |
 | `->fields(FieldInterface[] $fields)` | Fields to group |
 
@@ -420,7 +420,7 @@ Tabs::make()
 
 - Fields inside Tabs inherit all standard modifiers (`hideOnIndex()`, `hideOnForm()`, `hideWhen()`, etc.).
 - `FieldCollection::getFormFields()`, `getListFields()`, etc. transparently flatten Tabs children.
-- Tab switching uses Alpine.js (`lumineTabs` component) — no page reload.
+- Tab switching uses the bundled `lumine-tabs` Stimulus controller — no page reload.
 - Validation errors on inactive tabs show a red badge on the tab label.
 - The active tab persists via the URL hash (`#tabs-1-N`) — survives page reload.
 - Tabs with all fields hidden (security or `hideOnForm()`) are not rendered.
@@ -462,8 +462,8 @@ Wizard::make()
 
 - Fields inside a Wizard inherit all standard modifiers (`hideOnIndex()`, `hideOnForm()`, `hideWhen()`, etc.).
 - `FieldCollection::getFormFields()`, `getListFields()`, etc. transparently flatten Wizard children.
-- Step navigation uses Alpine.js (`lumine_wizard` component) — no page reload.
-- All step panels remain in the DOM (`x-show`, not `x-if`) so all fields are included in form submission.
+- Step navigation uses the bundled `lumine-wizard` Stimulus controller — no page reload.
+- All step panels remain in the DOM so all fields are included in form submission.
 - On the show (detail) page, each step is rendered as a separate labeled card.
 - Wizard steps with all fields hidden (security or `hideOnForm()`) are not rendered.
 - The stepper header allows free navigation between steps (not strictly sequential).
