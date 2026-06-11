@@ -274,9 +274,9 @@ Livre :
 
 ### BKL-025 - Couvrir relation managers
 
-Statut : a faire
+Statut : fait
 
-Attendu :
+Livre :
 
 - create/edit/delete relationnel;
 - ownership check;

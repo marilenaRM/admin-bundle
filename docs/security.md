@@ -258,7 +258,7 @@ Relation manager routes check the global guard role. Delete routes also require 
 
 Relation managers do not currently have dedicated permission hooks. Register relation managers only for workflows that are safe for every user who can access the parent resource, or enforce stricter rules in entity methods, validators or separate application routes.
 
-For edit and delete, the controller verifies child ownership when Doctrine metadata exposes an `inversedBy` mapping from the parent association. This ownership check prevents obvious cross-parent URL tampering in supported mappings, but it is not a complete authorization policy.
+For edit and delete, the controller verifies child ownership when Doctrine metadata exposes `mappedBy` or `inversedBy` mapping information from the parent association. This ownership check prevents obvious cross-parent URL tampering in supported mappings, but it is not a complete authorization policy.
 
 ## Hidden and Read-Only Fields
 

@@ -22,28 +22,28 @@ Last checked: 2026-06-11
 - `BKL-022 - Faire echouer les slugs dupliques` is implemented on branch `test/bkl-022-duplicate-resource-slugs`.
 - `BKL-023 - Couvrir import/export` is implemented on branch `test/bkl-023-import-export-coverage`.
 - `BKL-024 - Couvrir modal actions` is implemented on branch `test/bkl-024-modal-actions-coverage`.
+- `BKL-025 - Couvrir relation managers` is implemented on branch `test/bkl-025-relation-managers`.
 
 ## Next User Story
 
 The next user story is:
 
-### BKL-025 - Couvrir relation managers
+### BKL-026 - Couvrir global search
 
 Source: `BACKLOG.md`
 
 Expected scope:
 
-- Cover relational create/edit/delete.
-- Cover ownership check.
-- Cover delete CSRF.
-- Cover mapped-by not exposed.
-- Cover configuration errors.
+- Cover non-searchable resources are ignored.
+- Cover `canShow` permissions.
+- Cover soft delete exclusion.
+- Cover invalid fields with a clear error or upfront validation.
 
 Useful context:
 
-- `src/Controller/AdminController.php`.
-- `src/Relation/AbstractRelationManager.php`.
-- Existing relation manager resources under `app/src/Admin/`.
+- `src/Component/GlobalSearchComponent.php`.
+- `src/Resource/AbstractResource.php`.
+- Existing global-search demo resources under `app/src/Admin/`.
 - Existing functional tests under `tests/Functional/`.
 
 ## Operational Notes

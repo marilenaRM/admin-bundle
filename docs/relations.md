@@ -167,7 +167,7 @@ All relation routes check `lumine_admin.security.guard_role`. Delete routes also
 
 Relation managers do not currently provide dedicated per-relation permission hooks. Use the parent resource guard, entity-level invariants, Symfony security voters outside the bundle workflow, or do not register a relation manager for workflows that require finer authorization.
 
-For edit and delete, the controller verifies that the child belongs to the parent when the parent-side Doctrine association exposes an `inversedBy` field. Current one-to-many `mappedBy` ownership checks are limited and should not be treated as a complete security policy.
+For edit and delete, the controller verifies that the child belongs to the parent when the parent-side Doctrine association exposes `mappedBy` or `inversedBy` metadata. This prevents cross-parent URL tampering for supported Doctrine mappings, but it is not a complete authorization policy.
 
 ## Current Limitations
 

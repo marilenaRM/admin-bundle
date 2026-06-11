@@ -152,6 +152,7 @@ final class AdminController extends AbstractController
         $relationManagers = [];
         foreach ($resource->configureRelationManagers() as $rmClass) {
             $rm = new $rmClass();
+            $this->getRelationAssociationMapping($resource, $rm);
             $rows = $this->getRelatedEntities($entity, $rm->getRelationship());
             $relationManagers[] = [
                 'manager'      => $rm,
@@ -572,13 +573,12 @@ final class AdminController extends AbstractController
         $resource = $this->getResource($resourceSlug);
         $parent = $this->findEntityOrThrow($resource, $id);
         $rm = $this->resolveRelationManager($resource, $relationship);
+        $assoc = $this->getRelationAssociationMapping($resource, $rm);
 
         $relatedClass = $rm->getRelatedEntityClass($this->em, $parent);
         $child = new $relatedClass();
 
-        $parentMeta = $this->em->getClassMetadata($resource->getEntityClass());
-        $assoc = $parentMeta->getAssociationMapping($relationship);
-        $mappedBy = $assoc['mappedBy'] ?? null;
+        $mappedBy = $this->getAssociationOption($assoc, 'mappedBy');
         if ($mappedBy !== null) {
             $rmFields = $rm->configureFields();
             if ($rmFields->has($mappedBy)) {
@@ -634,7 +634,7 @@ final class AdminController extends AbstractController
         $child = $this->em->getRepository($relatedClass)->find($relId)
             ?? throw $this->createNotFoundException();
 
-        $this->assertChildBelongsToParent($resource, $relationship, $child, $parent);
+        $this->assertChildBelongsToParent($resource, $rm, $child, $parent);
 
         $rmFields = $rm->configureFields();
         $form = $this->buildEntityForm($rmFields, $child);
@@ -674,7 +674,7 @@ final class AdminController extends AbstractController
         $child = $this->em->getRepository($relatedClass)->find($relId)
             ?? throw $this->createNotFoundException();
 
-        $this->assertChildBelongsToParent($resource, $relationship, $child, $parent);
+        $this->assertChildBelongsToParent($resource, $rm, $child, $parent);
 
         if (!$this->isCsrfTokenValid('relation_delete_' . $relId, $request->request->getString('_token'))) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
@@ -743,13 +743,64 @@ final class AdminController extends AbstractController
         throw $this->createNotFoundException(sprintf('Relation manager "%s" not found.', $relationship));
     }
 
-    private function assertChildBelongsToParent(AbstractResource $resource, string $relationship, object $child, object $parent): void
+    private function assertChildBelongsToParent(AbstractResource $resource, AbstractRelationManager $rm, object $child, object $parent): void
     {
-        $assoc = $this->em->getClassMetadata($resource->getEntityClass())->getAssociationMapping($relationship);
-        $inversedBy = $assoc['inversedBy'] ?? null;
-        if ($inversedBy !== null && $this->accessor->getValue($child, $inversedBy) !== $parent) {
+        $assoc = $this->getRelationAssociationMapping($resource, $rm);
+
+        $mappedBy = $this->getAssociationOption($assoc, 'mappedBy');
+        if ($mappedBy !== null && !$this->associationValueContainsParent($this->accessor->getValue($child, $mappedBy), $parent)) {
             throw $this->createNotFoundException();
         }
+
+        $inversedBy = $this->getAssociationOption($assoc, 'inversedBy');
+        if ($inversedBy !== null && !$this->associationValueContainsParent($this->accessor->getValue($child, $inversedBy), $parent)) {
+            throw $this->createNotFoundException();
+        }
+    }
+
+    private function getRelationAssociationMapping(AbstractResource $resource, AbstractRelationManager $rm): mixed
+    {
+        $relationship = $rm->getRelationship();
+        $metadata = $this->em->getClassMetadata($resource->getEntityClass());
+
+        if (!$metadata->hasAssociation($relationship)) {
+            throw new \LogicException(sprintf(
+                'RelationManager "%s" references unknown association "%s" on "%s".',
+                $rm::class,
+                $relationship,
+                $resource->getEntityClass(),
+            ));
+        }
+
+        return $metadata->getAssociationMapping($relationship);
+    }
+
+    private function getAssociationOption(mixed $associationMapping, string $option): mixed
+    {
+        if (is_array($associationMapping)) {
+            return $associationMapping[$option] ?? null;
+        }
+
+        return $associationMapping->{$option} ?? null;
+    }
+
+    private function associationValueContainsParent(mixed $value, object $parent): bool
+    {
+        if ($value instanceof \Doctrine\Common\Collections\Collection) {
+            return $value->contains($parent);
+        }
+
+        if (is_iterable($value)) {
+            foreach ($value as $item) {
+                if ($item === $parent) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        return $value === $parent;
     }
 
     private function getRelatedEntities(object $parentEntity, string $relationship): iterable
