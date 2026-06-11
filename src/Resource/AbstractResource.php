@@ -185,7 +185,7 @@ abstract class AbstractResource
             $value = $filter->extractFromFilters($activeFilters);
             if (!$filter->isEmpty($value)) {
                 if ($filter instanceof AbstractFilter && $filter->getAlias() === 'e') {
-                    $filter->setAlias($alias);
+                    $filter = $filter->withAlias($alias);
                 }
                 $filter->apply($qb, $value);
             }

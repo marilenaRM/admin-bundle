@@ -46,6 +46,21 @@ final class AbstractFilterTest extends TestCase
         self::assertSame($expected, $this->stub('field')->isEmpty($value));
     }
 
+    public function testWithAliasReturnsNewInstance(): void
+    {
+        $filter = $this->stub('field');
+        self::assertNotSame($filter, $filter->withAlias('x'));
+    }
+
+    public function testWithAliasDoesNotMutateOriginal(): void
+    {
+        $filter = $this->stub('field');
+        $clone = $filter->withAlias('custom');
+
+        self::assertSame('e', $filter->getAlias());
+        self::assertSame('custom', $clone->getAlias());
+    }
+
     private function stub(string $name): AbstractFilter
     {
         return new class ($name) extends AbstractFilter {

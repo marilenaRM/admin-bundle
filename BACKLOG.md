@@ -341,12 +341,24 @@ Livre :
 
 ### BKL-027-1-debt - Filter alias mutation immutable [review-debt]
 
-Statut : a faire
+Statut : fait
 
 Constat : `buildFilteredQueryBuilder()` appelle `$filter->setAlias($alias)` directement sur l'instance retournee par `configureFilters()`. Aujourd'hui sans risque car toutes les implementations connues de `configureFilters()` retournent une `FilterCollection` fraiche a chaque appel. Mais rien dans le contrat de `FilterInterface`/`AbstractFilter` n'empeche une resource de mettre en cache sa `FilterCollection` comme propriete, ce qui causerait une mutation permanente de l'alias.
 
 Attendu :
 - introduire un mecanisme d'application de l'alias sans mutation (ex. cloner le filtre, passer l'alias en parametre a `apply()`, ou ajouter un contrat explicite interdisant le cache de `FilterCollection` dans la doc publique).
+
+Implémentation : ajout de `AbstractFilter::withAlias(): static` (clone-based) + usage dans `buildFilteredQueryBuilder()` ; `setAlias()` conservé.
+
+### BKL-027-2-debt - withField() mutating vs with* naming convention [review-debt]
+
+Statut : a faire
+
+Constat : `withField()` dans `AbstractFilter` utilise le préfixe `with*` (convention immutable) mais mute `$this` et retourne `$this`. Depuis l'ajout de `withAlias()` (clone-based), l'incohérence est visible : un appelant peut supposer que `withField()` retourne aussi un clone.
+
+Attendu :
+- Soit renommer `withField()` en `setField()` pour aligner sur la convention mutable.
+- Soit rendre `withField()` immutable par clone, comme `withAlias()`.
 
 ## P2 - Clarifications produit et DX
 
