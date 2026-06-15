@@ -569,7 +569,9 @@ Attendu :
 
 ### BKL-057 - Rendre le soft delete visible dans les fixtures demo
 
-Statut : a faire
+Statut : fait
+
+Note: one pre-deleted Article added to AppFixtures (slug: article-supprime-demo, deletedAt set); testDemoSoftDeleteWorkflowListShowDeletedRestore() smoke test added; SoftDeletableInterface is the recommended demo path (deletedAt property fallback covered by BKL-060).
 
 Constat : `Article` implemente `SoftDeletableInterface`, mais les fixtures ne creent pas de record deja supprime. Le workflow existe apres action utilisateur, mais la demo initiale ne montre pas immediatement le toggle "show deleted" ni le restore.
 
