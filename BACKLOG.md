@@ -628,13 +628,15 @@ Note : entite `Note` (sans `SoftDeletableInterface`) ajoutee dans `app/src/Entit
 
 ### BKL-057-1-debt - [review-debt] Remplacer assertStringNotContainsString par assertion DOM-aware dans les tests soft-delete
 
-Statut : a faire
+Statut : fait
 
 Constat : `testSoftDeletedArticleNotShownByDefault` et `testDemoSoftDeleteWorkflowListShowDeletedRestore` utilisent `assertStringNotContainsString($title, $html)` pour verifier l'absence d'un enregistrement. Ce pattern est fragile (le titre pourrait apparaitre dans une balise meta, un attribut data, ou un cache Turbo). Pattern recommande : `assertSelectorCount(0, 'td:contains("...")')` ou equivalent DOM-aware.
 
 Attendu :
 - remplacer les `assertStringNotContainsString` sur le HTML brut par des assertions DOM-aware dans tous les tests soft-delete;
 - verifier que les assertions restent coherentes avec le comportement du LiveComponent ResourceList.
+
+Livraison : XPath `//td[contains(., "...")]` via `RenderedComponent::crawler()` (LiveComponent) et `KernelBrowser::getCrawler()` (WebTestCase). 3 tests verts.
 
 ## P3 - Backlog historique a archiver
 
