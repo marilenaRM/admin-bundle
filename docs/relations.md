@@ -171,7 +171,7 @@ For edit and delete, the controller verifies that the child belongs to the paren
 
 ## Current Limitations
 
-- Relation manager routes support numeric IDs only.
+- Relation manager routes accept any non-slash parent and child identifier segment.
 - Relation managers are rendered from the parent detail page; they are not embedded LiveComponents.
 - Relation manager CRUD is designed for related records, not arbitrary cross-resource workflows.
 - There are no relation-specific permission hooks yet.

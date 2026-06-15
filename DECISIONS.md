@@ -1,6 +1,6 @@
 # LumineAdminBundle Decisions
 
-Derniere mise a jour : 2026-06-08
+Derniere mise a jour : 2026-06-15
 
 Ce fichier consigne les decisions mainteneur durables. Les taches issues de ces decisions vivent dans `BACKLOG.md`.
 
@@ -191,31 +191,32 @@ Consequences :
 - l'UI doit masquer ou refuser proprement XLSX si la dependance manque;
 - tests requis pour le comportement sans dependance.
 
-## DEC-013 - L'autorisation export doit etre clarifiee
+## DEC-013 - L'autorisation export reutilise `canShow()`
 
-Statut : proposed
+Statut : accepted
 
 Contexte : l'export reutilise actuellement `canShow()` comme permission resource-level.
 
-Decision proposee : documenter cette equivalence pour la prochaine release courte, puis evaluer un hook dedie `canExport()` si le besoin apparait.
+Decision : documenter `canShow()` comme permission de lecture resource-level reutilisee par l'export pour la prochaine release courte. Evaluer un hook dedie `canExport()` seulement si un besoin concret apparait.
 
 Consequences :
 
-- decision a synchroniser avec `docs/security.md`;
-- tests d'autorisation export requis.
+- `docs/security.md`, `docs/resources.md` et `docs/actions.md` documentent cette equivalence;
+- les tests d'autorisation export doivent rester couverts;
+- les applications qui doivent filtrer des lignes exportees par utilisateur doivent le faire dans `findDataCollection()` ou dans une restriction Doctrine.
 
-## DEC-014 - L'autorisation des modal actions doit etre clarifiee
+## DEC-014 - Les modal actions ont une autorisation autonome
 
-Statut : proposed
+Statut : accepted
 
 Contexte : les modal actions ont leur propre role requis, mais ne reutilisent pas automatiquement les hooks record-level.
 
-Decision proposee : traiter les modal actions comme permissions autonomes tant qu'une API d'intention n'existe pas.
+Decision : traiter les modal actions comme permissions autonomes tant qu'une API d'intention n'existe pas.
 
 Consequences :
 
-- documentation explicite requise;
-- les utilisateurs doivent proteger chaque modal action sensible par role ou logique dans le handler;
+- `docs/security.md`, `docs/resources.md` et `docs/actions.md` doivent rester explicites sur l'absence d'appel automatique a `canEditRecord()` ou aux autres hooks record-level CRUD;
+- les utilisateurs doivent proteger chaque modal action sensible par role, logique dans le handler ou methode de domaine;
 - une API future pourra introduire des modal actions `read`/`write`/`delete`.
 
 ## DEC-015 - Supporter Doctrine ORM 2.17+ et 3.x pour l'adoption Symfony 6.4
