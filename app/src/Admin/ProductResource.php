@@ -103,7 +103,7 @@ final class ProductResource extends AbstractResource
         return FilterCollection::make([
             TextFilter::new('name')->setLabel('Nom'),
             BooleanFilter::new('inStock')->setLabel('En stock'),
-            NumberRangeFilter::new('price')->setLabel('Prix (€)'),
+            NumberRangeFilter::new('price')->setLabel('Prix (€)')->setMin(0),
             DateRangeFilter::new('createdAt')->setLabel('Créé entre'),
             EntityFilter::new('category')->setLabel('Catégorie (entity)'),
             SelectFilter::new('tags_filter')

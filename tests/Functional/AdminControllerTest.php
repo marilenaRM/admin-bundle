@@ -676,6 +676,16 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorTextNotContains('body', 'Tagged Filter Miss');
     }
 
+    public function testProductPriceFilterDoesNotAllowNegativeValues(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/product');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertCount(1, $crawler->filterXPath('//input[@type="number" and @data-model="on(change)|filters.price_min" and @min="0"]'));
+        $this->assertCount(1, $crawler->filterXPath('//input[@type="number" and @data-model="on(change)|filters.price_max" and @min="0"]'));
+    }
+
     public function testTagList(): void
     {
         $this->createTag('Promo');

@@ -63,6 +63,43 @@ final class NumberRangeFilterTest extends TestCase
         self::assertSame('500', $calls[1][1]);
     }
 
+    public function testApplyClampsConfiguredBounds(): void
+    {
+        $qb = $this->createMock(QueryBuilder::class);
+        $qb->expects(self::once())
+            ->method('andWhere')
+            ->with('e.price BETWEEN :filter_price_min AND :filter_price_max')
+            ->willReturnSelf();
+
+        $calls = [];
+        $qb->method('setParameter')
+            ->willReturnCallback(function (string $name, mixed $value, mixed $type) use ($qb, &$calls): QueryBuilder {
+                $calls[] = [$name, $value, $type];
+
+                return $qb;
+            });
+
+        NumberRangeFilter::new('price')
+            ->setMin(0)
+            ->setMax(100)
+            ->apply($qb, ['min' => '-10', 'max' => '120']);
+
+        self::assertSame('filter_price_min', $calls[0][0]);
+        self::assertSame('0', $calls[0][1]);
+        self::assertSame(Types::DECIMAL, $calls[0][2]);
+        self::assertSame('filter_price_max', $calls[1][0]);
+        self::assertSame('100', $calls[1][1]);
+        self::assertSame(Types::DECIMAL, $calls[1][2]);
+    }
+
+    public function testConfiguredBoundsAreExposed(): void
+    {
+        $filter = NumberRangeFilter::new('price')->setMin(0)->setMax(100);
+
+        self::assertSame(0.0, $filter->getMin());
+        self::assertSame(100.0, $filter->getMax());
+    }
+
     public function testApplyMinOnly(): void
     {
         $qb = $this->createMock(QueryBuilder::class);

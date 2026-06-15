@@ -106,7 +106,9 @@ The values are converted to `DateTimeImmutable` with PHP's default parsing. Use 
 `NumberRangeFilter` renders two number inputs:
 
 ```php
-NumberRangeFilter::new('price')->setLabel('Price')
+NumberRangeFilter::new('price')
+    ->setLabel('Price')
+    ->setMin(0)
 ```
 
 It stores URL state with two keys:
@@ -117,6 +119,8 @@ It stores URL state with two keys:
 | `filters[price_max]` | Upper numeric bound. |
 
 When both values are present, it applies `BETWEEN`. With only one value, it applies `>=` or `<=`. If the submitted minimum is greater than the maximum, the bundle swaps them before applying the query condition.
+
+Use `setMin()` and `setMax()` to render HTML `min` and `max` attributes on both numeric inputs. Submitted values are also clamped to these bounds before the Doctrine query is built.
 
 The query parameters are bound as Doctrine `DECIMAL` values. Use this filter for integer, decimal, money and other numeric database columns.
 

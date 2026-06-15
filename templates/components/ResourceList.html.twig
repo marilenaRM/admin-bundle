@@ -155,12 +155,16 @@
                                 <input type="number"
                                        data-model="on(change)|filters.{{ filter.name }}_min"
                                        value="{{ filters[filter.name ~ '_min'] ?? '' }}"
+                                       {% if filter.min is not null %}min="{{ filter.min }}"{% endif %}
+                                       {% if filter.max is not null %}max="{{ filter.max }}"{% endif %}
                                        placeholder="{{ 'filter.min'|trans({}, 'LumineAdminBundle') }}"
                                        class="w-24 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 px-3 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
                                 <span class="text-xs text-gray-400">→</span>
                                 <input type="number"
                                        data-model="on(change)|filters.{{ filter.name }}_max"
                                        value="{{ filters[filter.name ~ '_max'] ?? '' }}"
+                                       {% if filter.min is not null %}min="{{ filter.min }}"{% endif %}
+                                       {% if filter.max is not null %}max="{{ filter.max }}"{% endif %}
                                        placeholder="{{ 'filter.max'|trans({}, 'LumineAdminBundle') }}"
                                        class="w-24 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 px-3 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
                             </div>
