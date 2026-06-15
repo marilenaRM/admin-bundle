@@ -13,6 +13,7 @@ final class SelectFilter extends AbstractFilter
 
     private bool $isMultiple = false;
     private bool $isRelation = false;
+    private ?string $collectionRelationIdentifier = null;
 
     /**
      * @param array<int|string, string>|\Closure|class-string<\BackedEnum> $options
@@ -34,6 +35,17 @@ final class SelectFilter extends AbstractFilter
     public function asRelation(bool $relation = true): static
     {
         $this->isRelation = $relation;
+        if (!$relation) {
+            $this->collectionRelationIdentifier = null;
+        }
+
+        return $this;
+    }
+
+    public function asCollectionRelation(string $identifier = 'id'): static
+    {
+        $this->isRelation = true;
+        $this->collectionRelationIdentifier = $identifier;
 
         return $this;
     }
@@ -57,9 +69,7 @@ final class SelectFilter extends AbstractFilter
     public function apply(QueryBuilder $qb, mixed $value): void
     {
         $param = 'filter_' . $this->getName();
-        $field = $this->isRelation
-            ? \sprintf('IDENTITY(%s.%s)', $this->getAlias(), $this->getField())
-            : \sprintf('%s.%s', $this->getAlias(), $this->getField());
+        $field = $this->getFilterFieldExpression($qb);
 
         if ($this->isMultiple && \is_array($value)) {
             $values = \array_values(\array_filter($value, static fn ($v) => $v !== '' && $v !== null));
@@ -88,5 +98,27 @@ final class SelectFilter extends AbstractFilter
         }
 
         return parent::isEmpty($value);
+    }
+
+    private function joinCollectionRelation(QueryBuilder $qb): string
+    {
+        $joinAlias = \sprintf('%s_%s_filter', $this->getAlias(), $this->getName());
+        $qb->innerJoin(\sprintf('%s.%s', $this->getAlias(), $this->getField()), $joinAlias);
+        $qb->distinct();
+
+        return $joinAlias;
+    }
+
+    private function getFilterFieldExpression(QueryBuilder $qb): string
+    {
+        if ($this->collectionRelationIdentifier !== null) {
+            return $this->joinCollectionRelation($qb) . '.' . $this->collectionRelationIdentifier;
+        }
+
+        if ($this->isRelation) {
+            return \sprintf('IDENTITY(%s.%s)', $this->getAlias(), $this->getField());
+        }
+
+        return \sprintf('%s.%s', $this->getAlias(), $this->getField());
     }
 }

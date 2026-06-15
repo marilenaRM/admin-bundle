@@ -653,6 +653,29 @@ final class AdminControllerTest extends WebTestCase
         $this->assertCount(2, $product->getTags());
     }
 
+    public function testProductListFiltersByTags(): void
+    {
+        $tag = $this->createTag('Promo');
+        $matchingProduct = $this->createProduct('Tagged Filter Match');
+        $matchingProduct->addTag($tag);
+        $this->createProduct('Tagged Filter Miss');
+        $this->em->flush();
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product', [
+            'filters' => [
+                'tags_filter' => [(string) $tag->getId()],
+            ],
+        ]);
+
+        $this->assertResponseIsSuccessful();
+        $content = (string) $this->client->getResponse()->getContent();
+        $this->assertStringContainsString('Tags', $content);
+        $this->assertStringNotContainsString('Catégorie (select)', $content);
+        $this->assertSelectorTextContains('body', 'Tagged Filter Match');
+        $this->assertSelectorTextNotContains('body', 'Tagged Filter Miss');
+    }
+
     public function testTagList(): void
     {
         $this->createTag('Promo');

@@ -140,7 +140,7 @@ The applied condition uses `IDENTITY()`:
 IDENTITY(e.category) = :filter_category
 ```
 
-`EntityFilter` is intended for single-valued associations. It is not suitable for many-to-many collection-valued associations because `IDENTITY(e.tags)` is not valid DQL for a collection. For relation-heavy resources, prefer a custom `findDataCollection()` with explicit joins plus a `SelectFilter` using `setAlias()` or `asRelation()` where appropriate.
+`EntityFilter` is intended for single-valued associations. For many-to-many or one-to-many collection-valued associations, use `SelectFilter::asCollectionRelation()` instead.
 
 ## `SelectFilter`
 
@@ -216,6 +216,32 @@ This applies:
 IDENTITY(e.category) IN (:filter_category_filter)
 ```
 
+Call `asCollectionRelation()` when the select value should compare against joined collection items:
+
+```php
+SelectFilter::new('tags_filter')
+    ->withField('tags')
+    ->setLabel('Tags')
+    ->options(fn (EntityManagerInterface $em) => $em->getRepository(Tag::class)->findAll())
+    ->multiple()
+    ->asCollectionRelation();
+```
+
+This joins the collection and compares the joined entity identifier:
+
+```sql
+INNER JOIN e.tags e_tags_filter
+e_tags_filter.id IN (:filter_tags_filter)
+```
+
+The query is marked `DISTINCT` when a collection relation is joined, so records matching several selected related items are not duplicated in the list.
+
+The default joined identifier is `id`. Pass another identifier field when needed:
+
+```php
+SelectFilter::new('tags_filter')->withField('tags')->asCollectionRelation('uuid');
+```
+
 Without `asRelation()`, the filter compares the field directly:
 
 ```sql
@@ -275,6 +301,6 @@ Current limitations:
 - `DateRangeFilter` should target date or datetime columns.
 - `NumberRangeFilter` should target numeric columns.
 - `EntityFilter` and `SelectFilter::asRelation()` support single-valued associations through `IDENTITY()`.
-- Collection-valued relations such as many-to-many fields require custom query design.
+- `SelectFilter::asCollectionRelation()` supports collection-valued associations by adding an inner join on the collection field.
 - `EntityFilter` loads all related entities with `findAll()`; avoid it for very large lookup tables until pagination or async choices are supported.
 - The default query alias is `e`; custom aliases require a matching `findDataCollection()` query and still coexist with current list internals that assume `e`.

@@ -106,12 +106,12 @@ final class ProductResource extends AbstractResource
             NumberRangeFilter::new('price')->setLabel('Prix (€)'),
             DateRangeFilter::new('createdAt')->setLabel('Créé entre'),
             EntityFilter::new('category')->setLabel('Catégorie (entity)'),
-            SelectFilter::new('category_filter')
-                ->withField('category')
-                ->setLabel('Catégorie (select)')
-                ->options(fn (\Doctrine\ORM\EntityManagerInterface $em) => $em->getRepository(Category::class)->findAll())
+            SelectFilter::new('tags_filter')
+                ->withField('tags')
+                ->setLabel('Tags')
+                ->options(fn (\Doctrine\ORM\EntityManagerInterface $em) => $em->getRepository(Tag::class)->findAll())
                 ->multiple()
-                ->asRelation(),
+                ->asCollectionRelation(),
         ]);
     }
 

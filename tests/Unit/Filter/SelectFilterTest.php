@@ -95,6 +95,56 @@ final class SelectFilterTest extends TestCase
             ->apply($qb, ['1', '2']);
     }
 
+    public function testApplyCollectionRelationMultiple(): void
+    {
+        $qb = $this->createMock(QueryBuilder::class);
+        $qb->expects(self::once())
+            ->method('innerJoin')
+            ->with('e.tags', 'e_tags_filter')
+            ->willReturnSelf();
+        $qb->expects(self::once())
+            ->method('distinct')
+            ->willReturnSelf();
+        $qb->expects(self::once())
+            ->method('andWhere')
+            ->with('e_tags_filter.id IN (:filter_tags)')
+            ->willReturnSelf();
+        $qb->expects(self::once())
+            ->method('setParameter')
+            ->with('filter_tags', ['1', '2'])
+            ->willReturnSelf();
+
+        SelectFilter::new('tags')
+            ->multiple()
+            ->asCollectionRelation()
+            ->apply($qb, ['1', '2']);
+    }
+
+    public function testApplyCollectionRelationUsesFieldOverrideAndIdentifier(): void
+    {
+        $qb = $this->createMock(QueryBuilder::class);
+        $qb->expects(self::once())
+            ->method('innerJoin')
+            ->with('e.tags', 'e_tag_filter_filter')
+            ->willReturnSelf();
+        $qb->expects(self::once())
+            ->method('distinct')
+            ->willReturnSelf();
+        $qb->expects(self::once())
+            ->method('andWhere')
+            ->with('e_tag_filter_filter.uuid = :filter_tag_filter')
+            ->willReturnSelf();
+        $qb->expects(self::once())
+            ->method('setParameter')
+            ->with('filter_tag_filter', 'tag-1')
+            ->willReturnSelf();
+
+        SelectFilter::new('tag_filter')
+            ->withField('tags')
+            ->asCollectionRelation('uuid')
+            ->apply($qb, 'tag-1');
+    }
+
     public function testApplyUsesCustomAlias(): void
     {
         $qb = $this->createMock(QueryBuilder::class);
