@@ -1667,6 +1667,14 @@ final class AdminControllerTest extends WebTestCase
         return $article;
     }
 
+    private function createArticleWithSlug(string $title, string $slug): Article
+    {
+        $article = (new Article())->setTitle($title)->setSlug($slug);
+        $this->em->persist($article);
+        $this->em->flush();
+        return $article;
+    }
+
     private function createCategory(string $name): Category
     {
         $cat = (new Category())->setName($name);
@@ -1947,6 +1955,76 @@ final class AdminControllerTest extends WebTestCase
         // importmap must declare the Stimulus runtime
         // Verified by asserting the importmap script tag is present
         $this->assertSelectorExists('script[type="importmap"]');
+    }
+
+    public function testArticleShowBySlug(): void
+    {
+        $slug = 'my-slug-show';
+        $this->createArticleWithSlug('Slug Show Article', $slug);
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('GET', "/admin/article/{$slug}");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'Slug Show Article');
+    }
+
+    public function testArticleEditBySlug(): void
+    {
+        $slug = 'my-slug-edit';
+        $this->createArticleWithSlug('Slug Edit Article', $slug);
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('GET', "/admin/article/{$slug}/edit");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('form');
+    }
+
+    public function testArticleDeleteBySlug(): void
+    {
+        $slug = 'my-slug-delete';
+        $article = $this->createArticleWithSlug('Slug Delete Article', $slug);
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/article');
+
+        $token = 'test_delete_slug_token';
+        $session = $this->client->getRequest()->getSession();
+        $session->set('_csrf/delete_' . $slug, $token);
+        $session->save();
+
+        $this->client->request('POST', "/admin/article/{$slug}/delete", [
+            '_token' => $token,
+        ]);
+        $this->assertResponseRedirects('/admin/article');
+
+        $this->em->clear();
+        $found = $this->em->getRepository(Article::class)->find($article->getId());
+        $this->assertNotNull($found);
+        $this->assertNotNull($found->getDeletedAt());
+    }
+
+    public function testArticleRestoreBySlug(): void
+    {
+        $slug = 'my-slug-restore';
+        $article = $this->createArticleWithSlug('Slug Restore Article', $slug);
+        $article->setDeletedAt(new \DateTimeImmutable());
+        $this->em->flush();
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/article');
+
+        $token = 'test_restore_slug_token';
+        $session = $this->client->getRequest()->getSession();
+        $session->set('_csrf/restore_' . $slug, $token);
+        $session->save();
+
+        $this->client->request('POST', "/admin/article/{$slug}/restore", [
+            '_token' => $token,
+        ]);
+        $this->assertResponseRedirects('/admin/article');
+
+        $this->em->clear();
+        $found = $this->em->getRepository(Article::class)->find($article->getId());
+        $this->assertNotNull($found);
+        $this->assertNull($found->getDeletedAt());
     }
 
 }

@@ -584,7 +584,7 @@ Attendu :
 
 ### BKL-058 - Representer les slugs/IDs string dans une resource demo
 
-Statut : a faire
+Statut : fait
 
 Constat : le bundle supporte maintenant des segments d'identifiant non numeriques (`int|string`), mais les entites demo restent essentiellement sur des IDs auto-incrementes. `findDataItem()` custom existe, mais ne prouve pas un vrai identifiant string/slug dans les URLs.
 
@@ -594,6 +594,8 @@ Attendu :
 - surcharger `findDataItem()` pour charger par cet identifiant string;
 - verifier show/edit/delete/restore quand applicable avec un segment non numerique;
 - ajouter un test fonctionnel route/controller pour cette ressource.
+
+Livre : ArticleResource overrides findDataItem() (slug lookup with PK fallback) and getEntityIdentifier() (returns slug); AbstractResource adds getEntityIdentifier() hook; ResourceListComponent uses it; all 6 article fixtures have non-null slugs; 4 functional tests (show/edit/delete/restore by slug).
 
 ### BKL-059 - Representer les metadonnees par defaut des resources
 
