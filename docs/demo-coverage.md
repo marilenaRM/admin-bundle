@@ -85,7 +85,7 @@ Coverage categories:
 | Duplicate resource slug failure | `tests/Unit/Registry/ResourceRegistryTest.php` | The correct behavior is container/registry failure | None |
 | Invalid global-search fields | `GlobalSearchComponentTest` and fixture resources under `tests/Fixtures/Admin/GlobalSearch` | The correct behavior is an exception, not a demo screen | None |
 | Broken relation-manager configurations | Relation-manager fixture resources under `tests/Fixtures/Admin/RelationManagers` | The correct behavior is a maintainer-facing exception | None |
-| Maker command generation | `tests/Unit/Maker/MakeAdminResourceTest.php` | The maker produces source code, not a persistent demo screen | `BKL-055` adds demo-app workflow proof |
+| Maker command generation | `testGeneratedFileCompilesAndExtendsAbstractResource()` in `tests/Unit/Maker/MakeAdminResourceTest.php` verifies the generated PHP is syntactically valid (`php -l`), extends `AbstractResource`, and carries exactly one `#[AsAdminResource]` attribute | The maker produces source code, not a persistent demo screen | None |
 | Default resource metadata fallbacks | Covered by resource registry behavior and docs | The current demo intentionally labels real resources explicitly | `BKL-059` adds a small proof resource without polluting navigation |
 | `RowAction::requireRole()` | Documented in `docs/actions.md` and `docs/security.md` as not server-enforced by the bundle | Row actions only generate links; sensitive target routes must enforce their own authorization | None |
 | String/UUID route identifiers | Route loader and resource APIs accept `int|string` | A visible proof needs a real slug/UUID-backed demo resource | `BKL-058` |
@@ -96,7 +96,6 @@ Coverage categories:
 The current demo is intentionally useful before it is exhaustive. The following backlog items are the maintained gap list for demo coverage:
 
 - `BKL-054` - make XLSX export demonstrable or remove the demo claim.
-- `BKL-055` - represent `make:admin:resource` in the demo workflow.
 - `BKL-056` - represent i18n, dark mode and frontend runtime integration more explicitly.
 - `BKL-057` - make soft-deleted records visible from initial demo fixtures.
 - `BKL-058` - represent string/slug identifiers in a demo resource.
