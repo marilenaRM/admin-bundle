@@ -519,7 +519,7 @@ Livre :
 
 ### BKL-054 - Rendre l'export XLSX reellement demonstrable dans l'app de demo
 
-Statut : a faire
+Statut : fait
 
 Constat : `ProductResource` declare `ExportAction::make()->withFormats(['csv', 'xlsx'])`, mais l'app de demo n'installe pas `phpoffice/phpspreadsheet`. La capacite XLSX est donc annoncee dans la demo sans etre executable.
 
@@ -529,6 +529,13 @@ Attendu :
 - verifier que le bouton/lien XLSX apparait quand la dependance est installee;
 - ajouter un smoke test export XLSX avec filtres actifs;
 - si l'installation est jugee trop lourde pour la demo, retirer `xlsx` de la resource demo et creer une US explicite pour une fixture d'integration dediee.
+
+Livre :
+
+- `phpoffice/phpspreadsheet` est installe dans l'app de demo;
+- l'image PHP de developpement installe `ext-gd`, requis par PhpSpreadsheet;
+- les tests fonctionnels verifient le rendu du lien XLSX et un export XLSX demo avec recherche et filtre actif;
+- `docs/demo-coverage.md` declare la couverture XLSX comme executable.
 
 ### BKL-055 - Representer le maker `make:admin:resource` dans le workflow demo
 

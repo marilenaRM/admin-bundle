@@ -46,7 +46,7 @@ Coverage categories:
 | Live search, sort and pagination | `Admin:ResourceList` is used by resource lists | `ResourceListComponentTest` covers search, sort and pagination | None |
 | URL-persisted filter state | Resource list LiveComponent filters drive query state | `ResourceListComponentTest` covers multiple filter flows and reset | None |
 | CSV export | `ProductResource`, `ArticleResource` and `OrderResource` configure `ExportAction` | Functional import/export tests cover formats, filters and CSV/XLSX formula-injection hardening | None for CSV |
-| XLSX export option | `ProductResource` declares `ExportAction::make()->withFormats(['csv', 'xlsx'])` | Tests cover optional dependency behavior | `BKL-054` makes XLSX executable in the demo app or removes it from demo resources |
+| XLSX export option | `ProductResource` declares `ExportAction::make()->withFormats(['csv', 'xlsx'])`; the demo app requires `phpoffice/phpspreadsheet` | Functional tests cover the rendered XLSX link, optional dependency behavior and filtered XLSX export content | None |
 | CSV import | `UserResource` configures `ImportAction` with columns, handler and `requireRole()` | Import functional tests cover access, success, invalid rows and misconfiguration; `testDemoImportAndBulkActionRolesAreEnforcedOnServerEndpoints()` covers the demo import role | None |
 | Bulk delete | `ProductResource`, `ArticleResource` and `MediaResource` expose `BulkDeleteAction`; product bulk delete demonstrates `BulkDeleteAction::requireRole()` | Functional and unit tests cover bulk behavior and CSRF | None |
 | Custom bulk action | `ArticleResource` publishes articles; `MediaResource` removes files; both custom actions demonstrate `BulkAction::requireRole()` | Functional coverage exists for bulk infrastructure; `testDemoImportAndBulkActionRolesAreEnforcedOnServerEndpoints()` covers the article publish role | None |
@@ -74,7 +74,7 @@ Coverage categories:
 | Stimulus controllers | Bundle controllers live in `assets/controllers/`; demo pages render controller data attributes | Collapsible JS/unit and functional tests cover one controller end-to-end | `BKL-056` tracks broader controller availability proof |
 | Chart.js integration | `app/importmap.php` includes `chart.js/auto`; dashboard uses line, pie and bar chart widgets | `testDashboardRendersRichStatsAndChartWidgets()` covers server-rendered Chart.js controller attributes; browser-level initialization remains tracked separately | `BKL-056` tracks stronger frontend runtime proof |
 | Translations | `translations/LumineAdminBundle.en.yaml` and `translations/LumineAdminBundle.fr.yaml` ship bundle messages | Template rendering uses the translation domain | `BKL-056` adds EN/FR smoke scenarios |
-| Optional PhpSpreadsheet integration | Root `composer.json` suggests `phpoffice/phpspreadsheet`; export tests guard optional behavior | Import/export tests cover absence/presence behavior where available | `BKL-054` decides whether the demo app installs it |
+| Optional PhpSpreadsheet integration | Root `composer.json` suggests `phpoffice/phpspreadsheet`; the demo app installs it to prove XLSX end to end | Import/export tests cover absence/presence behavior and demo XLSX export with active filters | None |
 
 ## Not UI-Representable
 
@@ -95,7 +95,6 @@ Coverage categories:
 
 The current demo is intentionally useful before it is exhaustive. The following backlog items are the maintained gap list for demo coverage:
 
-- `BKL-054` - make XLSX export demonstrable or remove the demo claim.
 - `BKL-055` - represent `make:admin:resource` in the demo workflow.
 - `BKL-056` - represent i18n, dark mode and frontend runtime integration more explicitly.
 - `BKL-057` - make soft-deleted records visible from initial demo fixtures.

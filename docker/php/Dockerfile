@@ -4,13 +4,18 @@ FROM php:8.3-fpm-alpine
 RUN --mount=type=cache,target=/var/cache/apk \
     apk add \
         git \
+        freetype-dev \
         icu-dev \
+        libjpeg-turbo-dev \
+        libpng-dev \
         libpq-dev \
         libzip-dev \
         unzip \
         zip \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-configure intl \
     && docker-php-ext-install \
+        gd \
         intl \
         opcache \
         pdo \
