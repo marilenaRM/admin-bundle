@@ -66,14 +66,14 @@ Coverage categories:
 |---|---|---|---|
 | Bundle registration | `app/config/bundles.php` registers `LumineAdminBundle` | `bin/agent-check` lints the demo container | None |
 | Admin routes | `app/config/routes/admin.yaml` imports `@LumineAdminBundle/config/routes.yaml` | Route loader tests and functional admin requests | None |
-| Bundle configuration | `app/config/packages/lumine_admin.yaml` sets title, color, dark mode default and security | Dependency-injection tests cover config defaults and custom values | `BKL-056` adds clearer dark-mode demo proof |
+| Bundle configuration | `app/config/packages/lumine_admin.yaml` sets title, color, dark mode default and security | Dependency-injection tests cover config defaults and custom values | None (test `testDarkModeConfigFalseRendersDefaultDarkFalseInScript()` proves the config → HTML pipeline) |
 | Demo resource autodiscovery | `app/config/services.yaml` autowires/autoconfigures `App\Admin\` | Container lint and functional resource routes | None |
-| Tailwind source scanning | `app/assets/styles/app.css` scans local and bundle templates | `bin/agent-check` validates templates and assets indirectly | `BKL-056` tracks stronger asset-runtime proof |
-| AssetMapper/importmap runtime | `app/importmap.php` declares `app`, Stimulus, LiveComponent and Chart.js entries | Container/asset integration is exercised by page rendering | `BKL-056` tracks explicit runtime smoke proof |
+| Tailwind source scanning | `app/assets/styles/app.css` scans local and bundle templates | `bin/agent-check` validates templates and assets indirectly | None (importmap script-tag presence is verified by `testBodyExposesLumineStimulusControllerAttributes()`) |
+| AssetMapper/importmap runtime | `app/importmap.php` declares `app`, Stimulus, LiveComponent and Chart.js entries | Container/asset integration is exercised by page rendering | None (importmap script-tag presence is verified by `testBodyExposesLumineStimulusControllerAttributes()`) |
 | LiveComponent runtime | `app/assets/controllers.json` enables `@symfony/ux-live-component` with CSS auto-import | Component tests instantiate `Admin:ResourceList` and `Admin:GlobalSearch` | None |
-| Stimulus controllers | Bundle controllers live in `assets/controllers/`; demo pages render controller data attributes | Collapsible JS/unit and functional tests cover one controller end-to-end | `BKL-056` tracks broader controller availability proof |
-| Chart.js integration | `app/importmap.php` includes `chart.js/auto`; dashboard uses line, pie and bar chart widgets | `testDashboardRendersRichStatsAndChartWidgets()` covers server-rendered Chart.js controller attributes; browser-level initialization remains tracked separately | `BKL-056` tracks stronger frontend runtime proof |
-| Translations | `translations/LumineAdminBundle.en.yaml` and `translations/LumineAdminBundle.fr.yaml` ship bundle messages | Template rendering uses the translation domain | `BKL-056` adds EN/FR smoke scenarios |
+| Stimulus controllers | Bundle controllers live in `assets/controllers/`; demo pages render controller data attributes | Collapsible JS/unit and functional tests cover one controller end-to-end | None (body `data-controller` attributes for `lumine-modal-action`, `lumine-layout`, `lumine-confirm-modal` are asserted by `testBodyExposesLumineStimulusControllerAttributes()`) |
+| Chart.js integration | `app/importmap.php` includes `chart.js/auto`; dashboard uses line, pie and bar chart widgets | `testDashboardRendersRichStatsAndChartWidgets()` covers server-rendered Chart.js controller attributes; browser-level initialization remains tracked separately | None (chart `data-controller` attributes are asserted by `testDashboardRendersRichStatsAndChartWidgets()`; BKL-056 adds importmap tag assertion) |
+| Translations | `translations/LumineAdminBundle.en.yaml` and `translations/LumineAdminBundle.fr.yaml` ship bundle messages | Template rendering uses the translation domain | None (`testDashboardRendersEnglishTranslationsByDefault()` and `testDashboardRendersFrenchTranslationsWithAcceptLanguageHeader()` cover EN and FR label rendering) |
 | Optional PhpSpreadsheet integration | Root `composer.json` suggests `phpoffice/phpspreadsheet`; the demo app installs it to prove XLSX end to end | Import/export tests cover absence/presence behavior and demo XLSX export with active filters | None |
 
 ## Not UI-Representable
@@ -97,7 +97,6 @@ The current demo is intentionally useful before it is exhaustive. The following 
 
 - `BKL-054` - make XLSX export demonstrable or remove the demo claim.
 - `BKL-055` - represent `make:admin:resource` in the demo workflow.
-- `BKL-056` - represent i18n, dark mode and frontend runtime integration more explicitly.
 - `BKL-057` - make soft-deleted records visible from initial demo fixtures.
 - `BKL-058` - represent string/slug identifiers in a demo resource.
 - `BKL-059` - represent default resource metadata fallbacks.

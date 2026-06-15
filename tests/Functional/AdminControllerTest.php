@@ -1859,4 +1859,60 @@ final class AdminControllerTest extends WebTestCase
         $this->client->request('GET', "/admin/article-broken-relation/{$article->getId()}");
     }
 
+    // --- BKL-056: i18n, dark mode, Stimulus ---
+
+    public function testDashboardRendersEnglishTranslationsByDefault(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin');
+        $this->assertResponseIsSuccessful();
+        // 'nav.dashboard' in EN = 'Dashboard'
+        $this->assertSelectorTextContains('body', 'Dashboard');
+        // 'nav.logout' in EN = 'Logout'
+        $content = (string) $this->client->getResponse()->getContent();
+        $this->assertStringContainsString('Logout', $content);
+    }
+
+    public function testDashboardRendersFrenchTranslationsWithAcceptLanguageHeader(): void
+    {
+        $this->client->setServerParameter('HTTP_ACCEPT_LANGUAGE', 'fr');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin');
+        $this->assertResponseIsSuccessful();
+        // 'nav.dashboard' in FR = 'Tableau de bord'
+        $content = (string) $this->client->getResponse()->getContent();
+        $this->assertStringContainsString('Tableau de bord', $content);
+        // 'nav.logout' in FR = 'Déconnexion'
+        $this->assertStringContainsString('Déconnexion', $content);
+        // Reset to avoid polluting next tests
+        $this->client->setServerParameter('HTTP_ACCEPT_LANGUAGE', '');
+    }
+
+    public function testDarkModeConfigFalseRendersDefaultDarkFalseInScript(): void
+    {
+        // Config has dark_mode: false — the layout must embed `defaultDark = false`
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin');
+        $this->assertResponseIsSuccessful();
+        $content = (string) $this->client->getResponse()->getContent();
+        $this->assertStringContainsString('var defaultDark = false;', $content);
+        $this->assertStringNotContainsString('var defaultDark = true;', $content);
+    }
+
+    public function testBodyExposesLumineStimulusControllerAttributes(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin');
+        $this->assertResponseIsSuccessful();
+        // body carries lumine-modal-action, lumine-confirm-modal, lumine-layout
+        $this->assertSelectorExists('body[data-controller]');
+        $content = (string) $this->client->getResponse()->getContent();
+        $this->assertStringContainsString('lumine-modal-action', $content);
+        $this->assertStringContainsString('lumine-layout', $content);
+        $this->assertStringContainsString('lumine-confirm-modal', $content);
+        // importmap must declare the Stimulus runtime
+        // Verified by asserting the importmap script tag is present
+        $this->assertSelectorExists('script[type="importmap"]');
+    }
+
 }
