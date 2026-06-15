@@ -115,7 +115,8 @@ final class MediaResource extends AbstractResource
                 }
             )
                 ->setLabel('Supprimer les fichiers')
-                ->setIcon('trash'),
+                ->setIcon('trash')
+                ->requireRole('ROLE_SUPER_ADMIN'),
         ]);
     }
 }

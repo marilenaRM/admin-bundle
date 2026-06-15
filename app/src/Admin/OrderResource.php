@@ -76,7 +76,8 @@ final class OrderResource extends AbstractResource
                 ->form([
                     TextareaField::new('reason')->setLabel('Raison'),
                 ])
-                ->action(fn (object $record, array $data, EntityManagerInterface $em) => $record->cancel($data['reason'])),
+                ->action(fn (object $record, array $data, EntityManagerInterface $em) => $record->cancel($data['reason']))
+                ->requireRole('ROLE_SUPER_ADMIN'),
         ]);
     }
 

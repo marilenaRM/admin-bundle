@@ -23,7 +23,7 @@ Coverage categories:
 | Navigation link and separator | `NavigationSeparator::make()` and `NavigationLink::make('Documentation', ...)` in `AppDashboard` | Covered visually by dashboard rendering | None |
 | Resource navigation badges | `app/src/Admin/ProductResource.php` calls `setBadge()` and `setBadgeColor()` | `tests/Unit/Controller/AdminControllerBadgeCacheTest.php` covers badge callback caching | None |
 | CRUD resource lists | `ProductResource`, `UserResource`, `ArticleResource`, `OrderResource`, `MediaResource`, `SettingsResource` | `testProductList()`, `testOrderResourceListIsAccessible()` and component list tests | None |
-| Create/edit/show/delete actions | CRUD actions are configured across product, article, order, media and user resources | Functional create/edit/delete/show tests in `AdminControllerTest` | None |
+| Create/edit/show/delete actions | CRUD actions are configured across product, article, order, media and user resources; product and user delete actions demonstrate `DeleteAction::requireRole()` | Functional create/edit/delete/show tests in `AdminControllerTest`; `testDemoProductActionRolesAreEnforcedOnServerEndpoints()` covers the demo delete role | None |
 | Text, email, textarea, number, money, boolean and datetime fields | `ProductResource`, `UserResource`, `ArticleResource`, `RecentOrdersWidget`; product/article dates use custom formats | Resource form and list smoke tests cover representative rendering; `testArticleDetailRendersCollectionBadgeAndDynamicColor()` covers detail-only/dynamic number rendering | None |
 | Choice and enum fields | `ArticleResource`, `OrderResource`, `MediaResource`; article priority is expanded and article distribution channels are expanded/multiple | List/form smoke tests cover representative pages; `testArticleFormRendersCollectionFieldAndExpandedChoices()` covers expanded single/multiple choices | None |
 | Relation fields | `ProductResource` category/tags and `OrderResource` customer; product tags use expanded checkboxes and a custom choice label | Product create/update and order resource smoke tests; `testProductFormRendersSectionDescriptionsAndExpandedRelationChoices()` covers expanded relation rendering | None |
@@ -47,13 +47,15 @@ Coverage categories:
 | URL-persisted filter state | Resource list LiveComponent filters drive query state | `ResourceListComponentTest` covers multiple filter flows and reset | None |
 | CSV export | `ProductResource`, `ArticleResource` and `OrderResource` configure `ExportAction` | Functional import/export tests cover formats, filters and CSV/XLSX formula-injection hardening | None for CSV |
 | XLSX export option | `ProductResource` declares `ExportAction::make()->withFormats(['csv', 'xlsx'])` | Tests cover optional dependency behavior | `BKL-054` makes XLSX executable in the demo app or removes it from demo resources |
-| CSV import | `UserResource` configures `ImportAction` with columns and handler | Import functional tests cover access, success, invalid rows and misconfiguration | None |
-| Bulk delete | `ProductResource`, `ArticleResource` and `MediaResource` expose `BulkDeleteAction` | Functional and unit tests cover bulk behavior and CSRF | None |
-| Custom bulk action | `ArticleResource` publishes articles; `MediaResource` removes files | Functional coverage exists for bulk infrastructure; demo-specific custom action smoke coverage can be expanded | `BKL-053` tracks action-role examples across bulk actions |
-| Row actions | `ProductResource` defines a custom row link to the show route | Functional list smoke tests render product actions | `BKL-053` tracks `RowAction::requireRole()` documentation if demoed |
-| Modal actions | `ProductResource` applies a discount; `OrderResource` cancels orders | Modal action functional tests cover rendering, success and validation/error flows | `BKL-053` tracks role examples; current tests also cover dedicated fixture resources |
-| Record-level edit authorization | `UserResource::canEditRecord()` blocks editing super-admin records for regular admins | Functional tests cover admin and super-admin cases | `BKL-053` adds `canShowRecord()` and `canDeleteRecord()` demo examples |
-| Resource-level action authorization | `UserResource::canDelete()` and `LockedProductResource` demonstrate role-gated actions | Functional tests cover restricted endpoints | `BKL-053` adds `requireRole()` on action builders |
+| CSV import | `UserResource` configures `ImportAction` with columns, handler and `requireRole()` | Import functional tests cover access, success, invalid rows and misconfiguration; `testDemoImportAndBulkActionRolesAreEnforcedOnServerEndpoints()` covers the demo import role | None |
+| Bulk delete | `ProductResource`, `ArticleResource` and `MediaResource` expose `BulkDeleteAction`; product bulk delete demonstrates `BulkDeleteAction::requireRole()` | Functional and unit tests cover bulk behavior and CSRF | None |
+| Custom bulk action | `ArticleResource` publishes articles; `MediaResource` removes files; both custom actions demonstrate `BulkAction::requireRole()` | Functional coverage exists for bulk infrastructure; `testDemoImportAndBulkActionRolesAreEnforcedOnServerEndpoints()` covers the article publish role | None |
+| Row actions | `ProductResource` defines a custom row link to the show route | Functional list smoke tests render product actions | None |
+| Modal actions | `ProductResource` applies a discount and `OrderResource` cancels orders; both demonstrate `ModalAction::requireRole()` | Modal action functional tests cover rendering, success and validation/error flows; `testDemoProductActionRolesAreEnforcedOnServerEndpoints()` covers the product modal role | None |
+| Record-level edit authorization | `UserResource::canEditRecord()` blocks editing super-admin records for regular admins | Functional tests cover admin and super-admin cases | None |
+| Record-level show authorization | `UserResource::canShowRecord()` blocks inactive-user detail pages for regular admins while allowing super-admins | `testUserCanShowRecordHidesInactiveUserShowControlForRegularAdmin()` and `testUserCanShowRecordDeniesInactiveUserShowEndpointForRegularAdmin()` | None |
+| Record-level delete authorization | `UserResource::canDeleteRecord()` blocks deleting the current user | `testUserCanDeleteRecordHidesCurrentUserDeleteControl()` and `testUserCanDeleteRecordDeniesDeletingCurrentUserEndpoint()` | None |
+| Resource-level action authorization | `UserResource::canDelete()` and `LockedProductResource` demonstrate role-gated actions; product, user, article, order and media resources demonstrate action-builder `requireRole()` | Functional tests cover restricted endpoints, including demo action-role endpoints | None |
 | Custom collection queries | `InStockProductResource::findDataCollection()` and `CustomAliasProductResource::findDataCollection()` | Component tests cover custom alias search, sort, filter and counts | None |
 | Custom item lookup | `FeaturedProductResource::findDataItem()` | Current proof is code-level in the demo resource | `BKL-058` adds a real string/slug URL resource |
 | Soft delete restore workflow | Soft-deletable resources support show-deleted and restore routes | Component/controller tests cover the mechanics | `BKL-057` makes the workflow visible from initial fixtures |
@@ -85,6 +87,7 @@ Coverage categories:
 | Broken relation-manager configurations | Relation-manager fixture resources under `tests/Fixtures/Admin/RelationManagers` | The correct behavior is a maintainer-facing exception | None |
 | Maker command generation | `tests/Unit/Maker/MakeAdminResourceTest.php` | The maker produces source code, not a persistent demo screen | `BKL-055` adds demo-app workflow proof |
 | Default resource metadata fallbacks | Covered by resource registry behavior and docs | The current demo intentionally labels real resources explicitly | `BKL-059` adds a small proof resource without polluting navigation |
+| `RowAction::requireRole()` | Documented in `docs/actions.md` and `docs/security.md` as not server-enforced by the bundle | Row actions only generate links; sensitive target routes must enforce their own authorization | None |
 | String/UUID route identifiers | Route loader and resource APIs accept `int|string` | A visible proof needs a real slug/UUID-backed demo resource | `BKL-058` |
 | `deletedAt` soft-delete fallback without interface | Documented in `docs/public-api.md` and covered by bundle behavior | The recommended demo path is `SoftDeletableInterface` | `BKL-060` |
 
@@ -92,7 +95,6 @@ Coverage categories:
 
 The current demo is intentionally useful before it is exhaustive. The following backlog items are the maintained gap list for demo coverage:
 
-- `BKL-053` - complete permissions and action-role coverage.
 - `BKL-054` - make XLSX export demonstrable or remove the demo claim.
 - `BKL-055` - represent `make:admin:resource` in the demo workflow.
 - `BKL-056` - represent i18n, dark mode and frontend runtime integration more explicitly.

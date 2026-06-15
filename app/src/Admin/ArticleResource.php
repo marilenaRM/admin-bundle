@@ -176,7 +176,8 @@ final class ArticleResource extends AbstractResource
                 }
             )
                 ->setLabel('Publier')
-                ->setIcon('check'),
+                ->setIcon('check')
+                ->requireRole('ROLE_SUPER_ADMIN'),
         ]);
     }
 }

@@ -11,6 +11,7 @@ use Sensiolabs\LumineAdminBundle\Action\CreateAction;
 use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\EditAction;
 use Sensiolabs\LumineAdminBundle\Action\ImportAction;
+use Sensiolabs\LumineAdminBundle\Action\ShowAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
@@ -65,8 +66,9 @@ final class UserResource extends AbstractResource
     {
         return ActionCollection::make([
             CreateAction::make(),
+            ShowAction::make(),
             EditAction::make(),
-            DeleteAction::make(),
+            DeleteAction::make()->requireRole('ROLE_SUPER_ADMIN'),
             ImportAction::make()
                 ->withColumns(['name', 'email', 'roles'])
                 ->withHandler(function (array $row, EntityManagerInterface $em): ?string {
@@ -84,7 +86,8 @@ final class UserResource extends AbstractResource
                     $user->setRoles($roles);
                     $em->persist($user);
                     return null;
-                }),
+                })
+                ->requireRole('ROLE_SUPER_ADMIN'),
         ]);
     }
 
@@ -110,5 +113,23 @@ final class UserResource extends AbstractResource
         }
         return !in_array('ROLE_SUPER_ADMIN', $record->getRoles(), true)
             || $this->security->isGranted('ROLE_SUPER_ADMIN');
+    }
+
+    public function canShowRecord(object $record): bool
+    {
+        return !$record instanceof User
+            || $record->isActive()
+            || $this->security->isGranted('ROLE_SUPER_ADMIN');
+    }
+
+    public function canDeleteRecord(object $record): bool
+    {
+        if (!$record instanceof User) {
+            return true;
+        }
+
+        $currentUser = $this->security->getUser();
+
+        return !$currentUser instanceof User || $currentUser->getId() !== $record->getId();
     }
 }

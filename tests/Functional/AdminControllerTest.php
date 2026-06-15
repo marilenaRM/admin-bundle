@@ -365,9 +365,11 @@ final class AdminControllerTest extends WebTestCase
 
     public function testShowActionDeniedWhenNotConfigured(): void
     {
-        $admin = $this->createAdminUser();
-        $this->client->loginUser($admin);
-        $this->client->request('GET', "/admin/user/{$admin->getId()}");
+        $product = $this->createProduct('No Show Action Product');
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', "/admin/product-instock/{$product->getId()}");
+
         $this->assertResponseStatusCodeSame(403);
     }
 
@@ -804,6 +806,37 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorTextContains('body', 'Fiche');
     }
 
+    public function testDemoProductActionRolesAreEnforcedOnServerEndpoints(): void
+    {
+        $product = $this->createProduct('Role gated product');
+        $this->client->loginUser($this->createAdminUser('Regular Admin', 'regular-product-role@test.com', ['ROLE_ADMIN']));
+
+        $this->client->request('GET', '/admin/product/export');
+        $this->assertResponseStatusCodeSame(403);
+
+        $this->client->request('GET', "/admin/product/{$product->getId()}/modal/applyDiscount");
+        $this->assertResponseStatusCodeSame(403);
+
+        $this->client->request('POST', "/admin/product/{$product->getId()}/delete", [
+            '_token' => 'role-check-before-csrf',
+        ]);
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testDemoImportAndBulkActionRolesAreEnforcedOnServerEndpoints(): void
+    {
+        $this->client->loginUser($this->createAdminUser('Regular Admin', 'regular-data-role@test.com', ['ROLE_ADMIN']));
+
+        $this->client->request('GET', '/admin/user/import');
+        $this->assertResponseStatusCodeSame(403);
+
+        $this->client->request('POST', '/admin/article/bulk/publish', [
+            '_token' => 'role-check-before-csrf',
+            'ids' => ['1'],
+        ]);
+        $this->assertResponseStatusCodeSame(403);
+    }
+
     // --- US-072: Per-action permissions (resource-level) ---
 
     public function testCanCreateBlockedByResourceLevelPermission(): void
@@ -1169,6 +1202,75 @@ final class AdminControllerTest extends WebTestCase
         $this->client->loginUser($this->createAdminUser());
         $this->client->request('GET', "/admin/product/{$product->getId()}/edit");
         $this->assertResponseIsSuccessful();
+    }
+
+    public function testUserCanShowRecordHidesInactiveUserShowControlForRegularAdmin(): void
+    {
+        $inactiveUser = $this->createAdminUser('Inactive User', 'inactive-show@test.com', ['ROLE_ADMIN']);
+        $inactiveUser->setIsActive(false);
+        $this->em->flush();
+
+        $this->client->loginUser($this->createAdminUser('Regular Admin', 'regular-show@test.com', ['ROLE_ADMIN']));
+        $crawler = $this->client->request('GET', '/admin/user');
+
+        $this->assertResponseIsSuccessful();
+        $inactiveRow = $crawler->filter('tbody tr')->reduce(
+            static fn ($node): bool => str_contains($node->text(), 'inactive-show@test.com')
+        );
+        $this->assertCount(1, $inactiveRow);
+        $this->assertCount(0, $inactiveRow->filter(sprintf('a[href="/admin/user/%d"]', $inactiveUser->getId())));
+    }
+
+    public function testUserCanShowRecordDeniesInactiveUserShowEndpointForRegularAdmin(): void
+    {
+        $inactiveUser = $this->createAdminUser('Inactive Endpoint User', 'inactive-show-endpoint@test.com', ['ROLE_ADMIN']);
+        $inactiveUser->setIsActive(false);
+        $this->em->flush();
+
+        $this->client->loginUser($this->createAdminUser('Regular Admin', 'regular-show-endpoint@test.com', ['ROLE_ADMIN']));
+        $this->client->request('GET', "/admin/user/{$inactiveUser->getId()}");
+
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testUserCanDeleteRecordHidesCurrentUserDeleteControl(): void
+    {
+        $currentUser = $this->createAdminUser('Current Super', 'current-delete@test.com', ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN']);
+        $otherUser = $this->createAdminUser('Other Admin', 'other-delete@test.com', ['ROLE_ADMIN']);
+
+        $this->client->loginUser($currentUser);
+        $crawler = $this->client->request('GET', '/admin/user');
+
+        $this->assertResponseIsSuccessful();
+        $currentRow = $crawler->filter('tbody tr')->reduce(
+            static fn ($node): bool => str_contains($node->text(), 'current-delete@test.com')
+        );
+        $otherRow = $crawler->filter('tbody tr')->reduce(
+            static fn ($node): bool => str_contains($node->text(), 'other-delete@test.com')
+        );
+
+        $this->assertCount(1, $currentRow);
+        $this->assertCount(1, $otherRow);
+        $this->assertCount(0, $currentRow->filter(sprintf('form[action="/admin/user/%d/delete"]', $currentUser->getId())));
+        $this->assertCount(1, $otherRow->filter(sprintf('form[action="/admin/user/%d/delete"]', $otherUser->getId())));
+    }
+
+    public function testUserCanDeleteRecordDeniesDeletingCurrentUserEndpoint(): void
+    {
+        $currentUser = $this->createAdminUser('Current Super Endpoint', 'current-delete-endpoint@test.com', ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN']);
+        $this->client->loginUser($currentUser);
+        $this->client->request('GET', '/admin/user');
+
+        $session = $this->client->getRequest()->getSession();
+        $token = 'delete_current_user_token';
+        $session->set('_csrf/delete_' . $currentUser->getId(), $token);
+        $session->save();
+
+        $this->client->request('POST', "/admin/user/{$currentUser->getId()}/delete", [
+            '_token' => $token,
+        ]);
+
+        $this->assertResponseStatusCodeSame(403);
     }
 
     // --- Modal actions ---
