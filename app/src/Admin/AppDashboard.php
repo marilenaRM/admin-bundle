@@ -83,7 +83,8 @@ final class AppDashboard extends AbstractDashboard
                 ->add(OrderResource::class),
             NavigationGroup::make('Contenu')
                 ->setIcon('document-text')
-                ->add(ArticleResource::class),
+                ->add(ArticleResource::class)
+                ->add(NoteResource::class),
             NavigationGroup::make('Utilisateurs')
                 ->setIcon('users')
                 ->add(UserResource::class),

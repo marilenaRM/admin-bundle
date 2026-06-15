@@ -37,7 +37,7 @@ Coverage categories:
 | Filter bar and filters | `ProductResource` and `ArticleResource` configure text, boolean, number range, date range, entity and select filters | `ResourceListComponentTest` covers search, filters, reset, custom alias filtering and pagination | None |
 | Global search UI | `ProductResource`, `UserResource`, `ArticleResource` are globally searchable | `GlobalSearchComponentTest` covers positive, negative, max-results and permission-filtered results | None |
 | Relation managers | `ArticleResource` exposes comments; `OrderResource` exposes order items | Relation manager functional tests cover panel, create, edit, delete, ownership and mapped-by protection | None |
-| Soft-delete list affordance | `Article` implements `SoftDeletableInterface` and the list component exposes show-deleted behavior | `ResourceListComponentTest` covers hidden, visible and reset behavior | `BKL-057` adds an initially deleted demo fixture; `BKL-060` covers the `deletedAt` fallback convention |
+| Soft-delete list affordance | `Article` implements `SoftDeletableInterface` and the list component exposes show-deleted behavior; `Note` demonstrates the `deletedAt` property fallback without implementing the interface | `ResourceListComponentTest` covers hidden, visible and reset behavior; `AdminControllerTest` BKL-060 section covers delete, exclusion, toggle and restore workflows for the fallback convention | None |
 
 ## Represented by Workflow
 
@@ -89,7 +89,7 @@ Coverage categories:
 | Maker command generation | `testGeneratedFileCompilesAndExtendsAbstractResource()` in `tests/Unit/Maker/MakeAdminResourceTest.php` verifies the generated PHP is syntactically valid (`php -l`), extends `AbstractResource`, and carries exactly one `#[AsAdminResource]` attribute | The maker produces source code, not a persistent demo screen | None |
 | `RowAction::requireRole()` | Documented in `docs/actions.md` and `docs/security.md` as not server-enforced by the bundle | Row actions only generate links; sensitive target routes must enforce their own authorization | None |
 | String/UUID route identifiers | Route loader and resource APIs accept `int|string` | A visible proof needs a real slug/UUID-backed demo resource | `BKL-058` |
-| `deletedAt` soft-delete fallback without interface | Documented in `docs/public-api.md` and covered by bundle behavior | The recommended demo path is `SoftDeletableInterface` | `BKL-060` |
+| `deletedAt` soft-delete fallback without interface | `Note` entity without `SoftDeletableInterface` demonstrates the fallback via `deletedAt` property; `NoteResource` exposes it in CRUD; AppFixtures seed active and pre-deleted notes; `AdminControllerTest` BKL-060 section proves delete, exclusion, toggle and restore workflows | The recommended demo path remains `SoftDeletableInterface`; the fallback is now visible in the demo | None |
 
 ## Follow-up Gaps
 
@@ -99,4 +99,3 @@ The current demo is intentionally useful before it is exhaustive. The following 
 - `BKL-055` - represent `make:admin:resource` in the demo workflow.
 - `BKL-057` - make soft-deleted records visible from initial demo fixtures.
 - `BKL-058` - represent string/slug identifiers in a demo resource.
-- `BKL-060` - represent the `deletedAt` property soft-delete convention.

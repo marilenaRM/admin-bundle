@@ -7,6 +7,7 @@ namespace App\DataFixtures;
 use App\Entity\Article;
 use App\Entity\ArticleStatus;
 use App\Entity\Comment;
+use App\Entity\Note;
 use App\Entity\Media;
 use App\Entity\MediaType;
 use App\Entity\Category;
@@ -192,6 +193,22 @@ final class AppFixtures extends Fixture
         $deletedArticle->setDistributionChannels([]);
         $deletedArticle->setDeletedAt(new \DateTimeImmutable('2025-03-01'));
         $manager->persist($deletedArticle);
+
+        $note1 = new Note();
+        $note1->setTitle('Note de réunion');
+        $note1->setContent('Points abordés lors de la réunion d\'équipe du lundi. Revue des sprints en cours et priorités de la semaine.');
+        $manager->persist($note1);
+
+        $note2 = new Note();
+        $note2->setTitle('Note de suivi');
+        $note2->setContent('Suivi des actions décidées lors de la dernière réunion. Vérifier l\'avancement des tickets ouverts.');
+        $manager->persist($note2);
+
+        $deletedNote = new Note();
+        $deletedNote->setTitle('Note supprimée (demo BKL-060)');
+        $deletedNote->setContent('Cette note démontre le fallback deletedAt sans SoftDeletableInterface.');
+        $deletedNote->setDeletedAt(new \DateTimeImmutable('-2 days'));
+        $manager->persist($deletedNote);
 
         foreach ([
             ['Alice', 'Super article, très instructif !'],
