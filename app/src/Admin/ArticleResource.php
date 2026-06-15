@@ -19,6 +19,7 @@ use Sensiolabs\LumineAdminBundle\Action\ShowAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
+use Sensiolabs\LumineAdminBundle\Field\CollectionField;
 use Sensiolabs\LumineAdminBundle\Field\TagsField;
 use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
 use Sensiolabs\LumineAdminBundle\Field\EnumField;
@@ -35,6 +36,7 @@ use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
 use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
 use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 
 #[AsAdminResource(label: 'Articles', icon: 'document-text', order: 10)]
 final class ArticleResource extends AbstractResource
@@ -57,9 +59,14 @@ final class ArticleResource extends AbstractResource
                         ->setLabel('Contenu')
                         ->withToolbar(['bold', 'italic', 'underline', 'insertOrderedList', 'insertUnorderedList'])
                         ->hideOnIndex(),
+                    CollectionField::forType('takeaways', TextType::class)
+                        ->setLabel('Points clés')
+                        ->setEntryOptions(['label' => false])
+                        ->hideOnIndex(),
                     ImageField::new('coverImage')
                         ->setLabel('Image de couverture')
                         ->setUploadDir('uploads/images')
+                        ->setDeleteOrphans()
                         ->setThumbnailWidth(64)
                         ->setThumbnailHeight(64)
                         ->hideOnIndex(),
@@ -75,6 +82,7 @@ final class ArticleResource extends AbstractResource
                         ]),
                     DateTimeField::new('publishedAt')
                         ->setLabel('Publié le')
+                        ->setFormat('d M Y H:i')
                         ->setSortable()
                         ->hideOnIndex(),
                     BooleanField::new('featured')
@@ -83,6 +91,14 @@ final class ArticleResource extends AbstractResource
                     ChoiceField::new('priority')
                         ->setLabel('Priorité')
                         ->setChoices(['Basse' => 'low', 'Moyenne' => 'medium', 'Haute' => 'high'])
+                        ->expanded()
+                        ->badge()
+                        ->hideOnIndex(),
+                    ChoiceField::new('distributionChannels')
+                        ->setLabel('Canaux')
+                        ->setChoices(['Site web' => 'web', 'Newsletter' => 'newsletter', 'Réseaux sociaux' => 'social'])
+                        ->expanded()
+                        ->multiple()
                         ->hideOnIndex(),
                 ])
                 ->tab('Métadonnées', [
@@ -93,7 +109,9 @@ final class ArticleResource extends AbstractResource
                     NumberField::new('viewCount')
                         ->setLabel('Vues')
                         ->setSortable()
-                        ->hideOnForm(),
+                        ->color(fn (mixed $value): string => (int) $value >= 1000 ? 'green' : 'gray')
+                        ->onlyOnDetail()
+                        ->hideWhen(fn ($security): bool => !$security->isGranted('ROLE_SUPER_ADMIN')),
                     TagsField::make('keywords')
                         ->setLabel('Mots-clés')
                         ->hideOnIndex(),

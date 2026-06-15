@@ -39,6 +39,7 @@ final class SettingsResource extends AbstractResource
                 ->step(5),
             KeyValueField::new('metadata')
                 ->setLabel('Métadonnées')
+                ->setRows(10)
                 ->hideOnIndex(),
         ]);
     }

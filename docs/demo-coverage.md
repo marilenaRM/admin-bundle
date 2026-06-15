@@ -24,12 +24,14 @@ Coverage categories:
 | Resource navigation badges | `app/src/Admin/ProductResource.php` calls `setBadge()` and `setBadgeColor()` | `tests/Unit/Controller/AdminControllerBadgeCacheTest.php` covers badge callback caching | None |
 | CRUD resource lists | `ProductResource`, `UserResource`, `ArticleResource`, `OrderResource`, `MediaResource`, `SettingsResource` | `testProductList()`, `testOrderResourceListIsAccessible()` and component list tests | None |
 | Create/edit/show/delete actions | CRUD actions are configured across product, article, order, media and user resources | Functional create/edit/delete/show tests in `AdminControllerTest` | None |
-| Text, email, textarea, number, money, boolean and datetime fields | `ProductResource`, `UserResource`, `ArticleResource`, `RecentOrdersWidget` | Resource form and list smoke tests cover representative rendering | `BKL-051` tracks missing field modifiers |
-| Choice and enum fields | `ArticleResource`, `OrderResource`, `MediaResource` | List/form smoke tests cover representative pages | `BKL-051` tracks `ChoiceField::expanded()` and `ChoiceField::multiple()` |
-| Relation fields | `ProductResource` category/tags and `OrderResource` customer | Product create/update and order resource smoke tests | `BKL-051` tracks expanded relation and custom choice-label examples |
-| File and image fields | `ArticleResource` cover image, `MediaResource` image/document fields | Form smoke tests cover page rendering; upload security is covered by unit tests | `BKL-051` tracks orphan deletion visibility |
-| Rich text, slug, tags, password, color, range and key-value fields | `ArticleResource`, `UserResource`, `SettingsResource` | Page rendering tests cover representative resources; JS details are covered where available | `BKL-051` tracks remaining option coverage |
-| Sections | `ProductResource` uses pricing and collapsible classification sections | `testCollapsibleSectionRendersDataController()` and `testNonCollapsibleSectionOmitsDataController()` | `BKL-051` tracks `Section::description()` |
+| Text, email, textarea, number, money, boolean and datetime fields | `ProductResource`, `UserResource`, `ArticleResource`, `RecentOrdersWidget`; product/article dates use custom formats | Resource form and list smoke tests cover representative rendering; `testArticleDetailRendersCollectionBadgeAndDynamicColor()` covers detail-only/dynamic number rendering | None |
+| Choice and enum fields | `ArticleResource`, `OrderResource`, `MediaResource`; article priority is expanded and article distribution channels are expanded/multiple | List/form smoke tests cover representative pages; `testArticleFormRendersCollectionFieldAndExpandedChoices()` covers expanded single/multiple choices | None |
+| Relation fields | `ProductResource` category/tags and `OrderResource` customer; product tags use expanded checkboxes and a custom choice label | Product create/update and order resource smoke tests; `testProductFormRendersSectionDescriptionsAndExpandedRelationChoices()` covers expanded relation rendering | None |
+| Collection fields | `ArticleResource` exposes article takeaways with `CollectionField` | `testArticleFormRendersCollectionFieldAndExpandedChoices()` and `testArticleDetailRendersCollectionBadgeAndDynamicColor()` | None |
+| File and image fields | `ArticleResource` cover image, `MediaResource` image/document fields; demo upload fields enable orphan deletion | Form smoke tests cover page rendering; upload security is covered by unit tests | None |
+| Rich text, slug, tags, password, color, range and key-value fields | `ArticleResource`, `UserResource`, `SettingsResource`; settings metadata uses custom key-value rows and article views use dynamic badge color | Page rendering tests cover representative resources; JS details are covered where available; `testArticleDetailRendersCollectionBadgeAndDynamicColor()` covers generic badges and dynamic colors | None |
+| Field visibility modifiers | `ArticleResource` uses `onlyOnDetail()` and `hideWhen()` for the view-count field | `testArticleDetailRendersCollectionBadgeAndDynamicColor()` and `testArticleViewCountIsHiddenForRegularAdmin()` | None |
+| Sections | `ProductResource` uses described pricing and collapsible classification sections | `testCollapsibleSectionRendersDataController()`, `testNonCollapsibleSectionOmitsDataController()` and `testProductFormRendersSectionDescriptionsAndExpandedRelationChoices()` | None |
 | Tabs | `UserResource` and `ArticleResource` use tabbed forms | Functional page rendering covers tabbed resources | None |
 | Wizard | `OrderResource` uses a two-step wizard | Order form/resource smoke tests | None |
 | Filter bar and filters | `ProductResource` and `ArticleResource` configure text, boolean, number range, date range, entity and select filters | `ResourceListComponentTest` covers search, filters, reset, custom alias filtering and pagination | None |
@@ -90,7 +92,6 @@ Coverage categories:
 
 The current demo is intentionally useful before it is exhaustive. The following backlog items are the maintained gap list for demo coverage:
 
-- `BKL-051` - complete field and field-option coverage.
 - `BKL-052` - complete dashboard widget coverage.
 - `BKL-053` - complete permissions and action-role coverage.
 - `BKL-054` - make XLSX export demonstrable or remove the demo claim.

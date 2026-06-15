@@ -66,6 +66,7 @@ final class ProductResource extends AbstractResource
                 ->setRows(5)
                 ->hideOnIndex(),
             Section::make('Tarification')
+                ->description('Prix catalogue et disponibilité utilisés par les équipes commerciales.')
                 ->columns(2)
                 ->fields([
                     MoneyField::new('price')
@@ -76,6 +77,7 @@ final class ProductResource extends AbstractResource
                         ->setLabel('En stock'),
                 ]),
             Section::make('Classification')
+                ->description('Organisation du catalogue et tags visibles dans les filtres.')
                 ->collapsible()
                 ->fields([
                     RelationField::forEntity('category', Category::class, 'name')
@@ -83,11 +85,14 @@ final class ProductResource extends AbstractResource
                         ->setQueryBuilder(fn ($repo) => $repo->createQueryBuilder('c')->orderBy('c.name', 'ASC')),
                     RelationField::forEntity('tags', Tag::class, 'name')
                         ->setLabel('Tags')
+                        ->setChoiceLabel(fn (Tag $tag): string => sprintf('%s #%d', $tag->getName(), $tag->getId()))
                         ->multiple()
+                        ->expanded()
                         ->setQueryBuilder(fn ($repo) => $repo->createQueryBuilder('t')->orderBy('t.name', 'ASC')),
                 ]),
             DateTimeField::new('createdAt')
                 ->setLabel('Créé le')
+                ->setFormat('Y-m-d H:i')
                 ->setSortable()
                 ->hideOnForm(),
         ]);

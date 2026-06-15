@@ -447,7 +447,7 @@ Livre :
 
 ### BKL-051 - Completer la couverture demo des champs et options de champs
 
-Statut : a faire
+Statut : fait
 
 Constat : la demo couvre la plupart des types de champs, mais plusieurs capacites publiques ne sont pas exercees :
 
@@ -469,6 +469,14 @@ Attendu :
 - conserver des exemples sobres, lisibles et non artificiels;
 - ajouter des fixtures coherentes permettant de voir les valeurs rendues;
 - ajouter au moins un test fonctionnel ou composant qui prouve le rendu des cas les plus fragiles (`CollectionField`, `hideWhen`, badges/couleurs dynamiques).
+
+Livre :
+
+- `ArticleResource` couvre `CollectionField`, `onlyOnDetail()`, `hideWhen()`, badge generique, couleur dynamique, choix expanded/multiple et format datetime;
+- `ProductResource`, `MediaResource` et `SettingsResource` couvrent les sections decrites, relations expanded/custom label, suppression d'orphelins et rows key-value;
+- fixtures demo coherentes ajoutees pour les nouveaux champs visibles;
+- tests fonctionnels ajoutes pour `CollectionField`, choix expanded, relation expanded, descriptions de sections, badges/couleurs dynamiques et `hideWhen()`;
+- `docs/demo-coverage.md` mis a jour.
 
 ### BKL-052 - Completer la couverture demo des dashboards
 

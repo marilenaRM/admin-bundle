@@ -14,6 +14,7 @@ use App\Entity\Order;
 use App\Entity\OrderItem;
 use App\Entity\OrderStatus;
 use App\Entity\Product;
+use App\Entity\Setting;
 use App\Entity\Tag;
 use App\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -102,6 +103,8 @@ final class AppFixtures extends Fixture
                 'viewCount' => 1_452,
                 'publishedAt' => new \DateTimeImmutable('2025-01-15'),
                 'keywords' => ['catalogue', '2025', 'high-tech', 'nouveautes'],
+                'takeaways' => ['Nouveaux laptops professionnels', 'Périphériques gaming mis à jour'],
+                'distributionChannels' => ['web', 'newsletter'],
             ],
             [
                 'title' => 'Guide d\'achat : choisir son casque audio',
@@ -113,6 +116,8 @@ final class AppFixtures extends Fixture
                 'viewCount' => 873,
                 'publishedAt' => new \DateTimeImmutable('2025-02-03'),
                 'keywords' => ['audio', 'casque', 'guide', 'comparatif'],
+                'takeaways' => ['Comparer autonomie et réduction de bruit', 'Adapter le modèle à l\'usage quotidien'],
+                'distributionChannels' => ['web'],
             ],
             [
                 'title' => 'Promo printemps : -20% sur les périphériques',
@@ -124,6 +129,8 @@ final class AppFixtures extends Fixture
                 'viewCount' => 2_301,
                 'publishedAt' => new \DateTimeImmutable('2025-04-01'),
                 'keywords' => ['promo', 'peripheriques', 'reduction'],
+                'takeaways' => ['Offre limitée au mois d\'avril', 'Sélection centrée sur les périphériques'],
+                'distributionChannels' => ['web', 'newsletter', 'social'],
             ],
             [
                 'title' => 'Conseils ergonomie au bureau',
@@ -135,6 +142,8 @@ final class AppFixtures extends Fixture
                 'viewCount' => 0,
                 'publishedAt' => null,
                 'keywords' => ['ergonomie', 'bureau', 'sante'],
+                'takeaways' => ['Positionner écran et clavier', 'Prévenir les douleurs récurrentes'],
+                'distributionChannels' => ['web'],
             ],
             [
                 'title' => 'Nouveauté : Hub USB-C 10 ports disponible',
@@ -146,6 +155,8 @@ final class AppFixtures extends Fixture
                 'viewCount' => 619,
                 'publishedAt' => new \DateTimeImmutable('2025-05-20'),
                 'keywords' => ['USB-C', 'hub', 'Thunderbolt', 'accessoires'],
+                'takeaways' => ['Compatibilité Thunderbolt 4', 'Charge jusqu\'à 100 W'],
+                'distributionChannels' => ['web', 'social'],
             ],
         ];
 
@@ -161,6 +172,8 @@ final class AppFixtures extends Fixture
             $article->setViewCount($data['viewCount']);
             $article->setPublishedAt($data['publishedAt']);
             $article->setKeywords($data['keywords']);
+            $article->setTakeaways($data['takeaways']);
+            $article->setDistributionChannels($data['distributionChannels']);
             $manager->persist($article);
             $firstArticle ??= $article;
         }
@@ -199,6 +212,16 @@ final class AppFixtures extends Fixture
             $media->setFileSize($fileSize);
             $manager->persist($media);
         }
+
+        $settings = new Setting();
+        $settings->setBrandColor('#3b82f6');
+        $settings->setItemsPerPage(20);
+        $settings->setMetadata([
+            'support_email' => 'support@example.com',
+            'stock_alert_threshold' => 5,
+            'default_locale' => 'fr',
+        ]);
+        $manager->persist($settings);
 
         $manager->flush();
 
