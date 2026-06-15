@@ -614,7 +614,7 @@ Attendu :
 
 ### BKL-060 - Representer la convention soft-delete par propriete `deletedAt`
 
-Statut : a faire
+Statut : fait
 
 Constat : la demo couvre `SoftDeletableInterface`, mais pas la convention fallback supportee par le bundle lorsqu'une entite expose une propriete nullable `deletedAt` sans implementer l'interface.
 
@@ -623,6 +623,8 @@ Attendu :
 - ajouter une entite/resource demo minimale avec une propriete `deletedAt` sans `SoftDeletableInterface`, ou creer une fixture d'integration demo dediee;
 - verifier delete, exclusion par defaut, show deleted et restore;
 - documenter clairement que `SoftDeletableInterface` reste le contrat recommande.
+
+Note : entite `Note` (sans `SoftDeletableInterface`) ajoutee dans `app/src/Entity/Note.php` et `app/src/Admin/NoteResource.php`. AppFixtures seede deux notes actives et une note pre-supprimee. Tests fonctionnels dans `AdminControllerTest` (section BKL-060) : soft-delete, exclusion par defaut, toggle showDeleted, restore, et showDeleted=true revele la note supprimee. `SoftDeletableInterface` reste le contrat recommande ; la propriete `deletedAt` seule est le fallback supporte.
 
 ### BKL-057-1-debt - [review-debt] Remplacer assertStringNotContainsString par assertion DOM-aware dans les tests soft-delete
 

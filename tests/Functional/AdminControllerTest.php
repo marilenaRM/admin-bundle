@@ -8,6 +8,7 @@ use App\Admin\CommentResource;
 use App\Entity\Article;
 use App\Entity\Category;
 use App\Entity\Comment;
+use App\Entity\Note;
 use App\Entity\Order;
 use App\Entity\OrderItem;
 use App\Entity\OrderStatus;
@@ -42,7 +43,7 @@ final class AdminControllerTest extends WebTestCase
         $this->client = static::createClient();
         $this->em = static::getContainer()->get(EntityManagerInterface::class);
         $conn = $this->em->getConnection();
-        $conn->executeStatement('TRUNCATE TABLE "user", product, category, tag, article, media, setting, "order", order_item RESTART IDENTITY CASCADE');
+        $conn->executeStatement('TRUNCATE TABLE "user", product, category, tag, article, media, setting, "order", order_item, note RESTART IDENTITY CASCADE');
         $this->em->clear();
     }
 
@@ -1676,6 +1677,14 @@ final class AdminControllerTest extends WebTestCase
         return $article;
     }
 
+    private function createNote(string $title): Note
+    {
+        $note = (new Note())->setTitle($title);
+        $this->em->persist($note);
+        $this->em->flush();
+        return $note;
+    }
+
     private function createCategory(string $name): Category
     {
         $cat = (new Category())->setName($name);
@@ -2026,6 +2035,95 @@ final class AdminControllerTest extends WebTestCase
         $found = $this->em->getRepository(Article::class)->find($article->getId());
         $this->assertNotNull($found);
         $this->assertNull($found->getDeletedAt());
+    }
+
+// --- BKL-060: deletedAt fallback (no SoftDeletableInterface) ---
+
+    public function testFallbackDeletedAtSoftDeleteSetsDeletedAt(): void
+    {
+        $note = $this->createNote('Note test soft-delete');
+        $id = $note->getId();
+        $this->client->loginUser($this->createAdminUser());
+
+        $crawler = $this->client->request('GET', "/admin/note/{$id}/edit");
+        $form = $crawler->selectButton('Delete')->form();
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/note');
+
+        $this->em->clear();
+        $found = $this->em->find(Note::class, $id);
+        $this->assertNotNull($found, 'Entity must still exist after soft delete');
+        $this->assertNotNull($found->getDeletedAt(), 'deletedAt must be set after soft delete');
+    }
+
+    public function testFallbackDeletedAtExcludedByDefault(): void
+    {
+        $note = $this->createNote('Note exclusion test');
+        $note->setDeletedAt(new \DateTimeImmutable('-1 day'));
+        $this->em->flush();
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/note');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextNotContains('body', 'Note exclusion test');
+    }
+
+    public function testFallbackDeletedAtActiveNoteIsShown(): void
+    {
+        $this->createNote('Note active visible');
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/note');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'Note active visible');
+    }
+
+    public function testFallbackDeletedAtRestoreResetsDeletedAt(): void
+    {
+        $note = $this->createNote('Note to restore');
+        $note->setDeletedAt(new \DateTimeImmutable('-1 day'));
+        $this->em->flush();
+        $id = $note->getId();
+
+        $this->client->loginUser($this->createAdminUser());
+        // Establish session with a GET request
+        $this->client->request('GET', '/admin/note');
+
+        // Inject a CSRF token directly into the session with the expected key
+        $session = $this->client->getRequest()->getSession();
+        $token = 'test_note_restore_csrf_token';
+        $session->set('_csrf/restore_' . $id, $token);
+        $session->save();
+
+        $this->client->request('POST', "/admin/note/{$id}/restore", [
+            '_token' => $token,
+        ]);
+        $this->assertResponseRedirects('/admin/note');
+
+        $this->em->clear();
+        $found = $this->em->find(Note::class, $id);
+        $this->assertNotNull($found);
+        $this->assertNull($found->getDeletedAt(), 'deletedAt must be null after restore');
+    }
+
+    public function testFallbackDeletedAtShowDeletedTogglePresent(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/note');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('[data-lumine-show-deleted]');
+    }
+
+    public function testFallbackDeletedAtShowDeletedRevealsDeletedNote(): void
+    {
+        $note = $this->createNote('Note show-deleted reveal');
+        $note->setDeletedAt(new \DateTimeImmutable('-1 day'));
+        $this->em->flush();
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/note?showDeleted=1');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'Note show-deleted reveal');
     }
 
 // --- BKL-059: Default resource metadata fallbacks ---
