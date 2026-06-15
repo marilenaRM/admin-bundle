@@ -499,7 +499,7 @@ Livre :
 
 ### BKL-053 - Completer la couverture demo des permissions et roles d'actions
 
-Statut : a faire
+Statut : fait
 
 Constat : la demo montre `canDelete()` et `canEditRecord()`, mais ne montre pas les roles portes directement par les actions via `requireRole()`. Elle ne represente pas non plus `canShowRecord()` ni `canDeleteRecord()`.
 
@@ -509,6 +509,13 @@ Attendu :
 - documenter explicitement le cas `RowAction::requireRole()` dans la demo si on le montre, car le bundle ne l'applique pas comme une securite serveur;
 - ajouter `canShowRecord()` et `canDeleteRecord()` sur une ressource demo avec fixtures qui rendent le comportement visible;
 - tester les controles UI et au moins un endpoint serveur pour eviter une demo purement cosmetique.
+
+Livre :
+
+- `ProductResource`, `UserResource`, `ArticleResource`, `OrderResource` et `MediaResource` portent des exemples demo de `requireRole()` sur CRUD, export, import, bulk et modal actions;
+- `UserResource` expose `ShowAction`, `canShowRecord()` et `canDeleteRecord()` avec des cas visibles sur utilisateurs inactifs et utilisateur courant;
+- tests fonctionnels ajoutes pour les controles UI record-level et les endpoints serveur role-gated de la demo;
+- `docs/demo-coverage.md` mis a jour.
 
 ### BKL-054 - Rendre l'export XLSX reellement demonstrable dans l'app de demo
 

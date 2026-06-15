@@ -121,15 +121,15 @@ final class ProductResource extends AbstractResource
             CreateAction::make(),
             ShowAction::make(),
             EditAction::make(),
-            DeleteAction::make(),
-            ExportAction::make()->withFormats(['csv', 'xlsx']),
+            DeleteAction::make()->requireRole('ROLE_SUPER_ADMIN'),
+            ExportAction::make()->withFormats(['csv', 'xlsx'])->requireRole('ROLE_SUPER_ADMIN'),
         ]);
     }
 
     public function configureBulkActions(): BulkActionCollection
     {
         return BulkActionCollection::make([
-            BulkDeleteAction::make(),
+            BulkDeleteAction::make()->requireRole('ROLE_SUPER_ADMIN'),
         ]);
     }
 
@@ -168,7 +168,8 @@ final class ProductResource extends AbstractResource
                         ->setMin(1)
                         ->setMax(100),
                 ])
-                ->action(fn (object $record, array $data, EntityManagerInterface $em) => $record->applyDiscount((int) $data['percent'])),
+                ->action(fn (object $record, array $data, EntityManagerInterface $em) => $record->applyDiscount((int) $data['percent']))
+                ->requireRole('ROLE_SUPER_ADMIN'),
         ]);
     }
 }

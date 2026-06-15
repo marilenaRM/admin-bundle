@@ -38,21 +38,21 @@ Last checked: 2026-06-15
 - `BKL-050 - Ajouter une matrice de couverture demo` is done.
 - `BKL-051 - Completer la couverture demo des champs et options de champs` is implemented on branch `feat/bkl-051-field-demo-coverage`.
 - `BKL-052 - Completer la couverture demo des dashboards` is implemented on branch `feat/bkl-052-dashboard-demo-coverage`.
-- `BKL-053 - Completer la couverture demo des permissions et roles d'actions` is next.
-- `BKL-054` to `BKL-060` are follow-up demo-coverage user stories listed in `BACKLOG.md`.
+- `BKL-053 - Completer la couverture demo des permissions et roles d'actions` is implemented on branch `feat/bkl-053-permission-action-demo-coverage`.
+- `BKL-054 - Rendre l'export XLSX reellement demonstrable dans l'app de demo` is next.
+- `BKL-055` to `BKL-060` are follow-up demo-coverage user stories listed in `BACKLOG.md`.
 
 ## Next User Story
 
-`BKL-053 - Completer la couverture demo des permissions et roles d'actions`
+`BKL-054 - Rendre l'export XLSX reellement demonstrable dans l'app de demo`
 
-Goal: complete demo coverage for currently missing permission and action-role capabilities.
+Goal: make the demo app's XLSX export claim executable, or remove the claim from demo resources.
 
 Expected outcome:
 
-- demo resources include visible examples for `requireRole()` on action builders where server-side enforcement exists;
-- demo resources represent `canShowRecord()` and `canDeleteRecord()` with coherent fixtures;
-- tests cover the relevant UI controls and at least one server endpoint so the demo is not purely cosmetic;
-- `docs/demo-coverage.md` is updated with the new proof.
+- either install/configure `phpoffice/phpspreadsheet` in the demo app so XLSX export works end to end, or stop advertising XLSX from demo resources;
+- tests cover the selected behavior;
+- `docs/demo-coverage.md`, README/docs if needed, and backlog notes are updated with the decision.
 
 ## Operational Notes
 
