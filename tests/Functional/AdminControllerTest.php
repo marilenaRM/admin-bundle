@@ -41,7 +41,7 @@ final class AdminControllerTest extends WebTestCase
         $this->client = static::createClient();
         $this->em = static::getContainer()->get(EntityManagerInterface::class);
         $conn = $this->em->getConnection();
-        $conn->executeStatement('TRUNCATE TABLE "user", product, category, tag, article, "order", order_item RESTART IDENTITY CASCADE');
+        $conn->executeStatement('TRUNCATE TABLE "user", product, category, tag, article, media, setting, "order", order_item RESTART IDENTITY CASCADE');
         $this->em->clear();
     }
 
@@ -153,6 +153,19 @@ final class AdminControllerTest extends WebTestCase
         $this->client->request('GET', '/admin/product/new');
         $this->assertResponseIsSuccessful();
         $this->assertSelectorCount(1, '[data-controller="lumine-collapsible"]');
+    }
+
+    public function testProductFormRendersSectionDescriptionsAndExpandedRelationChoices(): void
+    {
+        $this->createTag('Promo');
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product/new');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'Prix catalogue et disponibilité utilisés par les équipes commerciales.');
+        $this->assertSelectorTextContains('body', 'Organisation du catalogue et tags visibles dans les filtres.');
+        $this->assertSelectorExists('input[type="checkbox"][name^="form[tags]"]');
+        $this->assertSelectorNotExists('select[name="form[tags][]"]');
     }
 
     // --- Product edit ---
@@ -576,13 +589,13 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorTextContains('body', 'Gaming');
     }
 
-    public function testProductFormContainsTagsMultiSelect(): void
+    public function testProductFormContainsExpandedTagsChoices(): void
     {
         $this->createTag('Promo');
         $this->client->loginUser($this->createAdminUser());
         $this->client->request('GET', '/admin/product/new');
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorExists('select[name="form[tags][]"]');
+        $this->assertSelectorExists('input[type="checkbox"][name^="form[tags]"]');
     }
 
     public function testProductCreateWithTags(): void
@@ -964,6 +977,53 @@ final class AdminControllerTest extends WebTestCase
         $found = $this->em->getRepository(Article::class)->find($id);
         $this->assertNotNull($found, 'Entity must still exist after soft delete');
         $this->assertNotNull($found->getDeletedAt(), 'deletedAt must be set after soft delete');
+    }
+
+    public function testArticleFormRendersCollectionFieldAndExpandedChoices(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/article/new');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('[data-controller="lumine-collection"][data-prototype*="form_takeaways"]');
+        $this->assertSelectorExists('input[type="radio"][name="form[priority]"]');
+        $this->assertSelectorExists('input[type="checkbox"][name^="form[distributionChannels]"]');
+    }
+
+    public function testArticleDetailRendersCollectionBadgeAndDynamicColor(): void
+    {
+        $article = $this->createArticle('Demo field coverage');
+        $article
+            ->setPriority('high')
+            ->setViewCount(1452)
+            ->setTakeaways(['Comparer les options', 'Publier la synthèse'])
+            ->setDistributionChannels(['web', 'newsletter']);
+        $this->em->flush();
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', "/admin/article/{$article->getId()}");
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'Comparer les options, Publier la synthèse');
+        $this->assertSelectorTextContains('body', 'Haute');
+        $this->assertSelectorTextContains('body', 'Site web, Newsletter');
+        $content = (string) $this->client->getResponse()->getContent();
+        $this->assertStringContainsString('badge badge-gray', $content);
+        $this->assertStringContainsString('badge badge-green', $content);
+    }
+
+    public function testArticleViewCountIsHiddenForRegularAdmin(): void
+    {
+        $article = $this->createArticle('Hidden view count coverage');
+        $article->setViewCount(1452);
+        $this->em->flush();
+
+        $this->client->loginUser($this->createAdminUser('Editor', 'editor-hidden@test.com', ['ROLE_ADMIN']));
+        $this->client->request('GET', "/admin/article/{$article->getId()}");
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextNotContains('body', 'Vues');
+        $this->assertStringNotContainsString('1,452.00', (string) $this->client->getResponse()->getContent());
     }
 
     public function testSoftDeletedArticleNotShownByDefault(): void

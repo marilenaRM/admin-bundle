@@ -61,6 +61,7 @@ final class MediaResource extends AbstractResource
             ImageField::new('filePath')
                 ->setLabel('Image')
                 ->setUploadDir(self::UPLOAD_DIR_IMAGES)
+                ->setDeleteOrphans()
                 ->setThumbnailWidth(40)
                 ->setThumbnailHeight(40)
                 ->setAllowedMimeTypes(['image/jpeg', 'image/png', 'image/webp'])
@@ -68,6 +69,7 @@ final class MediaResource extends AbstractResource
             FileField::new('document')
                 ->setLabel('Document')
                 ->setUploadDir(self::UPLOAD_DIR_DOCUMENTS)
+                ->setDeleteOrphans()
                 ->setAllowedMimeTypes(['application/pdf', 'application/zip'])
                 ->hideOnIndex(),
             DateTimeField::new('createdAt')

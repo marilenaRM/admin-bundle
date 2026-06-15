@@ -36,26 +36,26 @@ Last checked: 2026-06-15
 - `BKL-042 - Securiser le pipeline d'upload` is done.
 - `BKL-043 - Uniformiser restore() avec findEntityOrThrow()` is done.
 - `BKL-050 - Ajouter une matrice de couverture demo` is done.
-- `BKL-051 - Completer la couverture demo des champs et options de champs` is next.
-- `BKL-052` to `BKL-060` are follow-up demo-coverage user stories listed in `BACKLOG.md`.
+- `BKL-051 - Completer la couverture demo des champs et options de champs` is implemented on branch `feat/bkl-051-field-demo-coverage`.
+- `BKL-052 - Completer la couverture demo des dashboards` is next.
+- `BKL-053` to `BKL-060` are follow-up demo-coverage user stories listed in `BACKLOG.md`.
 
 ## Next User Story
 
-`BKL-051 - Completer la couverture demo des champs et options de champs`
+`BKL-052 - Completer la couverture demo des dashboards`
 
-Goal: complete demo coverage for currently missing field types and field options.
+Goal: complete demo coverage for currently missing dashboard widget capabilities.
 
 Expected outcome:
 
-- demo entities/resources exercise missing field capabilities such as `CollectionField`, `onlyOnDetail()`, `hideWhen()`, generic `badge()`, dynamic `color(Closure)`, expanded/multiple choice fields, expanded/custom-label relation fields, datetime format, file orphan deletion, key-value rows and section descriptions;
-- examples remain sober and useful rather than artificial;
-- coherent fixtures make rendered values visible;
-- at least one functional or component test proves fragile rendering cases such as `CollectionField`, `hideWhen`, badges or dynamic colors;
+- demo dashboard widgets exercise remaining dashboard capabilities such as stat descriptions/trends and `BarChart`;
+- examples remain useful for the demo domain and are backed by coherent fixtures or deterministic values;
+- at least one functional test proves the newly represented dashboard output;
 - `docs/demo-coverage.md` is updated with the new proof.
 
 ## Operational Notes
 
-- Some repository files may be owned by `root`/`nobody` on the host, notably docs files generated through Docker. If `apply_patch` cannot write a file because of permissions, perform the minimal edit through `docker compose exec php` against `/srv/...`, then verify the host diff.
+- Some repository files may be owned by `root`/`nobody` on the host, including docs or demo source files generated through Docker. If `apply_patch` cannot write a file because of permissions, perform the minimal edit through `docker compose exec php` against `/srv/...`, then verify the host diff; do not spend time on interactive `sudo`.
 - Functional tests that need extra admin resources should place them under `tests/Fixtures/Admin/...` and register them through `app/config/services_test.yaml`, not under `app/src/Admin`, to avoid polluting the demo UI.
 - Tests covering optional dependencies such as PhpSpreadsheet should guard with `class_exists()` and avoid direct class references that PHPStan cannot discover when the dependency is absent.
 
