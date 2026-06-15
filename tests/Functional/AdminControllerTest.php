@@ -85,6 +85,35 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorTextContains('body', 'Bob Durand');
     }
 
+    public function testDashboardRendersRichStatsAndChartWidgets(): void
+    {
+        $customer = $this->createAdminUser('Client Demo', 'client@test.com');
+        $this->createProduct('Laptop');
+        $this->createProduct('Mouse');
+        $this->createOrder($customer, OrderStatus::Pending);
+        $this->createOrder($customer, OrderStatus::Confirmed);
+        $this->createOrder($customer, OrderStatus::Shipped);
+        $this->createOrder($customer, OrderStatus::Delivered);
+        $this->createOrder($customer, OrderStatus::Delivered);
+        $this->createOrder($customer, OrderStatus::Cancelled);
+
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'Références visibles dans le catalogue');
+        $this->assertSelectorTextContains('body', 'Commandes livrées');
+        $this->assertSelectorTextContains('body', '12.5%');
+
+        $this->assertCount(1, $crawler->filter('canvas[data-controller="chart"][data-chart-type-value="line"]'));
+        $this->assertGreaterThanOrEqual(2, $crawler->filter('canvas[data-controller="chart"][data-chart-type-value="pie"]')->count());
+
+        $barChart = $crawler->filter('canvas[data-controller="chart"][data-chart-type-value="bar"][data-chart-dataset-label-value="Commandes par statut"]');
+        $this->assertCount(1, $barChart);
+        $this->assertStringContainsString('En attente', (string) $barChart->attr('data-chart-labels-value'));
+        $this->assertSame('[1,1,1,2,1]', $barChart->attr('data-chart-data-value'));
+    }
+
     // --- Product list ---
 
     public function testProductList(): void

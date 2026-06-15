@@ -37,20 +37,21 @@ Last checked: 2026-06-15
 - `BKL-043 - Uniformiser restore() avec findEntityOrThrow()` is done.
 - `BKL-050 - Ajouter une matrice de couverture demo` is done.
 - `BKL-051 - Completer la couverture demo des champs et options de champs` is implemented on branch `feat/bkl-051-field-demo-coverage`.
-- `BKL-052 - Completer la couverture demo des dashboards` is next.
-- `BKL-053` to `BKL-060` are follow-up demo-coverage user stories listed in `BACKLOG.md`.
+- `BKL-052 - Completer la couverture demo des dashboards` is implemented on branch `feat/bkl-052-dashboard-demo-coverage`.
+- `BKL-053 - Completer la couverture demo des permissions et roles d'actions` is next.
+- `BKL-054` to `BKL-060` are follow-up demo-coverage user stories listed in `BACKLOG.md`.
 
 ## Next User Story
 
-`BKL-052 - Completer la couverture demo des dashboards`
+`BKL-053 - Completer la couverture demo des permissions et roles d'actions`
 
-Goal: complete demo coverage for currently missing dashboard widget capabilities.
+Goal: complete demo coverage for currently missing permission and action-role capabilities.
 
 Expected outcome:
 
-- demo dashboard widgets exercise remaining dashboard capabilities such as stat descriptions/trends and `BarChart`;
-- examples remain useful for the demo domain and are backed by coherent fixtures or deterministic values;
-- at least one functional test proves the newly represented dashboard output;
+- demo resources include visible examples for `requireRole()` on action builders where server-side enforcement exists;
+- demo resources represent `canShowRecord()` and `canDeleteRecord()` with coherent fixtures;
+- tests cover the relevant UI controls and at least one server endpoint so the demo is not purely cosmetic;
 - `docs/demo-coverage.md` is updated with the new proof.
 
 ## Operational Notes

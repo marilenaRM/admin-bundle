@@ -16,8 +16,8 @@ Coverage categories:
 | Capability | Demo proof | Smoke or regression proof | Follow-up gap |
 |---|---|---|---|
 | Admin dashboard landing page | `app/src/Admin/AppDashboard.php` | `tests/Functional/AdminControllerTest.php::testDashboard()` | None |
-| Dashboard `StatsCard` widgets | `AppDashboard::configureWidgets()` contains user, article, product and media counters | Dashboard functional test covers the page; widget values are still mostly visual | `BKL-052` adds trend and description examples |
-| Dashboard `LineChart` and `PieChart` widgets | `AppDashboard::configureWidgets()` adds monthly article and status/product charts | Covered indirectly by dashboard rendering | `BKL-052` adds `BarChart` and richer stats options |
+| Dashboard `StatsCard` widgets | `AppDashboard::configureWidgets()` contains user, article, product, delivered-order and media counters, including description and trend examples | `testDashboardRendersRichStatsAndChartWidgets()` covers stat description and trend output | None |
+| Dashboard `LineChart`, `PieChart` and `BarChart` widgets | `AppDashboard::configureWidgets()` adds monthly article, status/product pie charts and an order-status bar chart backed by Doctrine counts | `testDashboardRendersRichStatsAndChartWidgets()` covers Chart.js controller attributes for line, pie and bar widgets plus bar-chart labels/data | None |
 | Dashboard table widget | `app/src/Admin/RecentOrdersWidget.php` | `testDashboardTableWidgetRendersOrders()` | None |
 | Navigation groups | `AppDashboard::configureNavigation()` groups catalog, orders, content, users, media and configuration | Dashboard/list smoke tests traverse grouped resources | None |
 | Navigation link and separator | `NavigationSeparator::make()` and `NavigationLink::make('Documentation', ...)` in `AppDashboard` | Covered visually by dashboard rendering | None |
@@ -70,7 +70,7 @@ Coverage categories:
 | AssetMapper/importmap runtime | `app/importmap.php` declares `app`, Stimulus, LiveComponent and Chart.js entries | Container/asset integration is exercised by page rendering | `BKL-056` tracks explicit runtime smoke proof |
 | LiveComponent runtime | `app/assets/controllers.json` enables `@symfony/ux-live-component` with CSS auto-import | Component tests instantiate `Admin:ResourceList` and `Admin:GlobalSearch` | None |
 | Stimulus controllers | Bundle controllers live in `assets/controllers/`; demo pages render controller data attributes | Collapsible JS/unit and functional tests cover one controller end-to-end | `BKL-056` tracks broader controller availability proof |
-| Chart.js integration | `app/importmap.php` includes `chart.js/auto`; dashboard uses chart widgets | Dashboard rendering covers server output; browser-level chart initialization is not yet asserted | `BKL-052` and `BKL-056` track stronger chart/runtime proof |
+| Chart.js integration | `app/importmap.php` includes `chart.js/auto`; dashboard uses line, pie and bar chart widgets | `testDashboardRendersRichStatsAndChartWidgets()` covers server-rendered Chart.js controller attributes; browser-level initialization remains tracked separately | `BKL-056` tracks stronger frontend runtime proof |
 | Translations | `translations/LumineAdminBundle.en.yaml` and `translations/LumineAdminBundle.fr.yaml` ship bundle messages | Template rendering uses the translation domain | `BKL-056` adds EN/FR smoke scenarios |
 | Optional PhpSpreadsheet integration | Root `composer.json` suggests `phpoffice/phpspreadsheet`; export tests guard optional behavior | Import/export tests cover absence/presence behavior where available | `BKL-054` decides whether the demo app installs it |
 
@@ -92,7 +92,6 @@ Coverage categories:
 
 The current demo is intentionally useful before it is exhaustive. The following backlog items are the maintained gap list for demo coverage:
 
-- `BKL-052` - complete dashboard widget coverage.
 - `BKL-053` - complete permissions and action-role coverage.
 - `BKL-054` - make XLSX export demonstrable or remove the demo claim.
 - `BKL-055` - represent `make:admin:resource` in the demo workflow.
