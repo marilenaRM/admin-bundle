@@ -443,11 +443,13 @@ Options :
 
 ### BKL-043 - Uniformiser `restore()` avec `findEntityOrThrow()` [review-debt]
 
-Statut : a faire
+Statut : fait
 
 Constat : `AdminController::restore()` appelle `$resource->findDataItem()` directement avec `?? throw`, au lieu de `findEntityOrThrow()` comme tous les autres endpoints — divergence de cohérence interne.
 
 Action : remplacer l'appel inline dans `restore()` par `findEntityOrThrow($resource, $id)`.
+
+Livre : `AdminController::restore()` utilise maintenant `findEntityOrThrow()` comme les autres endpoints manipulant un record existant.
 
 ### BKL-042 - Securiser le pipeline d'upload (COR-01)
 
