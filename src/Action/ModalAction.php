@@ -12,6 +12,7 @@ final class ModalAction
     private string $label = '';
     private string $icon = 'bolt';
     private ?string $requiredRole = null;
+    private bool $skipRecordPermissionCheck = false;
     /** @var FieldInterface[] */
     private array $fields = [];
     private \Closure $handler;
@@ -60,6 +61,18 @@ final class ModalAction
         $this->requiredRole = $role;
 
         return $this;
+    }
+
+    public function skipRecordPermissionCheck(): static
+    {
+        $this->skipRecordPermissionCheck = true;
+
+        return $this;
+    }
+
+    public function checksRecordPermission(): bool
+    {
+        return !$this->skipRecordPermissionCheck;
     }
 
     public function getName(): string

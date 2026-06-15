@@ -1403,26 +1403,26 @@ final class AdminControllerTest extends WebTestCase
 
     public function testModalActionInvalidValidationReturns422(): void
     {
-        $product = $this->createProduct('Validation modal product');
+        $product = $this->createProduct('Validation modal product', '100.00');
         $this->client->loginUser($this->createAdminUser());
-        $crawler = $this->client->request('GET', "/admin/product-modal/{$product->getId()}/modal/validateRequired");
+        $crawler = $this->client->request('GET', "/admin/product/{$product->getId()}/modal/applyDiscount");
         $this->assertResponseIsSuccessful();
 
-        $form = $crawler->selectButton('Submit')->form(['form[name]' => '']);
+        $form = $crawler->selectButton('Submit')->form(['form[percent]' => '']);
         $this->client->submit($form);
 
         $this->assertResponseStatusCodeSame(422);
 
         $this->em->clear();
         $updated = $this->em->getRepository(Product::class)->find($product->getId());
-        $this->assertSame('Validation modal product', $updated->getName());
+        $this->assertSame('100.00', $updated->getPrice());
     }
 
     public function testModalActionDomainExceptionReturns422(): void
     {
         $product = $this->createProduct('Domain modal product', '100.00');
         $this->client->loginUser($this->createAdminUser());
-        $crawler = $this->client->request('GET', "/admin/product-modal/{$product->getId()}/modal/failDomain");
+        $crawler = $this->client->request('GET', "/admin/product/{$product->getId()}/modal/applyDiscount");
         $this->assertResponseIsSuccessful();
 
         $form = $crawler->selectButton('Submit')->form(['form[percent]' => '101']);
@@ -1435,7 +1435,7 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSame('100.00', $updated->getPrice());
     }
 
-    public function testModalActionSuccessFlushesWithoutRecordLevelPermissionCheck(): void
+    public function testModalActionWithSkipRecordPermissionCheckSucceeds(): void
     {
         $product = $this->createProduct('Record denied modal product');
         $this->client->loginUser($this->createAdminUser());
@@ -2123,6 +2123,99 @@ final class AdminControllerTest extends WebTestCase
         $this->client->request('GET', '/admin/note?showDeleted=1');
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextContains('body', 'Note show-deleted reveal');
+    }
+
+// --- BKL-062: Permission gaps bulk/modal/relation ---
+
+    // BUG-05: BulkDelete resource-level canDelete() gate
+
+    public function testBulkDeleteBlockedByCanDeleteResourceLevel(): void
+    {
+        $product = $this->createProduct('Locked Bulk Product');
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('POST', '/admin/product-bulk-locked/bulk/bulk_delete', [
+            '_token' => 'role-check-before-csrf',
+            'ids' => [(string) $product->getId()],
+        ]);
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testBulkDeleteSkipsEntitiesRefusedByCanDeleteRecord(): void
+    {
+        $protected = $this->createProduct('Protected BKL062');
+        $normal = $this->createProduct('Normal BKL062');
+
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/product-bulk-restricted');
+        $this->assertResponseIsSuccessful();
+
+        $token = $crawler->filter('form[action*="/bulk/bulk_delete"] input[name="_token"]')->attr('value');
+
+        $this->client->request('POST', '/admin/product-bulk-restricted/bulk/bulk_delete', [
+            '_token' => $token,
+            'ids' => [(string) $protected->getId(), (string) $normal->getId()],
+        ]);
+        $this->assertResponseRedirects();
+
+        $this->em->clear();
+        $this->assertNotNull($this->em->getRepository(Product::class)->find($protected->getId()), 'Protected product must not be deleted');
+        $this->assertNull($this->em->getRepository(Product::class)->find($normal->getId()), 'Normal product must be deleted');
+    }
+
+    // BUG-06: Relation routes canEditRecord($parent) gate
+
+    public function testRelationNewBlockedWhenParentCanEditRecordDenied(): void
+    {
+        $article = $this->createArticle('Restricted Parent Article');
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('GET', "/admin/article-restricted-parent/{$article->getId()}/relation/comments/new");
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testRelationEditBlockedByCanEditRecordOnParent(): void
+    {
+        $article = $this->createArticle('Restricted Parent Article Edit');
+        $comment = $this->createComment($article, 'Author BKL062', 'Content BKL062');
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('GET', "/admin/article-restricted-parent/{$article->getId()}/relation/comments/{$comment->getId()}/edit");
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testRelationDeleteBlockedByCanEditRecordOnParent(): void
+    {
+        $article = $this->createArticle('Restricted Parent Article Delete');
+        $comment = $this->createComment($article, 'Author BKL062 Del', 'Content BKL062 Del');
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('POST', "/admin/article-restricted-parent/{$article->getId()}/relation/comments/{$comment->getId()}/delete", [
+            '_token' => 'role-check-before-csrf',
+        ]);
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    // BUG-07: Modal action canEditRecord($entity) gate
+
+    public function testModalActionFormBlockedByCanEditRecord(): void
+    {
+        $product = $this->createProduct('Modal Blocked Product');
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('GET', "/admin/product-modal/{$product->getId()}/modal/permissionBlocked");
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testModalActionSubmitBlockedByCanEditRecord(): void
+    {
+        $product = $this->createProduct('Modal Submit Blocked Product');
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('POST', "/admin/product-modal/{$product->getId()}/modal/permissionBlocked", [
+            'form' => ['name' => 'New Name'],
+        ]);
+        $this->assertResponseStatusCodeSame(403);
     }
 
 // --- BKL-059: Default resource metadata fallbacks ---

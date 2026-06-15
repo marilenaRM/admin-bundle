@@ -399,6 +399,7 @@ Livre :
 - DEC-014 acceptee;
 - documentation existante synchronisee dans `docs/security.md`, `docs/actions.md` et `docs/resources.md`;
 - test existant `testModalActionSuccessFlushesWithoutRecordLevelPermissionCheck()` conserve pour figer le comportement actuel.
+- Resolu dans BKL-062 : canEditRecord() par defaut + skipRecordPermissionCheck() opt-out.
 
 ### BKL-033 - Declarer les dependances optionnelles Composer
 
@@ -701,7 +702,8 @@ Correction court terme : `\s` → `[\s\/]`. Moyen terme : remplacer le couple `s
 
 ### BKL-062 - [P0-securite] Boucher les trous de permissions bulk/modal/relation (BUG-05, BUG-06, BUG-07)
 
-Statut : ouvert
+Statut : fait
+Livre : canDelete()+canDeleteRecord() sur bulkAction, canEdit()+has(action)+requireRole()+canEditRecord(parent) sur relation routes, canEditRecord() par defaut sur modal actions + ModalAction::skipRecordPermissionCheck() opt-out (BKL-032 resolu).
 
 Trois sous-cas :
 

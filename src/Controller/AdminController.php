@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\ExportAction;
 use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
 use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
@@ -482,6 +483,24 @@ final class AdminController extends AbstractController
             $this->denyAccessUnlessGranted($requiredRole);
         }
 
+        if ($bulkAction instanceof BulkDeleteAction) {
+            $permission = $resource->canDelete();
+            if ($permission === false) {
+                throw $this->createAccessDeniedException('Access denied for action "delete".');
+            }
+            if (is_string($permission)) {
+                $this->denyAccessUnlessGranted($permission);
+            }
+
+            $actions = $resource->configureActions();
+            if ($actions->has('delete')) {
+                $deleteRequiredRole = $actions->get('delete')->getRequiredRole();
+                if ($deleteRequiredRole !== null) {
+                    $this->denyAccessUnlessGranted($deleteRequiredRole);
+                }
+            }
+        }
+
         if (!$this->isCsrfTokenValid('bulk_' . $resourceSlug . '_' . $action, $request->request->getString('_token'))) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
@@ -572,6 +591,7 @@ final class AdminController extends AbstractController
         $resource = $this->getResource($resourceSlug);
         $parent = $this->findEntityOrThrow($resource, $id);
         $rm = $this->resolveRelationManager($resource, $relationship);
+        $this->denyUnauthorizedRelationAction($rm, 'create', $resource, $parent);
         $assoc = $this->getRelationAssociationMapping($resource, $rm);
 
         $relatedClass = $rm->getRelatedEntityClass($this->em, $parent);
@@ -628,6 +648,7 @@ final class AdminController extends AbstractController
         $resource = $this->getResource($resourceSlug);
         $parent = $this->findEntityOrThrow($resource, $id);
         $rm = $this->resolveRelationManager($resource, $relationship);
+        $this->denyUnauthorizedRelationAction($rm, 'edit', $resource, $parent);
 
         $relatedClass = $rm->getRelatedEntityClass($this->em, $parent);
         $child = $this->em->getRepository($relatedClass)->find($relId)
@@ -668,6 +689,7 @@ final class AdminController extends AbstractController
         $resource = $this->getResource($resourceSlug);
         $parent = $this->findEntityOrThrow($resource, $id);
         $rm = $this->resolveRelationManager($resource, $relationship);
+        $this->denyUnauthorizedRelationAction($rm, 'delete', $resource, $parent);
 
         $relatedClass = $rm->getRelatedEntityClass($this->em, $parent);
         $child = $this->em->getRepository($relatedClass)->find($relId)
@@ -727,6 +749,40 @@ final class AdminController extends AbstractController
         $requiredRole = $actions->get($actionName)->getRequiredRole();
         if ($requiredRole !== null) {
             $this->denyAccessUnlessGranted($requiredRole);
+        }
+    }
+
+    private function denyUnauthorizedRelationAction(
+        AbstractRelationManager $rm,
+        string $actionName,
+        AbstractResource $resource,
+        object $parent,
+    ): void {
+        $editPermission = $resource->canEdit();
+        if ($editPermission === false) {
+            throw $this->createAccessDeniedException(sprintf('Access denied for action "%s".', $actionName));
+        }
+        if (is_string($editPermission)) {
+            $this->denyAccessUnlessGranted($editPermission);
+        }
+
+        $actions = $rm->configureActions();
+
+        if (!$actions->has($actionName)) {
+            throw $this->createAccessDeniedException(
+                sprintf('Action "%s" is not configured for this relation manager.', $actionName)
+            );
+        }
+
+        $requiredRole = $actions->get($actionName)->getRequiredRole();
+        if ($requiredRole !== null) {
+            $this->denyAccessUnlessGranted($requiredRole);
+        }
+
+        if (!$resource->canEditRecord($parent)) {
+            throw $this->createAccessDeniedException(
+                'Access denied: parent record permission check failed for relation action "' . $actionName . '".',
+            );
         }
     }
 
@@ -960,6 +1016,13 @@ final class AdminController extends AbstractController
         }
 
         $entity = $this->findEntityOrThrow($resource, $id);
+
+        if ($modalAction->checksRecordPermission() && !$resource->canEditRecord($entity)) {
+            throw $this->createAccessDeniedException(
+                sprintf('Access denied for record #%s (modal action "%s").', $id, $action)
+            );
+        }
+
         $form = $this->buildModalActionForm($modalAction->getFields(), $resourceSlug, $action, $id);
 
         return $this->render('@LumineAdmin/resource/modal_action_form.html.twig', [
@@ -990,6 +1053,13 @@ final class AdminController extends AbstractController
         }
 
         $entity = $this->findEntityOrThrow($resource, $id);
+
+        if ($modalAction->checksRecordPermission() && !$resource->canEditRecord($entity)) {
+            throw $this->createAccessDeniedException(
+                sprintf('Access denied for record #%s (modal action "%s").', $id, $action)
+            );
+        }
+
         $form = $this->buildModalActionForm($modalAction->getFields(), $resourceSlug, $action, $id);
         $form->handleRequest($request);
 
