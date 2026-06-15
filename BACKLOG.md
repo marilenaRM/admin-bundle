@@ -480,7 +480,7 @@ Livre :
 
 ### BKL-052 - Completer la couverture demo des dashboards
 
-Statut : a faire
+Statut : fait
 
 Constat : `StatsCard`, `LineChart`, `PieChart` et `AbstractTableWidget` sont visibles dans la demo, mais `BarChart` n'est pas utilise. Les options `StatsCard::withTrend()` et `StatsCard::withDescription()` ne sont pas non plus representees.
 
@@ -490,6 +490,12 @@ Attendu :
 - ajouter au moins une `StatsCard` avec trend et description;
 - verifier que Chart.js rend bien les widgets existants et le nouveau bar chart dans la demo;
 - mettre a jour la matrice de couverture demo.
+
+Livre :
+
+- `AppDashboard` expose une `StatsCard` avec description, une `StatsCard` avec tendance et un `BarChart` des commandes par statut alimente par Doctrine;
+- un test fonctionnel verifie le rendu des descriptions/tendances et les attributs Chart.js des line, pie et bar charts;
+- `docs/demo-coverage.md` reference la nouvelle preuve de couverture demo.
 
 ### BKL-053 - Completer la couverture demo des permissions et roles d'actions
 

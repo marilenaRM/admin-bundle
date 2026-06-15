@@ -8,9 +8,12 @@ use App\Admin\RecentOrdersWidget;
 use App\Entity\Article;
 use App\Entity\ArticleStatus;
 use App\Entity\Media;
+use App\Entity\Order;
+use App\Entity\OrderStatus;
 use App\Entity\Product;
 use App\Entity\User;
 use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
+use Sensiolabs\LumineAdminBundle\Dashboard\Widget\BarChart;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\LineChart;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\PieChart;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
@@ -31,7 +34,12 @@ final class AppDashboard extends AbstractDashboard
                 ->withIcon('document-text'),
             StatsCard::new('Produits')
                 ->withValue(fn($em) => $em->getRepository(Product::class)->count([]))
+                ->withDescription('Références visibles dans le catalogue')
                 ->withIcon('shopping-bag'),
+            StatsCard::new('Commandes livrées')
+                ->withValue(fn($em) => $em->getRepository(Order::class)->count(['status' => OrderStatus::Delivered]))
+                ->withTrend(12.5)
+                ->withIcon('check-circle'),
             StatsCard::new('Médias')
                 ->withValue(fn($em) => $em->getRepository(Media::class)->count([]))
                 ->withIcon('photo'),
@@ -47,6 +55,15 @@ final class AppDashboard extends AbstractDashboard
                     'Hors stock' => $em->getRepository(Product::class)->count(['inStock' => false]),
                 ])
                 ->withColors(['#10b981', '#ef4444']),
+            BarChart::new('Commandes par statut')
+                ->withData(fn($em) => [
+                    OrderStatus::Pending->label() => $em->getRepository(Order::class)->count(['status' => OrderStatus::Pending]),
+                    OrderStatus::Confirmed->label() => $em->getRepository(Order::class)->count(['status' => OrderStatus::Confirmed]),
+                    OrderStatus::Shipped->label() => $em->getRepository(Order::class)->count(['status' => OrderStatus::Shipped]),
+                    OrderStatus::Delivered->label() => $em->getRepository(Order::class)->count(['status' => OrderStatus::Delivered]),
+                    OrderStatus::Cancelled->label() => $em->getRepository(Order::class)->count(['status' => OrderStatus::Cancelled]),
+                ])
+                ->withColors(['#f59e0b', '#3b82f6', '#8b5cf6', '#10b981', '#ef4444']),
             PieChart::new('User Roles')
                 ->withData(['Admin' => 3, 'Editor' => 12, 'Viewer' => 27]),
             new RecentOrdersWidget(),
