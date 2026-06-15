@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-06-11 (BKL-030 livré, BKL-043 review-debt ajouté)
+Derniere mise a jour : 2026-06-15 (BKL-031/BKL-032 decisions acceptees)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -374,27 +374,31 @@ Implémenté : remplacement de tous les requirements `\d+` par `[^/]+` dans `Adm
 
 ### BKL-031 - Clarifier l'autorisation d'export
 
-Statut : a decider
+Statut : fait
 
 Constat : export reutilise `canShow()`.
 
-Options :
+Decision : `canShow()` est la permission de lecture resource-level reutilisee par l'export. Un hook dedie `canExport()` reste une evolution future possible si un besoin concret apparait.
 
-- documenter `canShow()` comme permission de lecture/export;
-- ajouter un hook dedie `canExport()`;
-- baser export uniquement sur `ExportAction::requireRole()`.
+Livre :
+
+- DEC-013 acceptee;
+- documentation existante synchronisee dans `docs/security.md`, `docs/actions.md` et `docs/resources.md`;
+- tests existants couvrant `canShow()` et `ExportAction::requireRole()` conserves.
 
 ### BKL-032 - Clarifier l'autorisation des modal actions
 
-Statut : a decider
+Statut : fait
 
 Constat : les modal actions verifient le guard global et le role de la modal action, mais pas les hooks record-level edit/show/delete.
 
-Options :
+Decision : les modal actions sont des permissions autonomes tant qu'une API d'intention (`read`, `write`, `delete`) n'existe pas.
 
-- documenter les modal actions comme permissions autonomes;
-- ajouter une API permettant de declarer l'intention (`read`, `write`, `delete`);
-- appliquer `canEditRecord()` par defaut pour les modal actions mutantes.
+Livre :
+
+- DEC-014 acceptee;
+- documentation existante synchronisee dans `docs/security.md`, `docs/actions.md` et `docs/resources.md`;
+- test existant `testModalActionSuccessFlushesWithoutRecordLevelPermissionCheck()` conserve pour figer le comportement actuel.
 
 ### BKL-033 - Declarer les dependances optionnelles Composer
 

@@ -45,7 +45,7 @@ Stable methods to implement or override:
 
 `findDataCollection()` may return a `QueryBuilder` using any valid Doctrine root alias. The bundle detects the root alias via `QueryBuilder::getRootAliases()` and layers search, sort, filters, soft-delete conditions, list counts and exports onto the detected alias. The returned `QueryBuilder` must define a root entity; if no root alias is available the bundle throws an explicit `\LogicException`.
 
-Generated record routes currently require numeric IDs. Although `findDataItem()` accepts `int|string`, UUID/string IDs are not part of the generated routing contract yet.
+Generated record routes accept any non-slash identifier segment. `findDataItem()` accepts `int|string`, so resources may resolve numeric IDs, UUIDs, slugs or other string identifiers as long as the value does not contain `/`.
 
 `AsAdminResource` is a stable attribute for declaring label, slug, icon, and order metadata.
 

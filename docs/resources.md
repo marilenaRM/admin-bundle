@@ -405,7 +405,7 @@ public function findDataItem(EntityManagerInterface $em, int|string $id): ?objec
 
 This hook is used by show, edit, delete, restore and modal action routes.
 
-Although the method accepts `int|string`, generated record routes currently require numeric IDs with `\d+` route requirements. UUID and other string identifiers are therefore not supported by generated resource, relation or modal routes yet.
+Generated record, relation and modal routes accept any non-slash identifier segment. `findDataItem()` receives that route value as `int|string`, so resources using UUIDs or other string identifiers can resolve records by overriding this hook when Doctrine's default `find()` behavior is not enough.
 
 ## Soft Delete
 

@@ -27,6 +27,8 @@ Last checked: 2026-06-15
 - `BKL-027 - Ne plus imposer l'alias Doctrine e` is done.
 - `BKL-028 - Ajouter une suite de tests JS Stimulus` is done.
 - `BKL-030 - Support IDs string/UUID ou documentation de non-support` is done.
+- `BKL-031 - Clarifier l'autorisation d'export` is done.
+- `BKL-032 - Clarifier l'autorisation des modal actions` is done.
 - `BKL-033 - Declarer les dependances optionnelles Composer` is done.
 - `BKL-034 - Nettoyer la navigation de demo` is done.
 - `BKL-040 - Marquer les anciens backlogs comme historiques` is done.
@@ -38,12 +40,7 @@ Last checked: 2026-06-15
 
 No implementation-ready user story remains in `BACKLOG.md`.
 
-The remaining backlog entries are product/security decisions:
-
-- `BKL-031 - Clarifier l'autorisation d'export`.
-- `BKL-032 - Clarifier l'autorisation des modal actions`.
-
-Before implementation, decide the desired public API/behavior for each item and update this file with the selected next user story.
+All backlog entries that were marked as concrete release-stabilization work are now done. Before implementing more work, add or select a new implementation-ready user story in `BACKLOG.md`, then update this file with that task.
 
 ## Operational Notes
 
