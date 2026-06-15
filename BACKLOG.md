@@ -554,7 +554,9 @@ Attendu :
 
 ### BKL-056 - Representer i18n, dark mode et integration assets dans la demo
 
-Statut : a faire
+Statut : fait [x]
+
+Note: 4 smoke tests added (EN/FR i18n, dark_mode config→HTML, Stimulus data-controller); enabled_locales: [en, fr] in when@test:; 6 BKL-056 gaps closed in docs/demo-coverage.md.
 
 Constat : le bundle fournit translations EN/FR, dark mode, Tailwind/AssetMapper/Stimulus/LiveComponent/Chart.js integration. La demo charge ces briques, mais ne prouve pas clairement les variantes i18n et dark-mode comme capacites de bundle.
 
