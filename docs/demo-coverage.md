@@ -75,6 +75,7 @@ Coverage categories:
 | Chart.js integration | `app/importmap.php` includes `chart.js/auto`; dashboard uses line, pie and bar chart widgets | `testDashboardRendersRichStatsAndChartWidgets()` covers server-rendered Chart.js controller attributes; browser-level initialization remains tracked separately | None (chart `data-controller` attributes are asserted by `testDashboardRendersRichStatsAndChartWidgets()`; BKL-056 adds importmap tag assertion) |
 | Translations | `translations/LumineAdminBundle.en.yaml` and `translations/LumineAdminBundle.fr.yaml` ship bundle messages | Template rendering uses the translation domain | None (`testDashboardRendersEnglishTranslationsByDefault()` and `testDashboardRendersFrenchTranslationsWithAcceptLanguageHeader()` cover EN and FR label rendering) |
 | Optional PhpSpreadsheet integration | Root `composer.json` suggests `phpoffice/phpspreadsheet`; the demo app installs it to prove XLSX end to end | Import/export tests cover absence/presence behavior and demo XLSX export with active filters | None |
+| Default resource metadata fallbacks | `app/src/Admin/CommentResource.php` uses bare `#[AsAdminResource]` with no arguments, proving label/slug/icon/order are resolved by fallback; appears in the ungrouped catch-all sidebar group (not in any named navigation group) | `testDefaultResourceMetadataFallbacks()` asserts `Comments`/`comment`/`squares-2x2`/`0` and that the list route responds 200 | None |
 
 ## Not UI-Representable
 
@@ -86,7 +87,6 @@ Coverage categories:
 | Invalid global-search fields | `GlobalSearchComponentTest` and fixture resources under `tests/Fixtures/Admin/GlobalSearch` | The correct behavior is an exception, not a demo screen | None |
 | Broken relation-manager configurations | Relation-manager fixture resources under `tests/Fixtures/Admin/RelationManagers` | The correct behavior is a maintainer-facing exception | None |
 | Maker command generation | `testGeneratedFileCompilesAndExtendsAbstractResource()` in `tests/Unit/Maker/MakeAdminResourceTest.php` verifies the generated PHP is syntactically valid (`php -l`), extends `AbstractResource`, and carries exactly one `#[AsAdminResource]` attribute | The maker produces source code, not a persistent demo screen | None |
-| Default resource metadata fallbacks | Covered by resource registry behavior and docs | The current demo intentionally labels real resources explicitly | `BKL-059` adds a small proof resource without polluting navigation |
 | `RowAction::requireRole()` | Documented in `docs/actions.md` and `docs/security.md` as not server-enforced by the bundle | Row actions only generate links; sensitive target routes must enforce their own authorization | None |
 | String/UUID route identifiers | Route loader and resource APIs accept `int|string` | A visible proof needs a real slug/UUID-backed demo resource | `BKL-058` |
 | `deletedAt` soft-delete fallback without interface | Documented in `docs/public-api.md` and covered by bundle behavior | The recommended demo path is `SoftDeletableInterface` | `BKL-060` |
@@ -99,5 +99,4 @@ The current demo is intentionally useful before it is exhaustive. The following 
 - `BKL-055` - represent `make:admin:resource` in the demo workflow.
 - `BKL-057` - make soft-deleted records visible from initial demo fixtures.
 - `BKL-058` - represent string/slug identifiers in a demo resource.
-- `BKL-059` - represent default resource metadata fallbacks.
 - `BKL-060` - represent the `deletedAt` property soft-delete convention.
