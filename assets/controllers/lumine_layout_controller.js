@@ -13,6 +13,8 @@ export default class extends Controller {
 
     #sidebarOpen    = false;
     #keydownHandler = null;
+    #desktopQuery   = null;
+    #desktopHandler = null;
 
     // -------------------------------------------------------------------------
     // Lifecycle
@@ -20,6 +22,14 @@ export default class extends Controller {
 
     connect() {
         this.#applyStoredTheme();
+        this.#desktopQuery = window.matchMedia('(min-width: 1024px)');
+        this.#desktopHandler = () => this.#syncSidebarForViewport();
+        if (this.#desktopQuery.addEventListener) {
+            this.#desktopQuery.addEventListener('change', this.#desktopHandler);
+        } else {
+            this.#desktopQuery.addListener?.(this.#desktopHandler);
+        }
+        this.#syncSidebarForViewport();
 
         this.#keydownHandler = (e) => {
             if (e.key === 'Escape' && this.#sidebarOpen) this.closeSidebar();
@@ -30,6 +40,13 @@ export default class extends Controller {
     disconnect() {
         window.removeEventListener('keydown', this.#keydownHandler);
         this.#keydownHandler = null;
+        if (this.#desktopQuery?.removeEventListener) {
+            this.#desktopQuery.removeEventListener('change', this.#desktopHandler);
+        } else {
+            this.#desktopQuery?.removeListener?.(this.#desktopHandler);
+        }
+        this.#desktopQuery = null;
+        this.#desktopHandler = null;
     }
 
     // -------------------------------------------------------------------------
@@ -144,11 +161,35 @@ export default class extends Controller {
         }
     }
 
-    #setSidebarTranslate(open) {
+    #syncSidebarForViewport() {
+        if (this.#isDesktop()) {
+            this.#sidebarOpen = false;
+            this.#setSidebarTranslate(true, false);
+            this.#setOpenTriggerExpanded(false);
+
+            if (this.hasOverlayTarget) {
+                this.#cleanOverlayEnterClasses(this.overlayTarget);
+                this.#cleanOverlayLeaveClasses(this.overlayTarget);
+                this.overlayTarget.classList.add(...this.hiddenClasses);
+                this.overlayTarget.setAttribute('aria-hidden', 'true');
+            }
+
+            return;
+        }
+
+        this.#setSidebarTranslate(this.#sidebarOpen, false);
+        this.#setOpenTriggerExpanded(this.#sidebarOpen);
+    }
+
+    #isDesktop() {
+        return this.#desktopQuery?.matches ?? window.matchMedia('(min-width: 1024px)').matches;
+    }
+
+    #setSidebarTranslate(open, animate = true) {
         if (!this.hasSidebarTarget) return;
         const sidebar = this.sidebarTarget;
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (!reduced && this.hasSidebarTransitionClass) {
+        if (animate && !reduced && this.hasSidebarTransitionClass) {
             sidebar.classList.add(...this.sidebarTransitionClasses);
         } else {
             sidebar.classList.remove(...this.sidebarTransitionClasses);
