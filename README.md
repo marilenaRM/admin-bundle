@@ -31,6 +31,16 @@ For chart widgets, install Chart.js in your importmap:
 php bin/console importmap:require chart.js
 ```
 
+Modal actions load their forms through Turbo Frames. Keep Turbo in your frontend entrypoint:
+
+```bash
+php bin/console importmap:require @hotwired/turbo
+```
+
+```js
+import '@hotwired/turbo';
+```
+
 Excel `.xlsx` export is optional:
 
 ```bash

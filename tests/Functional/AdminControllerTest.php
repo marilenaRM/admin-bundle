@@ -848,11 +848,18 @@ final class AdminControllerTest extends WebTestCase
 
     public function testProductListRendersRowActionButton(): void
     {
-        $this->createProduct('Row Action Product');
+        $product = $this->createProduct('Row Action Product');
         $this->client->loginUser($this->createAdminUser());
-        $this->client->request('GET', '/admin/product');
+        $crawler = $this->client->request('GET', '/admin/product');
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextContains('body', 'Fiche');
+
+        $modalButton = $crawler->filter('button[data-action="click->lumine-modal-action#open"]');
+        $this->assertCount(1, $modalButton);
+        $this->assertSame(
+            "/admin/product/{$product->getId()}/modal/applyDiscount",
+            $modalButton->attr('data-lumine-modal-action-url-param')
+        );
     }
 
     public function testDemoProductActionRolesAreEnforcedOnServerEndpoints(): void
@@ -1428,6 +1435,14 @@ final class AdminControllerTest extends WebTestCase
         $this->em->clear();
         $updated = $this->em->getRepository(Product::class)->find($product->getId());
         $this->assertSame('80.00', $updated->getPrice());
+        $this->assertSame('100.00', $updated->getOriginalPrice());
+        $this->assertSame(20, $updated->getDiscountPercent());
+
+        $this->client->request('GET', '/admin/product');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', '100,00');
+        $this->assertSelectorTextContains('body', '-20%');
+        $this->assertSelectorTextContains('body', '80,00');
     }
 
     public function testModalActionUnknownActionReturns404(): void
@@ -2011,6 +2026,11 @@ final class AdminControllerTest extends WebTestCase
         // importmap must declare the Stimulus runtime
         // Verified by asserting the importmap script tag is present
         $this->assertSelectorExists('script[type="importmap"]');
+        $this->assertStringContainsString('@hotwired/turbo', $content);
+        $modalDialogClass = $this->client->getCrawler()
+            ->filter('dialog[data-lumine-modal-action-target="dialog"]')
+            ->attr('class');
+        $this->assertStringContainsString('m-auto', (string) $modalDialogClass);
     }
 
     public function testArticleShowBySlug(): void

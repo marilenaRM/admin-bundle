@@ -27,6 +27,12 @@ class Product
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2)]
     private string $price = '0.00';
 
+    #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: true)]
+    private ?string $originalPrice = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $discountPercent = null;
+
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $description = null;
 
@@ -53,12 +59,32 @@ class Product
         if ($percent < 1 || $percent > 100) {
             throw new \InvalidArgumentException('Le pourcentage doit être entre 1 et 100.');
         }
+        $this->originalPrice = $this->price;
+        $this->discountPercent = $percent;
         $this->price = number_format((float) $this->price * (1 - $percent / 100), 2, '.', '');
     }
 
     public function setName(string $name): static { $this->name = $name; return $this; }
     public function getPrice(): string { return $this->price; }
-    public function setPrice(string $price): static { $this->price = $price; return $this; }
+    public function setPrice(string $price): static
+    {
+        $this->price = $price;
+        $this->originalPrice = null;
+        $this->discountPercent = null;
+
+        return $this;
+    }
+    public function getOriginalPrice(): ?string { return $this->originalPrice; }
+    public function getDiscountPercent(): ?int { return $this->discountPercent; }
+    /** @return array{price: string, originalPrice: ?string, discountPercent: ?int} */
+    public function getPriceListing(): array
+    {
+        return [
+            'price' => $this->price,
+            'originalPrice' => $this->originalPrice,
+            'discountPercent' => $this->discountPercent,
+        ];
+    }
     public function getDescription(): ?string { return $this->description; }
     public function setDescription(?string $description): static { $this->description = $description; return $this; }
     public function isInStock(): bool { return $this->inStock; }

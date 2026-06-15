@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
+use App\Admin\Field\ProductPriceField;
 use App\Entity\Category;
 use App\Entity\Product;
 use App\Entity\Tag;
@@ -69,10 +70,15 @@ final class ProductResource extends AbstractResource
                 ->description('Prix catalogue et disponibilité utilisés par les équipes commerciales.')
                 ->columns(2)
                 ->fields([
+                    ProductPriceField::new('priceListing')
+                        ->setLabel('Prix')
+                        ->hideOnForm()
+                        ->hideOnDetail(),
                     MoneyField::new('price')
                         ->setLabel('Prix')
                         ->setCurrency('EUR')
-                        ->setSortable(),
+                        ->setSortable()
+                        ->hideOnIndex(),
                     BooleanField::new('inStock')
                         ->setLabel('En stock'),
                 ]),
