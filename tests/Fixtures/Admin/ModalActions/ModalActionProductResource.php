@@ -48,6 +48,12 @@ final class ModalActionProductResource extends AbstractResource
                 ])
                 ->action(static function (object $record, array $data, EntityManagerInterface $em): void {})
                 ->requireRole('ROLE_SUPER_ADMIN'),
+            ModalAction::make('permissionBlocked')
+                ->setLabel('Permission blocked')
+                ->form([
+                    TextField::new('name'),
+                ])
+                ->action(static function (object $record, array $data, EntityManagerInterface $em): void {}),
             ModalAction::make('validateRequired')
                 ->setLabel('Validate required')
                 ->form([
@@ -59,7 +65,8 @@ final class ModalActionProductResource extends AbstractResource
                     }
 
                     $record->setName($data['name']);
-                }),
+                })
+                ->skipRecordPermissionCheck(),
             ModalAction::make('failDomain')
                 ->setLabel('Fail domain')
                 ->form([
@@ -71,7 +78,8 @@ final class ModalActionProductResource extends AbstractResource
                     }
 
                     $record->applyDiscount((int) $data['percent']);
-                }),
+                })
+                ->skipRecordPermissionCheck(),
             ModalAction::make('rename')
                 ->setLabel('Rename')
                 ->form([
@@ -83,7 +91,8 @@ final class ModalActionProductResource extends AbstractResource
                     }
 
                     $record->setName($data['name']);
-                }),
+                })
+                ->skipRecordPermissionCheck(),
         ]);
     }
 
