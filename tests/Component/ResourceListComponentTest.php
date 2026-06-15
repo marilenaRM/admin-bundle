@@ -232,10 +232,10 @@ final class ResourceListComponentTest extends KernelTestCase
             data: ['resourceSlug' => 'article'],
         )->actingAs($this->createAdminUser());
 
-        $html = $component->render()->toString();
+        $rendered = $component->render();
 
-        $this->assertStringContainsString('ArticleAlphaXYZ', $html);
-        $this->assertStringNotContainsString('ArticleSoftDeletedXYZ', $html);
+        $this->assertStringContainsString('ArticleAlphaXYZ', $rendered->toString());
+        $this->assertCount(0, $rendered->crawler()->filterXPath('//td[contains(., "ArticleSoftDeletedXYZ")]'));
     }
 
     public function testSoftDeletedEntityVisibleWhenShowDeletedEnabled(): void
@@ -270,9 +270,9 @@ final class ResourceListComponentTest extends KernelTestCase
 
         $component->set('showDeleted', true);
         $component->call('resetFilters');
-        $html = $component->render()->toString();
+        $rendered = $component->render();
 
-        $this->assertStringNotContainsString('ArticleResetTestXYZ', $html);
+        $this->assertCount(0, $rendered->crawler()->filterXPath('//td[contains(., "ArticleResetTestXYZ")]'));
     }
 
     private function createArticle(string $title): Article

@@ -628,13 +628,15 @@ Note : entite `Note` (sans `SoftDeletableInterface`) ajoutee dans `app/src/Entit
 
 ### BKL-057-1-debt - [review-debt] Remplacer assertStringNotContainsString par assertion DOM-aware dans les tests soft-delete
 
-Statut : a faire
+Statut : fait
 
 Constat : `testSoftDeletedArticleNotShownByDefault` et `testDemoSoftDeleteWorkflowListShowDeletedRestore` utilisent `assertStringNotContainsString($title, $html)` pour verifier l'absence d'un enregistrement. Ce pattern est fragile (le titre pourrait apparaitre dans une balise meta, un attribut data, ou un cache Turbo). Pattern recommande : `assertSelectorCount(0, 'td:contains("...")')` ou equivalent DOM-aware.
 
 Attendu :
 - remplacer les `assertStringNotContainsString` sur le HTML brut par des assertions DOM-aware dans tous les tests soft-delete;
 - verifier que les assertions restent coherentes avec le comportement du LiveComponent ResourceList.
+
+Livraison : XPath `//td[contains(., "...")]` via `RenderedComponent::crawler()` (LiveComponent) et `KernelBrowser::getCrawler()` (WebTestCase). 3 tests verts.
 
 ## P3 - Backlog historique a archiver
 
@@ -680,6 +682,225 @@ Attendu :
 - tests : MIME refuse → aucun fichier sur disque; remplacement → ancien fichier supprime.
 
 Livre : SVG retire des defauts ImageUploadType/ImageField ; deplacement fichier differe au POST_SUBMIT (priorite -1) avec rollback sur echec validation ; option delete_orphans ; tests : MIME refuse → aucun fichier sur disque ; remplacement → ancien fichier supprime.
+
+## Audit Fable 5 — 2026-06-11 (HEAD 28c954b)
+
+Analyse exhaustive realisee par Claude Fable 5 sur l'integralite de `src/`, `templates/`, `assets/`, `config/`.
+Fichiers sources : `test-fable/01-architecture.md` a `06-fonctionnalites-manquantes.md`.
+Note : BKL-042 (COR-01, upload pipeline) etait deja livre avant l'audit ; les items ci-dessous couvrent le reste.
+
+---
+
+### BKL-061 - [P0-securite] Corriger la sanitation RichText (BUG-04)
+
+Statut : fait
+
+`src/Field/RichTextField.php:53` — regex `/<([a-z][a-z0-9]*)\s[^>]*>/i` n'accepte pas `/` apres le nom de tag ; `<p/onclick=alert(1)>` passe au travers si le tag `p` est dans `$allowed` de `strip_tags`. XSS sur la page detail.
+
+Correction court terme : `\s` → `[\s\/]`. Moyen terme : remplacer le couple `strip_tags` + regex par `symfony/html-sanitizer` (dependance optionnelle, fallback durci si absent).
+
+### BKL-062 - [P0-securite] Boucher les trous de permissions bulk/modal/relation (BUG-05, BUG-06, BUG-07)
+
+Statut : ouvert
+
+Trois sous-cas :
+
+1. `bulkAction()` (`AdminController:468`) : ne verifie ni `resource->canDelete()` resource-level pour `BulkDeleteAction`, ni `canDeleteRecord()` sur chaque entite. Le delete unitaire applique les deux.
+2. Routes relation (`relationNew/Edit/Delete`) : verifient uniquement `guard_role`. Ne verifient ni `rm->configureActions()->has(...)`, ni `requireRole()` de l'action, ni `canEditRecord($parent)`.
+3. `modalActionSubmit` : verifie `guard_role` + `requiredRole` mais aucun `can*()` ni `can*Record()`.
+
+Action attendue :
+- `bulkAction()` : appeler `$resource->canDelete()` pour `BulkDeleteAction` + ignorer les entites refusees par `canDeleteRecord()`.
+- Routes relation : verifier `rm->configureActions()->has(...)` + `requireRole()` + `canEditRecord($parent)`.
+- Modal actions : appliquer `canEditRecord($entity)` par defaut (opt-out explicite `ModalAction::skipRecordPermissionCheck()`). Trancher BKL-032.
+- Tests fonctionnels pour chaque combinaison (action absente, role manquant, record refuse).
+
+### BKL-063 - [P1] Propager `filters` et `showDeleted` dans pagination et tri (BUG-01)
+
+Statut : ouvert
+
+`templates/components/pagination.html.twig` et en-tetes de tri dans `table.html.twig` regenerent l'URL sans `filters` ni `showDeleted`. Changer de page ou trier reinitialise silencieusement les filtres actifs et sort du mode "corbeille".
+
+Option recommandee : convertir pagination et tri en `LiveAction`/`data-model` pour rester dans le cycle de vie du composant. Alternativement : ajouter `filters: filters, showDeleted: showDeleted` aux `path()` existants.
+
+Test : filtre actif + page 2 → filtre conserve ; showDeleted=true + page 2 → mode corbeille conserve.
+
+### BKL-064 - [P1] Page show — resoudre l'identifiant dynamiquement (BUG-08)
+
+Statut : ouvert
+
+`templates/resource/show.html.twig` accede a `entity.id` directement (breadcrumb, titre, formulaires delete, liens relation). Tout le reste du bundle utilise `getSingleIdentifierFieldName()`. Toute entite dont la PK ne s'appelle pas `id` (ex. `uuid`, `code`) leve une `RuntimeError` Twig.
+
+Passer `idField`/`entityId` depuis `AdminController::show()` et remplacer tous les `entity.id`.
+
+### BKL-065 - [P1] ColorField → `ColorType` natif Symfony (BUG-09)
+
+Statut : ouvert
+
+`src/Field/ColorField.php:19` — `TextType` + `attr: ['type' => 'color']` produit `<input type="text" type="color">` ; le premier attribut gagne → l'utilisateur obtient un champ texte. Symfony fournit `ColorType` nativement.
+
+Remplacer par `Symfony\Component\Form\Extension\Core\Type\ColorType`.
+
+### BKL-066 - [P1] Clamper `page` dans ResourceListComponent (BUG-10)
+
+Statut : ouvert
+
+`page` est un `LiveProp` writable lie a l'URL, jamais valide : `?page=0` ou `?page=-1` produit `setFirstResult(-15)` → exception Doctrine 500. `?page=9999` affiche une page vide sans message.
+
+Ajouter `max(1, $this->page)` dans `getRows()` (ou hook `PostHydrate`), et clamper a `lastPage` apres calcul du total.
+
+### BKL-067 - [P1] Fiabiliser le rapport d'import (BUG-11)
+
+Statut : ouvert
+
+`AdminController::import()` : `$results['success']` est incremente a l'acceptation de la ligne, avant le flush. Si le flush du batch echoue, les lignes sont comptees "succes" alors que rien n'est persiste. Apres un flush en echec l'EM est ferme, les batches suivants echouent aussi mais continuent d'etre comptabilises.
+
+- N'incrementer `success` qu'apres flush reussi du batch.
+- Apres echec de flush, arreter l'import avec un message explicite.
+- Plafonner `errors` (ex. 100 premieres) + compteur "+N autres erreurs".
+
+### BKL-068 - [P1] Dashboard count coherent avec le soft-delete (BUG-12)
+
+Statut : ouvert
+
+`AdminController::dashboard()` utilise `count([])` sans filtrer `deletedAt`. Le compteur diverge de la liste (qui exclut les soft-deleted par defaut). Idem pour les badges de navigation si le callback utilisateur ne filtre pas.
+
+Utiliser `count(['deletedAt' => null])` quand `isSoftDeletable()`, ou reutiliser `buildFilteredQueryBuilder()->select('COUNT(e)')`.
+
+### BKL-069 - [P1] Verifier `guard_role` dans les LiveComponents (BUG-13)
+
+Statut : ouvert
+
+`ResourceListComponent` et `GlobalSearchComponent` ne reverifient pas `guard_role` a chaque re-rendu. Un utilisateur dont le role a ete retire peut continuer a interroger la liste tant que sa session vit.
+
+`#[IsGranted]` n'est pas applicable (role dynamique). Verifier dans un hook `PostMount`/`PreReRender` : `if (!$security->isGranted($guardRole)) throw new AccessDeniedException()`. Injecter le parametre `lumine_admin.security`.
+
+### BKL-070 - [P2] `ModalActionCollection::get()` sans garde (BUG-14)
+
+Statut : ouvert
+
+`return $this->actions[$name];` sans `?? throw` : un nom inconnu declenche un warning PHP + `TypeError`. Toutes les autres collections levent une `InvalidArgumentException` explicite.
+
+Ajouter `?? throw new \InvalidArgumentException(sprintf('Modal action "%s" not found.', $name))`.
+
+### BKL-071 - [P2] Scoper les tokens CSRF par resource (BUG-15)
+
+Statut : ouvert
+
+`delete_{id}`, `restore_{id}`, `relation_delete_{relId}` ne sont pas suffisamment scopes : un token emis pour le record #5 de la resource A est valide pour le record #5 de la resource B.
+
+Renommer en `delete_{slug}_{id}`, `restore_{slug}_{id}`, `relation_delete_{slug}_{relationship}_{relId}` (contrôleur + templates simultanement — breaking interne sans impact API publique).
+
+### BKL-072 - [P2] Route de logout configurable (BUG-16)
+
+Statut : ouvert
+
+`templates/components/sidebar.html.twig:81` : `path('app_logout')` en dur. Si l'app hote n'a pas cette route, chaque page admin leve une exception de routing. `security.login_route` est configure dans la config du bundle mais n'est lu nulle part.
+
+Ajouter `security.logout_route` (defaut `app_logout`), n'afficher le bouton que si la route existe via `getGenerator()->isRouteDefinied()` ou `try/catch`, et soit utiliser `login_route` pour la redirection 403, soit supprimer la config morte.
+
+### BKL-073 - [P2] Echapper `%` et `_` dans les recherches LIKE (BUG-17)
+
+Statut : ouvert
+
+`AbstractResource::buildFilteredQueryBuilder()`, `TextFilter`, `GlobalSearchComponent` : les caracteres `%` et `_` saisis par l'utilisateur sont interpretes comme jokers SQL (resultats faux, scans complets sur `%%%`).
+
+Extraire un helper `addcslashes($q, '%_\\')` utilise par les trois endroits.
+
+### BKL-074 - [P2] `DashboardRegistry` : exception si plusieurs dashboards (BUG-18)
+
+Statut : ouvert
+
+Si deux classes etendent `AbstractDashboard`, la premiere du tagged iterator est prise silencieusement. `ResourceRegistry` leve une exception sur slug duplique — meme comportement attendu ici.
+
+### BKL-075 - [P2] Transmettre `showDeleted` a l'export (BUG-19)
+
+Statut : ouvert
+
+`AdminController::export()` ne transmet pas `showDeleted` au query builder, et le lien d'export ne le passe pas non plus. Impossible d'exporter ce que l'on voit en mode "corbeille".
+
+### BKL-076 - [P2] Borner les choix de `EntityFilter` (BUG-20)
+
+Statut : ouvert
+
+`EntityFilter` charge la table cible entiere (`findAll()`) a chaque rendu du composant. Sur une table volumineuse, la page liste devient inutilisable.
+
+Ajouter un `setMaxResults` configurable (defaut 100) + documentation ; a terme, autocomplete AJAX (cf. B6-02 BACKLOG-BUNDLE.md).
+
+---
+
+### BKL-077 - [dette] Dedupliquer BarChart / LineChart / PieChart
+
+Statut : ouvert
+
+`src/Dashboard/Widget/BarChart.php`, `LineChart.php`, `PieChart.php` : trois classes strictement identiques hors `getType()`. Extraire `AbstractChartWidget` (~140 lignes dupliquees).
+
+### BKL-078 - [dette] Supprimer les chaines i18n en dur
+
+Statut : ouvert
+
+Plusieurs chaines utilisateur contournent les catalogues `en`/`fr` :
+
+- `src/Action/ShowAction.php` : `'Voir'` en dur (vs `'New'`, `'Delete'` en anglais dans les autres actions)
+- `src/Field/BooleanField.php` : `'Oui'` / `'Non'`
+- `src/Form/Type/RepeatedPasswordType.php` : labels et message d'erreur
+- `src/Form/Type/TagsType.php` : placeholder `'Ajouter un tag…'`
+- `assets/controllers/lumine_tags_controller.js` : `aria-label="Supprimer ${tag}"`
+- `templates/layout.html.twig` : `lang="fr"` fige + `title="Basculer le mode sombre"`
+
+Passer toutes ces chaines par `LumineAdminBundle.{en,fr}.yaml`. Documenter la limite ou la decision dans `docs/assets.md`.
+
+### BKL-079 - [dette] Exclure les value objects de `services.yaml`
+
+Statut : ouvert
+
+`config/services.yaml` enregistre tout `src/` comme services, y compris les value objects (Fields, Filters, Actions, Section...) a constructeur `final` exigeant des arguments. Ils sont silencieusement droppes, mais fragiles.
+
+Exclure `Field/`, `Filter/`, `Action/`, `Navigation/`, `Dashboard/Widget/` de l'autoconfiguration.
+
+### BKL-080 - [dette] `primary_color` config — implementer ou supprimer
+
+Statut : ouvert
+
+Le parametre `primary_color` est declare, documente dans README et expose comme global Twig `admin.primary_color`, mais aucun template ni asset ne l'utilise : les classes `primary-*` sont des classes Tailwind que l'app hote doit definir elle-meme. Config trompeuse.
+
+Soit implémenter le mecanisme (CSS variable injectable), soit supprimer la config et le documenter.
+
+---
+
+### BKL-081 - [feature] Lifecycle hooks / events Symfony sur les operations CRUD
+
+Statut : ouvert
+
+Aucun point d'extension autour de la persistance cote bundle. Il est impossible d'intercepter une creation/modification admin sans listener Doctrine global.
+
+Dispatcher des events Symfony (`LumineAdmin\Event\BeforeCreate`, `AfterUpdate`, etc.) depuis `AdminController` avant/apres flush. Permet aux apps hotes de brancher leurs propres listeners sans toucher au bundle. Point le plus structurant avant stabilisation M3.
+
+### BKL-082 - [feature] Pagination configurable par resource
+
+Statut : ouvert
+
+`PER_PAGE = 15` est une constante dans `ResourceListComponent`. Manquent : taille par resource (`#[AsAdminResource(perPage: 25)]` ou methode `getPerPage()`), et optionnellement un selecteur "15/50/100" dans l'UI.
+
+### BKL-083 - [feature] Sidebar filtree par permissions (canShow)
+
+Statut : ouvert
+
+La navigation affiche toutes les resources meme si `canShow()` renvoie `false` → clic → 403. Filtrer la navigation dans `resolveNavigation()` en excluant les resources ou `$resource->canShow() === false`.
+
+### BKL-084 - [feature] Redirections post-submit configurables
+
+Statut : ouvert
+
+Apres create/edit, redirection toujours vers la liste. Manquent : "Enregistrer et continuer l'edition", "Enregistrer et creer un autre", retour a la page show. Implémenter via un champ hidden `_redirect` dans les formulaires.
+
+### BKL-085 - [feature] DateRangeFilter — inverser les bornes + fin de journee
+
+Statut : ouvert
+
+`DateRangeFilter` n'inverse pas les bornes from/to si saisies dans le mauvais ordre (contrairement a `NumberRangeFilter` qui swappe correctement). De plus, une borne `to` a `2026-01-01` exclut toute la journee du 01/01 (manque `23:59:59`).
+
+Appliquer le pattern swap du `NumberRangeFilter` et ajouter `T23:59:59` sur la borne haute quand l'heure n'est pas fournie.
 
 ## Done recemment verifie par audit
 

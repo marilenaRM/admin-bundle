@@ -50,6 +50,6 @@ final class RichTextField extends AbstractField
         $allowed = '<p><strong><b><em><i><u><s><ul><ol><li><blockquote><code><pre><br><hr>';
         $safe = strip_tags((string) $value, $allowed);
 
-        return (string) preg_replace('/<([a-z][a-z0-9]*)\s[^>]*>/i', '<$1>', $safe);
+        return (string) preg_replace('/<([a-z][a-z0-9]*)[\s\/][^>]*>/i', '<$1>', $safe);
     }
 }

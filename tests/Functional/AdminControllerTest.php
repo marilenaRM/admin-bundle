@@ -1225,8 +1225,7 @@ final class AdminControllerTest extends WebTestCase
 
         $this->client->request('GET', '/admin/article');
         $this->assertResponseIsSuccessful();
-        $content = (string) $this->client->getResponse()->getContent();
-        $this->assertStringNotContainsString('ArticleSoftDeletedDemoXYZ', $content);
+        $this->assertCount(0, $this->client->getCrawler()->filterXPath('//td[contains(., "ArticleSoftDeletedDemoXYZ")]'));
 
         $session = $this->client->getRequest()->getSession();
         $token = 'test_restore_csrf_token';
