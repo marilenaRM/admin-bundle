@@ -109,4 +109,11 @@ final class RichTextFieldTest extends TestCase
         self::assertStringNotContainsString('onclick', $result);
         self::assertStringContainsString('<p>text</p>', $result);
     }
+
+    public function testRenderDetailValueStripsEventHandlerOnSelfClosingVariant(): void
+    {
+        $result = RichTextField::new('content')->renderDetailValue('<p/onclick=alert(1)>text</p>');
+
+        self::assertStringNotContainsString('onclick', $result);
+    }
 }
