@@ -35,12 +35,23 @@ Last checked: 2026-06-15
 - `BKL-041 - Mettre a jour .codex/roadmap.md ou references AGENTS` is done.
 - `BKL-042 - Securiser le pipeline d'upload` is done.
 - `BKL-043 - Uniformiser restore() avec findEntityOrThrow()` is done.
+- `BKL-050 - Ajouter une matrice de couverture demo` is done.
+- `BKL-051 - Completer la couverture demo des champs et options de champs` is next.
+- `BKL-052` to `BKL-060` are follow-up demo-coverage user stories listed in `BACKLOG.md`.
 
 ## Next User Story
 
-No implementation-ready user story remains in `BACKLOG.md`.
+`BKL-051 - Completer la couverture demo des champs et options de champs`
 
-All backlog entries that were marked as concrete release-stabilization work are now done. Before implementing more work, add or select a new implementation-ready user story in `BACKLOG.md`, then update this file with that task.
+Goal: complete demo coverage for currently missing field types and field options.
+
+Expected outcome:
+
+- demo entities/resources exercise missing field capabilities such as `CollectionField`, `onlyOnDetail()`, `hideWhen()`, generic `badge()`, dynamic `color(Closure)`, expanded/multiple choice fields, expanded/custom-label relation fields, datetime format, file orphan deletion, key-value rows and section descriptions;
+- examples remain sober and useful rather than artificial;
+- coherent fixtures make rendered values visible;
+- at least one functional or component test proves fragile rendering cases such as `CollectionField`, `hideWhen`, badges or dynamic colors;
+- `docs/demo-coverage.md` is updated with the new proof.
 
 ## Operational Notes
 

@@ -182,6 +182,7 @@ Optional:
 - [Dashboard reference](docs/dashboard.md)
 - [Security reference](docs/security.md)
 - [Configuration reference](docs/configuration.md)
+- [Demo coverage matrix](docs/demo-coverage.md)
 - [Public API and BC policy](docs/public-api.md)
 - [Examples](examples/)
 - [CHANGELOG](CHANGELOG.md)
