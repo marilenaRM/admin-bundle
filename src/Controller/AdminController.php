@@ -557,8 +557,7 @@ final class AdminController extends AbstractController
             throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
 
-        $entity = $resource->findDataItem($this->em, $id)
-            ?? throw $this->createNotFoundException();
+        $entity = $this->findEntityOrThrow($resource, $id);
         $resource->restore($entity);
         $this->em->flush();
         $this->addFlash('success', $this->translator->trans('flash.restored', [], 'LumineAdminBundle'));

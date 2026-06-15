@@ -1,6 +1,6 @@
 # Next Task
 
-Last checked: 2026-06-11
+Last checked: 2026-06-15
 
 ## Current State
 
@@ -23,33 +23,31 @@ Last checked: 2026-06-11
 - `BKL-023 - Couvrir import/export` is implemented on branch `test/bkl-023-import-export-coverage`.
 - `BKL-024 - Couvrir modal actions` is implemented on branch `test/bkl-024-modal-actions-coverage`.
 - `BKL-025 - Couvrir relation managers` is implemented on branch `test/bkl-025-relation-managers`.
+- `BKL-026 - Couvrir global search` is done.
+- `BKL-027 - Ne plus imposer l'alias Doctrine e` is done.
+- `BKL-028 - Ajouter une suite de tests JS Stimulus` is done.
+- `BKL-030 - Support IDs string/UUID ou documentation de non-support` is done.
+- `BKL-033 - Declarer les dependances optionnelles Composer` is done.
+- `BKL-034 - Nettoyer la navigation de demo` is done.
+- `BKL-040 - Marquer les anciens backlogs comme historiques` is done.
+- `BKL-041 - Mettre a jour .codex/roadmap.md ou references AGENTS` is done.
+- `BKL-042 - Securiser le pipeline d'upload` is done.
+- `BKL-043 - Uniformiser restore() avec findEntityOrThrow()` is done.
 
 ## Next User Story
 
-The next user story is:
+No implementation-ready user story remains in `BACKLOG.md`.
 
-### BKL-026 - Couvrir global search
+The remaining backlog entries are product/security decisions:
 
-Source: `BACKLOG.md`
+- `BKL-031 - Clarifier l'autorisation d'export`.
+- `BKL-032 - Clarifier l'autorisation des modal actions`.
 
-Expected scope:
-
-- Cover non-searchable resources are ignored.
-- Cover `canShow` permissions.
-- Cover soft delete exclusion.
-- Cover invalid fields with a clear error or upfront validation.
-
-Useful context:
-
-- `src/Component/GlobalSearchComponent.php`.
-- `src/Resource/AbstractResource.php`.
-- Existing global-search demo resources under `app/src/Admin/`.
-- Existing functional tests under `tests/Functional/`.
+Before implementation, decide the desired public API/behavior for each item and update this file with the selected next user story.
 
 ## Operational Notes
 
 - Some repository files may be owned by `root`/`nobody` on the host, notably docs files generated through Docker. If `apply_patch` cannot write a file because of permissions, perform the minimal edit through `docker compose exec php` against `/srv/...`, then verify the host diff.
-- The current `findDataCollection()` alias `e` requirement is a temporary implementation limitation, not a desired long-term API constraint. `BACKLOG.md` tracks the technical removal under `BKL-027 - Ne plus imposer l'alias Doctrine e`.
 - Functional tests that need extra admin resources should place them under `tests/Fixtures/Admin/...` and register them through `app/config/services_test.yaml`, not under `app/src/Admin`, to avoid polluting the demo UI.
 - Tests covering optional dependencies such as PhpSpreadsheet should guard with `class_exists()` and avoid direct class references that PHPStan cannot discover when the dependency is absent.
 
