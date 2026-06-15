@@ -1,0 +1,102 @@
+# Demo Coverage Matrix
+
+This page is the maintained contract between LumineAdminBundle public capabilities and the demo application.
+
+Every new public bundle capability must either be added to this matrix with a demo proof, linked to a follow-up backlog item, or explicitly classified as not UI-representable. Review should fail when a new public capability changes demo coverage without updating this page.
+
+Coverage categories:
+
+- `represented visually` - visible in the demo UI without a special setup step.
+- `represented by workflow` - exercised through a demo user flow, controller route, LiveComponent interaction, or smoke test.
+- `represented by configuration` - proven by demo application configuration, service discovery, importmap, assets, or bundle registration.
+- `not UI-representable` - public behavior that is better proven by tests, documentation, or generated code rather than by a visible demo screen.
+
+## Represented Visually
+
+| Capability | Demo proof | Smoke or regression proof | Follow-up gap |
+|---|---|---|---|
+| Admin dashboard landing page | `app/src/Admin/AppDashboard.php` | `tests/Functional/AdminControllerTest.php::testDashboard()` | None |
+| Dashboard `StatsCard` widgets | `AppDashboard::configureWidgets()` contains user, article, product and media counters | Dashboard functional test covers the page; widget values are still mostly visual | `BKL-052` adds trend and description examples |
+| Dashboard `LineChart` and `PieChart` widgets | `AppDashboard::configureWidgets()` adds monthly article and status/product charts | Covered indirectly by dashboard rendering | `BKL-052` adds `BarChart` and richer stats options |
+| Dashboard table widget | `app/src/Admin/RecentOrdersWidget.php` | `testDashboardTableWidgetRendersOrders()` | None |
+| Navigation groups | `AppDashboard::configureNavigation()` groups catalog, orders, content, users, media and configuration | Dashboard/list smoke tests traverse grouped resources | None |
+| Navigation link and separator | `NavigationSeparator::make()` and `NavigationLink::make('Documentation', ...)` in `AppDashboard` | Covered visually by dashboard rendering | None |
+| Resource navigation badges | `app/src/Admin/ProductResource.php` calls `setBadge()` and `setBadgeColor()` | `tests/Unit/Controller/AdminControllerBadgeCacheTest.php` covers badge callback caching | None |
+| CRUD resource lists | `ProductResource`, `UserResource`, `ArticleResource`, `OrderResource`, `MediaResource`, `SettingsResource` | `testProductList()`, `testOrderResourceListIsAccessible()` and component list tests | None |
+| Create/edit/show/delete actions | CRUD actions are configured across product, article, order, media and user resources | Functional create/edit/delete/show tests in `AdminControllerTest` | None |
+| Text, email, textarea, number, money, boolean and datetime fields | `ProductResource`, `UserResource`, `ArticleResource`, `RecentOrdersWidget` | Resource form and list smoke tests cover representative rendering | `BKL-051` tracks missing field modifiers |
+| Choice and enum fields | `ArticleResource`, `OrderResource`, `MediaResource` | List/form smoke tests cover representative pages | `BKL-051` tracks `ChoiceField::expanded()` and `ChoiceField::multiple()` |
+| Relation fields | `ProductResource` category/tags and `OrderResource` customer | Product create/update and order resource smoke tests | `BKL-051` tracks expanded relation and custom choice-label examples |
+| File and image fields | `ArticleResource` cover image, `MediaResource` image/document fields | Form smoke tests cover page rendering; upload security is covered by unit tests | `BKL-051` tracks orphan deletion visibility |
+| Rich text, slug, tags, password, color, range and key-value fields | `ArticleResource`, `UserResource`, `SettingsResource` | Page rendering tests cover representative resources; JS details are covered where available | `BKL-051` tracks remaining option coverage |
+| Sections | `ProductResource` uses pricing and collapsible classification sections | `testCollapsibleSectionRendersDataController()` and `testNonCollapsibleSectionOmitsDataController()` | `BKL-051` tracks `Section::description()` |
+| Tabs | `UserResource` and `ArticleResource` use tabbed forms | Functional page rendering covers tabbed resources | None |
+| Wizard | `OrderResource` uses a two-step wizard | Order form/resource smoke tests | None |
+| Filter bar and filters | `ProductResource` and `ArticleResource` configure text, boolean, number range, date range, entity and select filters | `ResourceListComponentTest` covers search, filters, reset, custom alias filtering and pagination | None |
+| Global search UI | `ProductResource`, `UserResource`, `ArticleResource` are globally searchable | `GlobalSearchComponentTest` covers positive, negative, max-results and permission-filtered results | None |
+| Relation managers | `ArticleResource` exposes comments; `OrderResource` exposes order items | Relation manager functional tests cover panel, create, edit, delete, ownership and mapped-by protection | None |
+| Soft-delete list affordance | `Article` implements `SoftDeletableInterface` and the list component exposes show-deleted behavior | `ResourceListComponentTest` covers hidden, visible and reset behavior | `BKL-057` adds an initially deleted demo fixture; `BKL-060` covers the `deletedAt` fallback convention |
+
+## Represented by Workflow
+
+| Capability | Demo proof | Smoke or regression proof | Follow-up gap |
+|---|---|---|---|
+| Live search, sort and pagination | `Admin:ResourceList` is used by resource lists | `ResourceListComponentTest` covers search, sort and pagination | None |
+| URL-persisted filter state | Resource list LiveComponent filters drive query state | `ResourceListComponentTest` covers multiple filter flows and reset | None |
+| CSV export | `ProductResource`, `ArticleResource` and `OrderResource` configure `ExportAction` | Functional import/export tests cover formats, filters and CSV/XLSX formula-injection hardening | None for CSV |
+| XLSX export option | `ProductResource` declares `ExportAction::make()->withFormats(['csv', 'xlsx'])` | Tests cover optional dependency behavior | `BKL-054` makes XLSX executable in the demo app or removes it from demo resources |
+| CSV import | `UserResource` configures `ImportAction` with columns and handler | Import functional tests cover access, success, invalid rows and misconfiguration | None |
+| Bulk delete | `ProductResource`, `ArticleResource` and `MediaResource` expose `BulkDeleteAction` | Functional and unit tests cover bulk behavior and CSRF | None |
+| Custom bulk action | `ArticleResource` publishes articles; `MediaResource` removes files | Functional coverage exists for bulk infrastructure; demo-specific custom action smoke coverage can be expanded | `BKL-053` tracks action-role examples across bulk actions |
+| Row actions | `ProductResource` defines a custom row link to the show route | Functional list smoke tests render product actions | `BKL-053` tracks `RowAction::requireRole()` documentation if demoed |
+| Modal actions | `ProductResource` applies a discount; `OrderResource` cancels orders | Modal action functional tests cover rendering, success and validation/error flows | `BKL-053` tracks role examples; current tests also cover dedicated fixture resources |
+| Record-level edit authorization | `UserResource::canEditRecord()` blocks editing super-admin records for regular admins | Functional tests cover admin and super-admin cases | `BKL-053` adds `canShowRecord()` and `canDeleteRecord()` demo examples |
+| Resource-level action authorization | `UserResource::canDelete()` and `LockedProductResource` demonstrate role-gated actions | Functional tests cover restricted endpoints | `BKL-053` adds `requireRole()` on action builders |
+| Custom collection queries | `InStockProductResource::findDataCollection()` and `CustomAliasProductResource::findDataCollection()` | Component tests cover custom alias search, sort, filter and counts | None |
+| Custom item lookup | `FeaturedProductResource::findDataItem()` | Current proof is code-level in the demo resource | `BKL-058` adds a real string/slug URL resource |
+| Soft delete restore workflow | Soft-deletable resources support show-deleted and restore routes | Component/controller tests cover the mechanics | `BKL-057` makes the workflow visible from initial fixtures |
+
+## Represented by Configuration
+
+| Capability | Demo proof | Smoke or regression proof | Follow-up gap |
+|---|---|---|---|
+| Bundle registration | `app/config/bundles.php` registers `LumineAdminBundle` | `bin/agent-check` lints the demo container | None |
+| Admin routes | `app/config/routes/admin.yaml` imports `@LumineAdminBundle/config/routes.yaml` | Route loader tests and functional admin requests | None |
+| Bundle configuration | `app/config/packages/lumine_admin.yaml` sets title, color, dark mode default and security | Dependency-injection tests cover config defaults and custom values | `BKL-056` adds clearer dark-mode demo proof |
+| Demo resource autodiscovery | `app/config/services.yaml` autowires/autoconfigures `App\Admin\` | Container lint and functional resource routes | None |
+| Tailwind source scanning | `app/assets/styles/app.css` scans local and bundle templates | `bin/agent-check` validates templates and assets indirectly | `BKL-056` tracks stronger asset-runtime proof |
+| AssetMapper/importmap runtime | `app/importmap.php` declares `app`, Stimulus, LiveComponent and Chart.js entries | Container/asset integration is exercised by page rendering | `BKL-056` tracks explicit runtime smoke proof |
+| LiveComponent runtime | `app/assets/controllers.json` enables `@symfony/ux-live-component` with CSS auto-import | Component tests instantiate `Admin:ResourceList` and `Admin:GlobalSearch` | None |
+| Stimulus controllers | Bundle controllers live in `assets/controllers/`; demo pages render controller data attributes | Collapsible JS/unit and functional tests cover one controller end-to-end | `BKL-056` tracks broader controller availability proof |
+| Chart.js integration | `app/importmap.php` includes `chart.js/auto`; dashboard uses chart widgets | Dashboard rendering covers server output; browser-level chart initialization is not yet asserted | `BKL-052` and `BKL-056` track stronger chart/runtime proof |
+| Translations | `translations/LumineAdminBundle.en.yaml` and `translations/LumineAdminBundle.fr.yaml` ship bundle messages | Template rendering uses the translation domain | `BKL-056` adds EN/FR smoke scenarios |
+| Optional PhpSpreadsheet integration | Root `composer.json` suggests `phpoffice/phpspreadsheet`; export tests guard optional behavior | Import/export tests cover absence/presence behavior where available | `BKL-054` decides whether the demo app installs it |
+
+## Not UI-Representable
+
+| Capability | Current proof | Reason | Follow-up gap |
+|---|---|---|---|
+| Public API and BC classification | `docs/public-api.md` | Stability policy is a maintainer contract rather than UI behavior | None |
+| Generated route names and requirements | `docs/configuration.md`, `docs/public-api.md`, `tests/Unit/Routing/AdminRouteLoaderTest.php` | Route metadata is better asserted by tests than by a visible page | None |
+| Duplicate resource slug failure | `tests/Unit/Registry/ResourceRegistryTest.php` | The correct behavior is container/registry failure | None |
+| Invalid global-search fields | `GlobalSearchComponentTest` and fixture resources under `tests/Fixtures/Admin/GlobalSearch` | The correct behavior is an exception, not a demo screen | None |
+| Broken relation-manager configurations | Relation-manager fixture resources under `tests/Fixtures/Admin/RelationManagers` | The correct behavior is a maintainer-facing exception | None |
+| Maker command generation | `tests/Unit/Maker/MakeAdminResourceTest.php` | The maker produces source code, not a persistent demo screen | `BKL-055` adds demo-app workflow proof |
+| Default resource metadata fallbacks | Covered by resource registry behavior and docs | The current demo intentionally labels real resources explicitly | `BKL-059` adds a small proof resource without polluting navigation |
+| String/UUID route identifiers | Route loader and resource APIs accept `int|string` | A visible proof needs a real slug/UUID-backed demo resource | `BKL-058` |
+| `deletedAt` soft-delete fallback without interface | Documented in `docs/public-api.md` and covered by bundle behavior | The recommended demo path is `SoftDeletableInterface` | `BKL-060` |
+
+## Follow-up Gaps
+
+The current demo is intentionally useful before it is exhaustive. The following backlog items are the maintained gap list for demo coverage:
+
+- `BKL-051` - complete field and field-option coverage.
+- `BKL-052` - complete dashboard widget coverage.
+- `BKL-053` - complete permissions and action-role coverage.
+- `BKL-054` - make XLSX export demonstrable or remove the demo claim.
+- `BKL-055` - represent `make:admin:resource` in the demo workflow.
+- `BKL-056` - represent i18n, dark mode and frontend runtime integration more explicitly.
+- `BKL-057` - make soft-deleted records visible from initial demo fixtures.
+- `BKL-058` - represent string/slug identifiers in a demo resource.
+- `BKL-059` - represent default resource metadata fallbacks.
+- `BKL-060` - represent the `deletedAt` property soft-delete convention.

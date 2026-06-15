@@ -423,6 +423,169 @@ Attendu :
 
 Implémentation : suppression du groupe `Commerce` dupliqué dans `AppDashboard::configureNavigation()` — `OrderResource` reste uniquement dans `Commandes`.
 
+## P2 - Demo app comme contrat d'integration complet
+
+### BKL-050 - Ajouter une matrice de couverture demo
+
+Statut : fait
+
+Constat : la demo est riche mais il n'existe pas de source de verite qui relie chaque capacite publique du bundle a une ressource, un widget, une configuration ou un test de l'app de demo. Sans matrice, on peut facilement croire qu'une famille est couverte alors que certaines options publiques ne le sont pas.
+
+Attendu :
+
+- creer une matrice maintenue listant les capacites publiques du bundle et leur preuve dans l'app de demo;
+- distinguer `represente visuellement`, `represente par workflow`, `represente par configuration` et `non representable dans l'UI`;
+- pointer vers les classes demo concernees et les tests de smoke quand ils existent;
+- echouer la revue d'une nouvelle capacite publique si elle n'est pas ajoutee a la matrice ou explicitement justifiee comme non-demo.
+
+Livre :
+
+- `docs/demo-coverage.md` cree comme source maintenue de couverture demo;
+- capacites classees entre representation visuelle, workflow, configuration et non-representable UI;
+- preuves reliees aux resources, widgets, configuration et tests demo existants;
+- gaps BKL-051 a BKL-060 references comme suivi explicite.
+
+### BKL-051 - Completer la couverture demo des champs et options de champs
+
+Statut : a faire
+
+Constat : la demo couvre la plupart des types de champs, mais plusieurs capacites publiques ne sont pas exercees :
+
+- `CollectionField`;
+- `onlyOnDetail()`;
+- `hideWhen()`;
+- `badge()` generique sur champ non enum;
+- `color(Closure)` pour couleur dynamique;
+- `ChoiceField::expanded()` et `ChoiceField::multiple()`;
+- `RelationField::expanded()` et `RelationField::setChoiceLabel()`;
+- `DateTimeField::setFormat()`;
+- `FileField::setDeleteOrphans()`;
+- `KeyValueField::setRows()`;
+- `Section::description()`.
+
+Attendu :
+
+- ajouter ou adapter des entites/resources demo pour exercer ces options dans un vrai formulaire et/ou detail;
+- conserver des exemples sobres, lisibles et non artificiels;
+- ajouter des fixtures coherentes permettant de voir les valeurs rendues;
+- ajouter au moins un test fonctionnel ou composant qui prouve le rendu des cas les plus fragiles (`CollectionField`, `hideWhen`, badges/couleurs dynamiques).
+
+### BKL-052 - Completer la couverture demo des dashboards
+
+Statut : a faire
+
+Constat : `StatsCard`, `LineChart`, `PieChart` et `AbstractTableWidget` sont visibles dans la demo, mais `BarChart` n'est pas utilise. Les options `StatsCard::withTrend()` et `StatsCard::withDescription()` ne sont pas non plus representees.
+
+Attendu :
+
+- ajouter un `BarChart` avec des donnees issues de Doctrine, par exemple chiffre d'affaires ou commandes par statut;
+- ajouter au moins une `StatsCard` avec trend et description;
+- verifier que Chart.js rend bien les widgets existants et le nouveau bar chart dans la demo;
+- mettre a jour la matrice de couverture demo.
+
+### BKL-053 - Completer la couverture demo des permissions et roles d'actions
+
+Statut : a faire
+
+Constat : la demo montre `canDelete()` et `canEditRecord()`, mais ne montre pas les roles portes directement par les actions via `requireRole()`. Elle ne represente pas non plus `canShowRecord()` ni `canDeleteRecord()`.
+
+Attendu :
+
+- ajouter des exemples demo pour `requireRole()` sur action CRUD, export, import, bulk action et modal action;
+- documenter explicitement le cas `RowAction::requireRole()` dans la demo si on le montre, car le bundle ne l'applique pas comme une securite serveur;
+- ajouter `canShowRecord()` et `canDeleteRecord()` sur une ressource demo avec fixtures qui rendent le comportement visible;
+- tester les controles UI et au moins un endpoint serveur pour eviter une demo purement cosmetique.
+
+### BKL-054 - Rendre l'export XLSX reellement demonstrable dans l'app de demo
+
+Statut : a faire
+
+Constat : `ProductResource` declare `ExportAction::make()->withFormats(['csv', 'xlsx'])`, mais l'app de demo n'installe pas `phpoffice/phpspreadsheet`. La capacite XLSX est donc annoncee dans la demo sans etre executable.
+
+Attendu :
+
+- installer `phpoffice/phpspreadsheet` dans `app/composer.json` si la demo doit couvrir XLSX;
+- verifier que le bouton/lien XLSX apparait quand la dependance est installee;
+- ajouter un smoke test export XLSX avec filtres actifs;
+- si l'installation est jugee trop lourde pour la demo, retirer `xlsx` de la resource demo et creer une US explicite pour une fixture d'integration dediee.
+
+### BKL-055 - Representer le maker `make:admin:resource` dans le workflow demo
+
+Statut : a faire
+
+Constat : le maker est une capacite publique du bundle, mais l'app de demo ne fournit pas de preuve exploitable que le squelette genere s'integre correctement dans cette app.
+
+Attendu :
+
+- ajouter un test ou une commande non interactive dans le contexte de l'app demo qui execute le maker sur une entite de fixture;
+- verifier que la resource generee compile, respecte le namespace public courant et peut etre enregistree comme service;
+- documenter le workflow dans la matrice de couverture demo;
+- eviter de committer une resource generee inutile si un test de generation suffit a representer la capacite.
+
+### BKL-056 - Representer i18n, dark mode et integration assets dans la demo
+
+Statut : a faire
+
+Constat : le bundle fournit translations EN/FR, dark mode, Tailwind/AssetMapper/Stimulus/LiveComponent/Chart.js integration. La demo charge ces briques, mais ne prouve pas clairement les variantes i18n et dark-mode comme capacites de bundle.
+
+Attendu :
+
+- ajouter un scenario demo ou smoke test qui rend une page admin en EN et en FR, en verifiant des libelles traduits du bundle;
+- couvrir le toggle dark mode ou une configuration `dark_mode: true` dans un scenario dedie sans rendre la demo ambigue;
+- verifier que les controllers Stimulus fournis sont effectivement disponibles dans l'app demo pour les composants visibles;
+- mettre a jour la matrice de couverture demo avec les preuves assets/runtime.
+
+### BKL-057 - Rendre le soft delete visible dans les fixtures demo
+
+Statut : a faire
+
+Constat : `Article` implemente `SoftDeletableInterface`, mais les fixtures ne creent pas de record deja supprime. Le workflow existe apres action utilisateur, mais la demo initiale ne montre pas immediatement le toggle "show deleted" ni le restore.
+
+Attendu :
+
+- ajouter au moins un article soft-deleted dans les fixtures;
+- verifier que la liste l'exclut par defaut, que "show deleted" le fait apparaitre et que restore fonctionne;
+- ajouter un test de smoke demo pour le workflow liste -> show deleted -> restore;
+- documenter dans la matrice que l'interface `SoftDeletableInterface` est la voie demo privilegiee.
+
+### BKL-058 - Representer les slugs/IDs string dans une resource demo
+
+Statut : a faire
+
+Constat : le bundle supporte maintenant des segments d'identifiant non numeriques (`int|string`), mais les entites demo restent essentiellement sur des IDs auto-incrementes. `findDataItem()` custom existe, mais ne prouve pas un vrai identifiant string/slug dans les URLs.
+
+Attendu :
+
+- ajouter ou adapter une ressource demo resolue par slug ou UUID;
+- surcharger `findDataItem()` pour charger par cet identifiant string;
+- verifier show/edit/delete/restore quand applicable avec un segment non numerique;
+- ajouter un test fonctionnel route/controller pour cette ressource.
+
+### BKL-059 - Representer les metadonnees par defaut des resources
+
+Statut : a faire
+
+Constat : toutes les resources demo utilisent `#[AsAdminResource]` avec label explicite et souvent icon/order/slug. La capacite de fallback documentee (label derive, slug derive, icon par defaut, order par defaut) n'est donc pas visible dans l'app demo.
+
+Attendu :
+
+- ajouter une petite resource demo volontairement sans attribut ou avec attribut partiel;
+- verifier le label, le slug, l'icone et l'ordre resolus par defaut;
+- eviter de polluer la navigation principale si cette resource est uniquement pedagogique;
+- ajouter la preuve dans la matrice de couverture demo.
+
+### BKL-060 - Representer la convention soft-delete par propriete `deletedAt`
+
+Statut : a faire
+
+Constat : la demo couvre `SoftDeletableInterface`, mais pas la convention fallback supportee par le bundle lorsqu'une entite expose une propriete nullable `deletedAt` sans implementer l'interface.
+
+Attendu :
+
+- ajouter une entite/resource demo minimale avec une propriete `deletedAt` sans `SoftDeletableInterface`, ou creer une fixture d'integration demo dediee;
+- verifier delete, exclusion par defaut, show deleted et restore;
+- documenter clairement que `SoftDeletableInterface` reste le contrat recommande.
+
 ## P3 - Backlog historique a archiver
 
 ### BKL-040 - Marquer les anciens backlogs comme historiques
