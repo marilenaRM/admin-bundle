@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Functional;
 
+use App\Admin\CommentResource;
 use App\Entity\Article;
 use App\Entity\Category;
 use App\Entity\Comment;
@@ -2025,6 +2026,22 @@ final class AdminControllerTest extends WebTestCase
         $found = $this->em->getRepository(Article::class)->find($article->getId());
         $this->assertNotNull($found);
         $this->assertNull($found->getDeletedAt());
+    }
+
+// --- BKL-059: Default resource metadata fallbacks ---
+
+    public function testDefaultResourceMetadataFallbacks(): void
+    {
+        $resource = new CommentResource();
+
+        $this->assertSame('Comments', $resource->getLabel());
+        $this->assertSame('comment', $resource->getSlug());
+        $this->assertSame('squares-2x2', $resource->getIcon());
+        $this->assertSame(0, $resource->getOrder());
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/comment');
+        $this->assertResponseIsSuccessful();
     }
 
 }

@@ -599,7 +599,9 @@ Livre : ArticleResource overrides findDataItem() (slug lookup with PK fallback) 
 
 ### BKL-059 - Representer les metadonnees par defaut des resources
 
-Statut : a faire
+Statut : fait
+
+Livre : CommentResource avec #[AsAdminResource] sans argument (label='Comments', slug='comment', icon='squares-2x2', order=0) ; testDefaultResourceMetadataFallbacks() valide les 4 fallbacks et la route /admin/comment ; docs/demo-coverage.md mis a jour.
 
 Constat : toutes les resources demo utilisent `#[AsAdminResource]` avec label explicite et souvent icon/order/slug. La capacite de fallback documentee (label derive, slug derive, icon par defaut, order par defaut) n'est donc pas visible dans l'app demo.
 
