@@ -620,6 +620,16 @@ Attendu :
 - verifier delete, exclusion par defaut, show deleted et restore;
 - documenter clairement que `SoftDeletableInterface` reste le contrat recommande.
 
+### BKL-057-1-debt - [review-debt] Remplacer assertStringNotContainsString par assertion DOM-aware dans les tests soft-delete
+
+Statut : a faire
+
+Constat : `testSoftDeletedArticleNotShownByDefault` et `testDemoSoftDeleteWorkflowListShowDeletedRestore` utilisent `assertStringNotContainsString($title, $html)` pour verifier l'absence d'un enregistrement. Ce pattern est fragile (le titre pourrait apparaitre dans une balise meta, un attribut data, ou un cache Turbo). Pattern recommande : `assertSelectorCount(0, 'td:contains("...")')` ou equivalent DOM-aware.
+
+Attendu :
+- remplacer les `assertStringNotContainsString` sur le HTML brut par des assertions DOM-aware dans tous les tests soft-delete;
+- verifier que les assertions restent coherentes avec le comportement du LiveComponent ResourceList.
+
 ## P3 - Backlog historique a archiver
 
 ### BKL-040 - Marquer les anciens backlogs comme historiques

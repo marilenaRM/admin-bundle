@@ -1243,7 +1243,7 @@ final class AdminControllerTest extends WebTestCase
 
         $this->client->request('GET', '/admin/article');
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('body', 'ArticleSoftDeletedDemoXYZ');
+        $this->assertSelectorTextContains('table tbody', 'ArticleSoftDeletedDemoXYZ');
     }
 
     // --- B8-02/D4-03: Record-level permissions ---
