@@ -107,6 +107,11 @@ abstract class AbstractResource
         return $em->getRepository($this->getEntityClass())->find($id);
     }
 
+    public function getEntityIdentifier(object $entity): string|int
+    {
+        return $entity->getId() ?? throw new \LogicException(sprintf('Entity "%s" has no identifier.', $entity::class));
+    }
+
     public function isSoftDeletable(): bool
     {
         $entityClass = $this->getEntityClass();

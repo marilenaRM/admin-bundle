@@ -162,7 +162,7 @@ final class ResourceListComponent
                 }
             }
             $rows[] = [
-                'id' => $this->accessor->getValue($entity, $idField),
+                'id' => $resource->getEntityIdentifier($entity),
                 'values' => $values,
                 'rowActionUrls' => $rowActionUrls,
                 'isDeleted' => $resource->isEntityDeleted($entity),

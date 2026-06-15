@@ -134,7 +134,7 @@ final class AppFixtures extends Fixture
             ],
             [
                 'title' => 'Conseils ergonomie au bureau',
-                'slug' => null,
+                'slug' => 'conseils-ergonomie-bureau',
                 'content' => null,
                 'status' => ArticleStatus::Draft,
                 'priority' => 'low',
