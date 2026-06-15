@@ -46,41 +46,41 @@ final class AdminRouteLoader
         $routes->add('admin_relation_new', new Route(
             $prefix . '/{resourceSlug}/{id}/relation/{relationship}/new',
             ['_controller' => $ctrl . '::relationNew'],
-            requirements: ['id' => '\d+'],
+            requirements: ['id' => '[^/]+'],
             methods: ['GET', 'POST'],
         ));
         $routes->add('admin_relation_edit', new Route(
             $prefix . '/{resourceSlug}/{id}/relation/{relationship}/{relId}/edit',
             ['_controller' => $ctrl . '::relationEdit'],
-            requirements: ['id' => '\d+', 'relId' => '\d+'],
+            requirements: ['id' => '[^/]+', 'relId' => '[^/]+'],
             methods: ['GET', 'POST'],
         ));
         $routes->add('admin_relation_delete', new Route(
             $prefix . '/{resourceSlug}/{id}/relation/{relationship}/{relId}/delete',
             ['_controller' => $ctrl . '::relationDelete'],
-            requirements: ['id' => '\d+', 'relId' => '\d+'],
+            requirements: ['id' => '[^/]+', 'relId' => '[^/]+'],
             methods: ['POST'],
         ));
         $routes->add('admin_resource_show', new Route(
             $prefix . '/{resourceSlug}/{id}',
             ['_controller' => $ctrl . '::show'],
-            requirements: ['id' => '\d+'],
+            requirements: ['id' => '[^/]+'],
         ));
         $routes->add('admin_resource_edit', new Route(
             $prefix . '/{resourceSlug}/{id}/edit',
             ['_controller' => $ctrl . '::edit'],
-            requirements: ['id' => '\d+'],
+            requirements: ['id' => '[^/]+'],
         ));
         $routes->add('admin_resource_delete', new Route(
             $prefix . '/{resourceSlug}/{id}/delete',
             ['_controller' => $ctrl . '::delete'],
-            requirements: ['id' => '\d+'],
+            requirements: ['id' => '[^/]+'],
             methods: ['POST'],
         ));
         $routes->add('admin_resource_restore', new Route(
             $prefix . '/{resourceSlug}/{id}/restore',
             ['_controller' => $ctrl . '::restore'],
-            requirements: ['id' => '\d+'],
+            requirements: ['id' => '[^/]+'],
             methods: ['POST'],
         ));
         $routes->add('admin_resource_bulk', new Route(
@@ -91,13 +91,13 @@ final class AdminRouteLoader
         $routes->add('admin_modal_action_form', new Route(
             $prefix . '/{resourceSlug}/{id}/modal/{action}',
             ['_controller' => $ctrl . '::modalActionForm'],
-            requirements: ['id' => '\d+'],
+            requirements: ['id' => '[^/]+'],
             methods: ['GET'],
         ));
         $routes->add('admin_modal_action_submit', new Route(
             $prefix . '/{resourceSlug}/{id}/modal/{action}',
             ['_controller' => $ctrl . '::modalActionSubmit'],
-            requirements: ['id' => '\d+'],
+            requirements: ['id' => '[^/]+'],
             methods: ['POST'],
         ));
 

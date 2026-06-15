@@ -7,6 +7,8 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Routing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Sensiolabs\LumineAdminBundle\Routing\AdminRouteLoader;
+use Symfony\Component\Routing\Matcher\UrlMatcher;
+use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\Route;
 
 final class AdminRouteLoaderTest extends TestCase
@@ -21,16 +23,16 @@ final class AdminRouteLoaderTest extends TestCase
         yield 'resource new' => ['admin_resource_new', '/back-office/{resourceSlug}/new', [], []];
         yield 'resource export' => ['admin_resource_export', '/back-office/{resourceSlug}/export', ['GET'], []];
         yield 'resource import' => ['admin_resource_import', '/back-office/{resourceSlug}/import', ['GET', 'POST'], []];
-        yield 'relation new' => ['admin_relation_new', '/back-office/{resourceSlug}/{id}/relation/{relationship}/new', ['GET', 'POST'], ['id' => '\d+']];
-        yield 'relation edit' => ['admin_relation_edit', '/back-office/{resourceSlug}/{id}/relation/{relationship}/{relId}/edit', ['GET', 'POST'], ['id' => '\d+', 'relId' => '\d+']];
-        yield 'relation delete' => ['admin_relation_delete', '/back-office/{resourceSlug}/{id}/relation/{relationship}/{relId}/delete', ['POST'], ['id' => '\d+', 'relId' => '\d+']];
-        yield 'resource show' => ['admin_resource_show', '/back-office/{resourceSlug}/{id}', [], ['id' => '\d+']];
-        yield 'resource edit' => ['admin_resource_edit', '/back-office/{resourceSlug}/{id}/edit', [], ['id' => '\d+']];
-        yield 'resource delete' => ['admin_resource_delete', '/back-office/{resourceSlug}/{id}/delete', ['POST'], ['id' => '\d+']];
-        yield 'resource restore' => ['admin_resource_restore', '/back-office/{resourceSlug}/{id}/restore', ['POST'], ['id' => '\d+']];
+        yield 'relation new' => ['admin_relation_new', '/back-office/{resourceSlug}/{id}/relation/{relationship}/new', ['GET', 'POST'], ['id' => '[^/]+']];
+        yield 'relation edit' => ['admin_relation_edit', '/back-office/{resourceSlug}/{id}/relation/{relationship}/{relId}/edit', ['GET', 'POST'], ['id' => '[^/]+', 'relId' => '[^/]+']];
+        yield 'relation delete' => ['admin_relation_delete', '/back-office/{resourceSlug}/{id}/relation/{relationship}/{relId}/delete', ['POST'], ['id' => '[^/]+', 'relId' => '[^/]+']];
+        yield 'resource show' => ['admin_resource_show', '/back-office/{resourceSlug}/{id}', [], ['id' => '[^/]+']];
+        yield 'resource edit' => ['admin_resource_edit', '/back-office/{resourceSlug}/{id}/edit', [], ['id' => '[^/]+']];
+        yield 'resource delete' => ['admin_resource_delete', '/back-office/{resourceSlug}/{id}/delete', ['POST'], ['id' => '[^/]+']];
+        yield 'resource restore' => ['admin_resource_restore', '/back-office/{resourceSlug}/{id}/restore', ['POST'], ['id' => '[^/]+']];
         yield 'resource bulk' => ['admin_resource_bulk', '/back-office/{resourceSlug}/bulk/{action}', ['POST'], []];
-        yield 'modal action form' => ['admin_modal_action_form', '/back-office/{resourceSlug}/{id}/modal/{action}', ['GET'], ['id' => '\d+']];
-        yield 'modal action submit' => ['admin_modal_action_submit', '/back-office/{resourceSlug}/{id}/modal/{action}', ['POST'], ['id' => '\d+']];
+        yield 'modal action form' => ['admin_modal_action_form', '/back-office/{resourceSlug}/{id}/modal/{action}', ['GET'], ['id' => '[^/]+']];
+        yield 'modal action submit' => ['admin_modal_action_submit', '/back-office/{resourceSlug}/{id}/modal/{action}', ['POST'], ['id' => '[^/]+']];
     }
 
     /**
@@ -54,6 +56,28 @@ final class AdminRouteLoaderTest extends TestCase
         foreach ($requirements as $parameter => $requirement) {
             self::assertSame($requirement, $route->getRequirement($parameter));
         }
+    }
+
+    public function testRouteAcceptsUuidId(): void
+    {
+        $routes = (new AdminRouteLoader('/admin'))();
+        $matcher = new UrlMatcher($routes, new RequestContext());
+
+        $params = $matcher->match('/admin/product/550e8400-e29b-41d4-a716-446655440000');
+
+        self::assertSame('admin_resource_show', $params['_route']);
+        self::assertSame('550e8400-e29b-41d4-a716-446655440000', $params['id']);
+    }
+
+    public function testRouteAcceptsStringId(): void
+    {
+        $routes = (new AdminRouteLoader('/admin'))();
+        $matcher = new UrlMatcher($routes, new RequestContext());
+
+        $params = $matcher->match('/admin/product/my-custom-slug/edit');
+
+        self::assertSame('admin_resource_edit', $params['_route']);
+        self::assertSame('my-custom-slug', $params['id']);
     }
 
     public function testDefaultPrefixRoutesDashboardToAdminPath(): void
