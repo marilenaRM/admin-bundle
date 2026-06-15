@@ -872,6 +872,17 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorExists('a[href*="/product/export"]');
     }
 
+    public function testDemoXlsxExportButtonAppearsWhenSpreadsheetIsInstalled(): void
+    {
+        $this->assertTrue(class_exists('PhpOffice\\PhpSpreadsheet\\Spreadsheet'));
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('a[href*="/product/export"][href*="format=xlsx"]');
+    }
+
     public function testExportButtonAbsentWhenExportActionNotConfigured(): void
     {
         $this->client->loginUser($this->createAdminUser());
@@ -900,6 +911,20 @@ final class AdminControllerTest extends WebTestCase
     {
         $this->client->request('GET', $url);
         return (string) $this->client->getInternalResponse()->getContent();
+    }
+
+    private function loadXlsxResponse(): object
+    {
+        $tmpFile = tempnam(sys_get_temp_dir(), 'xlsx_export_') . '.xlsx';
+        file_put_contents($tmpFile, (string) $this->client->getInternalResponse()->getContent());
+
+        try {
+            $ioFactory = 'PhpOffice\\PhpSpreadsheet\\IOFactory';
+
+            return $ioFactory::load($tmpFile);
+        } finally {
+            @unlink($tmpFile);
+        }
     }
 
     public function testExportCsvReturnsFile(): void
@@ -1019,6 +1044,29 @@ final class AdminControllerTest extends WebTestCase
             $this->assertSame("'=SUM(A1:A2)", $spreadsheet->getActiveSheet()->getCell('A2')->getValue());
         } finally {
             @unlink($tmpFile);
+        }
+    }
+
+    public function testDemoExportXlsxFiltersResultsByActiveFilters(): void
+    {
+        $this->assertTrue(class_exists('PhpOffice\\PhpSpreadsheet\\Spreadsheet'));
+
+        $this->createProduct('Filtered In Stock', '10.00', true);
+        $this->createProduct('Filtered Out Of Stock', '20.00', false);
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product/export?format=xlsx&q=Filtered&filters%5BinStock%5D=1');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertResponseHeaderSame('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+
+        $spreadsheet = $this->loadXlsxResponse();
+        try {
+            $sheet = $spreadsheet->getActiveSheet();
+            $this->assertSame('Nom', $sheet->getCell('A1')->getValue());
+            $this->assertSame('Filtered In Stock', $sheet->getCell('A2')->getValue());
+            $this->assertNull($sheet->getCell('A3')->getValue());
+        } finally {
+            $spreadsheet->disconnectWorksheets();
         }
     }
 
