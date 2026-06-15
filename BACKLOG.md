@@ -539,7 +539,9 @@ Livre :
 
 ### BKL-055 - Representer le maker `make:admin:resource` dans le workflow demo
 
-Statut : a faire
+Statut : fait
+
+Livré : testGeneratedFileCompilesAndExtendsAbstractResource() vérifie syntaxe PHP (php -l), héritage AbstractResource et attribut #[AsAdminResource] via assertions sur contenu fichier généré.
 
 Constat : le maker est une capacite publique du bundle, mais l'app de demo ne fournit pas de preuve exploitable que le squelette genere s'integre correctement dans cette app.
 

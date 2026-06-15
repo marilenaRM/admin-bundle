@@ -61,6 +61,29 @@ final class MakeAdminResourceTest extends KernelTestCase
         $this->assertStringContainsString("DateTimeField::new('createdAt')->hideOnForm()", $content);
     }
 
+    public function testGeneratedFileCompilesAndExtendsAbstractResource(): void
+    {
+        $application = new Application(self::$kernel);
+        $application->setAutoExit(false);
+
+        $commandTester = new CommandTester($application->find('make:admin:resource'));
+        $commandTester->execute(
+            ['entity-class' => 'Product'],
+            ['interactive' => false],
+        );
+
+        $commandTester->assertCommandIsSuccessful();
+        $this->assertFileExists($this->generatedFile);
+
+        exec(sprintf('php -l %s 2>&1', escapeshellarg($this->generatedFile)), $output, $returnCode);
+        $this->assertSame(0, $returnCode, sprintf('Generated file has syntax errors: %s', implode("\n", $output)));
+
+        $content = file_get_contents($this->generatedFile);
+        $this->assertIsString($content, 'Could not read generated file');
+        $this->assertStringContainsString('class ProductResource extends AbstractResource', $content);
+        $this->assertStringContainsString('#[AsAdminResource', $content);
+    }
+
     public function testGeneratesWithDeleteActionByDefault(): void
     {
         $application = new Application(self::$kernel);
