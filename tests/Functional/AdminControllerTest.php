@@ -1212,6 +1212,40 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorNotExists('[data-lumine-show-deleted]');
     }
 
+    public function testDemoSoftDeleteWorkflowListShowDeletedRestore(): void
+    {
+        $article = $this->createArticle('ArticleSoftDeletedDemoXYZ');
+        $article->setDeletedAt(new \DateTimeImmutable());
+        $this->em->flush();
+        $id = $article->getId();
+
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('GET', '/admin/article');
+        $this->assertResponseIsSuccessful();
+        $content = (string) $this->client->getResponse()->getContent();
+        $this->assertStringNotContainsString('ArticleSoftDeletedDemoXYZ', $content);
+
+        $session = $this->client->getRequest()->getSession();
+        $token = 'test_restore_csrf_token';
+        $session->set('_csrf/restore_' . $id, $token);
+        $session->save();
+
+        $this->client->request('POST', "/admin/article/{$id}/restore", [
+            '_token' => $token,
+        ]);
+        $this->assertResponseRedirects('/admin/article');
+
+        $this->em->clear();
+        $found = $this->em->getRepository(Article::class)->find($id);
+        $this->assertNotNull($found);
+        $this->assertNull($found->getDeletedAt());
+
+        $this->client->request('GET', '/admin/article');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('table tbody', 'ArticleSoftDeletedDemoXYZ');
+    }
+
     // --- B8-02/D4-03: Record-level permissions ---
 
     public function testCannotEditSuperAdminRecordAsAdmin(): void

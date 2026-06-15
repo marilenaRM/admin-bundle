@@ -569,7 +569,9 @@ Attendu :
 
 ### BKL-057 - Rendre le soft delete visible dans les fixtures demo
 
-Statut : a faire
+Statut : fait
+
+Note: one pre-deleted Article added to AppFixtures (slug: article-supprime-demo, deletedAt set); testDemoSoftDeleteWorkflowListShowDeletedRestore() smoke test added; SoftDeletableInterface is the recommended demo path (deletedAt property fallback covered by BKL-060).
 
 Constat : `Article` implemente `SoftDeletableInterface`, mais les fixtures ne creent pas de record deja supprime. Le workflow existe apres action utilisateur, mais la demo initiale ne montre pas immediatement le toggle "show deleted" ni le restore.
 
@@ -617,6 +619,16 @@ Attendu :
 - ajouter une entite/resource demo minimale avec une propriete `deletedAt` sans `SoftDeletableInterface`, ou creer une fixture d'integration demo dediee;
 - verifier delete, exclusion par defaut, show deleted et restore;
 - documenter clairement que `SoftDeletableInterface` reste le contrat recommande.
+
+### BKL-057-1-debt - [review-debt] Remplacer assertStringNotContainsString par assertion DOM-aware dans les tests soft-delete
+
+Statut : a faire
+
+Constat : `testSoftDeletedArticleNotShownByDefault` et `testDemoSoftDeleteWorkflowListShowDeletedRestore` utilisent `assertStringNotContainsString($title, $html)` pour verifier l'absence d'un enregistrement. Ce pattern est fragile (le titre pourrait apparaitre dans une balise meta, un attribut data, ou un cache Turbo). Pattern recommande : `assertSelectorCount(0, 'td:contains("...")')` ou equivalent DOM-aware.
+
+Attendu :
+- remplacer les `assertStringNotContainsString` sur le HTML brut par des assertions DOM-aware dans tous les tests soft-delete;
+- verifier que les assertions restent coherentes avec le comportement du LiveComponent ResourceList.
 
 ## P3 - Backlog historique a archiver
 

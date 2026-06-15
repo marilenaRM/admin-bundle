@@ -178,6 +178,21 @@ final class AppFixtures extends Fixture
             $firstArticle ??= $article;
         }
 
+        $deletedArticle = new Article();
+        $deletedArticle->setTitle('Article supprime (demo soft delete)');
+        $deletedArticle->setSlug('article-supprime-demo');
+        $deletedArticle->setContent(null);
+        $deletedArticle->setStatus(ArticleStatus::Archived);
+        $deletedArticle->setPriority('low');
+        $deletedArticle->setFeatured(false);
+        $deletedArticle->setViewCount(0);
+        $deletedArticle->setPublishedAt(new \DateTimeImmutable('2025-02-15'));
+        $deletedArticle->setKeywords(['demo', 'soft-delete']);
+        $deletedArticle->setTakeaways([]);
+        $deletedArticle->setDistributionChannels([]);
+        $deletedArticle->setDeletedAt(new \DateTimeImmutable('2025-03-01'));
+        $manager->persist($deletedArticle);
+
         foreach ([
             ['Alice', 'Super article, très instructif !'],
             ['Bob', 'Je recommande vivement cette lecture.'],
