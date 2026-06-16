@@ -512,6 +512,56 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorTextNotContains('body', 'AlphaFirst');
     }
 
+    public function testPaginationLinksPreserveActiveFilters(): void
+    {
+        for ($i = 1; $i <= 16; $i++) {
+            $this->createProduct(sprintf('BKL063 Filtered %02d', $i));
+        }
+
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/product?filters%5Bname%5D=BKL063');
+
+        $this->assertResponseIsSuccessful();
+        $href = $crawler->filterXPath('//a[contains(@href, "page=2")]')->first()->attr('href');
+
+        $this->assertNotNull($href);
+        $this->assertStringContainsString('filters%5Bname%5D=BKL063', $href);
+    }
+
+    public function testPaginationLinksPreserveShowDeletedMode(): void
+    {
+        for ($i = 1; $i <= 15; $i++) {
+            $this->createArticle(sprintf('BKL063 Active %02d', $i));
+        }
+        $deleted = $this->createArticle('BKL063 Deleted');
+        $deleted->setDeletedAt(new \DateTimeImmutable('-1 day'));
+        $this->em->flush();
+
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/article?showDeleted=1');
+
+        $this->assertResponseIsSuccessful();
+        $href = $crawler->filterXPath('//a[contains(@href, "page=2")]')->first()->attr('href');
+
+        $this->assertNotNull($href);
+        $this->assertStringContainsString('showDeleted=1', $href);
+    }
+
+    public function testSortLinksPreserveActiveFiltersAndShowDeletedMode(): void
+    {
+        $this->createArticle('BKL063 Sortable');
+
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/article?filters%5Btitle%5D=BKL063&showDeleted=1');
+
+        $this->assertResponseIsSuccessful();
+        $href = $crawler->filterXPath('//a[contains(@href, "sort=title")]')->first()->attr('href');
+
+        $this->assertNotNull($href);
+        $this->assertStringContainsString('filters%5Btitle%5D=BKL063', $href);
+        $this->assertStringContainsString('showDeleted=1', $href);
+    }
+
     // --- Category resource ---
 
     public function testCategoryList(): void

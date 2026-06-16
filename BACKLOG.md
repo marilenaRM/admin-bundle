@@ -719,13 +719,15 @@ Action attendue :
 
 ### BKL-063 - [P1] Propager `filters` et `showDeleted` dans pagination et tri (BUG-01)
 
-Statut : ouvert
+Statut : fait
 
 `templates/components/pagination.html.twig` et en-tetes de tri dans `table.html.twig` regenerent l'URL sans `filters` ni `showDeleted`. Changer de page ou trier reinitialise silencieusement les filtres actifs et sort du mode "corbeille".
 
-Option recommandee : convertir pagination et tri en `LiveAction`/`data-model` pour rester dans le cycle de vie du composant. Alternativement : ajouter `filters: filters, showDeleted: showDeleted` aux `path()` existants.
+Livre :
 
-Test : filtre actif + page 2 → filtre conserve ; showDeleted=true + page 2 → mode corbeille conserve.
+- pagination conserve `filters` et `showDeleted` dans les liens generes ;
+- tri conserve `filters` et `showDeleted` dans les liens generes ;
+- tests fonctionnels couvrant filtre actif + page 2, `showDeleted=true` + page 2, et filtre actif + tri.
 
 ### BKL-064 - [P1] Page show — resoudre l'identifiant dynamiquement (BUG-08)
 

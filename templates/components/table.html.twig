@@ -25,7 +25,7 @@
                             <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 {% if field.sortable %}
                                     {% set nextDir = (sort == field.name and dir == 'ASC') ? 'DESC' : 'ASC' %}
-                                    <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, sort: field.name, dir: nextDir, q: q}) }}"
+                                    <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, sort: field.name, dir: nextDir, q: q, filters: filters, showDeleted: showDeleted}) }}"
                                        class="group inline-flex items-center gap-1 hover:text-gray-700 dark:hover:text-gray-200 transition">
                                         {{ field.label|trans }}
                                         <span class="{{ sort == field.name ? 'text-primary-500' : 'text-gray-300 dark:text-gray-600 group-hover:text-gray-400' }}">
