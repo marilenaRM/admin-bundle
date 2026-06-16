@@ -791,7 +791,7 @@ Implémentation : hook `#[PreReRender] checkGuardRole()` ajouté aux deux compos
 
 ### BKL-070 - [P2] `ModalActionCollection::get()` sans garde (BUG-14)
 
-Statut : ouvert
+Statut : résolu
 
 `return $this->actions[$name];` sans `?? throw` : un nom inconnu declenche un warning PHP + `TypeError`. Toutes les autres collections levent une `InvalidArgumentException` explicite.
 

@@ -42,7 +42,7 @@ final class ModalActionCollection implements \IteratorAggregate
 
     public function get(string $name): ModalAction
     {
-        return $this->actions[$name];
+        return $this->actions[$name] ?? throw new \InvalidArgumentException(sprintf('Modal action "%s" not found.', $name));
     }
 
     public function isEmpty(): bool
