@@ -904,6 +904,16 @@ Statut : ouvert
 
 Appliquer le pattern swap du `NumberRangeFilter` et ajouter `T23:59:59` sur la borne haute quand l'heure n'est pas fournie.
 
+### BKL-086 - [fix] Harmoniser la sensibilite a la casse des recherches LIKE
+
+Statut : fait
+
+La recherche locale (`AbstractResource.php`), le `TextFilter` et la recherche globale (`GlobalSearchComponent.php`) utilisent tous `LIKE` mais leur sensibilite a la casse depend de la collation de la base, ce qui cree une incoherence entre Postgres et MySQL et entre les 3 points d'entree.
+
+Rendre les 3 recherches explicitement insensibles a la casse via `LOWER(field) LIKE LOWER(:param)`, plutot que de laisser la collation decider. Ajouter des tests dedies (fixture avec casse mixte) sur les 3 points d'entree.
+
+Livre : LOWER(field) LIKE LOWER(:param) applique sur les 3 points d'entree (AbstractResource::buildFilteredQueryBuilder, TextFilter::apply, GlobalSearchComponent::getResults), avec tests dedies a fixture casse mixte sur les 3 points.
+
 ## Done recemment verifie par audit
 
 - Bundle moderne via `AbstractBundle`.

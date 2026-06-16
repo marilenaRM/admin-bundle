@@ -180,7 +180,7 @@ abstract class AbstractResource
         if ($q !== '' && $searchableFields !== []) {
             $conditions = [];
             foreach ($searchableFields as $field) {
-                $conditions[] = sprintf('%s.%s LIKE :q', $alias, $field->getName());
+                $conditions[] = sprintf('LOWER(%s.%s) LIKE LOWER(:q)', $alias, $field->getName());
             }
             $qb->andWhere(implode(' OR ', $conditions))->setParameter('q', '%' . $q . '%');
         }
