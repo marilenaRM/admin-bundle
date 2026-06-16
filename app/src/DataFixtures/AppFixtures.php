@@ -306,6 +306,20 @@ final class AppFixtures extends Fixture
             }
         }
 
+        $deletedOrder = new Order();
+        $deletedOrder->setCustomer($orderCustomers[0]);
+        $deletedOrder->setStatus(OrderStatus::Cancelled);
+        $deletedOrder->setCreatedAt(new \DateTimeImmutable('2026-01-02'));
+        $deletedOrder->setDeletedAt(new \DateTimeImmutable('-3 days'));
+        $manager->persist($deletedOrder);
+
+        $deletedItem = new OrderItem();
+        $deletedItem->setOrder($deletedOrder);
+        $deletedItem->setProduct($allProducts[0]);
+        $deletedItem->setQuantity(1);
+        $deletedItem->setUnitPrice($allProducts[0]->getPrice());
+        $manager->persist($deletedItem);
+
         $manager->flush();
     }
 }

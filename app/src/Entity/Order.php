@@ -7,10 +7,11 @@ namespace App\Entity;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Sensiolabs\LumineAdminBundle\SoftDelete\SoftDeletableInterface;
 
 #[ORM\Entity]
 #[ORM\Table(name: '`order`')]
-class Order
+class Order implements SoftDeletableInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -29,6 +30,9 @@ class Order
 
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $deletedAt = null;
 
     /** @var Collection<int, OrderItem> */
     #[ORM\OneToMany(targetEntity: OrderItem::class, mappedBy: 'order', cascade: ['persist', 'remove'], orphanRemoval: true)]
@@ -57,6 +61,9 @@ class Order
 
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
     public function setCreatedAt(\DateTimeImmutable $createdAt): static { $this->createdAt = $createdAt; return $this; }
+
+    public function getDeletedAt(): ?\DateTimeImmutable { return $this->deletedAt; }
+    public function setDeletedAt(?\DateTimeImmutable $deletedAt): static { $this->deletedAt = $deletedAt; return $this; }
 
     /** @return Collection<int, OrderItem> */
     public function getItems(): Collection { return $this->items; }
