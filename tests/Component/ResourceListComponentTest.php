@@ -436,7 +436,7 @@ final class ResourceListComponentTest extends KernelTestCase
             static::getContainer()->get(UrlGeneratorInterface::class),
             $security,
             static::getContainer()->get(TranslatorInterface::class),
-            ['guard_role' => 'ROLE_ADMIN', 'login_route' => 'app_login'],
+            ['guard_role' => 'ROLE_ADMIN'],
         );
 
         $component->checkGuardRole();
@@ -456,7 +456,7 @@ final class ResourceListComponentTest extends KernelTestCase
             static::getContainer()->get(UrlGeneratorInterface::class),
             $security,
             static::getContainer()->get(TranslatorInterface::class),
-            ['guard_role' => 'ROLE_ADMIN', 'login_route' => 'app_login'],
+            ['guard_role' => 'ROLE_ADMIN'],
         );
 
         $this->expectException(AccessDeniedException::class);

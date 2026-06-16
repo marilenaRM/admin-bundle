@@ -16,7 +16,7 @@ final class LocaleController extends AbstractController
 
     /**
      * @param list<string> $locales
-     * @param array{guard_role: string, login_route: string} $security
+     * @param array{guard_role: string} $security
      */
     public function __construct(
         #[Autowire(param: 'lumine_admin.locales')]
