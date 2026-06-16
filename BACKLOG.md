@@ -779,13 +779,15 @@ Utiliser `count(['deletedAt' => null])` quand `isSoftDeletable()`, ou reutiliser
 
 Implementation : AbstractResource::countDataCollection() reutilise findDataCollection()/resolveRootAlias() et filtre deletedAt IS NULL quand isSoftDeletable(); AdminController::dashboard() l'utilise desormais.
 
-### BKL-069 - [P1] Verifier `guard_role` dans les LiveComponents (BUG-13)
+### BKL-069 - [P1] Verifier `guard_role` dans les LiveComponents (BUG-13) [x]
 
-Statut : ouvert
+Statut : fait
 
 `ResourceListComponent` et `GlobalSearchComponent` ne reverifient pas `guard_role` a chaque re-rendu. Un utilisateur dont le role a ete retire peut continuer a interroger la liste tant que sa session vit.
 
 `#[IsGranted]` n'est pas applicable (role dynamique). Verifier dans un hook `PostMount`/`PreReRender` : `if (!$security->isGranted($guardRole)) throw new AccessDeniedException()`. Injecter le parametre `lumine_admin.security`.
+
+Implémentation : hook `#[PreReRender] checkGuardRole()` ajouté aux deux composants, injectant `lumine_admin.security` via une nouvelle propriété readonly `$securityConfig` (sans toucher à la propriété `Security $security` existante).
 
 ### BKL-070 - [P2] `ModalActionCollection::get()` sans garde (BUG-14)
 

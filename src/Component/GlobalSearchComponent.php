@@ -7,10 +7,13 @@ namespace Sensiolabs\LumineAdminBundle\Component;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
+use Symfony\UX\LiveComponent\Attribute\PreReRender;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 #[AsLiveComponent(name: 'Admin:GlobalSearch', template: '@LumineAdmin/components/GlobalSearch.html.twig')]
@@ -27,7 +30,17 @@ final class GlobalSearchComponent
         private readonly PropertyAccessorInterface $accessor,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly Security $security,
+        #[Autowire(param: 'lumine_admin.security')]
+        private readonly array $securityConfig,
     ) {}
+
+    #[PreReRender]
+    public function checkGuardRole(): void
+    {
+        if (!$this->security->isGranted($this->securityConfig['guard_role'])) {
+            throw new AccessDeniedException('Your role no longer grants access to this view.');
+        }
+    }
 
     /**
      * @return list<array{resource_label: string, resource_icon: string, items: list<array{label: string, url: string}>}>
