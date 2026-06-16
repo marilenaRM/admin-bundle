@@ -157,7 +157,7 @@ Relation manager actions use these generated routes:
 | `admin_relation_edit` | `/admin/{resourceSlug}/{id}/relation/{relationship}/{relId}/edit` | GET, POST | Edit a related record. |
 | `admin_relation_delete` | `/admin/{resourceSlug}/{id}/relation/{relationship}/{relId}/delete` | POST | Delete a related record with CSRF protection. |
 
-Generated relation routes currently require numeric parent and related IDs.
+Generated relation routes accept any non-slash parent and related identifier segment.
 
 ## Association Constraints
 

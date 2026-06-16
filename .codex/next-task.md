@@ -42,20 +42,21 @@ Last checked: 2026-06-16
 - `BKL-054` to `BKL-060` are done.
 - `BKL-061` and `BKL-062` are done.
 - `BKL-063 - Propager filters et showDeleted dans pagination et tri` is done.
-- `BKL-064` is the first open user story in `BACKLOG.md`.
+- `BKL-064 - Page show - resoudre l'identifiant dynamiquement` is implemented on branch `fix/bkl-064-show-dynamic-identifier`.
+- `BKL-065` is the first open user story in `BACKLOG.md`.
 - `BKL-088` to `BKL-128` are product backlog items derived from the Filament demo analysis files. They are queued after the currently open correctness/security/robustness items.
 
 ## Next User Story
 
-`BKL-064 - [P1] Page show - resoudre l'identifiant dynamiquement`
+`BKL-065 - [P1] ColorField -> ColorType natif Symfony`
 
-Goal: stop assuming the entity identifier is named `id` on show pages.
+Goal: use Symfony's native `ColorType` for `ColorField`.
 
 Expected outcome:
 
-- `AdminController::show()` resolves and passes the configured entity identifier field/value;
-- `templates/resource/show.html.twig` no longer reads `entity.id` directly;
-- tests cover a resource whose primary key is not named `id`;
+- `src/Field/ColorField.php` uses `Symfony\Component\Form\Extension\Core\Type\ColorType`;
+- rendered color fields no longer produce duplicate/conflicting `type` attributes;
+- tests cover the form type/options;
 - docs/backlog notes are updated if public behavior changes.
 
 ## Operational Notes

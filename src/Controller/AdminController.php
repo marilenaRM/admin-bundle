@@ -140,6 +140,7 @@ final class AdminController extends AbstractController
         $this->denyUnauthorizedAction($resource, 'show');
 
         $entity = $this->findEntityOrThrow($resource, $id);
+        $entityId = $resource->getEntityIdentifier($entity);
 
         if (!$resource->canShowRecord($entity)) {
             throw $this->createAccessDeniedException(sprintf('Access denied for record #%s (show).', $id));
@@ -180,6 +181,7 @@ final class AdminController extends AbstractController
             'resource' => $resource,
             'resources' => $this->registry->all(),
             'entity' => $entity,
+            'entityId' => $entityId,
             'fieldSections' => $this->buildDetailSections($fieldCollection),
             'values' => $values,
             'navigationGroups' => $this->resolveNavigation(),

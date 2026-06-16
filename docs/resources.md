@@ -102,6 +102,19 @@ public function getEntityLabel(object $entity): string
 }
 ```
 
+### `getEntityIdentifier()`
+
+Generated record links use `getEntityIdentifier(object $entity)` when building detail, edit, delete, restore, modal and relation URLs. The default implementation calls `getId()`. Override it when the public admin identifier is stored in another property, such as a UUID, code or slug:
+
+```php
+public function getEntityIdentifier(object $entity): string|int
+{
+    return $entity->getCode();
+}
+```
+
+Pair custom identifiers with `findDataItem()` when Doctrine's default repository `find()` cannot resolve the route value.
+
 ### `configureFields()`
 
 Return a `FieldCollection` containing fields and optional layout objects:
@@ -285,7 +298,7 @@ final class OrderItemRelationManager extends AbstractRelationManager
 }
 ```
 
-The relation routes currently require numeric parent and related IDs. Edit and delete assert that the related record belongs to the parent before applying changes.
+Relation routes accept any non-slash parent and related identifier segment. Edit and delete assert that the related record belongs to the parent before applying changes.
 
 ### Global Search
 

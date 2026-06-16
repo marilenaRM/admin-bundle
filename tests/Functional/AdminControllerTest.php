@@ -18,6 +18,7 @@ use App\Entity\User;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
+use Sensiolabs\LumineAdminBundle\Tests\Fixtures\Entity\CodeNamedRecord;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -43,7 +44,7 @@ final class AdminControllerTest extends WebTestCase
         $this->client = static::createClient();
         $this->em = static::getContainer()->get(EntityManagerInterface::class);
         $conn = $this->em->getConnection();
-        $conn->executeStatement('TRUNCATE TABLE "user", product, category, tag, article, media, setting, "order", order_item, note RESTART IDENTITY CASCADE');
+        $conn->executeStatement('TRUNCATE TABLE "user", product, category, tag, article, media, setting, "order", order_item, note, admin_test_code_named_record RESTART IDENTITY CASCADE');
         $this->em->clear();
     }
 
@@ -396,6 +397,22 @@ final class AdminControllerTest extends WebTestCase
         $this->client->loginUser($this->createAdminUser());
         $this->client->request('GET', '/admin/product/99999');
         $this->assertResponseStatusCodeSame(404);
+    }
+
+    public function testShowUsesResourceIdentifierForEntityWithoutIdProperty(): void
+    {
+        $record = new CodeNamedRecord('code-064', 'BKL064 Code Record');
+        $this->em->persist($record);
+        $this->em->flush();
+
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/code-record/code-064');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('h1', 'BKL064 Code Record');
+        $this->assertSelectorTextContains('body', 'code-064');
+        $this->assertSelectorExists('a[href^="/admin/code-record/code-064/edit"]');
+        $this->assertSame('/admin/code-record/code-064/delete', $crawler->filter('form#delete-form-show')->attr('action'));
     }
 
     public function testShowActionDeniedWhenNotConfigured(): void

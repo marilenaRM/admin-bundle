@@ -731,11 +731,13 @@ Livre :
 
 ### BKL-064 - [P1] Page show — resoudre l'identifiant dynamiquement (BUG-08)
 
-Statut : ouvert
+Statut : fait
 
 `templates/resource/show.html.twig` accede a `entity.id` directement (breadcrumb, titre, formulaires delete, liens relation). Tout le reste du bundle utilise `getSingleIdentifierFieldName()`. Toute entite dont la PK ne s'appelle pas `id` (ex. `uuid`, `code`) leve une `RuntimeError` Twig.
 
 Passer `idField`/`entityId` depuis `AdminController::show()` et remplacer tous les `entity.id`.
+
+Livre : `AdminController::show()` passe `entityId` depuis `AbstractResource::getEntityIdentifier()` au template detail ; `show.html.twig` utilise cet identifiant pour edit/delete, CSRF et liens relation ; fixture test `CodeNamedRecord` avec PK `code` sans propriete `id` ; test fonctionnel couvrant la page show et les liens d'action ; documentation de `getEntityIdentifier()` synchronisee.
 
 ### BKL-065 - [P1] ColorField → `ColorType` natif Symfony (BUG-09)
 
