@@ -18,6 +18,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
 
 final class GlobalSearchComponentTest extends KernelTestCase
@@ -297,6 +298,7 @@ final class GlobalSearchComponentTest extends KernelTestCase
             static::getContainer()->get(PropertyAccessorInterface::class),
             static::getContainer()->get(UrlGeneratorInterface::class),
             static::getContainer()->get(Security::class),
+            ['guard_role' => 'ROLE_ADMIN', 'login_route' => 'app_login'],
         );
         $component->query = 'BadFieldTest';
 
@@ -304,5 +306,45 @@ final class GlobalSearchComponentTest extends KernelTestCase
         $this->expectExceptionMessageMatches('/declares invalid global search fields/');
 
         $component->getResults();
+    }
+
+    public function testCheckGuardRoleDoesNotThrowWhenUserHasRole(): void
+    {
+        $registry = static::getContainer()->get(ResourceRegistry::class);
+        $security = $this->createMock(Security::class);
+        $security->method('isGranted')->with('ROLE_ADMIN')->willReturn(true);
+
+        $component = new GlobalSearchComponent(
+            $registry,
+            $this->em,
+            static::getContainer()->get(PropertyAccessorInterface::class),
+            static::getContainer()->get(UrlGeneratorInterface::class),
+            $security,
+            ['guard_role' => 'ROLE_ADMIN', 'login_route' => 'app_login'],
+        );
+
+        $component->checkGuardRole();
+
+        $this->addToAssertionCount(1);
+    }
+
+    public function testCheckGuardRoleThrowsWhenUserLacksRole(): void
+    {
+        $registry = static::getContainer()->get(ResourceRegistry::class);
+        $security = $this->createMock(Security::class);
+        $security->method('isGranted')->with('ROLE_ADMIN')->willReturn(false);
+
+        $component = new GlobalSearchComponent(
+            $registry,
+            $this->em,
+            static::getContainer()->get(PropertyAccessorInterface::class),
+            static::getContainer()->get(UrlGeneratorInterface::class),
+            $security,
+            ['guard_role' => 'ROLE_ADMIN', 'login_route' => 'app_login'],
+        );
+
+        $this->expectException(AccessDeniedException::class);
+
+        $component->checkGuardRole();
     }
 }

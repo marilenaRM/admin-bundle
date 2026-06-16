@@ -9,7 +9,14 @@ use App\Entity\Product;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
+use Sensiolabs\LumineAdminBundle\Component\ResourceListComponent;
+use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
 
 final class ResourceListComponentTest extends KernelTestCase
@@ -415,5 +422,45 @@ final class ResourceListComponentTest extends KernelTestCase
         $this->assertStringContainsString('P1', $html);
         $this->assertStringContainsString('P2', $html);
         $this->assertStringContainsString('P3', $html);
+    }
+
+    public function testCheckGuardRoleDoesNotThrowWhenUserHasRole(): void
+    {
+        $security = $this->createMock(Security::class);
+        $security->method('isGranted')->with('ROLE_ADMIN')->willReturn(true);
+
+        $component = new ResourceListComponent(
+            static::getContainer()->get(ResourceRegistry::class),
+            $this->em,
+            static::getContainer()->get(PropertyAccessorInterface::class),
+            static::getContainer()->get(UrlGeneratorInterface::class),
+            $security,
+            static::getContainer()->get(TranslatorInterface::class),
+            ['guard_role' => 'ROLE_ADMIN', 'login_route' => 'app_login'],
+        );
+
+        $component->checkGuardRole();
+
+        $this->addToAssertionCount(1);
+    }
+
+    public function testCheckGuardRoleThrowsWhenUserLacksRole(): void
+    {
+        $security = $this->createMock(Security::class);
+        $security->method('isGranted')->with('ROLE_ADMIN')->willReturn(false);
+
+        $component = new ResourceListComponent(
+            static::getContainer()->get(ResourceRegistry::class),
+            $this->em,
+            static::getContainer()->get(PropertyAccessorInterface::class),
+            static::getContainer()->get(UrlGeneratorInterface::class),
+            $security,
+            static::getContainer()->get(TranslatorInterface::class),
+            ['guard_role' => 'ROLE_ADMIN', 'login_route' => 'app_login'],
+        );
+
+        $this->expectException(AccessDeniedException::class);
+
+        $component->checkGuardRole();
     }
 }

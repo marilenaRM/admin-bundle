@@ -19,13 +19,16 @@ use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\Attribute\PreDehydrate;
+use Symfony\UX\LiveComponent\Attribute\PreReRender;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 #[AsLiveComponent(name: 'Admin:ResourceList', template: '@LumineAdmin/components/ResourceList.html.twig')]
@@ -66,7 +69,17 @@ final class ResourceListComponent
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly Security $security,
         private readonly TranslatorInterface $translator,
+        #[Autowire(param: 'lumine_admin.security')]
+        private readonly array $securityConfig,
     ) {}
+
+    #[PreReRender]
+    public function checkGuardRole(): void
+    {
+        if (!$this->security->isGranted($this->securityConfig['guard_role'])) {
+            throw new AccessDeniedException('Your role no longer grants access to this view.');
+        }
+    }
 
     #[PreDehydrate]
     public function initFilterDefaults(): void
