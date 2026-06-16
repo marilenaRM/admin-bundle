@@ -1,0 +1,4 @@
+interface:
+  display_name: "Session Retrospective"
+  short_description: "Capture lessons after a coding session"
+  default_prompt: "Use $session-retrospective to capture useful lessons from this session and update project guidance."

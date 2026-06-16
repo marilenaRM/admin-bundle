@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-06-15 (BKL-031/BKL-032 decisions acceptees)
+Derniere mise a jour : 2026-06-16 (ajout backlog parite Filament demo)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -938,6 +938,574 @@ Livre : domaine `messages` force (sans `'LumineAdminBundle'` explicite) sur tous
 Statut : ouvert
 
 `UserResource::import` retourne des messages d'erreur en dur ('Columns "name" and "email" are required.', 'Invalid email address: "%s".'). Non traduits car `AdminController::processCsvImport()` compose `sprintf('Line %d: %s', ...)` avant stockage, et `templates/resource/import.html.twig` affiche `{{ error }}` sans filtre `trans`. Necessiterait de separer le numero de ligne du message traduit dans le controller et le template du bundle (refonte hors perimetre BKL-087, jugee non YAGNI pour ce sprint).
+
+## Parite Filament demo - backlog produit deduplique
+
+Source : `.codex/filament-hr-gap-analysis.md` et `.codex/filament-welcome-shop-gap-analysis.md`.
+
+Les US ci-dessous sont ajoutees apres les corrections ouvertes existantes (`BKL-063` a `BKL-087-debt`). Elles evitent les doublons avec les items deja presents :
+
+- `BKL-074` couvre deja l'erreur a lever quand plusieurs dashboards existent silencieusement ;
+- `BKL-076` couvre deja le bornage immediat de `EntityFilter`, mais pas l'autocomplete relationnel complet ;
+- `BKL-081` couvre les events CRUD, mais pas les hooks d'actions metier ;
+- `BKL-082` couvre deja la pagination configurable par resource ;
+- `BKL-084` couvre deja les redirections post-submit, dont "creer un autre".
+
+### BKL-088 - [feature/P1] Ajouter des pages admin custom
+
+Statut : ouvert
+
+Objectif : pouvoir reproduire la page Welcome Filament et toute page admin non-CRUD.
+
+Attendu :
+
+- declarer une page admin avec route, titre, label, icon, ordre, groupe de navigation et role requis ;
+- rendre un template Twig controle par l'application ;
+- integrer la page dans la sidebar et les breadcrumbs ;
+- ajouter une page demo "Features" ou "Welcome" qui reference les capacites LumineAdminBundle ;
+- documenter l'API publique et la securite.
+
+### BKL-089 - [feature/P1] Ajouter des filtres de dashboard partages par les widgets
+
+Statut : ouvert
+
+Objectif : reproduire le dashboard Shop Filament avec filtres `Start date`, `End date`, `Order status`, `Product category`.
+
+Attendu :
+
+- ajouter une API `configureFilters()` ou equivalent sur `AbstractDashboard` ;
+- passer l'etat des filtres aux callbacks `StatsCard`, charts et table widgets ;
+- persister l'etat en URL ;
+- tester que plusieurs widgets consomment le meme filtre ;
+- documenter les limites de performance et les conventions Doctrine.
+
+### BKL-090 - [feature/P1] Ajouter des widgets de resource au-dessus des listes
+
+Statut : ouvert
+
+Objectif : afficher des indicateurs de liste comme `Total Products`, `Product Inventory`, `Average price`, `Orders`, `Open orders`.
+
+Attendu :
+
+- ajouter une API `configureListWidgets()` ou equivalent sur `AbstractResource` ;
+- reutiliser `StatsCard` quand possible ;
+- permettre aux widgets de recevoir l'etat courant de recherche/filtres/tabs quand pertinent ;
+- ajouter une preuve demo sur une resource existante ;
+- documenter la difference avec les widgets de dashboard.
+
+### BKL-091 - [feature/P1] Ajouter des tabs/scopes de table
+
+Statut : ouvert
+
+Objectif : fournir des tabs de liste comme `All`, `Active`, `Inactive`, `Pending`, `Approved`, `Rejected`, `Taken`.
+
+Attendu :
+
+- ajouter `configureTableTabs()` ou equivalent sur `AbstractResource` ;
+- chaque tab expose label, query callback, badge/count optionnel et ordre ;
+- persister le tab actif dans l'URL ;
+- garantir la compatibilite avec recherche, tri, filtres, pagination, export et soft delete ;
+- ajouter tests composant et demo.
+
+### BKL-092 - [feature/P1] Ajouter des colonnes toggleables
+
+Statut : ouvert
+
+Objectif : afficher un menu `Columns` permettant a l'utilisateur d'afficher/masquer des colonnes.
+
+Attendu :
+
+- ajouter une option `toggleable()` sur les fields visibles en index ;
+- rendre un menu de selection de colonnes accessible ;
+- persister l'etat par resource en session ou storage client, avec fallback serveur ;
+- definir le comportement export/search quand une colonne est masquee ;
+- ajouter tests fonctionnels et documentation.
+
+### BKL-093 - [feature/P1] Ajouter des summaries de colonnes
+
+Statut : ouvert
+
+Objectif : afficher des agregats de table comme sommes page/globale sur `Days requested`, `Total price`, `Shipping cost`.
+
+Attendu :
+
+- ajouter une API `summarize()` ou `TableSummary` pour `NumberField` et `MoneyField` en priorite ;
+- supporter au minimum `sum`, puis preparer `avg`, `min`, `max`, `count` ;
+- calculer separement la page courante et toute la requete filtree ;
+- formater les resultats via le field source ;
+- ajouter tests de performance raisonnables et couverture export si applicable.
+
+### BKL-094 - [feature/P1] Ajouter le groupement de table
+
+Statut : ouvert
+
+Objectif : reproduire le groupement Orders par `Order date` avec direction ascendante/descendante.
+
+Attendu :
+
+- ajouter `groupable()` sur fields ou `configureTableGroups()` ;
+- supporter au minimum date, enum/status et relation simple ;
+- definir interaction avec tri, pagination, tabs, summaries et export ;
+- persister le groupement actif dans l'URL ;
+- ajouter une demo et des tests.
+
+### BKL-095 - [feature/P1] Ajouter un filtre Query Builder
+
+Statut : ouvert
+
+Objectif : permettre des filtres avances type Filament Products : ajout de regles, champs configurables et conditions AND/OR.
+
+Attendu :
+
+- fournir un filtre query builder opt-in ;
+- supporter champs scalaires, boolean, dates, nombres et relations simples ;
+- generer des expressions Doctrine parametrees, sans DQL arbitraire ;
+- encadrer l'API publique pour eviter une surface trop large ;
+- documenter les limites et ajouter tests de securite.
+
+### BKL-096 - [feature/P1] Unifier et enrichir les actions record/page/bulk
+
+Statut : ouvert
+
+Objectif : couvrir les workflows Filament `Ship`, `Cancel`, `Deliver`, `Process`, `Show/Hide`, `Approve/Reject`, actions detail/header et actions conditionnelles.
+
+Attendu :
+
+- definir une API commune pour header actions, page/detail actions, row/record actions, modal actions et bulk actions ;
+- ajouter `visibleWhen()`, `disabledWhen()`, `requiresConfirmation()`, `form()` et `handle()` quand applicable ;
+- server-enforcer conditions et permissions, pas seulement masquer l'UI ;
+- rendre `RowAction::requireRole()` effectif ou deprecier clairement son usage actuel ;
+- ajouter tests fonctionnels sur transitions invalides.
+
+### BKL-097 - [feature/P1] Ajouter les groupes d'actions
+
+Statut : ouvert
+
+Objectif : reproduire les menus `...` de Products regroupant `Hide`, `Adjust price`, `Adjust stock`, `Delete`.
+
+Attendu :
+
+- ajouter un conteneur `ActionGroup` ;
+- supporter label, icon, couleur, ordre et role requis ;
+- rendre le dropdown accessible clavier/screen reader ;
+- le rendre utilisable pour record actions, bulk actions et page actions si possible ;
+- ajouter une preuve demo.
+
+### BKL-098 - [feature/P1] Enrichir les modales d'action et ajouter le mode slide-over
+
+Statut : ouvert
+
+Objectif : couvrir slide-over modals, icon/couleur custom, confirmation custom et footer actions supplementaires.
+
+Attendu :
+
+- etendre `ModalAction` avec `slideOver()` ;
+- ajouter `modalIcon()`, `modalColor()`, `modalHeading()`, `modalDescription()` ;
+- permettre des actions secondaires dans le footer, par exemple `Ship & notify` ;
+- definir si les boutons partagent le meme formulaire ou declenchent des handlers distincts ;
+- tester focus trap, fermeture, CSRF et erreurs de validation.
+
+### BKL-099 - [feature/P1] Ajouter des hooks de cycle de vie sur les actions metier
+
+Statut : ouvert
+
+Objectif : permettre a une action de valider ou interrompre son execution avant traitement, comme une depense dont le total doit etre positif.
+
+Attendu :
+
+- ajouter hooks `before()`, `after()`, `validateUsing()` ou equivalent sur actions ;
+- permettre d'interrompre avec un message utilisateur ;
+- clarifier la transaction Doctrine et le rollback ;
+- ne pas dupliquer les events CRUD de `BKL-081` ;
+- ajouter tests sur success, interruption et exception.
+
+### BKL-100 - [feature/P1] Ajouter l'autocomplete AJAX pour relations
+
+Statut : ouvert
+
+Objectif : remplacer les selects relationnels volumineux par un mode searchable/autocomplete.
+
+Attendu :
+
+- ajouter `RelationField::searchable()` ou `autocomplete()` ;
+- fournir un endpoint securise, pagine et filtre par resource/action ;
+- supporter relation simple et choix multiple ;
+- rendre correctement la valeur courante ;
+- relier la solution au probleme de volumetrie de `EntityFilter` suivi par `BKL-076`.
+
+### BKL-101 - [feature/P1] Ajouter la creation inline pour relations
+
+Statut : ouvert
+
+Objectif : creer une entite liee depuis un select relationnel, comme le `Customer` dans Order create.
+
+Attendu :
+
+- ajouter `RelationField::allowCreate()` ou equivalent ;
+- ouvrir un formulaire modal minimal pour la resource cible ;
+- selectionner automatiquement l'entite creee ;
+- appliquer `canCreate()` et les roles de la resource cible ;
+- ajouter tests fonctionnels.
+
+### BKL-102 - [feature/P1] Ajouter une API detail/infolist dediee
+
+Statut : ouvert
+
+Objectif : separer les pages `View` des formulaires et permettre des infolists avec sections, badges, placeholders, rich text, media et repeatable entries.
+
+Attendu :
+
+- ajouter `configureInfolist()` ou `configureDetail()` distinct de `configureFields()` ;
+- fournir entries text, badge, icon, image/media, rich text, key-value, repeatable/table ;
+- permettre sections detail avec colonnes, descriptions et placeholders ;
+- conserver une compatibilite avec le detail actuel base sur fields ;
+- ajouter demo et documentation.
+
+### BKL-103 - [feature/P1] Afficher les relation managers sur edit avec tabs
+
+Statut : ouvert
+
+Objectif : reproduire les tabs relationnels `Timesheets` et `Leave Requests` sous l'edition d'un record.
+
+Attendu :
+
+- permettre l'affichage des relation managers sur edit en plus de show ;
+- ajouter une sous-navigation/tabs des managers ;
+- conserver ownership check, mappedBy protection, pagination et actions ;
+- documenter le comportement par defaut.
+
+### BKL-104 - [feature/P1] Ajouter un Repeater/TableRepeater pour relations editees
+
+Statut : ouvert
+
+Objectif : reproduire les order items et expense lines edites sous forme de lignes structurees.
+
+Attendu :
+
+- ajouter `RepeaterField` ou enrichir `CollectionField` avec rendu table ;
+- supporter lignes existantes, ajout, suppression, validation par ligne et reorder ;
+- supporter calculs par ligne et total global ;
+- couvrir `OneToMany` editable proprement ;
+- ajouter demo sur une ressource commande ou article.
+
+### BKL-105 - [feature/P1] Ajouter des formulaires reactifs
+
+Statut : ouvert
+
+Objectif : recalculer ou adapter des champs selon l'etat du formulaire : `Days requested`, `Amount`, `Total amount`, salaire vs taux horaire.
+
+Attendu :
+
+- ajouter une API de champs dependants d'autres champs ;
+- supporter champs calcules/read-only recalcules cote serveur ;
+- gerer conditions `visibleWhen`, `disabledWhen`, `requiredWhen` ;
+- evaluer Symfony UX LiveComponent pour garder une implementation idiomatique ;
+- ajouter tests sur validation et rerender.
+
+### BKL-106 - [feature/P1] Ajouter le multi-upload media avec reordering
+
+Statut : ouvert
+
+Objectif : couvrir les uploads produits multiples avec drag/drop, previews, fichiers existants et reordering.
+
+Attendu :
+
+- ajouter support multi-upload a `FileField`/`ImageField` ou un champ dedie `MediaField` ;
+- supporter plusieurs fichiers, previews, ordre, suppression et limites MIME/taille ;
+- decider si l'integration reste stockage simple ou supporte une bibliotheque externe ;
+- documenter le modele de donnees attendu ;
+- ajouter tests upload/remplacement/suppression.
+
+### BKL-107 - [feature/P2] Ajouter DateField et TimeField publics
+
+Statut : ouvert
+
+Objectif : exposer des champs date et heure separes, plus naturels que `DateTimeField` pour plusieurs workflows HR/Shop.
+
+Attendu :
+
+- ajouter `DateField` et `TimeField` ;
+- utiliser les types Symfony natifs ;
+- documenter formats, rendu index/detail et options ;
+- ajouter tests unitaires et usage demo.
+
+### BKL-108 - [feature/P2] Ajouter un ToggleField ou rendu switch pour BooleanField
+
+Statut : ouvert
+
+Objectif : fournir une UX switch pour `Active`, `Visibility` et statuts boolean.
+
+Attendu :
+
+- ajouter un rendu switch opt-in pour `BooleanField` ou un `ToggleField` dedie ;
+- supporter form, index, detail et futur inline edit ;
+- garantir accessibilite et i18n ;
+- ajouter tests et documentation.
+
+### BKL-109 - [feature/P2] Ajouter des descriptions/aides de champs
+
+Statut : ouvert
+
+Objectif : afficher des aides comme `Customers won't see this price` ou l'explication du security stock.
+
+Attendu :
+
+- ajouter `help()`, `hint()` ou `description()` sur fields ;
+- rendre l'aide en formulaire sans impacter index/detail ;
+- documenter la difference avec `Section::description()` ;
+- ajouter couverture demo.
+
+### BKL-110 - [feature/P2] Ajouter un composant Callout/Notice
+
+Statut : ouvert
+
+Objectif : afficher des notices de formulaire/detail comme `Policy notice`.
+
+Attendu :
+
+- ajouter un composant layout `Callout` ou `Notice` ;
+- supporter variantes info, warning, danger, success ;
+- l'utiliser en formulaire et detail ;
+- documenter l'API.
+
+### BKL-111 - [feature/P2] Ajouter une action Replicate
+
+Statut : ouvert
+
+Objectif : dupliquer un record depuis une page edit/detail, comme `Replicate` sur Order.
+
+Attendu :
+
+- ajouter `ReplicateAction` ;
+- permettre de choisir champs et relations copiables ;
+- fournir hooks avant/apres duplication ;
+- gerer redirection vers edit du clone ou liste ;
+- ajouter tests sur relations exclues/incluses.
+
+### BKL-112 - [feature/P2] Ajouter ForceDeleteAction et BulkForceDeleteAction
+
+Statut : ouvert
+
+Objectif : completer le workflow soft delete avec suppression definitive.
+
+Attendu :
+
+- ajouter `ForceDeleteAction` et `BulkForceDeleteAction` ;
+- ajouter hooks `canForceDelete()` et roles dedies ;
+- harmoniser filtre trashed, restore et force delete ;
+- documenter le risque destructif et les garanties CSRF ;
+- ajouter tests fonctionnels.
+
+### BKL-113 - [feature/P2] Ajouter le drag-and-drop reordering de records
+
+Statut : ouvert
+
+Objectif : reproduire le reordering Brands.
+
+Attendu :
+
+- ajouter une API `reorderable(field: 'position')` ;
+- fournir endpoint CSRF pour persister l'ordre ;
+- definir l'interaction avec pagination, filtres, tri et permissions ;
+- ajouter un controller Stimulus teste.
+
+### BKL-114 - [feature/P2] Ajouter des colonnes copyable
+
+Statut : ouvert
+
+Objectif : permettre de copier une valeur de cellule, par exemple un email.
+
+Attendu :
+
+- ajouter `copyable()` sur fields de table ;
+- integrer Stimulus clipboard avec feedback toast ;
+- supporter valeur affichee vs valeur copiee ;
+- ajouter tests JS et rendu Twig.
+
+### BKL-115 - [feature/P2] Ajouter tooltips et URL externes sur actions
+
+Statut : ouvert
+
+Objectif : couvrir les actions Brands : `Visit website` et tooltips sur icones.
+
+Attendu :
+
+- ajouter `tooltip()` sur actions ;
+- permettre URL absolue externe avec target configurable ;
+- valider/sanitizer les URLs ;
+- assurer rendu accessible via `aria-label`/`title` ;
+- documenter route Symfony vs URL absolue.
+
+### BKL-116 - [feature/P2] Ajouter badges dynamiques et raccourcis clavier sur actions
+
+Statut : ouvert
+
+Objectif : couvrir les badges d'action et shortcuts type `Cmd+Shift+P`.
+
+Attendu :
+
+- ajouter `badge()` / `badgeColor()` sur actions ;
+- accepter valeur statique ou callback Doctrine/record avec garde N+1 ;
+- ajouter `shortcut()` sur actions de page/detail ;
+- implementer les raccourcis via Stimulus avec nettoyage dans `disconnect()` ;
+- documenter les conflits navigateur possibles.
+
+### BKL-117 - [feature/P2] Ajouter modes d'affichage des filtres
+
+Statut : ouvert
+
+Objectif : supporter filtres inline, panneau collapsible et filtres au-dessus du contenu.
+
+Attendu :
+
+- ajouter une option de layout des filtres par resource ;
+- conserver etat URL et badge de nombre actif ;
+- verifier responsive et accessibilite ;
+- couvrir le cas Products "filters above content".
+
+### BKL-118 - [feature/P2] Ajouter un TernaryFilter explicite
+
+Statut : ouvert
+
+Objectif : fournir un filtre boolean trois etats avec libelles configurables.
+
+Attendu :
+
+- verifier si `BooleanFilter` actuel couvre deja tout le besoin ;
+- sinon ajouter `TernaryFilter` ;
+- documenter difference entre `BooleanFilter` et `TernaryFilter` ;
+- ajouter tests composant.
+
+### BKL-119 - [feature/P2] Permettre le placement header/page des actions import/export
+
+Statut : ouvert
+
+Objectif : reproduire `Import product categories` et `Export brands` en header actions.
+
+Attendu :
+
+- customiser label, icon, couleur et emplacement des actions import/export ;
+- garder les endpoints actuels pour BC ;
+- verifier roles, CSRF et formats ;
+- ajouter demo.
+
+### BKL-120 - [feature/P2] Ajouter une sous-navigation de resource
+
+Statut : ouvert
+
+Objectif : relier `View`, `Edit`, relation managers et pages enfants avec des tabs de resource.
+
+Attendu :
+
+- ajouter sous-navigation par resource ;
+- supporter pages show/edit/custom/relation managers ;
+- gerer breadcrumbs et etat actif ;
+- eviter les doublons avec les tabs de table (`BKL-091`).
+
+### BKL-121 - [feature/P2] Ajouter des pages relationnelles dediees
+
+Statut : ouvert
+
+Objectif : gerer des pages enfants dediees type `Posts > Comments`, en plus des relation managers embeds.
+
+Attendu :
+
+- ajouter nested routes relationnelles dediees ;
+- gerer breadcrumbs, ownership, security et actions ;
+- reutiliser autant que possible les relation managers existants ;
+- documenter les differences avec l'embed actuel.
+
+### BKL-122 - [feature/P2] Ajouter un mode CRUD modal sur la liste
+
+Statut : ouvert
+
+Objectif : creer, editer et supprimer des records sans quitter la liste, comme le mode "Manage records" Filament.
+
+Attendu :
+
+- ajouter un mode resource opt-in ;
+- reutiliser le formulaire resource existant dans des modales ;
+- gerer validation, flash, rafraichissement de liste et permissions ;
+- tester create/edit/delete en modal.
+
+### BKL-123 - [feature/P3] Ajouter un centre de notifications
+
+Statut : ouvert
+
+Objectif : distinguer flash/toasts ephemeres et panneau de notifications persistant.
+
+Attendu :
+
+- definir si le stockage appartient au bundle ou a l'application ;
+- fournir une abstraction minimale compatible Symfony ;
+- rendre le panneau et l'etat vide ;
+- documenter l'integration.
+
+### BKL-124 - [feature/P3] Ajouter un BuilderField
+
+Statut : ouvert
+
+Objectif : supporter des blocs de contenu heterogenes comme les builder blocks Projects.
+
+Attendu :
+
+- etudier un `BuilderField` distinct de `CollectionField` ;
+- supporter plusieurs types de blocs avec schemas differents ;
+- definir stockage et validation ;
+- ne pas prioriser avant `BKL-104`.
+
+### BKL-125 - [feature/P3] Ajouter des layouts de colonnes de table
+
+Statut : ouvert
+
+Objectif : permettre des colonnes multi-row, split et stack.
+
+Attendu :
+
+- ajouter des layouts de colonnes dans les tables ;
+- supporter stack de champs dans une cellule ;
+- definir tri/search/export pour les champs imbriques ;
+- ajouter demo.
+
+### BKL-126 - [feature/P3] Ajouter le live polling des listes
+
+Statut : ouvert
+
+Objectif : rafraichir automatiquement une table, comme Expenses toutes les 30 secondes.
+
+Attendu :
+
+- ajouter `poll(interval)` sur les listes LiveComponent ;
+- preserver selection bulk, pagination, filtres et modales ouvertes ;
+- ajouter garde-fous de performance ;
+- documenter les usages recommandes.
+
+### BKL-127 - [feature/P3] Enrichir le maker par introspection Doctrine
+
+Statut : ouvert
+
+Objectif : generer automatiquement champs, filtres et relations de base depuis le modele.
+
+Attendu :
+
+- introspecter metadata Doctrine ;
+- generer fields pertinents par type ;
+- proposer filtres/relations de base ;
+- garder le fichier genere sobre et reviewable ;
+- tester la generation sur plusieurs entites fixtures.
+
+### BKL-128 - [demo/P3] Ajouter une demo metier HR/Shop inspiree Filament
+
+Statut : ouvert
+
+Objectif : disposer d'une demo de parite produit avec donnees metier realistes.
+
+Attendu :
+
+- ajouter progressivement entites/resources demo `Employee`, `Department`, `LeaveRequest`, `Expense`, `ExpenseLine`, `Timesheet`, `Project` ou equivalents Shop ;
+- ne pas commencer avant les briques transverses prioritaires (`BKL-088` a `BKL-106`) ;
+- ajouter fixtures realistes et smoke tests ;
+- mettre a jour `docs/demo-coverage.md`.
 
 ## Done recemment verifie par audit
 

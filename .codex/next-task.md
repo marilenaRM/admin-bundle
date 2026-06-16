@@ -1,6 +1,6 @@
 # Next Task
 
-Last checked: 2026-06-15
+Last checked: 2026-06-16
 
 ## Current State
 
@@ -39,26 +39,32 @@ Last checked: 2026-06-15
 - `BKL-051 - Completer la couverture demo des champs et options de champs` is implemented on branch `feat/bkl-051-field-demo-coverage`.
 - `BKL-052 - Completer la couverture demo des dashboards` is implemented on branch `feat/bkl-052-dashboard-demo-coverage`.
 - `BKL-053 - Completer la couverture demo des permissions et roles d'actions` is implemented on branch `feat/bkl-053-permission-action-demo-coverage`.
-- `BKL-054 - Rendre l'export XLSX reellement demonstrable dans l'app de demo` is next.
-- `BKL-055` to `BKL-060` are follow-up demo-coverage user stories listed in `BACKLOG.md`.
+- `BKL-054` to `BKL-060` are done.
+- `BKL-061` and `BKL-062` are done.
+- `BKL-063 - Propager filters et showDeleted dans pagination et tri` is done.
+- `BKL-064` is the first open user story in `BACKLOG.md`.
+- `BKL-088` to `BKL-128` are product backlog items derived from the Filament demo analysis files. They are queued after the currently open correctness/security/robustness items.
 
 ## Next User Story
 
-`BKL-054 - Rendre l'export XLSX reellement demonstrable dans l'app de demo`
+`BKL-064 - [P1] Page show - resoudre l'identifiant dynamiquement`
 
-Goal: make the demo app's XLSX export claim executable, or remove the claim from demo resources.
+Goal: stop assuming the entity identifier is named `id` on show pages.
 
 Expected outcome:
 
-- either install/configure `phpoffice/phpspreadsheet` in the demo app so XLSX export works end to end, or stop advertising XLSX from demo resources;
-- tests cover the selected behavior;
-- `docs/demo-coverage.md`, README/docs if needed, and backlog notes are updated with the decision.
+- `AdminController::show()` resolves and passes the configured entity identifier field/value;
+- `templates/resource/show.html.twig` no longer reads `entity.id` directly;
+- tests cover a resource whose primary key is not named `id`;
+- docs/backlog notes are updated if public behavior changes.
 
 ## Operational Notes
 
 - Some repository files may be owned by `root`/`nobody` on the host, including docs or demo source files generated through Docker. If `apply_patch` cannot write a file because of permissions, perform the minimal edit through `docker compose exec php` against `/srv/...`, then verify the host diff; do not spend time on interactive `sudo`.
 - Functional tests that need extra admin resources should place them under `tests/Fixtures/Admin/...` and register them through `app/config/services_test.yaml`, not under `app/src/Admin`, to avoid polluting the demo UI.
-- Tests covering optional dependencies such as PhpSpreadsheet should guard with `class_exists()` and avoid direct class references that PHPStan cannot discover when the dependency is absent.
+- New product backlog source files:
+  - `.codex/filament-hr-gap-analysis.md`
+  - `.codex/filament-welcome-shop-gap-analysis.md`
 
 Validation remains:
 
