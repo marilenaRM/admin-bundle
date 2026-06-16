@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Field;
 
-use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\Extension\Core\Type\ColorType;
 
 final class ColorField extends AbstractField
 {
     public function getFormType(): string
     {
-        return TextType::class;
+        return ColorType::class;
     }
 
     public function getFormOptions(): array
     {
         return array_merge(parent::getFormOptions(), [
-            'attr' => ['type' => 'color', 'class' => 'h-10 w-20 cursor-pointer rounded border-0 p-0'],
+            'attr' => ['class' => 'h-10 w-20 cursor-pointer rounded border-0 p-0'],
         ]);
     }
 

@@ -741,11 +741,11 @@ Livre : `AdminController::show()` passe `entityId` depuis `AbstractResource::get
 
 ### BKL-065 - [P1] ColorField → `ColorType` natif Symfony (BUG-09)
 
-Statut : ouvert
+Statut : fait
 
-`src/Field/ColorField.php:19` — `TextType` + `attr: ['type' => 'color']` produit `<input type="text" type="color">` ; le premier attribut gagne → l'utilisateur obtient un champ texte. Symfony fournit `ColorType` nativement.
+Livre : `ColorField::getFormType()` retourne `ColorType::class` ; l'attribut `type` superflu retire des `getFormOptions()`.
 
-Remplacer par `Symfony\Component\Form\Extension\Core\Type\ColorType`.
+`src/Field/ColorField.php:19` — `TextType` + `attr: ['type' => 'color']` produisait `<input type="text" type="color">` ; le premier attribut gagnait → l'utilisateur obtenait un champ texte. Symfony fournit `ColorType` nativement.
 
 ### BKL-066 - [P1] Clamper `page` dans ResourceListComponent (BUG-10)
 
