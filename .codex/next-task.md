@@ -43,20 +43,22 @@ Last checked: 2026-06-16
 - `BKL-061` and `BKL-062` are done.
 - `BKL-063 - Propager filters et showDeleted dans pagination et tri` is done.
 - `BKL-064 - Page show - resoudre l'identifiant dynamiquement` is implemented on branch `fix/bkl-064-show-dynamic-identifier`.
-- `BKL-065` is the first open user story in `BACKLOG.md`.
+- `BKL-065 - ColorField -> ColorType natif Symfony` is done.
+- `BKL-066 - Clamper page dans ResourceListComponent` is done.
 - `BKL-088` to `BKL-128` are product backlog items derived from the Filament demo analysis files. They are queued after the currently open correctness/security/robustness items.
 
 ## Next User Story
 
-`BKL-065 - [P1] ColorField -> ColorType natif Symfony`
+`BKL-067 - [P1] Fiabiliser le rapport d'import`
 
-Goal: use Symfony's native `ColorType` for `ColorField`.
+Goal: report CSV import successes only after successful flushes, stop cleanly after a failed flush, and cap the displayed error list.
 
 Expected outcome:
 
-- `src/Field/ColorField.php` uses `Symfony\Component\Form\Extension\Core\Type\ColorType`;
-- rendered color fields no longer produce duplicate/conflicting `type` attributes;
-- tests cover the form type/options;
+- import success counts reflect persisted rows, not accepted rows;
+- a batch flush failure stops the import with an explicit error;
+- error reporting is capped with a remaining-error count;
+- tests cover successful imports, row errors and failed flush behavior;
 - docs/backlog notes are updated if public behavior changes.
 
 ## Operational Notes

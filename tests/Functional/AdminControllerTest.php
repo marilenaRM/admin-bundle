@@ -529,6 +529,25 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorTextNotContains('body', 'AlphaFirst');
     }
 
+    public function testProductListPaginationClampsInvalidPageFromUrl(): void
+    {
+        $this->createProduct('AlphaFirst'); // lowest ID -> page 2 (default sort: ID DESC)
+        for ($i = 1; $i <= 15; $i++) {
+            $this->createProduct("Beta-$i");
+        }
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('GET', '/admin/product?page=0');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'Beta-15');
+        $this->assertSelectorTextNotContains('body', 'AlphaFirst');
+
+        $this->client->request('GET', '/admin/product?page=9999');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'AlphaFirst');
+        $this->assertSelectorTextNotContains('body', 'Beta-15');
+    }
+
     public function testPaginationLinksPreserveActiveFilters(): void
     {
         for ($i = 1; $i <= 16; $i++) {

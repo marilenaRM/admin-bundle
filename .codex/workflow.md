@@ -48,6 +48,8 @@ For each user story:
   before functional tests that assert rendered importmap or compiled asset URLs
 - if a generated or Docker-written file is owned by `root` or `nobody` on the host and `apply_patch` cannot write it, make the smallest edit through `docker compose exec php` against the mounted path, then verify the host diff
 - demo uploads are written by the PHP-FPM worker under `app/public/uploads`; if browser uploads fail with `mkdir(): Permission denied`, verify that directory exists and is writable by the container user. The root `docker-compose.yml` prepares `app/public/uploads/images` at PHP service startup for the demo.
+- when running Docker from a real Git worktree, remember that `.git` is a file pointing to the common repository metadata outside the mounted worktree. If `./bin/agent-check` fails in the container with `fatal: not a git repository: (null)`, add a local, non-committed `docker-compose.override.yml` that mounts the common `.git` directory read-only at the same absolute path used by the worktree `.git` file, then recreate the PHP service.
+- when starting a second Compose stack for a worktree while another stack is already running, override host ports to avoid collisions, for example `POSTGRES_PORT=55432 HTTP_PORT=8082 docker compose up -d`.
 
 5. Review
 
