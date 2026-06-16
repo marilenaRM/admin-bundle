@@ -70,6 +70,18 @@ final class GlobalSearchComponentTest extends KernelTestCase
         $this->assertStringContainsString('GlobalSearchTestLaptop', $html);
     }
 
+    public function testFindsProductByNameCaseInsensitive(): void
+    {
+        $this->createProduct('GlobalSearchMixedCaseLaptop');
+
+        $component = $this->createLiveComponent(name: 'Admin:GlobalSearch', data: [])
+            ->actingAs($this->createAdminUser());
+        $component->set('query', 'globalsearchmixedcaselaptop');
+        $html = $component->render()->toString();
+
+        $this->assertStringContainsString('GlobalSearchMixedCaseLaptop', $html);
+    }
+
     public function testFindsArticleByTitle(): void
     {
         $this->createArticle('GlobalSearchTestArticleXYZ');

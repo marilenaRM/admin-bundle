@@ -81,7 +81,7 @@ final class GlobalSearchComponent
 
             $orX = $qb->expr()->orX();
             foreach ($fields as $i => $field) {
-                $orX->add(sprintf('e.%s LIKE :term_%d', $field, $i));
+                $orX->add(sprintf('LOWER(e.%s) LIKE LOWER(:term_%d)', $field, $i));
                 $qb->setParameter(sprintf('term_%d', $i), '%' . $term . '%');
             }
             $qb->andWhere($orX);

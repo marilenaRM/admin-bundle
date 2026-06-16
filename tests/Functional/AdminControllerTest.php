@@ -139,6 +139,22 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorTextNotContains('body', 'Mouse');
     }
 
+    public function testProductListSearchIsCaseInsensitive(): void
+    {
+        $this->createProduct('LaPtOp MixedCase');
+        $this->createProduct('Mouse');
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('GET', '/admin/product?q=laptop');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'LaPtOp MixedCase');
+        $this->assertSelectorTextNotContains('body', 'Mouse');
+
+        $this->client->request('GET', '/admin/product?q=LAPTOP');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'LaPtOp MixedCase');
+    }
+
     // --- Product create ---
 
     public function testProductNewForm(): void

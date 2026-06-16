@@ -16,7 +16,7 @@ final class TextFilterTest extends TestCase
         $qb = $this->createMock(QueryBuilder::class);
         $qb->expects(self::once())
             ->method('andWhere')
-            ->with('e.name LIKE :filter_name')
+            ->with('LOWER(e.name) LIKE LOWER(:filter_name)')
             ->willReturnSelf();
         $qb->expects(self::once())
             ->method('setParameter')
@@ -31,7 +31,7 @@ final class TextFilterTest extends TestCase
         $qb = $this->createMock(QueryBuilder::class);
         $qb->expects(self::once())
             ->method('andWhere')
-            ->with('p.title LIKE :filter_title')
+            ->with('LOWER(p.title) LIKE LOWER(:filter_title)')
             ->willReturnSelf();
         $qb->expects(self::once())
             ->method('setParameter')
@@ -51,6 +51,21 @@ final class TextFilterTest extends TestCase
             ->willReturnSelf();
 
         TextFilter::new('email')->apply($qb, '@example.com');
+    }
+
+    public function testApplyIsCaseInsensitive(): void
+    {
+        $qb = $this->createMock(QueryBuilder::class);
+        $qb->expects(self::once())
+            ->method('andWhere')
+            ->with('LOWER(e.name) LIKE LOWER(:filter_name)')
+            ->willReturnSelf();
+        $qb->expects(self::once())
+            ->method('setParameter')
+            ->with('filter_name', '%FOO%')
+            ->willReturnSelf();
+
+        TextFilter::new('name')->apply($qb, 'FOO');
     }
 
     public function testIsEmptyReturnsTrueForEmptyString(): void
