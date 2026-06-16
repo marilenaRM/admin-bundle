@@ -14,7 +14,7 @@ final class RecentOrdersWidget extends AbstractTableWidget
 {
     public function getLabel(): string
     {
-        return 'Dernières commandes';
+        return 'dashboard.widget.recent_orders';
     }
 
     protected function configureResource(): string
@@ -30,9 +30,9 @@ final class RecentOrdersWidget extends AbstractTableWidget
     public function configureColumns(): array
     {
         return [
-            TextField::new('customer.name')->setLabel('Client'),
-            MoneyField::new('total')->setLabel('Total')->setCurrency('EUR'),
-            EnumField::forEnum('status', OrderStatus::class)->setLabel('Statut'),
+            TextField::new('customer.name')->setLabel('order.field.customer'),
+            MoneyField::new('total')->setLabel('order.field.total')->setCurrency('EUR'),
+            EnumField::forEnum('status', OrderStatus::class)->setLabel('order.field.status'),
         ];
     }
 }

@@ -5,9 +5,18 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Field;
 
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class BooleanField extends AbstractField
 {
+    private ?TranslatorInterface $translator = null;
+
+    public function withTranslator(TranslatorInterface $translator): static
+    {
+        $this->translator = $translator;
+        return $this;
+    }
+
     public function getFormType(): string
     {
         return CheckboxType::class;
@@ -19,7 +28,9 @@ final class BooleanField extends AbstractField
             return '<span class="text-gray-400">—</span>';
         }
 
-        $label = $value ? 'Oui' : 'Non';
+        $label = $this->translator !== null
+            ? $this->translator->trans($value ? 'filter.yes' : 'filter.no', [], 'LumineAdminBundle')
+            : ($value ? 'Oui' : 'Non');
         $escaped = htmlspecialchars($label, ENT_QUOTES);
 
         if ($this->isBadge()) {

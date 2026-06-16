@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Dashboard\Widget;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\Field\BooleanField;
+use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 abstract class AbstractTableWidget implements WidgetInterface
 {
@@ -34,7 +37,7 @@ abstract class AbstractTableWidget implements WidgetInterface
         return preg_replace('/Widget$/', '', $shortName) ?? $shortName;
     }
 
-    public function resolveRows(EntityManagerInterface $em, ResourceRegistry $registry, PropertyAccessorInterface $accessor): void
+    public function resolveRows(EntityManagerInterface $em, ResourceRegistry $registry, PropertyAccessorInterface $accessor, ?TranslatorInterface $translator = null): void
     {
         $resource = $registry->getByClass($this->configureResource());
         if ($resource === null) {
@@ -53,6 +56,14 @@ abstract class AbstractTableWidget implements WidgetInterface
             ->getResult();
 
         $columns = $this->configureColumns();
+        if ($translator !== null) {
+            foreach ($columns as $column) {
+                if ($column instanceof BooleanField || $column instanceof ChoiceField) {
+                    $column->withTranslator($translator);
+                }
+            }
+        }
+
         $rows = [];
         foreach ($entities as $entity) {
             $values = [];

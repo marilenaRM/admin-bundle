@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Field;
 
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class ChoiceField extends AbstractField
 {
@@ -12,6 +13,14 @@ final class ChoiceField extends AbstractField
     private array $choices = [];
     private bool $expanded = false;
     private bool $multiple = false;
+    private ?TranslatorInterface $translator = null;
+
+    public function withTranslator(TranslatorInterface $translator): static
+    {
+        $this->translator = $translator;
+
+        return $this;
+    }
 
     /** @param array<string, string|int|bool> $choices */
     public function setChoices(array $choices): static
@@ -79,9 +88,12 @@ final class ChoiceField extends AbstractField
     private function resolveLabel(mixed $value): string
     {
         $label = array_search($value, $this->choices, strict: true);
+        if ($label === false) {
+            return htmlspecialchars((string) $value, ENT_QUOTES);
+        }
 
-        return $label !== false
-            ? htmlspecialchars((string) $label, ENT_QUOTES)
-            : htmlspecialchars((string) $value, ENT_QUOTES);
+        $translated = $this->translator !== null ? $this->translator->trans((string) $label) : (string) $label;
+
+        return htmlspecialchars($translated, ENT_QUOTES);
     }
 }

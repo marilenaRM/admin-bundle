@@ -18,7 +18,7 @@
                    autocomplete="off"
                    data-lumine-tags-target="input"
                    data-action="keydown->lumine-tags#addTagOnEnter"
-                   placeholder="{{ placeholder|default('Ajouter un tag…') }}"
+                   placeholder="{{ placeholder|default('tags.add_placeholder'|trans({}, 'LumineAdminBundle')) }}"
                    class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm placeholder:text-gray-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-indigo-400"/>
             <button type="button"
                     aria-label="{{ 'tags.add_tag'|trans({}, 'LumineAdminBundle') }}"
@@ -68,7 +68,7 @@
                {% for attrname, attrvalue in attr %}{{ attrname }}="{{ attrvalue }}" {% endfor %}
                value="" />
         <button type="button"
-                aria-label="Afficher le mot de passe"
+                aria-label="{{ 'password.show_toggle'|trans({}, 'LumineAdminBundle') }}"
                 data-action="click->lumine-password#toggle"
                 data-lumine-password-target="toggle"
                 class="absolute right-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 focus:outline-none p-1">

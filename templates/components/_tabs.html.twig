@@ -18,7 +18,7 @@
                     data-lumine-tabs-target="tab"
                     data-action="click->lumine-tabs#setTab"
                     class="relative flex items-center gap-1.5 shrink-0 px-4 py-3 text-sm font-medium border-b-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-1">
-                {{ tabEntry.tab.getLabel() }}
+                {{ tabEntry.tab.getLabel()|trans }}
                 <span hidden data-error-badge
                       class="inline-flex items-center justify-center h-4 w-4 rounded-full bg-red-500 text-white text-[10px] font-bold leading-none">!</span>
             </button>

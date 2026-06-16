@@ -18,7 +18,7 @@
 
     <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ resource.label }}</h1>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ resource.label|trans }}</h1>
             <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
                 {{ (total != 1 ? 'resource.count_plural' : 'resource.count_singular')|trans({'%count%': total}, 'LumineAdminBundle') }}
             </p>
@@ -114,7 +114,7 @@
 
                 {% for filter in filterDefs %}
                     <div class="flex flex-col gap-1">
-                        <label class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ filter.label }}</label>
+                        <label class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ filter.label|trans }}</label>
 
                         {% if filter.type == 'boolean' %}
                             <select data-model="on(change)|filters.{{ filter.name }}"
@@ -193,7 +193,7 @@
                             <input type="text"
                                    data-model="on(input)|debounce(300)|filters.{{ filter.name }}"
                                    value="{{ filters[filter.name] ?? '' }}"
-                                   placeholder="{{ filter.label }}"
+                                   placeholder="{{ filter.label|trans }}"
                                    class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 px-3 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
                         {% endif %}
                     </div>
@@ -225,7 +225,7 @@
                             <input type="hidden" name="_token" value="{{ csrf_token('bulk_' ~ resourceSlug ~ '_' ~ bulkAction.name) }}">
                             <button type="submit"
                                     class="{{ bulkAction.name == 'bulk_delete' ? 'text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-700' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white' }} rounded-md px-3 py-1.5 text-xs font-medium transition">
-                                {{ bulkAction.label }}
+                                {{ bulkAction.label|trans }}
                             </button>
                         </form>
                     {% endfor %}

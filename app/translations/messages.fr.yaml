@@ -1,0 +1,150 @@
+# Resource labels
+resource.product.label: Produits
+resource.category.label: Catégories
+resource.tag.label: Tags
+resource.custom_alias_product.label: Produits (alias custom)
+resource.featured_product.label: Produits vedettes
+resource.instock_product.label: Produits en stock
+resource.locked_product.label: Locked Products
+resource.private_product.label: Produits Privés
+resource.order.label: Commandes
+resource.article.label: Articles
+resource.note.label: 'Notes (fallback deletedAt)'
+resource.settings.label: Paramètres
+resource.media.label: Médias
+resource.user.label: Utilisateurs
+
+# Product
+product.field.name: Nom
+product.field.image: Image
+product.field.description: Description
+product.field.price_listing: Prix
+product.field.price: Prix
+product.field.in_stock: En stock
+product.field.category: Catégorie
+product.field.tags: Tags
+product.field.created_at: Créé le
+product.field.discount_percent: '% de remise'
+product.section.pricing: Tarification
+product.section.pricing_description: Prix catalogue et disponibilité utilisés par les équipes commerciales.
+product.section.classification: Classification
+product.section.classification_description: Organisation du catalogue et tags visibles dans les filtres.
+product.filter.name: Nom
+product.filter.in_stock: En stock
+product.filter.price: 'Prix (€)'
+product.filter.created_at: Créé entre
+product.filter.category: 'Catégorie (entity)'
+product.filter.tags: Tags
+product.action.show_product: Fiche
+product.action.apply_discount: Appliquer remise
+
+# Category
+category.field.name: Nom
+category.field.products: Produits
+
+# Tag
+tag.field.name: Nom
+
+# Order
+order.step.customer: Client
+order.step.information: Informations
+order.field.date: Date
+order.field.cancel_reason: Raison
+order.action.cancel_order: Annuler la commande
+order.field.customer: Client
+order.field.total: Total
+order.field.status: Statut
+
+# Order item (relation manager)
+order_item.field.image: Image
+
+# Article
+article.tab.content: Contenu
+article.tab.publication: Publication
+article.tab.metadata: Métadonnées
+article.field.title: Titre
+article.field.content: Contenu
+article.field.key_points: Points clés
+article.field.cover_image: Image de couverture
+article.field.status: Statut
+article.field.published_at: Publié le
+article.field.featured: À la une
+article.field.priority: Priorité
+article.field.channels: Canaux
+article.field.slug: Slug
+article.field.views: Vues
+article.field.keywords: Mots-clés
+article.priority.low: Basse
+article.priority.medium: Moyenne
+article.priority.high: Haute
+article.channel.website: Site web
+article.channel.newsletter: Newsletter
+article.channel.social_media: Réseaux sociaux
+article.filter.title: Titre
+article.filter.featured: À la une
+article.filter.status: Statut
+article.filter.published_between: Publié entre
+article.action.publish: Publier
+
+# Comment
+comment.field.author: Auteur
+comment.field.content: Contenu
+comment.field.created_at: Créé le
+
+# Note
+note.field.title: Titre
+note.field.content: Contenu
+
+# Dashboard
+dashboard.widget.users: Utilisateurs
+dashboard.widget.published_articles: Articles publiés
+dashboard.widget.products: Produits
+dashboard.widget.products_description: Références visibles dans le catalogue
+dashboard.widget.delivered_orders: Commandes livrées
+dashboard.widget.media: Médias
+dashboard.widget.recent_orders: Dernières commandes
+dashboard.chart.articles_by_month: Articles publiés par mois
+dashboard.chart.articles_by_status: Articles par statut
+dashboard.chart.products_in_stock: Produits en stock
+dashboard.chart.orders_by_status: Commandes par statut
+dashboard.chart.user_roles: User Roles
+
+# Navigation
+nav.group.catalog: Catalogue
+nav.group.orders: Commandes
+nav.group.content: Contenu
+nav.group.users: Utilisateurs
+nav.group.media: Médias
+nav.group.configuration: Configuration
+nav.link.documentation: Documentation
+
+# Settings
+settings.field.id: ID
+settings.field.brand_color: Couleur principale
+settings.field.items_per_page: Éléments par page
+settings.field.metadata: Métadonnées
+
+# Media
+media.field.name: Nom
+media.field.type: Type
+media.field.image: Image
+media.field.document: Document
+media.field.created_at: Créé le
+media.action.delete_files: Supprimer les fichiers
+
+# User
+user.tab.profile: Profil
+user.tab.status: Statut
+user.tab.security: Sécurité
+user.field.name: Nom
+user.field.is_active: Actif
+user.field.created_at: Créé le
+user.field.password: Mot de passe
+
+# Login
+login.title: Connexion
+login.subtitle: Connectez-vous pour accéder au panneau d'administration
+login.email_label: Adresse e-mail
+login.password_label: Mot de passe
+login.submit: Se connecter
+login.demo_credentials: 'Identifiants de démo : '

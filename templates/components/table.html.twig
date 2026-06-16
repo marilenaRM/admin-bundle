@@ -27,18 +27,18 @@
                                     {% set nextDir = (sort == field.name and dir == 'ASC') ? 'DESC' : 'ASC' %}
                                     <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, sort: field.name, dir: nextDir, q: q}) }}"
                                        class="group inline-flex items-center gap-1 hover:text-gray-700 dark:hover:text-gray-200 transition">
-                                        {{ field.label }}
+                                        {{ field.label|trans }}
                                         <span class="{{ sort == field.name ? 'text-primary-500' : 'text-gray-300 dark:text-gray-600 group-hover:text-gray-400' }}">
                                             {% if sort == field.name and dir == 'ASC' %}↑{% elseif sort == field.name and dir == 'DESC' %}↓{% else %}↕{% endif %}
                                         </span>
                                     </a>
                                 {% else %}
-                                    {{ field.label }}
+                                    {{ field.label|trans }}
                                 {% endif %}
                             </th>
                         {% endfor %}
                         {% if actions.has('show') or actions.has('edit') or actions.has('delete') or (rowActions is defined and rowActions is not empty) or (modalActions is defined and not modalActions.isEmpty) %}
-                            <th scope="col" class="relative px-4 py-3"><span class="sr-only">Actions</span></th>
+                            <th scope="col" class="relative px-4 py-3"><span class="sr-only">{{ 'table.actions_header'|trans({}, 'LumineAdminBundle') }}</span></th>
                         {% endif %}
                     </tr>
                 </thead>
@@ -65,7 +65,7 @@
                                             {% for rowAction in rowActions %}
                                                 <a href="{{ row.rowActionUrls[rowAction.name] ?? '#' }}"
                                                    class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
-                                                    {{ rowAction.label }}
+                                                    {{ rowAction.label|trans }}
                                                 </a>
                                             {% endfor %}
                                         {% endif %}
@@ -74,9 +74,9 @@
                                                 <button type="button"
                                                         data-action="click->lumine-modal-action#open"
                                                         data-lumine-modal-action-url-param="{{ path('admin_modal_action_form', {resourceSlug: resourceSlug, id: row.id, action: modalAction.name}) }}"
-                                                        data-lumine-modal-action-label-param="{{ modalAction.label|e }}"
+                                                        data-lumine-modal-action-label-param="{{ modalAction.label|trans|e }}"
                                                         class="rounded-md px-2.5 py-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 hover:text-indigo-700 dark:hover:text-indigo-300 transition">
-                                                    {{ modalAction.label }}
+                                                    {{ modalAction.label|trans }}
                                                 </button>
                                             {% endfor %}
                                         {% endif %}

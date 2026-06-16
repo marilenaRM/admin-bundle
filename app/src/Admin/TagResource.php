@@ -14,7 +14,7 @@ use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
-#[AsAdminResource(label: 'Tags', icon: 'tag', order: 5)]
+#[AsAdminResource(label: 'resource.tag.label', icon: 'tag', order: 5)]
 final class TagResource extends AbstractResource
 {
     public function getEntityClass(): string
@@ -26,7 +26,7 @@ final class TagResource extends AbstractResource
     {
         return FieldCollection::make([
             TextField::new('name')
-                ->setLabel('Nom')
+                ->setLabel('tag.field.name')
                 ->setSortable()
                 ->setSearchable(),
         ]);

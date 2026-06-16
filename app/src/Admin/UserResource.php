@@ -22,7 +22,7 @@ use Sensiolabs\LumineAdminBundle\Field\Tabs;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
-#[AsAdminResource(label: 'Utilisateurs', icon: 'user', order: 1)]
+#[AsAdminResource(label: 'resource.user.label', icon: 'user', order: 1)]
 final class UserResource extends AbstractResource
 {
     public function getEntityClass(): string
@@ -34,26 +34,26 @@ final class UserResource extends AbstractResource
     {
         return FieldCollection::make([
             Tabs::make()
-                ->tab('Profil', [
+                ->tab('user.tab.profile', [
                     TextField::new('name')
-                        ->setLabel('Nom')
+                        ->setLabel('user.field.name')
                         ->setSortable()
                         ->setSearchable(),
                     EmailField::new('email')
                         ->setSortable()
                         ->setSearchable(),
                 ])
-                ->tab('Statut', [
+                ->tab('user.tab.status', [
                     BooleanField::new('isActive')
-                        ->setLabel('Actif'),
+                        ->setLabel('user.field.is_active'),
                     DateTimeField::new('createdAt')
-                        ->setLabel('Créé le')
+                        ->setLabel('user.field.created_at')
                         ->setSortable()
                         ->readOnlyWhen(fn () => true),
                 ])
-                ->tab('Sécurité', [
+                ->tab('user.tab.security', [
                     PasswordField::make('password')
-                        ->setLabel('Mot de passe')
+                        ->setLabel('user.field.password')
                         ->withConfirmation()
                         ->hashOnSave(static fn (string $v): string => password_hash($v, PASSWORD_BCRYPT))
                         ->hideOnIndex()

@@ -1,0 +1,150 @@
+# Resource labels
+resource.product.label: Products
+resource.category.label: Categories
+resource.tag.label: Tags
+resource.custom_alias_product.label: Products (custom alias)
+resource.featured_product.label: Featured products
+resource.instock_product.label: In-stock products
+resource.locked_product.label: Locked Products
+resource.private_product.label: Private products
+resource.order.label: Orders
+resource.article.label: Articles
+resource.note.label: 'Notes (deletedAt fallback)'
+resource.settings.label: Settings
+resource.media.label: Media
+resource.user.label: Users
+
+# Product
+product.field.name: Name
+product.field.image: Image
+product.field.description: Description
+product.field.price_listing: Price
+product.field.price: Price
+product.field.in_stock: In stock
+product.field.category: Category
+product.field.tags: Tags
+product.field.created_at: Created at
+product.field.discount_percent: 'Discount %'
+product.section.pricing: Pricing
+product.section.pricing_description: Catalog price and availability used by sales teams.
+product.section.classification: Classification
+product.section.classification_description: Catalog organization and tags visible in filters.
+product.filter.name: Name
+product.filter.in_stock: In stock
+product.filter.price: 'Price (€)'
+product.filter.created_at: Created between
+product.filter.category: 'Category (entity)'
+product.filter.tags: Tags
+product.action.show_product: View
+product.action.apply_discount: Apply discount
+
+# Category
+category.field.name: Name
+category.field.products: Products
+
+# Tag
+tag.field.name: Name
+
+# Order
+order.step.customer: Customer
+order.step.information: Information
+order.field.date: Date
+order.field.cancel_reason: Reason
+order.action.cancel_order: Cancel order
+order.field.customer: Customer
+order.field.total: Total
+order.field.status: Status
+
+# Order item (relation manager)
+order_item.field.image: Image
+
+# Article
+article.tab.content: Content
+article.tab.publication: Publication
+article.tab.metadata: Metadata
+article.field.title: Title
+article.field.content: Content
+article.field.key_points: Key points
+article.field.cover_image: Cover image
+article.field.status: Status
+article.field.published_at: Published at
+article.field.featured: Featured
+article.field.priority: Priority
+article.field.channels: Channels
+article.field.slug: Slug
+article.field.views: Views
+article.field.keywords: Keywords
+article.priority.low: Low
+article.priority.medium: Medium
+article.priority.high: High
+article.channel.website: Website
+article.channel.newsletter: Newsletter
+article.channel.social_media: Social media
+article.filter.title: Title
+article.filter.featured: Featured
+article.filter.status: Status
+article.filter.published_between: Published between
+article.action.publish: Publish
+
+# Comment
+comment.field.author: Author
+comment.field.content: Content
+comment.field.created_at: Created at
+
+# Note
+note.field.title: Title
+note.field.content: Content
+
+# Dashboard
+dashboard.widget.users: Users
+dashboard.widget.published_articles: Published articles
+dashboard.widget.products: Products
+dashboard.widget.products_description: References visible in the catalog
+dashboard.widget.delivered_orders: Delivered orders
+dashboard.widget.media: Media
+dashboard.widget.recent_orders: Recent orders
+dashboard.chart.articles_by_month: Published articles by month
+dashboard.chart.articles_by_status: Articles by status
+dashboard.chart.products_in_stock: Products in stock
+dashboard.chart.orders_by_status: Orders by status
+dashboard.chart.user_roles: User Roles
+
+# Navigation
+nav.group.catalog: Catalog
+nav.group.orders: Orders
+nav.group.content: Content
+nav.group.users: Users
+nav.group.media: Media
+nav.group.configuration: Configuration
+nav.link.documentation: Documentation
+
+# Settings
+settings.field.id: ID
+settings.field.brand_color: Brand color
+settings.field.items_per_page: Items per page
+settings.field.metadata: Metadata
+
+# Media
+media.field.name: Name
+media.field.type: Type
+media.field.image: Image
+media.field.document: Document
+media.field.created_at: Created at
+media.action.delete_files: Delete files
+
+# User
+user.tab.profile: Profile
+user.tab.status: Status
+user.tab.security: Security
+user.field.name: Name
+user.field.is_active: Active
+user.field.created_at: Created at
+user.field.password: Password
+
+# Login
+login.title: Login
+login.subtitle: Sign in to access the admin panel
+login.email_label: Email address
+login.password_label: Password
+login.submit: Sign in
+login.demo_credentials: 'Demo credentials: '

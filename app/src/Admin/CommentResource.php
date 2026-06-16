@@ -26,15 +26,15 @@ final class CommentResource extends AbstractResource
     {
         return FieldCollection::make([
             TextField::new('author')
-                ->setLabel('Auteur')
+                ->setLabel('comment.field.author')
                 ->setSortable()
                 ->setSearchable(),
             TextareaField::new('content')
-                ->setLabel('Contenu')
+                ->setLabel('comment.field.content')
                 ->setSearchable()
                 ->hideOnIndex(),
             DateTimeField::new('createdAt')
-                ->setLabel('Créé le')
+                ->setLabel('comment.field.created_at')
                 ->setFormat('d M Y H:i')
                 ->setSortable(),
         ]);

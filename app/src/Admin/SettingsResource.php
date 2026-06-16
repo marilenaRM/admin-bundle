@@ -16,7 +16,7 @@ use Sensiolabs\LumineAdminBundle\Field\RangeField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
-#[AsAdminResource(label: 'Paramètres', icon: 'cog', order: 100)]
+#[AsAdminResource(label: 'resource.settings.label', icon: 'cog', order: 100)]
 final class SettingsResource extends AbstractResource
 {
     public function getEntityClass(): string
@@ -28,17 +28,17 @@ final class SettingsResource extends AbstractResource
     {
         return FieldCollection::make([
             TextField::new('id')
-                ->setLabel('ID')
+                ->setLabel('settings.field.id')
                 ->hideOnForm(),
             ColorField::new('brandColor')
-                ->setLabel('Couleur principale'),
+                ->setLabel('settings.field.brand_color'),
             RangeField::new('itemsPerPage')
-                ->setLabel('Éléments par page')
+                ->setLabel('settings.field.items_per_page')
                 ->min(5)
                 ->max(100)
                 ->step(5),
             KeyValueField::new('metadata')
-                ->setLabel('Métadonnées')
+                ->setLabel('settings.field.metadata')
                 ->setRows(10)
                 ->hideOnIndex(),
         ]);

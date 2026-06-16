@@ -13,7 +13,7 @@ use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
-#[AsAdminResource(label: 'Produits en stock', slug: 'product-instock', order: 3)]
+#[AsAdminResource(label: 'resource.instock_product.label', slug: 'product-instock', order: 3)]
 final class InStockProductResource extends AbstractResource
 {
     public function getEntityClass(): string
@@ -31,7 +31,7 @@ final class InStockProductResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('name')->setLabel('Nom')->setSortable()->setSearchable(),
+            TextField::new('name')->setLabel('product.field.name')->setSortable()->setSearchable(),
         ]);
     }
 

@@ -12,7 +12,7 @@ use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
-#[AsAdminResource(label: 'Produits Privés', icon: 'lock-closed', slug: 'private-product', order: 999)]
+#[AsAdminResource(label: 'resource.private_product.label', icon: 'lock-closed', slug: 'private-product', order: 999)]
 final class PrivateProductResource extends AbstractResource
 {
     public function getEntityClass(): string
@@ -38,7 +38,7 @@ final class PrivateProductResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('name')->setLabel('Nom'),
+            TextField::new('name')->setLabel('product.field.name'),
         ]);
     }
 

@@ -41,7 +41,7 @@ use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
-#[AsAdminResource(label: 'Produits', icon: 'shopping-bag', order: 2)]
+#[AsAdminResource(label: 'resource.product.label', icon: 'shopping-bag', order: 2)]
 final class ProductResource extends AbstractResource
 {
     public function __construct()
@@ -60,51 +60,51 @@ final class ProductResource extends AbstractResource
     {
         return FieldCollection::make([
             TextField::new('name')
-                ->setLabel('Nom')
+                ->setLabel('product.field.name')
                 ->setSortable()
                 ->setSearchable(),
             ImageField::new('coverImage')
-                ->setLabel('Image')
+                ->setLabel('product.field.image')
                 ->setUploadDir('uploads/images/products')
                 ->setDeleteOrphans()
                 ->setThumbnailWidth(56)
                 ->setThumbnailHeight(56),
             TextareaField::new('description')
-                ->setLabel('Description')
+                ->setLabel('product.field.description')
                 ->setRows(5)
                 ->hideOnIndex(),
-            Section::make('Tarification')
-                ->description('Prix catalogue et disponibilité utilisés par les équipes commerciales.')
+            Section::make('product.section.pricing')
+                ->description('product.section.pricing_description')
                 ->columns(2)
                 ->fields([
                     ProductPriceField::new('priceListing')
-                        ->setLabel('Prix')
+                        ->setLabel('product.field.price_listing')
                         ->hideOnForm()
                         ->hideOnDetail(),
                     MoneyField::new('price')
-                        ->setLabel('Prix')
+                        ->setLabel('product.field.price')
                         ->setCurrency('EUR')
                         ->setSortable()
                         ->hideOnIndex(),
                     BooleanField::new('inStock')
-                        ->setLabel('En stock'),
+                        ->setLabel('product.field.in_stock'),
                 ]),
-            Section::make('Classification')
-                ->description('Organisation du catalogue et tags visibles dans les filtres.')
+            Section::make('product.section.classification')
+                ->description('product.section.classification_description')
                 ->collapsible()
                 ->fields([
                     RelationField::forEntity('category', Category::class, 'name')
-                        ->setLabel('Catégorie')
+                        ->setLabel('product.field.category')
                         ->setQueryBuilder(fn ($repo) => $repo->createQueryBuilder('c')->orderBy('c.name', 'ASC')),
                     RelationField::forEntity('tags', Tag::class, 'name')
-                        ->setLabel('Tags')
+                        ->setLabel('product.field.tags')
                         ->setChoiceLabel(fn (Tag $tag): string => sprintf('%s #%d', $tag->getName(), $tag->getId()))
                         ->multiple()
                         ->expanded()
                         ->setQueryBuilder(fn ($repo) => $repo->createQueryBuilder('t')->orderBy('t.name', 'ASC')),
                 ]),
             DateTimeField::new('createdAt')
-                ->setLabel('Créé le')
+                ->setLabel('product.field.created_at')
                 ->setFormat('Y-m-d H:i')
                 ->setSortable()
                 ->hideOnForm(),
@@ -114,14 +114,14 @@ final class ProductResource extends AbstractResource
     public function configureFilters(): FilterCollection
     {
         return FilterCollection::make([
-            TextFilter::new('name')->setLabel('Nom'),
-            BooleanFilter::new('inStock')->setLabel('En stock'),
-            NumberRangeFilter::new('price')->setLabel('Prix (€)')->setMin(0),
-            DateRangeFilter::new('createdAt')->setLabel('Créé entre'),
-            EntityFilter::new('category')->setLabel('Catégorie (entity)'),
+            TextFilter::new('name')->setLabel('product.filter.name'),
+            BooleanFilter::new('inStock')->setLabel('product.filter.in_stock'),
+            NumberRangeFilter::new('price')->setLabel('product.filter.price')->setMin(0),
+            DateRangeFilter::new('createdAt')->setLabel('product.filter.created_at'),
+            EntityFilter::new('category')->setLabel('product.filter.category'),
             SelectFilter::new('tags_filter')
                 ->withField('tags')
-                ->setLabel('Tags')
+                ->setLabel('product.filter.tags')
                 ->options(fn (\Doctrine\ORM\EntityManagerInterface $em) => $em->getRepository(Tag::class)->findAll())
                 ->multiple()
                 ->asCollectionRelation(),
@@ -150,7 +150,7 @@ final class ProductResource extends AbstractResource
     {
         return RowActionCollection::make([
             RowAction::make('show_product')
-                ->setLabel('Fiche')
+                ->setLabel('product.action.show_product')
                 ->setRoute('admin_resource_show', fn(object $entity) => [
                     'resourceSlug' => 'product',
                     'id' => $entity->getId(),
@@ -173,11 +173,11 @@ final class ProductResource extends AbstractResource
     {
         return ModalActionCollection::make([
             ModalAction::make('applyDiscount')
-                ->setLabel('Appliquer remise')
+                ->setLabel('product.action.apply_discount')
                 ->setIcon('percent')
                 ->form([
                     NumberField::new('percent')
-                        ->setLabel('% de remise')
+                        ->setLabel('product.field.discount_percent')
                         ->setMin(1)
                         ->setMax(100),
                 ])

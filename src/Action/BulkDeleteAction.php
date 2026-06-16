@@ -25,7 +25,7 @@ final class BulkDeleteAction implements BulkActionInterface
     }
 
     public function getName(): string { return 'bulk_delete'; }
-    public function getLabel(): string { return 'Delete selection'; }
+    public function getLabel(): string { return 'bulk.delete_selection'; }
     public function getIcon(): string { return 'trash'; }
     public function getRequiredRole(): ?string { return $this->requiredRole; }
 

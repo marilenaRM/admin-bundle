@@ -16,7 +16,7 @@ use Sensiolabs\LumineAdminBundle\Field\OneToManyField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
-#[AsAdminResource(label: 'Catégories', icon: 'tag', order: 5)]
+#[AsAdminResource(label: 'resource.category.label', icon: 'tag', order: 5)]
 final class CategoryResource extends AbstractResource
 {
     public function getEntityClass(): string
@@ -28,11 +28,11 @@ final class CategoryResource extends AbstractResource
     {
         return FieldCollection::make([
             TextField::new('name')
-                ->setLabel('Nom')
+                ->setLabel('category.field.name')
                 ->setSortable()
                 ->setSearchable(),
             OneToManyField::new('products')
-                ->setLabel('Produits')
+                ->setLabel('category.field.products')
                 ->setColumns(['name', 'price']),
         ]);
     }

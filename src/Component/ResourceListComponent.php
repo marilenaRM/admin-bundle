@@ -8,6 +8,8 @@ use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\RowAction;
+use Sensiolabs\LumineAdminBundle\Field\BooleanField;
+use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
 use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
@@ -19,6 +21,7 @@ use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
@@ -60,6 +63,7 @@ final class ResourceListComponent
         private readonly PropertyAccessorInterface $accessor,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly Security $security,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     #[PreDehydrate]
@@ -141,6 +145,12 @@ final class ResourceListComponent
             ->getResult();
 
         $fields = $this->getFields();
+        foreach ($fields as $field) {
+            if ($field instanceof BooleanField || $field instanceof ChoiceField) {
+                $field->withTranslator($this->translator);
+            }
+        }
+
         $rowActions = $this->getResource()->configureRowActions()->all();
         $rows = [];
         foreach ($entities as $entity) {

@@ -10,6 +10,8 @@ use Sensiolabs\LumineAdminBundle\Action\ExportAction;
 use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
 use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\AbstractTableWidget;
+use Sensiolabs\LumineAdminBundle\Field\BooleanField;
+use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
 use Sensiolabs\LumineAdminBundle\Field\FileField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
@@ -64,7 +66,7 @@ final class AdminController extends AbstractController
                     $widget->resolveCallable($this->em);
                 }
                 if ($widget instanceof AbstractTableWidget) {
-                    $widget->resolveRows($this->em, $this->registry, $this->accessor);
+                    $widget->resolveRows($this->em, $this->registry, $this->accessor, $this->translator);
                 }
             }
 
@@ -116,7 +118,7 @@ final class AdminController extends AbstractController
             $this->finalizeFileUploads($form, $fieldCollection, $entity, $oldUploadFilenames);
             $this->em->persist($entity);
             $this->em->flush();
-            $this->addFlash('success', $this->translator->trans('flash.created', ['%label%' => $resource->getLabel()], 'LumineAdminBundle'));
+            $this->addFlash('success', $this->translator->trans('flash.created', ['%label%' => $this->translator->trans($resource->getLabel())], 'LumineAdminBundle'));
 
             return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
         }
@@ -144,9 +146,11 @@ final class AdminController extends AbstractController
         }
 
         $fieldCollection = $resource->configureFields();
+        $detailFields = $fieldCollection->getDetailFields($this->sfSecurity);
+        $this->wireFieldTranslator($detailFields);
 
         $values = [];
-        foreach ($fieldCollection->getDetailFields($this->sfSecurity) as $field) {
+        foreach ($detailFields as $field) {
             try {
                 $raw = $this->accessor->getValue($entity, $field->getName());
             } catch (\Throwable) {
@@ -204,7 +208,7 @@ final class AdminController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $this->finalizeFileUploads($form, $fieldCollection, $entity, $oldUploadFilenames);
             $this->em->flush();
-            $this->addFlash('success', $this->translator->trans('flash.updated', ['%label%' => $resource->getLabel()], 'LumineAdminBundle'));
+            $this->addFlash('success', $this->translator->trans('flash.updated', ['%label%' => $this->translator->trans($resource->getLabel())], 'LumineAdminBundle'));
 
             if (($redirectPath = $this->getLocalRedirectPath($request)) !== null) {
                 return $this->redirect($redirectPath);
@@ -260,6 +264,7 @@ final class AdminController extends AbstractController
 
         $allFields = $resource->configureFields();
         $fields = $allFields->getListFields($this->sfSecurity);
+        $this->wireFieldTranslator($fields);
 
         $qb = $resource->buildFilteredQueryBuilder($this->em, $allFields, [
             'q' => $request->query->getString('q'),
@@ -268,7 +273,7 @@ final class AdminController extends AbstractController
             'filters' => $request->query->all('filters'),
         ]);
 
-        $headers = array_map(fn ($f) => $f->getLabel(), $fields);
+        $headers = array_map(fn ($f) => $this->translator->trans($f->getLabel()), $fields);
 
         if ($format === 'xlsx') {
             if (!class_exists(\PhpOffice\PhpSpreadsheet\Spreadsheet::class)) {
@@ -349,6 +354,16 @@ final class AdminController extends AbstractController
         }
 
         return in_array($value[0], ['=', '+', '-', '@'], true) ? '\'' . $value : $value;
+    }
+
+    /** @param iterable<FieldInterface> $fields */
+    private function wireFieldTranslator(iterable $fields): void
+    {
+        foreach ($fields as $field) {
+            if ($field instanceof BooleanField || $field instanceof ChoiceField) {
+                $field->withTranslator($this->translator);
+            }
+        }
     }
 
     public function import(string $resourceSlug, Request $request): Response
@@ -1107,7 +1122,7 @@ final class AdminController extends AbstractController
                 ], new Response(status: 422));
             }
 
-            $this->addFlash('success', $this->translator->trans('flash.modal_action_done', ['%label%' => $modalAction->getLabel()], 'LumineAdminBundle'));
+            $this->addFlash('success', $this->translator->trans('flash.modal_action_done', ['%label%' => $this->translator->trans($modalAction->getLabel())], 'LumineAdminBundle'));
 
             return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
         }
