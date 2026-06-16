@@ -10,6 +10,7 @@ use Sensiolabs\LumineAdminBundle\Action\CreateAction;
 use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\EditAction;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Field\ImageField;
 use Sensiolabs\LumineAdminBundle\Field\MoneyField;
 use Sensiolabs\LumineAdminBundle\Field\NumberField;
 use Sensiolabs\LumineAdminBundle\Field\RelationField;
@@ -22,6 +23,13 @@ final class OrderItemRelationManager extends AbstractRelationManager
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
+            ImageField::new('productCoverImage')
+                ->setLabel('Image')
+                ->setUploadDir('uploads/images/products')
+                ->setThumbnailWidth(56)
+                ->setThumbnailHeight(56)
+                ->hideOnForm()
+                ->hideOnDetail(),
             RelationField::forEntity('product', Product::class),
             NumberField::new('quantity'),
             MoneyField::new('unitPrice'),

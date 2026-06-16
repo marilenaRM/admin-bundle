@@ -10,6 +10,7 @@ use Sensiolabs\LumineAdminBundle\Action\ExportAction;
 use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
 use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\AbstractTableWidget;
+use Sensiolabs\LumineAdminBundle\Field\FileField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
 use Sensiolabs\LumineAdminBundle\Field\Section;
@@ -24,9 +25,11 @@ use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\HeaderUtils;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -42,6 +45,8 @@ final class AdminController extends AbstractController
         private readonly Security $sfSecurity,
         #[Autowire(param: 'lumine_admin.security')]
         private readonly array $security,
+        #[Autowire('%kernel.project_dir%')]
+        private readonly string $projectDir,
     ) {}
 
     public function dashboard(): Response
@@ -103,10 +108,12 @@ final class AdminController extends AbstractController
         $entityClass = $resource->getEntityClass();
         $entity = new $entityClass();
         $fieldCollection = $resource->configureFields();
+        $oldUploadFilenames = [];
         $form = $this->buildEntityForm($fieldCollection, $entity);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $this->finalizeFileUploads($form, $fieldCollection, $entity, $oldUploadFilenames);
             $this->em->persist($entity);
             $this->em->flush();
             $this->addFlash('success', $this->translator->trans('flash.created', ['%label%' => $resource->getLabel()], 'LumineAdminBundle'));
@@ -190,12 +197,18 @@ final class AdminController extends AbstractController
         }
 
         $fieldCollection = $resource->configureFields();
+        $oldUploadFilenames = $this->snapshotFileFieldValues($fieldCollection, $entity);
         $form = $this->buildEntityForm($fieldCollection, $entity);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $this->finalizeFileUploads($form, $fieldCollection, $entity, $oldUploadFilenames);
             $this->em->flush();
             $this->addFlash('success', $this->translator->trans('flash.updated', ['%label%' => $resource->getLabel()], 'LumineAdminBundle'));
+
+            if (($redirectPath = $this->getLocalRedirectPath($request)) !== null) {
+                return $this->redirect($redirectPath);
+            }
 
             return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
         }
@@ -207,6 +220,7 @@ final class AdminController extends AbstractController
             'entity' => $entity,
             'fieldSections' => $this->buildFormSections($fieldCollection),
             'navigationGroups' => $this->resolveNavigation(),
+            'redirectPath' => $this->getLocalRedirectPath($request),
         ]);
     }
 
@@ -627,7 +641,7 @@ final class AdminController extends AbstractController
             $this->em->flush();
             $this->addFlash('success', $this->translator->trans('flash.relation_created', [], 'LumineAdminBundle'));
 
-            return $this->redirectToRoute('admin_resource_show', ['resourceSlug' => $resourceSlug, 'id' => $id]);
+            return $this->redirectToRoute('admin_resource_show', ['resourceSlug' => $resourceSlug, 'id' => $id, '_fragment' => 'relation-' . $relationship]);
         }
 
         return $this->render('@LumineAdmin/relation/form.html.twig', [
@@ -666,7 +680,7 @@ final class AdminController extends AbstractController
             $this->em->flush();
             $this->addFlash('success', $this->translator->trans('flash.relation_updated', [], 'LumineAdminBundle'));
 
-            return $this->redirectToRoute('admin_resource_show', ['resourceSlug' => $resourceSlug, 'id' => $id]);
+            return $this->redirectToRoute('admin_resource_show', ['resourceSlug' => $resourceSlug, 'id' => $id, '_fragment' => 'relation-' . $relationship]);
         }
 
         return $this->render('@LumineAdmin/relation/form.html.twig', [
@@ -1138,5 +1152,92 @@ final class AdminController extends AbstractController
         }
 
         return $builder->getForm();
+    }
+
+    /** @return array<string, string|null> */
+    private function snapshotFileFieldValues(FieldCollection $collection, object $entity): array
+    {
+        $filenames = [];
+
+        foreach ($collection->getFormFields($this->sfSecurity) as $field) {
+            if (!$field instanceof FileField) {
+                continue;
+            }
+
+            try {
+                $value = $this->accessor->getValue($entity, $field->getName());
+            } catch (\Throwable) {
+                $value = null;
+            }
+
+            $filenames[$field->getName()] = is_string($value) && $value !== '' ? $value : null;
+        }
+
+        return $filenames;
+    }
+
+    /** @param array<string, string|null> $oldFilenames */
+    private function finalizeFileUploads(FormInterface $form, FieldCollection $collection, object $entity, array $oldFilenames): void
+    {
+        foreach ($collection->getFormFields($this->sfSecurity) as $field) {
+            if (!$field instanceof FileField || !$form->has($field->getName())) {
+                continue;
+            }
+
+            $uploadForm = $form->get($field->getName());
+            if (!$uploadForm->has('file')) {
+                continue;
+            }
+
+            $uploadedFile = $uploadForm->get('file')->getData();
+            if (!$uploadedFile instanceof UploadedFile) {
+                continue;
+            }
+
+            $filename = $this->accessor->getValue($entity, $field->getName());
+            if (!is_string($filename) || $filename === '') {
+                continue;
+            }
+
+            $options = $field->getFormOptions();
+            $absoluteDir = $this->projectDir . '/public/' . $options['upload_dir'];
+            $this->ensureUploadDirectory($absoluteDir);
+            $uploadedFile->move($absoluteDir, $filename);
+
+            if (($options['delete_orphans'] ?? false) && ($oldFilenames[$field->getName()] ?? null) !== null) {
+                $oldPath = $absoluteDir . '/' . basename($oldFilenames[$field->getName()]);
+                if (is_file($oldPath)) {
+                    @unlink($oldPath);
+                }
+            }
+        }
+    }
+
+    private function ensureUploadDirectory(string $absoluteDir): void
+    {
+        if (!is_dir($absoluteDir) && !@mkdir($absoluteDir, 0o775, true) && !is_dir($absoluteDir)) {
+            throw new \RuntimeException(sprintf(
+                'Unable to create upload directory "%s". Ensure the directory exists and is writable by the PHP process.',
+                $absoluteDir,
+            ));
+        }
+
+        if (!is_writable($absoluteDir)) {
+            throw new \RuntimeException(sprintf(
+                'Upload directory "%s" is not writable by the PHP process.',
+                $absoluteDir,
+            ));
+        }
+    }
+
+    private function getLocalRedirectPath(Request $request): ?string
+    {
+        $path = $request->query->getString('_redirect');
+
+        if ($path === '' || !str_starts_with($path, '/') || str_starts_with($path, '//') || str_contains($path, "\n") || str_contains($path, "\r")) {
+            return null;
+        }
+
+        return $path;
     }
 }

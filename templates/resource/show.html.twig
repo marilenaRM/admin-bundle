@@ -33,7 +33,7 @@
 
         <div class="inline-flex items-center gap-2">
             {% if resource.configureActions().has('edit') and resource.canEditRecord(entity) %}
-                <a href="{{ path('admin_resource_edit', {resourceSlug: resource.slug, id: entity.id}) }}"
+                <a href="{{ path('admin_resource_edit', {resourceSlug: resource.slug, id: entity.id, _redirect: app.request.requestUri}) }}"
                    class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-3 py-2 text-sm font-medium text-white hover:bg-primary-700 transition">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Z" />
@@ -164,7 +164,7 @@
             <div class="flex items-center justify-between mb-3">
                 <h2 class="text-lg font-semibold text-gray-900 dark:text-white">{{ rm.label }}</h2>
                 {% if rm.actions.has('create') %}
-                    <a href="{{ path('admin_relation_new', {resourceSlug: resource.slug, id: entity.id, relationship: rm.relationship}) }}"
+                    <a href="{{ path('admin_relation_new', {resourceSlug: resource.slug, id: entity.id, relationship: rm.relationship}) }}#relation-{{ rm.relationship }}"
                        class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-3 py-2 text-sm font-medium text-white hover:bg-primary-700 transition">
                         {{ 'relation.add'|trans({}, 'LumineAdminBundle') }}
                     </a>
@@ -184,7 +184,7 @@
                                 {% endfor %}
                                 <td class="px-4 py-3 text-right whitespace-nowrap">
                                     {% if rm.actions.has('edit') %}
-                                        <a href="{{ path('admin_relation_edit', {resourceSlug: resource.slug, id: entity.id, relationship: rm.relationship, relId: row.id}) }}" class="text-primary-600 hover:underline text-sm">{{ 'action.edit'|trans({}, 'LumineAdminBundle') }}</a>
+                                        <a href="{{ path('admin_relation_edit', {resourceSlug: resource.slug, id: entity.id, relationship: rm.relationship, relId: row.id}) }}#relation-{{ rm.relationship }}" class="text-primary-600 hover:underline text-sm">{{ 'action.edit'|trans({}, 'LumineAdminBundle') }}</a>
                                     {% endif %}
                                     {% if rm.actions.has('delete') %}
                                         <form method="post" action="{{ path('admin_relation_delete', {resourceSlug: resource.slug, id: entity.id, relationship: rm.relationship, relId: row.id}) }}" id="rel-del-{{ rm.relationship }}-{{ row.id }}" class="inline">

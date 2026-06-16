@@ -36,6 +36,9 @@ class Product
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $description = null;
 
+    #[ORM\Column(length: 200, nullable: true)]
+    private ?string $coverImage = null;
+
     #[ORM\Column]
     private bool $inStock = true;
 
@@ -89,6 +92,8 @@ class Product
     }
     public function getDescription(): ?string { return $this->description; }
     public function setDescription(?string $description): static { $this->description = $description; return $this; }
+    public function getCoverImage(): ?string { return $this->coverImage; }
+    public function setCoverImage(?string $coverImage): static { $this->coverImage = $coverImage; return $this; }
     public function isInStock(): bool { return $this->inStock; }
     public function setInStock(bool $inStock): static { $this->inStock = $inStock; return $this; }
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }

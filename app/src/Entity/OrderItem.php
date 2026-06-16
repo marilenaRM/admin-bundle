@@ -37,6 +37,7 @@ class OrderItem
 
     public function getProduct(): ?Product { return $this->product; }
     public function setProduct(?Product $product): static { $this->product = $product; return $this; }
+    public function getProductCoverImage(): ?string { return $this->product?->getCoverImage(); }
 
     public function getQuantity(): int { return $this->quantity; }
     public function setQuantity(int $quantity): static { $this->quantity = $quantity; return $this; }

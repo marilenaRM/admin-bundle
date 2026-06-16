@@ -678,11 +678,11 @@ Statut : fait
 Attendu :
 
 - SVG retire des defauts ImageUploadType et ImageField;
-- deplacement fichier differe au POST_SUBMIT avec priorite -1 et rollback sur echec validation;
+- deplacement fichier differe apres validation complete du formulaire et rollback sur echec validation;
 - option delete_orphans configuree;
 - tests : MIME refuse → aucun fichier sur disque; remplacement → ancien fichier supprime.
 
-Livre : SVG retire des defauts ImageUploadType/ImageField ; deplacement fichier differe au POST_SUBMIT (priorite -1) avec rollback sur echec validation ; option delete_orphans ; tests : MIME refuse → aucun fichier sur disque ; remplacement → ancien fichier supprime.
+Livre : SVG retire des defauts ImageUploadType/ImageField ; deplacement fichier differe apres validation complete du formulaire avec rollback sur echec validation ; option delete_orphans ; tests : MIME refuse → aucun fichier sur disque ; remplacement → ancien fichier supprime.
 
 ## Audit Fable 5 — 2026-06-11 (HEAD 28c954b)
 

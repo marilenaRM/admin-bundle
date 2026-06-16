@@ -69,7 +69,7 @@ final class ArticleResource extends AbstractResource
                         ->setDeleteOrphans()
                         ->setThumbnailWidth(64)
                         ->setThumbnailHeight(64)
-                        ->hideOnIndex(),
+                        ->hideOnDetail(),
                 ])
                 ->tab('Publication', [
                     EnumField::forEnum('status', ArticleStatus::class)

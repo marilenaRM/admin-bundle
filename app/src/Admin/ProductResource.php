@@ -24,6 +24,7 @@ use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Field\ImageField;
 use Sensiolabs\LumineAdminBundle\Field\MoneyField;
 use Sensiolabs\LumineAdminBundle\Field\RelationField;
 use Sensiolabs\LumineAdminBundle\Field\Section;
@@ -62,6 +63,12 @@ final class ProductResource extends AbstractResource
                 ->setLabel('Nom')
                 ->setSortable()
                 ->setSearchable(),
+            ImageField::new('coverImage')
+                ->setLabel('Image')
+                ->setUploadDir('uploads/images/products')
+                ->setDeleteOrphans()
+                ->setThumbnailWidth(56)
+                ->setThumbnailHeight(56),
             TextareaField::new('description')
                 ->setLabel('Description')
                 ->setRows(5)

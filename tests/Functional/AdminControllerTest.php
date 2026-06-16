@@ -229,6 +229,19 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSame('Updated Name', $updated->getName());
     }
 
+    public function testProductListRendersCoverImageThumbnail(): void
+    {
+        $product = $this->createProduct('Product With Cover');
+        $product->setCoverImage('product-cover.png');
+        $this->em->flush();
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('table img[src="/uploads/images/products/product-cover.png"]');
+    }
+
     public function testProductEditNotFound(): void
     {
         $this->client->loginUser($this->createAdminUser());
@@ -1156,6 +1169,63 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorExists('input[type="checkbox"][name^="form[distributionChannels]"]');
     }
 
+    public function testArticleFormPersistsUploadedCoverImage(): void
+    {
+        $tmpPath = $this->createValidPng();
+
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/article/new');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('form[enctype="multipart/form-data"]');
+
+        $form = $crawler->selectButton('Create')->form([
+            'form[title]' => 'Article With Cover',
+        ]);
+        $form['form[coverImage][file]']->upload($tmpPath);
+
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/article');
+
+        $this->em->clear();
+        $article = $this->em->getRepository(Article::class)->findOneBy(['title' => 'Article With Cover']);
+
+        $this->assertNotNull($article);
+        $this->assertNotNull($article->getCoverImage());
+        $this->assertFileExists(\dirname(__DIR__, 2) . '/app/public/uploads/images/' . $article->getCoverImage());
+    }
+
+    public function testArticleEditRedirectsToRequestedOrigin(): void
+    {
+        $article = $this->createArticle('Redirect Origin Article');
+
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', "/admin/article/{$article->getId()}/edit?_redirect=/admin");
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('a[href="/admin"]');
+
+        $form = $crawler->selectButton('Save')->form([
+            'form[title]' => 'Updated Redirect Origin Article',
+        ]);
+
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin');
+    }
+
+    public function testArticleListRendersCoverImageThumbnail(): void
+    {
+        $article = $this->createArticle('Article With List Cover');
+        $article->setCoverImage('article-cover.png');
+        $this->em->flush();
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/article');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('table img[src="/uploads/images/article-cover.png"]');
+    }
+
     public function testArticleDetailRendersCollectionBadgeAndDynamicColor(): void
     {
         $article = $this->createArticle('Demo field coverage');
@@ -1684,8 +1754,10 @@ final class AdminControllerTest extends WebTestCase
     {
         $admin = $this->createAdminUser('Marie Dupont');
         $product = $this->createProduct('Clavier mecanique');
+        $product->setCoverImage('keyboard-cover.png');
         $order = $this->createOrder($admin, OrderStatus::Pending);
         $this->createOrderItem($order, 2, '15.00', $product);
+        $this->em->flush();
         $orderId = $order->getId();
         $this->em->clear();
 
@@ -1695,6 +1767,7 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorExists('table');
         $this->assertSelectorTextContains('body', 'Marie Dupont');
         $this->assertSelectorTextContains('body', 'Clavier mecanique');
+        $this->assertSelectorExists('#relation-items img[src="/uploads/images/products/keyboard-cover.png"]');
         $this->assertSelectorTextNotContains('body', 'Proxies\\__CG__\\App\\Entity\\User');
         $this->assertSelectorTextNotContains('body', 'Proxies\\__CG__\\App\\Entity\\Product');
     }
@@ -1733,6 +1806,14 @@ final class AdminControllerTest extends WebTestCase
         $this->em->persist($article);
         $this->em->flush();
         return $article;
+    }
+
+    private function createValidPng(): string
+    {
+        $path = sys_get_temp_dir() . '/lumine_functional_png_' . uniqid('', true) . '.png';
+        file_put_contents($path, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='));
+
+        return $path;
     }
 
     private function createArticleWithSlug(string $title, string $slug): Article
@@ -1856,7 +1937,7 @@ final class AdminControllerTest extends WebTestCase
             'form[content]' => 'Test content',
         ]);
         $this->client->submit($form);
-        $this->assertResponseRedirects("/admin/article/{$article->getId()}");
+        $this->assertResponseRedirects("/admin/article/{$article->getId()}#relation-comments");
 
         $this->em->clear();
         $comment = $this->em->getRepository(Comment::class)->findOneBy(['author' => 'Current Admin']);
@@ -1876,7 +1957,7 @@ final class AdminControllerTest extends WebTestCase
             'form[content]' => 'New content',
         ]);
         $this->client->submit($form);
-        $this->assertResponseRedirects("/admin/article/{$article->getId()}");
+        $this->assertResponseRedirects("/admin/article/{$article->getId()}#relation-comments");
 
         $this->em->clear();
         $updated = $this->em->getRepository(Comment::class)->find($commentId);

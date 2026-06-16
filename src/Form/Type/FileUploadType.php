@@ -74,6 +74,10 @@ class FileUploadType extends AbstractType
         $builder->addEventListener(
             FormEvents::POST_SUBMIT,
             static function (PostSubmitEvent $event) use ($state, $absoluteDir, $deleteOrphans): void {
+                if (!$event->getForm()->isRoot()) {
+                    return;
+                }
+
                 if (!$event->getForm()->isValid()) {
                     $state->pendingFile = null;
                     $state->pendingFilename = null;
@@ -82,9 +86,7 @@ class FileUploadType extends AbstractType
                 }
 
                 if ($state->pendingFile !== null && $state->pendingFilename !== null) {
-                    if (!is_dir($absoluteDir) && !mkdir($absoluteDir, 0o775, true) && !is_dir($absoluteDir)) {
-                        throw new \RuntimeException(sprintf('Unable to create upload directory "%s".', $absoluteDir));
-                    }
+                    self::ensureUploadDirectory($absoluteDir);
 
                     $state->pendingFile->move($absoluteDir, $state->pendingFilename);
 
@@ -95,8 +97,13 @@ class FileUploadType extends AbstractType
                         }
                     }
                 }
+
+                if ($state->pendingFile !== null) {
+                    $state->pendingFile = null;
+                    $state->pendingFilename = null;
+                }
             },
-            -1
+            -2048
         );
     }
 
@@ -139,5 +146,22 @@ class FileUploadType extends AbstractType
         }
 
         return [new File($fileOptions)];
+    }
+
+    private static function ensureUploadDirectory(string $absoluteDir): void
+    {
+        if (!is_dir($absoluteDir) && !@mkdir($absoluteDir, 0o775, true) && !is_dir($absoluteDir)) {
+            throw new \RuntimeException(sprintf(
+                'Unable to create upload directory "%s". Ensure the directory exists and is writable by the PHP process.',
+                $absoluteDir,
+            ));
+        }
+
+        if (!is_writable($absoluteDir)) {
+            throw new \RuntimeException(sprintf(
+                'Upload directory "%s" is not writable by the PHP process.',
+                $absoluteDir,
+            ));
+        }
     }
 }
