@@ -1682,9 +1682,10 @@ final class AdminControllerTest extends WebTestCase
 
     public function testOrderResourceShowDisplaysRelationManager(): void
     {
-        $admin = $this->createAdminUser();
+        $admin = $this->createAdminUser('Marie Dupont');
+        $product = $this->createProduct('Clavier mecanique');
         $order = $this->createOrder($admin, OrderStatus::Pending);
-        $this->createOrderItem($order, 2, '15.00');
+        $this->createOrderItem($order, 2, '15.00', $product);
         $orderId = $order->getId();
         $this->em->clear();
 
@@ -1692,6 +1693,10 @@ final class AdminControllerTest extends WebTestCase
         $this->client->request('GET', "/admin/order/{$orderId}");
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('table');
+        $this->assertSelectorTextContains('body', 'Marie Dupont');
+        $this->assertSelectorTextContains('body', 'Clavier mecanique');
+        $this->assertSelectorTextNotContains('body', 'Proxies\\__CG__\\App\\Entity\\User');
+        $this->assertSelectorTextNotContains('body', 'Proxies\\__CG__\\App\\Entity\\Product');
     }
 
     // --- Helpers ---
@@ -1770,12 +1775,17 @@ final class AdminControllerTest extends WebTestCase
         return $order;
     }
 
-    private function createOrderItem(Order $order, int $quantity = 1, string $unitPrice = '10.00'): OrderItem
+    private function createOrderItem(Order $order, int $quantity = 1, string $unitPrice = '10.00', ?Product $product = null): OrderItem
     {
         $item = (new OrderItem())
             ->setOrder($order)
             ->setQuantity($quantity)
             ->setUnitPrice($unitPrice);
+
+        if ($product !== null) {
+            $item->setProduct($product);
+        }
+
         $this->em->persist($item);
         $this->em->flush();
         return $item;
