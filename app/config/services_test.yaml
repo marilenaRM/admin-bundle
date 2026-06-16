@@ -22,3 +22,7 @@ services:
     Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\GlobalSearch\InvalidFieldSearchResource:
         autowire: true
         autoconfigure: true
+
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\CodeNamedRecordResource:
+        autowire: true
+        autoconfigure: true

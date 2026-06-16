@@ -54,6 +54,7 @@ For each user story:
 - review your own diff critically
 - remove unnecessary complexity
 - ensure docs and tests match behavior
+- before committing, verify `git status --short --branch` still points to the dedicated user-story branch
 
 6. Delivery
 
