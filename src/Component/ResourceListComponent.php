@@ -57,6 +57,8 @@ final class ResourceListComponent
     #[LiveProp(writable: true, url: true)]
     public bool $showDeleted = false;
 
+    private ?int $total = null;
+
     public function __construct(
         private readonly ResourceRegistry $registry,
         private readonly EntityManagerInterface $em,
@@ -124,10 +126,14 @@ final class ResourceListComponent
 
     public function getTotal(): int
     {
+        if (null !== $this->total) {
+            return $this->total;
+        }
+
         $countQb = clone $this->buildQueryBuilder();
         $alias = $countQb->getRootAliases()[0];
 
-        return (int) $countQb
+        return $this->total = (int) $countQb
             ->select(sprintf('COUNT(%s)', $alias))
             ->resetDQLPart('orderBy')
             ->getQuery()
@@ -136,6 +142,8 @@ final class ResourceListComponent
 
     public function getRows(): array
     {
+        $this->normalizePage();
+
         $resource = $this->getResource();
         $idField = $this->getIdField();
         $entities = $this->buildQueryBuilder()
@@ -188,6 +196,13 @@ final class ResourceListComponent
     public function getPerPage(): int
     {
         return self::PER_PAGE;
+    }
+
+    public function getCurrentPage(): int
+    {
+        $this->normalizePage();
+
+        return $this->page;
     }
 
     public function isSoftDeletable(): bool
@@ -316,6 +331,7 @@ final class ResourceListComponent
         $this->filters = [];
         $this->page = 1;
         $this->showDeleted = false;
+        $this->total = null;
     }
 
     private function buildQueryBuilder(): \Doctrine\ORM\QueryBuilder
@@ -329,5 +345,16 @@ final class ResourceListComponent
             'filters' => $this->filters,
             'showDeleted' => $this->showDeleted,
         ]);
+    }
+
+    private function normalizePage(): void
+    {
+        $this->page = max(1, $this->page);
+        $this->page = min($this->page, $this->getLastPage());
+    }
+
+    private function getLastPage(): int
+    {
+        return max(1, (int) ceil($this->getTotal() / self::PER_PAGE));
     }
 }

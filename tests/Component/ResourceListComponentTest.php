@@ -144,6 +144,44 @@ final class ResourceListComponentTest extends KernelTestCase
         $this->assertStringContainsString('AlphaFirst', $html);
     }
 
+    public function testLivePaginationClampsPageBelowOne(): void
+    {
+        $this->createProduct('AlphaFirst');
+        for ($i = 1; $i <= 15; $i++) {
+            $this->createProduct("Beta-$i");
+        }
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product'],
+        )->actingAs($this->createAdminUser());
+
+        $component->set('page', 0);
+        $html = $component->render()->toString();
+
+        $this->assertStringContainsString('Beta-15', $html);
+        $this->assertStringNotContainsString('AlphaFirst', $html);
+    }
+
+    public function testLivePaginationClampsPageAboveLastPage(): void
+    {
+        $this->createProduct('AlphaFirst');
+        for ($i = 1; $i <= 15; $i++) {
+            $this->createProduct("Beta-$i");
+        }
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product'],
+        )->actingAs($this->createAdminUser());
+
+        $component->set('page', 9999);
+        $html = $component->render()->toString();
+
+        $this->assertStringContainsString('AlphaFirst', $html);
+        $this->assertStringNotContainsString('Beta-15', $html);
+    }
+
     public function testFilterBarRenderedWhenFiltersConfigured(): void
     {
         $component = $this->createLiveComponent(

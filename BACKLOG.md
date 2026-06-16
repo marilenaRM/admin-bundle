@@ -749,11 +749,13 @@ Livre : `ColorField::getFormType()` retourne `ColorType::class` ; l'attribut `ty
 
 ### BKL-066 - [P1] Clamper `page` dans ResourceListComponent (BUG-10)
 
-Statut : ouvert
+Statut : fait
 
 `page` est un `LiveProp` writable lie a l'URL, jamais valide : `?page=0` ou `?page=-1` produit `setFirstResult(-15)` → exception Doctrine 500. `?page=9999` affiche une page vide sans message.
 
 Ajouter `max(1, $this->page)` dans `getRows()` (ou hook `PostHydrate`), et clamper a `lastPage` apres calcul du total.
+
+Livre : `ResourceListComponent` normalise `page` avant `setFirstResult()` et borne les valeurs au dernier resultat disponible ; le template affiche la page courante normalisee ; tests LiveComponent et fonctionnels couvrent `page=0` et `page=9999` ; `docs/filters.md` documente la normalisation de l'etat URL.
 
 ### BKL-067 - [P1] Fiabiliser le rapport d'import (BUG-11)
 

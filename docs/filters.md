@@ -276,6 +276,8 @@ Examples:
 
 Changing a filter re-renders the list through LiveComponent without a full page load and keeps the URL bookmarkable. Export links include the current `q`, `sort`, `dir` and `filters` values, so CSV/XLSX exports use the same filtered query as the list.
 
+The `page` URL state is normalized server-side. Values below `1` render the first page, and values above the last available page render the last page instead of triggering a Doctrine offset error or an empty out-of-range result.
+
 The reset button calls the component's `resetFilters` live action. It clears all filter values, resets the page to `1`, and disables `showDeleted`.
 
 ## Multiple Filters
