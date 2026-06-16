@@ -771,11 +771,13 @@ Livre : `success` n'est incremente qu'apres flush reussi (batch ou final) ; l'im
 
 ### BKL-068 - [P1] Dashboard count coherent avec le soft-delete (BUG-12)
 
-Statut : ouvert
+Statut : fait
 
 `AdminController::dashboard()` utilise `count([])` sans filtrer `deletedAt`. Le compteur diverge de la liste (qui exclut les soft-deleted par defaut). Idem pour les badges de navigation si le callback utilisateur ne filtre pas.
 
 Utiliser `count(['deletedAt' => null])` quand `isSoftDeletable()`, ou reutiliser `buildFilteredQueryBuilder()->select('COUNT(e)')`.
+
+Implementation : AbstractResource::countDataCollection() reutilise findDataCollection()/resolveRootAlias() et filtre deletedAt IS NULL quand isSoftDeletable(); AdminController::dashboard() l'utilise desormais.
 
 ### BKL-069 - [P1] Verifier `guard_role` dans les LiveComponents (BUG-13)
 

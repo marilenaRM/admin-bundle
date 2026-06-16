@@ -178,6 +178,19 @@ abstract class AbstractResource
         (new \ReflectionClass($entity))->getProperty('deletedAt')->setValue($entity, null);
     }
 
+    public function countDataCollection(EntityManagerInterface $em): int
+    {
+        $idField = $em->getClassMetadata($this->getEntityClass())->getSingleIdentifierFieldName();
+        $qb = $this->findDataCollection($em);
+        $alias = $this->resolveRootAlias($qb);
+
+        if ($this->isSoftDeletable()) {
+            $qb->andWhere($alias . '.deletedAt IS NULL');
+        }
+
+        return (int) $qb->select('COUNT(' . $alias . '.' . $idField . ')')->getQuery()->getSingleScalarResult();
+    }
+
     /**
      * @param array{q?: string, sort?: string, dir?: string, filters?: array<string, mixed>, showDeleted?: bool} $criteria
      */
@@ -188,15 +201,7 @@ abstract class AbstractResource
     ): QueryBuilder {
         $idField = $em->getClassMetadata($this->getEntityClass())->getSingleIdentifierFieldName();
         $qb = $this->findDataCollection($em);
-
-        $rootAliases = $qb->getRootAliases();
-        $alias = $rootAliases[0] ?? null;
-        if ($alias === null || $alias === '') {
-            throw new \LogicException(sprintf(
-                'Resource "%s" returned a QueryBuilder from findDataCollection() without any usable root alias. The query builder must define a root entity (e.g. createQueryBuilder(\'product\')).',
-                static::class,
-            ));
-        }
+        $alias = $this->resolveRootAlias($qb);
 
         if ($this->isSoftDeletable() && !($criteria['showDeleted'] ?? false)) {
             $qb->andWhere($alias . '.deletedAt IS NULL');
@@ -237,6 +242,20 @@ abstract class AbstractResource
         }
 
         return $qb;
+    }
+
+    private function resolveRootAlias(QueryBuilder $qb): string
+    {
+        $rootAliases = $qb->getRootAliases();
+        $alias = $rootAliases[0] ?? null;
+        if ($alias === null || $alias === '') {
+            throw new \LogicException(sprintf(
+                'Resource "%s" returned a QueryBuilder from findDataCollection() without any usable root alias. The query builder must define a root entity (e.g. createQueryBuilder(\'product\')).',
+                static::class,
+            ));
+        }
+
+        return $alias;
     }
 
     protected function setBadge(callable $callback): self
