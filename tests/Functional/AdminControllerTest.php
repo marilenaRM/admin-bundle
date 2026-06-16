@@ -208,6 +208,8 @@ final class AdminControllerTest extends WebTestCase
         $this->client->request('GET', "/admin/product/{$product->getId()}/edit");
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('form');
+        $this->assertSelectorTextContains('h1', 'Edit — Old Name');
+        $this->assertSelectorTextNotContains('h1', sprintf('Produits — #%d', $product->getId()));
         $this->assertInputValueSame('form[name]', 'Old Name');
     }
 
@@ -368,6 +370,8 @@ final class AdminControllerTest extends WebTestCase
         $this->client->loginUser($this->createAdminUser());
         $this->client->request('GET', "/admin/product/{$product->getId()}");
         $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('h1', 'Visible Product');
+        $this->assertSelectorTextNotContains('h1', sprintf('Produits — #%d', $product->getId()));
         $this->assertSelectorTextContains('body', 'Visible Product');
     }
 
@@ -1765,6 +1769,7 @@ final class AdminControllerTest extends WebTestCase
         $this->client->request('GET', "/admin/order/{$orderId}");
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('table');
+        $this->assertSelectorTextContains('h1', sprintf('Commande #%d', $orderId));
         $this->assertSelectorTextContains('body', 'Marie Dupont');
         $this->assertSelectorTextContains('body', 'Clavier mecanique');
         $this->assertSelectorExists('#relation-items img[src="/uploads/images/products/keyboard-cover.png"]');

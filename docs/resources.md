@@ -89,6 +89,19 @@ public function getEntityClass(): string
 
 The bundle uses this class for repositories, metadata, form binding, list counts, generated CRUD screens and default `findDataItem()` lookup.
 
+### `getEntityLabel()`
+
+The generated detail and edit pages display `getEntityLabel(object $entity)` in their page title and header. The default implementation uses the entity `__toString()` value when available and non-empty. If there is no useful string representation, it tries common business getters such as `getName()`, `getTitle()`, `getLabel()`, `getNumber()`, `getCode()`, `getReference()` and `getEmail()`, then falls back to `#` plus `getEntityIdentifier()`.
+
+Override it when the useful business label is not the entity string representation:
+
+```php
+public function getEntityLabel(object $entity): string
+{
+    return sprintf('Order %s', $entity->getNumber());
+}
+```
+
 ### `configureFields()`
 
 Return a `FieldCollection` containing fields and optional layout objects:

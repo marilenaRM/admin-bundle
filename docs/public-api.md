@@ -34,6 +34,7 @@ Stable methods to implement or override:
 - `findDataCollection(EntityManagerInterface $em): QueryBuilder`
 - `findDataItem(EntityManagerInterface $em, int|string $id): ?object`
 - `canCreate(): bool|string`
+- `getEntityLabel(object $entity): string`
 - `canEdit(): bool|string`
 - `canDelete(): bool|string`
 - `canShow(): bool|string`

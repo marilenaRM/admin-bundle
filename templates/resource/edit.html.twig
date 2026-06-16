@@ -1,6 +1,6 @@
 {% extends '@LumineAdmin/layout.html.twig' %}
 
-{% block title %}{{ 'action.edit'|trans({}, 'LumineAdminBundle') }} — {{ resource.label }} — {{ admin.title }}{% endblock %}
+{% block title %}{{ 'action.edit'|trans({}, 'LumineAdminBundle') }} — {{ resource.getEntityLabel(entity) }} — {{ admin.title }}{% endblock %}
 
 {% block breadcrumb %}
     <a href="{{ path('admin_dashboard') }}" class="hover:text-gray-700 dark:hover:text-gray-200">{{ admin.title }}</a>
@@ -13,7 +13,7 @@
     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
     </svg>
-    <span class="text-gray-700 dark:text-gray-200 font-medium">{{ 'action.edit'|trans({}, 'LumineAdminBundle') }} #{{ entity.id }}</span>
+    <span class="text-gray-700 dark:text-gray-200 font-medium">{{ 'action.edit'|trans({}, 'LumineAdminBundle') }} {{ resource.getEntityLabel(entity) }}</span>
 {% endblock %}
 
 {% block content %}
@@ -27,7 +27,7 @@
                 {{ 'action.back'|trans({}, 'LumineAdminBundle') }}
             </a>
             <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
-                {{ 'action.edit'|trans({}, 'LumineAdminBundle') }} — {{ resource.label }}
+                {{ 'action.edit'|trans({}, 'LumineAdminBundle') }} — {{ resource.getEntityLabel(entity) }}
             </h1>
         </div>
 

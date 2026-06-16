@@ -57,6 +57,63 @@ final class AbstractResourceTest extends TestCase
         self::assertSame(0, $resource->getOrder());
     }
 
+    public function testGetEntityLabelUsesStringRepresentation(): void
+    {
+        $resource = $this->bareResource();
+        $entity = new class {
+            public function __toString(): string
+            {
+                return 'Displayed record';
+            }
+        };
+
+        self::assertSame('Displayed record', $resource->getEntityLabel($entity));
+    }
+
+    public function testGetEntityLabelUsesCommonBusinessGetter(): void
+    {
+        $resource = $this->bareResource();
+        $entity = new class {
+            public function getName(): string
+            {
+                return 'Media cover';
+            }
+        };
+
+        self::assertSame('Media cover', $resource->getEntityLabel($entity));
+    }
+
+    public function testGetEntityLabelIgnoresBlankCommonBusinessGetter(): void
+    {
+        $resource = $this->bareResource();
+        $entity = new class {
+            public function getId(): int
+            {
+                return 42;
+            }
+
+            public function getName(): string
+            {
+                return ' ';
+            }
+        };
+
+        self::assertSame('#42', $resource->getEntityLabel($entity));
+    }
+
+    public function testGetEntityLabelFallsBackToIdentifier(): void
+    {
+        $resource = $this->bareResource();
+        $entity = new class {
+            public function getId(): int
+            {
+                return 42;
+            }
+        };
+
+        self::assertSame('#42', $resource->getEntityLabel($entity));
+    }
+
     public function testResolveBadgeReturnsZeroWithoutCallback(): void
     {
         $resource = $this->bareResource();
