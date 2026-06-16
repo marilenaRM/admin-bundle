@@ -12,3 +12,8 @@ var/
 # PHP
 *.cache
 phpunit.xml
+
+# Local tooling / scratch workspaces
+node_modules/
+fixture-test-app/
+test-fable/

@@ -1,0 +1,63 @@
+# User Story workflow
+
+When the user asks to "faire la prochaine us" or "faire la prochaine user story", this means:
+
+- read `.codex/next-task.md` to identify the user story;
+- create a dedicated branch before implementation;
+- create or modify the project files needed for the story;
+- review the resulting changes critically;
+- commit the focused changes;
+- push the branch;
+- create the associated pull request.
+
+For each user story:
+
+1. Discovery
+
+- read the relevant backlog item
+- inspect current implementation
+- identify affected bundle/demo/docs/tests files
+- demo admin routes are registered in `app/config/routes/admin.yaml`
+- the demo application source lives under `app/`; there is no top-level `demo/` directory
+
+2. Architecture
+
+- propose the smallest robust design
+- identify public API impact
+- identify BC risks
+- identify missing tests
+
+3. Implementation
+
+- implement bundle code
+- update demo app if useful
+- update user docs
+- update internal docs if architecture changed
+
+4. Verification
+
+- run targeted tests first
+- run static analysis
+- run full agent check
+- run PHP, Composer, Symfony Console, PHPUnit and PHPStan only through Docker
+- inside the PHP container, the repository is mounted at `/srv` and the demo app at `/srv/app`
+- for targeted root test runs, use paths rooted at `/srv`, for example:
+  `docker compose exec php php /srv/app/vendor/bin/phpunit --configuration /srv/phpunit.xml.dist /srv/tests/Unit/Routing/AdminRouteLoaderTest.php`
+- after changing the demo importmap or frontend entrypoint, run:
+  `docker compose exec php php /srv/app/bin/console asset-map:compile --env=test`
+  before functional tests that assert rendered importmap or compiled asset URLs
+- if a generated or Docker-written file is owned by `root` or `nobody` on the host and `apply_patch` cannot write it, make the smallest edit through `docker compose exec php` against the mounted path, then verify the host diff
+- demo uploads are written by the PHP-FPM worker under `app/public/uploads`; if browser uploads fail with `mkdir(): Permission denied`, verify that directory exists and is writable by the container user. The root `docker-compose.yml` prepares `app/public/uploads/images` at PHP service startup for the demo.
+
+5. Review
+
+- review your own diff critically
+- remove unnecessary complexity
+- ensure docs and tests match behavior
+
+6. Delivery
+
+- summarize what changed
+- list tests run
+- list remaining risks or follow-ups
+- after a session with failed commands, retries, sandbox escalations or unclear guidance, use the `session-retrospective` skill to capture reusable lessons and update process files when useful
