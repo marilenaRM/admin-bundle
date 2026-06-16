@@ -24,7 +24,7 @@ final class OrderItemRelationManager extends AbstractRelationManager
     {
         return FieldCollection::make([
             ImageField::new('productCoverImage')
-                ->setLabel('Image')
+                ->setLabel('order_item.field.image')
                 ->setUploadDir('uploads/images/products')
                 ->setThumbnailWidth(56)
                 ->setThumbnailHeight(56)

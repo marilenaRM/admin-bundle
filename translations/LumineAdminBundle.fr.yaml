@@ -8,6 +8,7 @@ action.cancel: Annuler
 action.reset: Réinitialiser
 action.back: Retour
 action.show: Voir
+action.export: Export
 action.export_csv: Exporter CSV
 action.export_xlsx: Exporter Excel
 action.import: Importer CSV
@@ -35,6 +36,7 @@ placeholder.search: 'Rechercher…'
 
 table.empty: 'Aucune entrée pour le moment'
 table.no_results: 'Aucun résultat pour "%query%"'
+table.actions_header: Actions
 
 pagination.page: Page
 pagination.of: sur
@@ -80,7 +82,13 @@ bulk.clear: 'Effacer la sélection'
 flash.bulk_done: 'Action groupée effectuée avec succès.'
 
 tags.add_tag: 'Ajouter un tag'
+tags.add_placeholder: 'Ajouter un tag…'
 slug.regenerate: 'Régénérer le slug'
+password.show_toggle: 'Afficher le mot de passe'
+form.password_label: 'Mot de passe'
+form.password_confirm_label: 'Confirmer le mot de passe'
+form.password_mismatch_error: 'Les mots de passe ne correspondent pas.'
+bulk.delete_selection: 'Supprimer la sélection'
 flash.modal_action_done: '"%label%" effectuée avec succès.'
 flash.modal_action_error: 'Une erreur inattendue est survenue. Veuillez réessayer.'
 flash.import_done: '%count% ligne(s) importée(s) avec succès.'

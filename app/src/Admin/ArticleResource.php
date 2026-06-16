@@ -38,7 +38,7 @@ use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 
-#[AsAdminResource(label: 'Articles', icon: 'document-text', order: 10)]
+#[AsAdminResource(label: 'resource.article.label', icon: 'document-text', order: 10)]
 final class ArticleResource extends AbstractResource
 {
     public function getEntityClass(): string
@@ -50,30 +50,30 @@ final class ArticleResource extends AbstractResource
     {
         return FieldCollection::make([
             Tabs::make()
-                ->tab('Contenu', [
+                ->tab('article.tab.content', [
                     TextField::new('title')
-                        ->setLabel('Titre')
+                        ->setLabel('article.field.title')
                         ->setSortable()
                         ->setSearchable(),
                     RichTextField::new('content')
-                        ->setLabel('Contenu')
+                        ->setLabel('article.field.content')
                         ->withToolbar(['bold', 'italic', 'underline', 'insertOrderedList', 'insertUnorderedList'])
                         ->hideOnIndex(),
                     CollectionField::forType('takeaways', TextType::class)
-                        ->setLabel('Points clés')
+                        ->setLabel('article.field.key_points')
                         ->setEntryOptions(['label' => false])
                         ->hideOnIndex(),
                     ImageField::new('coverImage')
-                        ->setLabel('Image de couverture')
+                        ->setLabel('article.field.cover_image')
                         ->setUploadDir('uploads/images')
                         ->setDeleteOrphans()
                         ->setThumbnailWidth(64)
                         ->setThumbnailHeight(64)
                         ->hideOnDetail(),
                 ])
-                ->tab('Publication', [
+                ->tab('article.tab.publication', [
                     EnumField::forEnum('status', ArticleStatus::class)
-                        ->setLabel('Statut')
+                        ->setLabel('article.field.status')
                         ->setSortable()
                         ->colors([
                             'draft'     => 'gray',
@@ -81,39 +81,39 @@ final class ArticleResource extends AbstractResource
                             'archived'  => 'red',
                         ]),
                     DateTimeField::new('publishedAt')
-                        ->setLabel('Publié le')
+                        ->setLabel('article.field.published_at')
                         ->setFormat('d M Y H:i')
                         ->setSortable()
                         ->hideOnIndex(),
                     BooleanField::new('featured')
-                        ->setLabel('À la une')
+                        ->setLabel('article.field.featured')
                         ->hideOnIndex(),
                     ChoiceField::new('priority')
-                        ->setLabel('Priorité')
-                        ->setChoices(['Basse' => 'low', 'Moyenne' => 'medium', 'Haute' => 'high'])
+                        ->setLabel('article.field.priority')
+                        ->setChoices(['article.priority.low' => 'low', 'article.priority.medium' => 'medium', 'article.priority.high' => 'high'])
                         ->expanded()
                         ->badge()
                         ->hideOnIndex(),
                     ChoiceField::new('distributionChannels')
-                        ->setLabel('Canaux')
-                        ->setChoices(['Site web' => 'web', 'Newsletter' => 'newsletter', 'Réseaux sociaux' => 'social'])
+                        ->setLabel('article.field.channels')
+                        ->setChoices(['article.channel.website' => 'web', 'article.channel.newsletter' => 'newsletter', 'article.channel.social_media' => 'social'])
                         ->expanded()
                         ->multiple()
                         ->hideOnIndex(),
                 ])
-                ->tab('Métadonnées', [
+                ->tab('article.tab.metadata', [
                     SlugField::make('slug')
-                        ->setLabel('Slug')
+                        ->setLabel('article.field.slug')
                         ->generatedFrom('title')
                         ->hideOnIndex(),
                     NumberField::new('viewCount')
-                        ->setLabel('Vues')
+                        ->setLabel('article.field.views')
                         ->setSortable()
                         ->color(fn (mixed $value): string => (int) $value >= 1000 ? 'green' : 'gray')
                         ->onlyOnDetail()
                         ->hideWhen(fn ($security): bool => !$security->isGranted('ROLE_SUPER_ADMIN')),
                     TagsField::make('keywords')
-                        ->setLabel('Mots-clés')
+                        ->setLabel('article.field.keywords')
                         ->hideOnIndex(),
                 ]),
         ]);
@@ -122,13 +122,13 @@ final class ArticleResource extends AbstractResource
     public function configureFilters(): FilterCollection
     {
         return FilterCollection::make([
-            TextFilter::new('title')->setLabel('Titre'),
-            BooleanFilter::new('featured')->setLabel('À la une'),
+            TextFilter::new('title')->setLabel('article.filter.title'),
+            BooleanFilter::new('featured')->setLabel('article.filter.featured'),
             SelectFilter::new('status')
-                ->setLabel('Statut')
+                ->setLabel('article.filter.status')
                 ->options(ArticleStatus::class)
                 ->multiple(),
-            DateRangeFilter::new('publishedAt')->setLabel('Publié entre'),
+            DateRangeFilter::new('publishedAt')->setLabel('article.filter.published_between'),
         ]);
     }
 
@@ -186,7 +186,7 @@ final class ArticleResource extends AbstractResource
                     $em->flush();
                 }
             )
-                ->setLabel('Publier')
+                ->setLabel('article.action.publish')
                 ->setIcon('check')
                 ->requireRole('ROLE_SUPER_ADMIN'),
         ]);

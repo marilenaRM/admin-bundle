@@ -16,7 +16,7 @@ use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
 // This resource demonstrates the deletedAt property fallback. The entity does NOT implement SoftDeletableInterface. SoftDeletableInterface remains the recommended contract.
-#[AsAdminResource(label: 'Notes (fallback deletedAt)', icon: 'document-duplicate', order: 15)]
+#[AsAdminResource(label: 'resource.note.label', icon: 'document-duplicate', order: 15)]
 final class NoteResource extends AbstractResource
 {
     public function getEntityClass(): string
@@ -28,11 +28,11 @@ final class NoteResource extends AbstractResource
     {
         return FieldCollection::make([
             TextField::new('title')
-                ->setLabel('Titre')
+                ->setLabel('note.field.title')
                 ->setSortable()
                 ->setSearchable(),
             TextField::new('content')
-                ->setLabel('Contenu')
+                ->setLabel('note.field.content')
                 ->hideOnIndex(),
         ]);
     }

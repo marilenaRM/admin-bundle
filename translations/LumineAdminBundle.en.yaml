@@ -8,6 +8,7 @@ action.cancel: Cancel
 action.reset: Reset
 action.back: Back
 action.show: View
+action.export: Export
 action.export_csv: Export CSV
 action.export_xlsx: Export Excel
 action.import: Import CSV
@@ -35,6 +36,7 @@ placeholder.search: 'Search…'
 
 table.empty: 'No entries yet'
 table.no_results: 'No results for "%query%"'
+table.actions_header: Actions
 
 pagination.page: Page
 pagination.of: of
@@ -80,7 +82,13 @@ bulk.clear: 'Clear selection'
 flash.bulk_done: 'Bulk action completed successfully.'
 
 tags.add_tag: 'Add tag'
+tags.add_placeholder: 'Add a tag…'
 slug.regenerate: 'Regenerate slug'
+password.show_toggle: 'Show password'
+form.password_label: 'Password'
+form.password_confirm_label: 'Confirm password'
+form.password_mismatch_error: 'Passwords do not match.'
+bulk.delete_selection: 'Delete selection'
 flash.modal_action_done: '"%label%" completed successfully.'
 flash.modal_action_error: 'An unexpected error occurred. Please try again.'
 flash.import_done: '%count% row(s) imported successfully.'

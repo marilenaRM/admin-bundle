@@ -44,6 +44,6 @@ final class ImportAction extends AbstractAction
     }
 
     public function getName(): string { return 'import'; }
-    public function getLabel(): string { return 'Import'; }
+    public function getLabel(): string { return 'action.import'; }
     public function getIcon(): string { return 'arrow-up-tray'; }
 }

@@ -11,7 +11,7 @@
         </svg>
     </div>
     <div class="mt-4">
-        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ resource.label }}</p>
+        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ resource.label|trans }}</p>
         <p class="mt-1 text-3xl font-bold text-gray-900 dark:text-white">
             {{ stats[resource.slug] ?? 0 }}
         </p>

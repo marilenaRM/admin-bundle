@@ -28,6 +28,6 @@ final class ExportAction extends AbstractAction
     }
 
     public function getName(): string { return 'export'; }
-    public function getLabel(): string { return 'Export'; }
+    public function getLabel(): string { return 'action.export'; }
     public function getIcon(): string { return 'arrow-down-tray'; }
 }

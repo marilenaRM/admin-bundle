@@ -26,36 +26,36 @@ final class AppDashboard extends AbstractDashboard
     public function configureWidgets(): array
     {
         return [
-            StatsCard::new('Utilisateurs')
+            StatsCard::new('dashboard.widget.users')
                 ->withValue(fn($em) => $em->getRepository(User::class)->count([]))
                 ->withIcon('users'),
-            StatsCard::new('Articles publiés')
+            StatsCard::new('dashboard.widget.published_articles')
                 ->withValue(fn($em) => $em->getRepository(Article::class)->count(['status' => ArticleStatus::Published]))
                 ->withIcon('document-text'),
-            StatsCard::new('Produits')
+            StatsCard::new('dashboard.widget.products')
                 ->withValue(fn($em) => $em->getRepository(Product::class)->count([]))
-                ->withDescription('Références visibles dans le catalogue')
+                ->withDescription('dashboard.widget.products_description')
                 ->withIcon('shopping-bag'),
-            StatsCard::new('Commandes livrées')
+            StatsCard::new('dashboard.widget.delivered_orders')
                 ->withValue(fn($em) => $em->getRepository(Order::class)->count(['status' => OrderStatus::Delivered]))
                 ->withTrend(12.5)
                 ->withIcon('check-circle'),
-            StatsCard::new('Médias')
+            StatsCard::new('dashboard.widget.media')
                 ->withValue(fn($em) => $em->getRepository(Media::class)->count([]))
                 ->withIcon('photo'),
-            LineChart::new('Articles publiés par mois')
+            LineChart::new('dashboard.chart.articles_by_month')
                 ->withData(fn($em) => $em->getRepository(Article::class)->countByMonth(12))
                 ->withColors(['#6366f1']),
-            PieChart::new('Articles par statut')
+            PieChart::new('dashboard.chart.articles_by_status')
                 ->withData(fn($em) => $em->getRepository(Article::class)->countByStatus())
                 ->withColors(['#6b7280', '#10b981', '#ef4444']),
-            PieChart::new('Produits en stock')
+            PieChart::new('dashboard.chart.products_in_stock')
                 ->withData(fn($em) => [
                     'En stock' => $em->getRepository(Product::class)->count(['inStock' => true]),
                     'Hors stock' => $em->getRepository(Product::class)->count(['inStock' => false]),
                 ])
                 ->withColors(['#10b981', '#ef4444']),
-            BarChart::new('Commandes par statut')
+            BarChart::new('dashboard.chart.orders_by_status')
                 ->withData(fn($em) => [
                     OrderStatus::Pending->label() => $em->getRepository(Order::class)->count(['status' => OrderStatus::Pending]),
                     OrderStatus::Confirmed->label() => $em->getRepository(Order::class)->count(['status' => OrderStatus::Confirmed]),
@@ -64,7 +64,7 @@ final class AppDashboard extends AbstractDashboard
                     OrderStatus::Cancelled->label() => $em->getRepository(Order::class)->count(['status' => OrderStatus::Cancelled]),
                 ])
                 ->withColors(['#f59e0b', '#3b82f6', '#8b5cf6', '#10b981', '#ef4444']),
-            PieChart::new('User Roles')
+            PieChart::new('dashboard.chart.user_roles')
                 ->withData(['Admin' => 3, 'Editor' => 12, 'Viewer' => 27]),
             new RecentOrdersWidget(),
         ];
@@ -73,29 +73,29 @@ final class AppDashboard extends AbstractDashboard
     public function configureNavigation(): array
     {
         return [
-            NavigationGroup::make('Catalogue')
+            NavigationGroup::make('nav.group.catalog')
                 ->setIcon('package')
                 ->add(ProductResource::class)
                 ->add(CategoryResource::class)
                 ->add(TagResource::class),
-            NavigationGroup::make('Commandes')
+            NavigationGroup::make('nav.group.orders')
                 ->setIcon('shopping-cart')
                 ->add(OrderResource::class),
-            NavigationGroup::make('Contenu')
+            NavigationGroup::make('nav.group.content')
                 ->setIcon('document-text')
                 ->add(ArticleResource::class)
                 ->add(NoteResource::class),
-            NavigationGroup::make('Utilisateurs')
+            NavigationGroup::make('nav.group.users')
                 ->setIcon('users')
                 ->add(UserResource::class),
-            NavigationGroup::make('Médias')
+            NavigationGroup::make('nav.group.media')
                 ->setIcon('photo')
                 ->add(MediaResource::class),
-            NavigationGroup::make('Configuration')
+            NavigationGroup::make('nav.group.configuration')
                 ->setIcon('cog')
                 ->add(SettingsResource::class),
             NavigationSeparator::make(),
-            NavigationLink::make('Documentation', 'https://symfony.com/doc/current/index.html'),
+            NavigationLink::make('nav.link.documentation', 'https://symfony.com/doc/current/index.html'),
         ];
     }
 }

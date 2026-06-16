@@ -25,7 +25,7 @@ use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-#[AsAdminResource(label: 'Médias', icon: 'photo', order: 25)]
+#[AsAdminResource(label: 'resource.media.label', icon: 'photo', order: 25)]
 final class MediaResource extends AbstractResource
 {
     private const string UPLOAD_DIR_IMAGES    = 'uploads/media';
@@ -47,11 +47,11 @@ final class MediaResource extends AbstractResource
     {
         return FieldCollection::make([
             TextField::new('name')
-                ->setLabel('Nom')
+                ->setLabel('media.field.name')
                 ->setSortable()
                 ->setSearchable(),
             EnumField::forEnum('type', MediaType::class)
-                ->setLabel('Type')
+                ->setLabel('media.field.type')
                 ->setSortable()
                 ->colors([
                     'image'    => 'blue',
@@ -59,7 +59,7 @@ final class MediaResource extends AbstractResource
                     'video'    => 'purple',
                 ]),
             ImageField::new('filePath')
-                ->setLabel('Image')
+                ->setLabel('media.field.image')
                 ->setUploadDir(self::UPLOAD_DIR_IMAGES)
                 ->setDeleteOrphans()
                 ->setThumbnailWidth(40)
@@ -67,13 +67,13 @@ final class MediaResource extends AbstractResource
                 ->setAllowedMimeTypes(['image/jpeg', 'image/png', 'image/webp'])
                 ->setMaxSize('5M'),
             FileField::new('document')
-                ->setLabel('Document')
+                ->setLabel('media.field.document')
                 ->setUploadDir(self::UPLOAD_DIR_DOCUMENTS)
                 ->setDeleteOrphans()
                 ->setAllowedMimeTypes(['application/pdf', 'application/zip'])
                 ->hideOnIndex(),
             DateTimeField::new('createdAt')
-                ->setLabel('Créé le')
+                ->setLabel('media.field.created_at')
                 ->setSortable()
                 ->hideOnForm(),
         ]);
@@ -114,7 +114,7 @@ final class MediaResource extends AbstractResource
                     $em->flush();
                 }
             )
-                ->setLabel('Supprimer les fichiers')
+                ->setLabel('media.action.delete_files')
                 ->setIcon('trash')
                 ->requireRole('ROLE_SUPER_ADMIN'),
         ]);

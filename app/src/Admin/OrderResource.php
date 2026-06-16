@@ -25,7 +25,7 @@ use Sensiolabs\LumineAdminBundle\Field\TextareaField;
 use Sensiolabs\LumineAdminBundle\Field\Wizard;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
-#[AsAdminResource(label: 'Commandes', icon: 'shopping-cart', order: 15)]
+#[AsAdminResource(label: 'resource.order.label', icon: 'shopping-cart', order: 15)]
 final class OrderResource extends AbstractResource
 {
     public function getEntityClass(): string
@@ -37,7 +37,7 @@ final class OrderResource extends AbstractResource
     {
         return FieldCollection::make([
             Wizard::make()
-                ->step('Client', [
+                ->step('order.step.customer', [
                     RelationField::forEntity('customer', User::class),
                     EnumField::forEnum('status', OrderStatus::class)
                         ->colors([
@@ -48,9 +48,9 @@ final class OrderResource extends AbstractResource
                             'cancelled' => 'red',
                         ]),
                 ])
-                ->step('Informations', [
+                ->step('order.step.information', [
                     DateTimeField::new('createdAt')
-                        ->setLabel('Date')
+                        ->setLabel('order.field.date')
                         ->readOnlyWhen(fn() => true),
                 ]),
         ]);
@@ -71,10 +71,10 @@ final class OrderResource extends AbstractResource
     {
         return ModalActionCollection::make([
             ModalAction::make('cancelOrder')
-                ->setLabel('Annuler la commande')
+                ->setLabel('order.action.cancel_order')
                 ->setIcon('x-circle')
                 ->form([
-                    TextareaField::new('reason')->setLabel('Raison'),
+                    TextareaField::new('reason')->setLabel('order.field.cancel_reason'),
                 ])
                 ->action(fn (object $record, array $data, EntityManagerInterface $em) => $record->cancel($data['reason']))
                 ->requireRole('ROLE_SUPER_ADMIN'),

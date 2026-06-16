@@ -1,6 +1,6 @@
 {% extends '@LumineAdmin/layout.html.twig' %}
 
-{% block title %}{{ 'import.title'|trans({}, 'LumineAdminBundle') }} — {{ resource.label }} — {{ admin.title }}{% endblock %}
+{% block title %}{{ 'import.title'|trans({}, 'LumineAdminBundle') }} — {{ resource.label|trans }} — {{ admin.title }}{% endblock %}
 
 {% block breadcrumb %}
     <a href="{{ path('admin_dashboard') }}" class="hover:text-gray-700 dark:hover:text-gray-200">{{ admin.title }}</a>
@@ -8,7 +8,7 @@
         <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
     </svg>
     <a href="{{ path('admin_resource_list', {resourceSlug: resource.slug}) }}" class="hover:text-gray-700 dark:hover:text-gray-200">
-        {{ resource.label }}
+        {{ resource.label|trans }}
     </a>
     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
@@ -26,7 +26,7 @@
             {{ 'action.back'|trans({}, 'LumineAdminBundle') }}
         </a>
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
-            {{ 'import.title'|trans({}, 'LumineAdminBundle') }} — {{ resource.label }}
+            {{ 'import.title'|trans({}, 'LumineAdminBundle') }} — {{ resource.label|trans }}
         </h1>
     </div>
 

@@ -82,7 +82,7 @@ final class AdminControllerTest extends WebTestCase
         $this->client->request('GET', '/admin');
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('body', 'Dernières commandes');
+        $this->assertSelectorTextContains('body', 'Recent orders');
         $this->assertSelectorTextContains('body', 'Alice Martin');
         $this->assertSelectorTextContains('body', 'Bob Durand');
     }
@@ -103,14 +103,14 @@ final class AdminControllerTest extends WebTestCase
         $crawler = $this->client->request('GET', '/admin');
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('body', 'Références visibles dans le catalogue');
-        $this->assertSelectorTextContains('body', 'Commandes livrées');
+        $this->assertSelectorTextContains('body', 'References visible in the catalog');
+        $this->assertSelectorTextContains('body', 'Delivered orders');
         $this->assertSelectorTextContains('body', '12.5%');
 
         $this->assertCount(1, $crawler->filter('canvas[data-controller="chart"][data-chart-type-value="line"]'));
         $this->assertGreaterThanOrEqual(2, $crawler->filter('canvas[data-controller="chart"][data-chart-type-value="pie"]')->count());
 
-        $barChart = $crawler->filter('canvas[data-controller="chart"][data-chart-type-value="bar"][data-chart-dataset-label-value="Commandes par statut"]');
+        $barChart = $crawler->filter('canvas[data-controller="chart"][data-chart-type-value="bar"][data-chart-dataset-label-value="Orders by status"]');
         $this->assertCount(1, $barChart);
         $this->assertStringContainsString('En attente', (string) $barChart->attr('data-chart-labels-value'));
         $this->assertSame('[1,1,1,2,1]', $barChart->attr('data-chart-data-value'));
@@ -209,8 +209,8 @@ final class AdminControllerTest extends WebTestCase
         $this->client->request('GET', '/admin/product/new');
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('body', 'Prix catalogue et disponibilité utilisés par les équipes commerciales.');
-        $this->assertSelectorTextContains('body', 'Organisation du catalogue et tags visibles dans les filtres.');
+        $this->assertSelectorTextContains('body', 'Catalog price and availability used by sales teams.');
+        $this->assertSelectorTextContains('body', 'Catalog organization and tags visible in filters.');
         $this->assertSelectorExists('input[type="checkbox"][name^="form[tags]"]');
         $this->assertSelectorNotExists('select[name="form[tags][]"]');
     }
@@ -751,9 +751,9 @@ final class AdminControllerTest extends WebTestCase
         $this->client->request('GET', '/admin/product');
         $this->assertResponseIsSuccessful();
         $content = (string) $this->client->getResponse()->getContent();
-        $this->assertStringContainsString('Catalogue', $content);
-        $this->assertStringContainsString('Utilisateurs', $content);
-        $this->assertStringContainsString('Contenu', $content);
+        $this->assertStringContainsString('Catalog', $content);
+        $this->assertStringContainsString('Users', $content);
+        $this->assertStringContainsString('Content', $content);
     }
 
     public function testNavigationGroupResourceLinksAppearInSidebar(): void
@@ -885,7 +885,7 @@ final class AdminControllerTest extends WebTestCase
         $this->client->loginUser($this->createAdminUser());
         $crawler = $this->client->request('GET', '/admin/product');
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('body', 'Fiche');
+        $this->assertSelectorTextContains('body', 'View');
 
         $modalButton = $crawler->filter('button[data-action="click->lumine-modal-action#open"]');
         $this->assertCount(1, $modalButton);
@@ -1151,7 +1151,7 @@ final class AdminControllerTest extends WebTestCase
         $spreadsheet = $this->loadXlsxResponse();
         try {
             $sheet = $spreadsheet->getActiveSheet();
-            $this->assertSame('Nom', $sheet->getCell('A1')->getValue());
+            $this->assertSame('Name', $sheet->getCell('A1')->getValue());
             $this->assertSame('Filtered In Stock', $sheet->getCell('A2')->getValue());
             $this->assertNull($sheet->getCell('A3')->getValue());
         } finally {
@@ -1261,8 +1261,8 @@ final class AdminControllerTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextContains('body', 'Comparer les options, Publier la synthèse');
-        $this->assertSelectorTextContains('body', 'Haute');
-        $this->assertSelectorTextContains('body', 'Site web, Newsletter');
+        $this->assertSelectorTextContains('body', 'High');
+        $this->assertSelectorTextContains('body', 'Website, Newsletter');
         $content = (string) $this->client->getResponse()->getContent();
         $this->assertStringContainsString('badge badge-gray', $content);
         $this->assertStringContainsString('badge badge-green', $content);

@@ -8,7 +8,7 @@
         <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
     </svg>
     <a href="{{ path('admin_resource_list', {resourceSlug: resource.slug}) }}" class="hover:text-gray-700 dark:hover:text-gray-200">
-        {{ resource.label }}
+        {{ resource.label|trans }}
     </a>
     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
@@ -67,14 +67,14 @@
                     <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                         <span class="text-sm font-semibold text-gray-900 dark:text-white">{{ item.section.title }}</span>
                         {% if item.section.getDescription %}
-                            <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{{ item.section.getDescription }}</p>
+                            <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{{ item.section.getDescription|trans }}</p>
                         {% endif %}
                     </div>
                     <div class="divide-y divide-gray-100 dark:divide-gray-700">
                         {% for field in item.fields %}
                             <div class="flex items-start gap-4 px-6 py-4">
                                 <dt class="w-40 shrink-0 text-sm font-medium text-gray-500 dark:text-gray-400 pt-0.5">
-                                    {{ field.label }}
+                                    {{ field.label|trans }}
                                 </dt>
                                 <dd class="flex-1 text-sm text-gray-900 dark:text-white">
                                     {{ values[field.name]|raw }}
@@ -87,13 +87,13 @@
                 {% for stepEntry in item.stepsData %}
                     <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
                         <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
-                            <span class="text-sm font-semibold text-gray-900 dark:text-white">{{ stepEntry.step.getLabel() }}</span>
+                            <span class="text-sm font-semibold text-gray-900 dark:text-white">{{ stepEntry.step.getLabel()|trans }}</span>
                         </div>
                         <div class="divide-y divide-gray-100 dark:divide-gray-700">
                             {% for field in stepEntry.fields %}
                                 <div class="flex items-start gap-4 px-6 py-4">
                                     <dt class="w-40 shrink-0 text-sm font-medium text-gray-500 dark:text-gray-400 pt-0.5">
-                                        {{ field.label }}
+                                        {{ field.label|trans }}
                                     </dt>
                                     <dd class="flex-1 text-sm text-gray-900 dark:text-white">
                                         {{ values[field.name]|raw }}
@@ -121,7 +121,7 @@
                                     data-lumine-tabs-target="tab"
                                     data-action="click->lumine-tabs#setTab"
                                     class="shrink-0 px-4 py-3 text-sm font-medium border-b-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
-                                {{ tabEntry.tab.getLabel() }}
+                                {{ tabEntry.tab.getLabel()|trans }}
                             </button>
                         {% endfor %}
                     </div>
@@ -134,7 +134,7 @@
                             {% for field in tabEntry.fields %}
                                 <div class="flex items-start gap-4 px-6 py-4">
                                     <dt class="w-40 shrink-0 text-sm font-medium text-gray-500 dark:text-gray-400 pt-0.5">
-                                        {{ field.label }}
+                                        {{ field.label|trans }}
                                     </dt>
                                     <dd class="flex-1 text-sm text-gray-900 dark:text-white">
                                         {{ values[field.name]|raw }}
@@ -148,7 +148,7 @@
                 <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
                     <div class="flex items-start gap-4 px-6 py-4">
                         <dt class="w-40 shrink-0 text-sm font-medium text-gray-500 dark:text-gray-400 pt-0.5">
-                            {{ item.field.label }}
+                            {{ item.field.label|trans }}
                         </dt>
                         <dd class="flex-1 text-sm text-gray-900 dark:text-white">
                             {{ values[item.field.name]|raw }}
@@ -162,7 +162,7 @@
     {% for rm in relationManagers %}
         <div id="relation-{{ rm.relationship }}" class="mx-auto max-w-4xl mt-8">
             <div class="flex items-center justify-between mb-3">
-                <h2 class="text-lg font-semibold text-gray-900 dark:text-white">{{ rm.label }}</h2>
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-white">{{ rm.label|trans }}</h2>
                 {% if rm.actions.has('create') %}
                     <a href="{{ path('admin_relation_new', {resourceSlug: resource.slug, id: entity.id, relationship: rm.relationship}) }}#relation-{{ rm.relationship }}"
                        class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-3 py-2 text-sm font-medium text-white hover:bg-primary-700 transition">
@@ -173,8 +173,8 @@
             <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700 text-sm">
                     <thead><tr>
-                        {% for field in rm.fields %}<th scope="col" class="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400">{{ field.label }}</th>{% endfor %}
-                        <th scope="col" class="px-4 py-3"><span class="sr-only">{{ 'action.actions'|trans({}, 'LumineAdminBundle') }}</span></th>
+                        {% for field in rm.fields %}<th scope="col" class="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400">{{ field.label|trans }}</th>{% endfor %}
+                        <th scope="col" class="px-4 py-3"><span class="sr-only">{{ 'table.actions_header'|trans({}, 'LumineAdminBundle') }}</span></th>
                     </tr></thead>
                     <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                         {% for row in rm.rows %}

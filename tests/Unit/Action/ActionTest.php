@@ -18,7 +18,7 @@ final class ActionTest extends TestCase
         $action = CreateAction::make();
 
         self::assertSame('create', $action->getName());
-        self::assertSame('New', $action->getLabel());
+        self::assertSame('action.new', $action->getLabel());
         self::assertSame('plus', $action->getIcon());
         self::assertNull($action->getRequiredRole());
     }
@@ -28,7 +28,7 @@ final class ActionTest extends TestCase
         $action = DeleteAction::make();
 
         self::assertSame('delete', $action->getName());
-        self::assertSame('Delete', $action->getLabel());
+        self::assertSame('action.delete', $action->getLabel());
         self::assertSame('trash', $action->getIcon());
     }
 
@@ -37,7 +37,7 @@ final class ActionTest extends TestCase
         $action = EditAction::make();
 
         self::assertSame('edit', $action->getName());
-        self::assertSame('Edit', $action->getLabel());
+        self::assertSame('action.edit', $action->getLabel());
         self::assertSame('pencil', $action->getIcon());
     }
 
@@ -46,7 +46,7 @@ final class ActionTest extends TestCase
         $action = ShowAction::make();
 
         self::assertSame('show', $action->getName());
-        self::assertSame('Voir', $action->getLabel());
+        self::assertSame('action.show', $action->getLabel());
         self::assertSame('eye', $action->getIcon());
     }
 

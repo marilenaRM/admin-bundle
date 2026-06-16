@@ -131,7 +131,7 @@
             <div>
                 <span class="text-sm font-semibold text-gray-900 dark:text-white">{{ section.title }}</span>
                 {% if section.getDescription %}
-                    <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{{ section.getDescription }}</p>
+                    <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{{ section.getDescription|trans }}</p>
                 {% endif %}
             </div>
             <svg data-lumine-collapsible-target="icon"
@@ -154,7 +154,7 @@
         <div class="px-5 py-4 border-b border-gray-100 dark:border-gray-700">
             <span class="text-sm font-semibold text-gray-900 dark:text-white">{{ section.title }}</span>
             {% if section.getDescription %}
-                <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{{ section.getDescription }}</p>
+                <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{{ section.getDescription|trans }}</p>
             {% endif %}
         </div>
         <div class="px-5 py-5">

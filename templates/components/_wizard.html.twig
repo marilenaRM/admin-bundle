@@ -22,7 +22,7 @@
                       class="inline-flex items-center justify-center h-5 w-5 rounded-full text-xs font-bold">
                     {{ loop.index }}
                 </span>
-                {{ stepEntry.step.getLabel() }}
+                {{ stepEntry.step.getLabel()|trans }}
             </button>
         {% endfor %}
     </div>

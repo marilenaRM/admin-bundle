@@ -17,7 +17,7 @@ use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
 use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
-#[AsAdminResource(label: 'Produits (alias custom)', slug: 'product-custom-alias', order: 9)]
+#[AsAdminResource(label: 'resource.custom_alias_product.label', slug: 'product-custom-alias', order: 9)]
 final class CustomAliasProductResource extends AbstractResource
 {
     public function getEntityClass(): string
@@ -34,16 +34,16 @@ final class CustomAliasProductResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('name')->setLabel('Nom')->setSortable()->setSearchable(),
-            BooleanField::new('inStock')->setLabel('En stock'),
+            TextField::new('name')->setLabel('product.field.name')->setSortable()->setSearchable(),
+            BooleanField::new('inStock')->setLabel('product.field.in_stock'),
         ]);
     }
 
     public function configureFilters(): FilterCollection
     {
         return FilterCollection::make([
-            TextFilter::new('name')->setLabel('Name'),
-            BooleanFilter::new('inStock')->setLabel('In Stock'),
+            TextFilter::new('name')->setLabel('product.filter.name'),
+            BooleanFilter::new('inStock')->setLabel('product.filter.in_stock'),
         ]);
     }
 

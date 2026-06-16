@@ -12,26 +12,31 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class RepeatedPasswordType extends AbstractType
 {
+    public function __construct(private readonly TranslatorInterface $translator) {}
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $hashCallback = $options['hash_callback'];
 
         $builder
             ->add('first', SfPasswordType::class, [
-                'label' => 'Mot de passe',
+                'label' => 'form.password_label',
+                'translation_domain' => 'LumineAdminBundle',
                 'attr' => ['autocomplete' => 'new-password'],
                 'required' => $options['required'],
             ])
             ->add('second', SfPasswordType::class, [
-                'label' => 'Confirmer le mot de passe',
+                'label' => 'form.password_confirm_label',
+                'translation_domain' => 'LumineAdminBundle',
                 'attr' => ['autocomplete' => 'new-password'],
                 'required' => $options['required'],
             ]);
 
-        $invalidMessage = $options['invalid_message'];
+        $invalidMessage = $this->translator->trans($options['invalid_message'], [], 'LumineAdminBundle');
         $builder->addEventListener(FormEvents::POST_SUBMIT, static function (PostSubmitEvent $event) use ($invalidMessage): void {
             $form = $event->getForm();
             $first = (string) ($form->get('first')->getData() ?? '');
@@ -62,7 +67,7 @@ final class RepeatedPasswordType extends AbstractType
     {
         $resolver->setDefaults([
             'hash_callback' => null,
-            'invalid_message' => 'Les mots de passe ne correspondent pas.',
+            'invalid_message' => 'form.password_mismatch_error',
             'empty_data' => '',
         ]);
         $resolver->setAllowedTypes('hash_callback', ['null', \Closure::class]);

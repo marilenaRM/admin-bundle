@@ -16,7 +16,7 @@ final class BulkDeleteActionTest extends TestCase
         $action = BulkDeleteAction::make();
 
         $this->assertSame('bulk_delete', $action->getName());
-        $this->assertSame('Delete selection', $action->getLabel());
+        $this->assertSame('bulk.delete_selection', $action->getLabel());
         $this->assertSame('trash', $action->getIcon());
         $this->assertNull($action->getRequiredRole());
     }

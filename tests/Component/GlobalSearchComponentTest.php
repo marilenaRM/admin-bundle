@@ -158,10 +158,10 @@ final class GlobalSearchComponentTest extends KernelTestCase
         $component->set('query', 'PrivateRestrictedDesc');
         $html = $component->render()->toString();
 
-        // ProductResource (canShow=true) finds via description → 'Produits' appears
-        $this->assertStringContainsString('Produits', $html);
+        // ProductResource (canShow=true) finds via description → 'Products' appears
+        $this->assertStringContainsString('Products', $html);
         // PrivateProductResource (canShow='ROLE_SUPER_ADMIN') must be excluded
-        $this->assertStringNotContainsString('Produits Privés', $html);
+        $this->assertStringNotContainsString('Private products', $html);
     }
 
     private function createAdminUser(): User

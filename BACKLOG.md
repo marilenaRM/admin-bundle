@@ -839,18 +839,15 @@ Statut : ouvert
 
 ### BKL-078 - [dette] Supprimer les chaines i18n en dur
 
+Statut : fait (residuel ouvert pour le JS, voir BKL-078-debt)
+
+Plusieurs chaines utilisateur contournaient les catalogues `en`/`fr` — resolu par BKL-087 (`ShowAction`, `BooleanField`, `RepeatedPasswordType`, `TagsType`/placeholder tag) sauf le point JS ci-dessous. `templates/layout.html.twig` (`lang`, `theme.toggle`) etait deja correct avant BKL-087.
+
+### BKL-078-debt - [i18n-debt] aria-label en dur dans lumine_tags_controller.js
+
 Statut : ouvert
 
-Plusieurs chaines utilisateur contournent les catalogues `en`/`fr` :
-
-- `src/Action/ShowAction.php` : `'Voir'` en dur (vs `'New'`, `'Delete'` en anglais dans les autres actions)
-- `src/Field/BooleanField.php` : `'Oui'` / `'Non'`
-- `src/Form/Type/RepeatedPasswordType.php` : labels et message d'erreur
-- `src/Form/Type/TagsType.php` : placeholder `'Ajouter un tag…'`
-- `assets/controllers/lumine_tags_controller.js` : `aria-label="Supprimer ${tag}"`
-- `templates/layout.html.twig` : `lang="fr"` fige + `title="Basculer le mode sombre"`
-
-Passer toutes ces chaines par `LumineAdminBundle.{en,fr}.yaml`. Documenter la limite ou la decision dans `docs/assets.md`.
+`assets/controllers/lumine_tags_controller.js:68` : `btn.setAttribute('aria-label', \`Supprimer ${tag}\`)` — texte fige en francais, le controller Stimulus n'a pas acces au translator Symfony cote client. Necessiterait de passer le libelle traduit via une `data-*-value` depuis Twig (pattern deja utilise pour `data-chart-dataset-label-value` etc.).
 
 ### BKL-079 - [dette] Exclure les value objects de `services.yaml`
 
@@ -913,6 +910,32 @@ La recherche locale (`AbstractResource.php`), le `TextFilter` et la recherche gl
 Rendre les 3 recherches explicitement insensibles a la casse via `LOWER(field) LIKE LOWER(:param)`, plutot que de laisser la collation decider. Ajouter des tests dedies (fixture avec casse mixte) sur les 3 points d'entree.
 
 Livre : LOWER(field) LIKE LOWER(:param) applique sur les 3 points d'entree (AbstractResource::buildFilteredQueryBuilder, TextFilter::apply, GlobalSearchComponent::getResults), avec tests dedies a fixture casse mixte sur les 3 points.
+
+### BKL-087 - [feature] i18n complete bundle + demo app — eliminer les labels en dur
+
+Statut : fait
+
+Audit (Fable 5, 2026-06-16) : la quasi-totalite des `Field`/`Action`/`Filter`/`Resource` du bundle stockent des labels en texte brut (`setLabel('Nom')`), et les templates Twig du bundle affichent ces labels sans filtre `trans` (`{{ field.label }}`, `{{ rowAction.label }}`, `{{ modalAction.label }}`, `{{ resource.label }}`, `{{ relationManager.label }}` notamment dans `templates/components/table.html.twig`, `templates/components/widgets/table_widget.html.twig`, `templates/resource/show.html.twig`). Resultat : la demo app n'est pas traduite (app/translations/ est vide) et plusieurs strings du bundle lui-meme restent en dur (RepeatedPasswordType, BooleanField oui/non, labels par defaut des Actions, placeholder tag, toggle mot de passe).
+
+A faire :
+1. Bundle — ajouter le filtre `|trans({}, 'LumineAdminBundle')` partout ou un label est rendu dans les templates listes ci-dessus (le translator retombe sur la cle brute si non trouvee, donc retro-compatible).
+2. Bundle — ajouter les cles manquantes a `translations/LumineAdminBundle.{fr,en}.yaml` : `table.actions_header`, `tags.add_placeholder`, `password.show_toggle`, `form.password_label`, `form.password_confirm_label`, `form.password_mismatch_error`, `boolean.yes`, `boolean.no`, `bulk.delete_selection` (verifier doublons avec `action.*` existants avant ajout).
+3. Bundle — remplacer les strings en dur dans `src/Form/Type/RepeatedPasswordType.php`, `src/Field/BooleanField.php`, `src/Action/*.php` par des appels `trans()` vers ces cles.
+4. Demo app — creer `app/translations/messages.fr.yaml` et `messages.en.yaml`, domaine `messages` (defaut Symfony).
+5. Demo app — remplacer tous les `setLabel('...')` / labels en dur dans `app/src/Admin/**` (Resources, RelationManagers, Dashboard, Widgets) par des cles `trans` au format `<entite>.field.<nom>` / `<entite>.tab.<nom>` / `<entite>.filter.<nom>` / `resource.<entite>.label` / `nav.group.<nom>` / `dashboard.widget.<nom>` (convention domaine = nom d'entite, voir liste exhaustive dans l'audit ci-dessous).
+6. Verifier que les templates demo app (`app/templates/security/login.html.twig`) et les messages d'erreur utilisateur (`UserResource::import` — "Columns ... required", "Invalid email address") passent aussi par `trans()`.
+
+Liste exhaustive des occurrences et cles suggerees : voir audit Fable 5 du 2026-06-16 dans la memoire de session (non recopiee ici pour eviter la duplication — repasser un audit equivalent si la memoire n'est plus disponible).
+
+Hors perimetre : contenu des DataFixtures (donnees de demo, pas des labels UI), `app/assets/controllers/hello_controller.js` (boilerplate Maker a supprimer plutot qu'a traduire).
+
+Livre : domaine `messages` force (sans `'LumineAdminBundle'` explicite) sur tous les labels dynamiques (`resource.label`, `field.label`, `rowAction.label`, `modalAction.label`, `relationManager.label`, `item.label`, `widget.label`/`widget.description`, `filter.label`, `bulkAction.label`, `section.getDescription()`, `tab.getLabel()`, `step.getLabel()`) pour permettre la resolution correcte des cles bundle (`LumineAdminBundle`) et app (`messages`) sans collision de domaine. `BooleanField`/`ChoiceField` recoivent un `withTranslator()` optionnel (wiring dans `AdminController::wireFieldTranslator()`, `ResourceListComponent`, `AbstractTableWidget`) car leur `renderValue()` est du PHP pur sans contexte Twig. Flash messages et en-tetes CSV/XLSX d'`AdminController` traduisent explicitement via `$this->translator->trans()` car ils ne passent pas par un filtre Twig. Tests fonctionnels mis a jour pour refleter le texte anglais correctement localise (`default_locale: en` de la demo app).
+
+### BKL-087-debt - [i18n-debt] Messages d'erreur d'import CSV non traduits
+
+Statut : ouvert
+
+`UserResource::import` retourne des messages d'erreur en dur ('Columns "name" and "email" are required.', 'Invalid email address: "%s".'). Non traduits car `AdminController::processCsvImport()` compose `sprintf('Line %d: %s', ...)` avant stockage, et `templates/resource/import.html.twig` affiche `{{ error }}` sans filtre `trans`. Necessiterait de separer le numero de ligne du message traduit dans le controller et le template du bundle (refonte hors perimetre BKL-087, jugee non YAGNI pour ce sprint).
 
 ## Done recemment verifie par audit
 
