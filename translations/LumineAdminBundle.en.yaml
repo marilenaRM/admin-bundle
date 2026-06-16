@@ -16,6 +16,12 @@ nav.dashboard: Dashboard
 nav.resources: Resources
 nav.logout: Logout
 
+language.switch: 'Change language'
+language.english: English
+language.french: French
+
+theme.toggle: 'Toggle dark mode'
+
 dashboard.subtitle: 'Overview of your resources'
 dashboard.no_resource: 'No resource configured'
 dashboard.run_command: Run

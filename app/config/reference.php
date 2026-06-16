@@ -1273,6 +1273,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     route_prefix?: scalar|Param|null, // Default: "/admin"
  *     primary_color?: scalar|Param|null, // Default: "indigo"
  *     dark_mode?: bool|Param, // Default: false
+ *     locales?: list<scalar|Param|null>,
  *     security?: array{
  *         guard_role?: scalar|Param|null, // Default: "ROLE_ADMIN"
  *         login_route?: scalar|Param|null, // Default: "app_login"

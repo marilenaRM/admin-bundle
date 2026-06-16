@@ -2001,6 +2001,26 @@ final class AdminControllerTest extends WebTestCase
         $this->client->setServerParameter('HTTP_ACCEPT_LANGUAGE', '');
     }
 
+    public function testDashboardLocaleSwitcherPersistsSelectedLocale(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('select[name="locale"]');
+
+        $form = $crawler->filter('form[action="/admin/_locale"]')->form([
+            'locale' => 'fr',
+        ]);
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin');
+
+        $this->client->followRedirect();
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'Tableau de bord');
+        $this->assertSelectorExists('html[lang="fr"]');
+        $this->assertSelectorExists('select[name="locale"] option[value="fr"][selected]');
+    }
+
     public function testDarkModeConfigFalseRendersDefaultDarkFalseInScript(): void
     {
         // Config has dark_mode: false — the layout must embed `defaultDark = false`

@@ -37,6 +37,10 @@ class LumineAdminBundle extends AbstractBundle
                 ->scalarNode('route_prefix')->defaultValue('/admin')->end()
                 ->scalarNode('primary_color')->defaultValue('indigo')->end()
                 ->booleanNode('dark_mode')->defaultFalse()->end()
+                ->arrayNode('locales')
+                    ->scalarPrototype()->end()
+                    ->defaultValue(['en', 'fr'])
+                ->end()
                 ->arrayNode('security')
                     ->addDefaultsIfNotSet()
                     ->children()
@@ -84,6 +88,7 @@ class LumineAdminBundle extends AbstractBundle
         $builder->setParameter('lumine_admin.route_prefix', $config['route_prefix']);
         $builder->setParameter('lumine_admin.primary_color', $config['primary_color']);
         $builder->setParameter('lumine_admin.dark_mode', $config['dark_mode']);
+        $builder->setParameter('lumine_admin.locales', $config['locales']);
         $builder->setParameter('lumine_admin.security', $config['security']);
     }
 }

@@ -28,6 +28,7 @@ final class LumineAdminBundleTest extends TestCase
         self::assertSame('/admin', $container->getParameter('lumine_admin.route_prefix'));
         self::assertSame('indigo', $container->getParameter('lumine_admin.primary_color'));
         self::assertFalse($container->getParameter('lumine_admin.dark_mode'));
+        self::assertSame(['en', 'fr'], $container->getParameter('lumine_admin.locales'));
         self::assertSame([
             'guard_role' => 'ROLE_ADMIN',
             'login_route' => 'app_login',
@@ -41,6 +42,7 @@ final class LumineAdminBundleTest extends TestCase
             'route_prefix' => '/back-office',
             'primary_color' => 'emerald',
             'dark_mode' => true,
+            'locales' => ['fr', 'en'],
             'security' => [
                 'guard_role' => 'ROLE_BACK_OFFICE',
                 'login_route' => 'security_login',
@@ -51,6 +53,7 @@ final class LumineAdminBundleTest extends TestCase
         self::assertSame('/back-office', $container->getParameter('lumine_admin.route_prefix'));
         self::assertSame('emerald', $container->getParameter('lumine_admin.primary_color'));
         self::assertTrue($container->getParameter('lumine_admin.dark_mode'));
+        self::assertSame(['fr', 'en'], $container->getParameter('lumine_admin.locales'));
         self::assertSame([
             'guard_role' => 'ROLE_BACK_OFFICE',
             'login_route' => 'security_login',
@@ -78,6 +81,7 @@ final class LumineAdminBundleTest extends TestCase
         self::assertSame('Operations', $adminExtension->getArgument(0));
         self::assertSame('rose', $adminExtension->getArgument(1));
         self::assertTrue($adminExtension->getArgument(2));
+        self::assertSame(['en', 'fr'], $adminExtension->getArgument(3));
 
         $routeLoader = $container->getDefinition(AdminRouteLoader::class);
         self::assertSame('/ops', $routeLoader->getArgument(0));

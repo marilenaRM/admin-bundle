@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app.request.locale }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -62,8 +62,30 @@
 
             {{ component('Admin:GlobalSearch') }}
 
+            {% if admin.locales|length > 1 %}
+                <form action="{{ path('admin_locale_switch') }}" method="post">
+                    <input type="hidden" name="_locale_token" value="{{ csrf_token('lumine_admin_locale_switch') }}">
+                    <input type="hidden" name="target" value="{{ app.request.requestUri }}">
+                    <label for="lumine-locale-switcher" class="sr-only">{{ 'language.switch'|trans({}, 'LumineAdminBundle') }}</label>
+                    <select id="lumine-locale-switcher"
+                            name="locale"
+                            onchange="this.form.submit()"
+                            class="rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-700 shadow-sm hover:bg-gray-50 focus:border-{{ admin.primary_color }}-500 focus:outline-none focus:ring-2 focus:ring-{{ admin.primary_color }}-500 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600">
+                        {% set locale_labels = {
+                            en: 'language.english'|trans({}, 'LumineAdminBundle'),
+                            fr: 'language.french'|trans({}, 'LumineAdminBundle')
+                        } %}
+                        {% for locale in admin.locales %}
+                            <option value="{{ locale }}" {{ app.request.locale == locale ? 'selected' : '' }}>
+                                {{ locale_labels[locale]|default(locale|upper) }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </form>
+            {% endif %}
+
             <button data-action="click->lumine-layout#toggleDarkMode"
-                    title="Basculer le mode sombre"
+                    title="{{ 'theme.toggle'|trans({}, 'LumineAdminBundle') }}"
                     class="rounded-md p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">
                 <svg data-lumine-layout-target="moonIcon" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />

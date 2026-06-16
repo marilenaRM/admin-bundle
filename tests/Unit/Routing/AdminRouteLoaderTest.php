@@ -19,6 +19,7 @@ final class AdminRouteLoaderTest extends TestCase
     public static function routeProvider(): iterable
     {
         yield 'dashboard' => ['admin_dashboard', '/back-office', [], []];
+        yield 'locale switch' => ['admin_locale_switch', '/back-office/_locale', ['POST'], []];
         yield 'resource list' => ['admin_resource_list', '/back-office/{resourceSlug}', [], []];
         yield 'resource new' => ['admin_resource_new', '/back-office/{resourceSlug}/new', [], []];
         yield 'resource export' => ['admin_resource_export', '/back-office/{resourceSlug}/export', ['GET'], []];
