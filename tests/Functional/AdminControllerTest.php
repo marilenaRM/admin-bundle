@@ -1823,6 +1823,45 @@ final class AdminControllerTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
         $this->assertStringContainsString('Final flush failed', $content);
+        // BKL-067: success must not be reported when the only flush failed
+        $this->assertStringContainsString('0 row(s) imported', $content);
+        $this->em->clear();
+        $this->assertNull($this->em->getRepository(User::class)->findOneBy(['email' => 'duplicate-final@test.com']));
+    }
+
+    public function testImportCsvStopsAfterBatchFlushFailureAndDoesNotCountSuccess(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        $content = $this->submitImportCsv(
+            'user-import-batch-failing',
+            "name,email\nBatch One,duplicate-batch@test.com\nBatch Two,duplicate-batch@test.com\nBatch Three,batch-three@test.com\n"
+        );
+
+        $this->assertResponseIsSuccessful();
+        $this->assertStringContainsString('Batch flush failed', $content);
+        $this->assertStringContainsString('Import stopped', $content);
+
+        // The row after the failing batch must not have been processed at all.
+        $this->em->clear();
+        $this->assertNull($this->em->getRepository(User::class)->findOneBy(['email' => 'batch-three@test.com']));
+    }
+
+    public function testImportCsvCapsErrorsAndReportsRemainingCount(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        $rows = "name,email\n";
+        for ($i = 1; $i <= 105; ++$i) {
+            $rows .= sprintf("Row %d,row%d@test.com\n", $i, $i);
+        }
+
+        $content = $this->submitImportCsv('user-import-always-error', $rows);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertStringContainsString('Line 101', $content);
+        $this->assertStringNotContainsString('Line 102', $content);
+        $this->assertStringContainsString('+5 more errors not shown.', $content);
     }
 
     // --- Order resource ---

@@ -757,13 +757,15 @@ Ajouter `max(1, $this->page)` dans `getRows()` (ou hook `PostHydrate`), et clamp
 
 ### BKL-067 - [P1] Fiabiliser le rapport d'import (BUG-11)
 
-Statut : ouvert
+Statut : fait
 
 `AdminController::import()` : `$results['success']` est incremente a l'acceptation de la ligne, avant le flush. Si le flush du batch echoue, les lignes sont comptees "succes" alors que rien n'est persiste. Apres un flush en echec l'EM est ferme, les batches suivants echouent aussi mais continuent d'etre comptabilises.
 
 - N'incrementer `success` qu'apres flush reussi du batch.
 - Apres echec de flush, arreter l'import avec un message explicite.
 - Plafonner `errors` (ex. 100 premieres) + compteur "+N autres erreurs".
+
+Livre : `success` n'est incremente qu'apres flush reussi (batch ou final) ; l'import s'arrete immediatement (`$aborted`) sur le premier flush en echec avec message explicite "Import stopped" ; `errors` plafonne a 100 entrees avec un recapitulatif "+N more errors not shown." ; tests fonctionnels couvrant l'arret apres echec batch, l'absence de succes sur echec flush final, et le plafonnement des erreurs.
 
 ### BKL-068 - [P1] Dashboard count coherent avec le soft-delete (BUG-12)
 

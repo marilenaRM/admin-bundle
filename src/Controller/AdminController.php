@@ -448,14 +448,25 @@ final class AdminController extends AbstractController
             return $results;
         }
 
+        $maxErrors = 100;
+        $extraErrorCount = 0;
+        $addError = function (string $message) use (&$results, &$extraErrorCount, $maxErrors): void {
+            if (count($results['errors']) < $maxErrors) {
+                $results['errors'][] = $message;
+            } else {
+                ++$extraErrorCount;
+            }
+        };
+
         try {
             fgetcsv($handle); // skip header row
             $lineNumber = 1;
-            $batch = 0;
+            $pendingInBatch = 0;
             $chunkSize = $importAction->getChunkSize();
             $columnCount = count($columns);
+            $aborted = false;
 
-            while (($row = fgetcsv($handle)) !== false) {
+            while (!$aborted && ($row = fgetcsv($handle)) !== false) {
                 ++$lineNumber;
                 ++$results['total'];
 
@@ -464,33 +475,39 @@ final class AdminController extends AbstractController
                 try {
                     $error = $handler($mapped, $this->em);
                     if ($error !== null) {
-                        $results['errors'][] = sprintf('Line %d: %s', $lineNumber, $error);
+                        $addError(sprintf('Line %d: %s', $lineNumber, $error));
                     } else {
-                        ++$results['success'];
-                        ++$batch;
-                        if ($batch >= $chunkSize) {
+                        ++$pendingInBatch;
+                        if ($pendingInBatch >= $chunkSize) {
                             try {
                                 $this->em->flush();
+                                $results['success'] += $pendingInBatch;
                             } catch (\Exception $e) {
-                                $results['errors'][] = sprintf('Batch flush failed: %s', $e->getMessage());
+                                $addError(sprintf('Batch flush failed at line %d: %s. Import stopped.', $lineNumber, $e->getMessage()));
+                                $aborted = true;
                             }
-                            $batch = 0;
+                            $pendingInBatch = 0;
                         }
                     }
                 } catch (\Exception $e) {
-                    $results['errors'][] = sprintf('Line %d: %s', $lineNumber, $e->getMessage());
+                    $addError(sprintf('Line %d: %s', $lineNumber, $e->getMessage()));
                 }
             }
 
-            if ($batch > 0) {
+            if (!$aborted && $pendingInBatch > 0) {
                 try {
                     $this->em->flush();
+                    $results['success'] += $pendingInBatch;
                 } catch (\Exception $e) {
-                    $results['errors'][] = sprintf('Final flush failed: %s', $e->getMessage());
+                    $addError(sprintf('Final flush failed: %s. Import stopped.', $e->getMessage()));
                 }
             }
         } finally {
             fclose($handle);
+        }
+
+        if ($extraErrorCount > 0) {
+            $results['errors'][] = sprintf('+%d more errors not shown.', $extraErrorCount);
         }
 
         return $results;
