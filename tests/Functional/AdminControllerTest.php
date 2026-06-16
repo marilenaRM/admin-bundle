@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Functional;
 
+use App\Admin\ArticleResource;
 use App\Admin\CommentResource;
 use App\Entity\Article;
 use App\Entity\Category;
@@ -1262,6 +1263,26 @@ final class AdminControllerTest extends WebTestCase
         $found = $this->em->getRepository(Article::class)->find($id);
         $this->assertNotNull($found, 'Entity must still exist after soft delete');
         $this->assertNotNull($found->getDeletedAt(), 'deletedAt must be set after soft delete');
+    }
+
+    public function testDashboardStatsExcludeSoftDeletedEntities(): void
+    {
+        $this->createArticle('Dashboard Stats Kept');
+        $toDelete = $this->createArticle('Dashboard Stats Soft Deleted');
+        $id = $toDelete->getId();
+
+        $admin = $this->createAdminUser();
+        $this->client->loginUser($admin);
+
+        $crawler = $this->client->request('GET', "/admin/article/{$id}/edit");
+        $form = $crawler->selectButton('Delete')->form();
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/article');
+
+        $this->em->clear();
+
+        $resource = new ArticleResource();
+        $this->assertSame(1, $resource->countDataCollection($this->em), 'Dashboard stats must exclude soft-deleted entities');
     }
 
     public function testArticleFormRendersCollectionFieldAndExpandedChoices(): void

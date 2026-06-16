@@ -79,7 +79,7 @@ final class AdminController extends AbstractController
 
         $stats = [];
         foreach ($resources as $resource) {
-            $stats[$resource->getSlug()] = $this->em->getRepository($resource->getEntityClass())->count([]);
+            $stats[$resource->getSlug()] = $resource->countDataCollection($this->em);
         }
 
         return $this->render('@LumineAdmin/dashboard.html.twig', [
