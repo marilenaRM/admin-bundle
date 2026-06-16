@@ -7,6 +7,7 @@ namespace Sensiolabs\LumineAdminBundle\Relation;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 abstract class AbstractRelationManager
 {
@@ -24,6 +25,10 @@ abstract class AbstractRelationManager
     public function getLabel(): string
     {
         return ucfirst($this->relationship);
+    }
+
+    public function initializeNewEntity(object $entity, object $parentEntity, ?UserInterface $user): void
+    {
     }
 
     public function getRelatedEntityClass(EntityManagerInterface $em, object $parentEntity): string

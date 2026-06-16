@@ -1843,24 +1843,23 @@ final class AdminControllerTest extends WebTestCase
         $this->client->request('GET', "/admin/article/{$article->getId()}/relation/comments/new");
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('form');
-        $this->assertSelectorExists('input[name="form[author]"]');
+        $this->assertSelectorNotExists('input[name="form[author]"]');
     }
 
     public function testRelationCreate(): void
     {
         $article = $this->createArticle('Article For Create');
-        $this->client->loginUser($this->createAdminUser());
+        $this->client->loginUser($this->createAdminUser('Current Admin'));
 
         $crawler = $this->client->request('GET', "/admin/article/{$article->getId()}/relation/comments/new");
         $form = $crawler->selectButton('Create')->form([
-            'form[author]' => 'Test Author',
             'form[content]' => 'Test content',
         ]);
         $this->client->submit($form);
         $this->assertResponseRedirects("/admin/article/{$article->getId()}");
 
         $this->em->clear();
-        $comment = $this->em->getRepository(Comment::class)->findOneBy(['author' => 'Test Author']);
+        $comment = $this->em->getRepository(Comment::class)->findOneBy(['author' => 'Current Admin']);
         $this->assertNotNull($comment);
         $this->assertSame($article->getId(), $comment->getArticle()?->getId());
     }
@@ -1874,7 +1873,6 @@ final class AdminControllerTest extends WebTestCase
 
         $crawler = $this->client->request('GET', "/admin/article/{$article->getId()}/relation/comments/{$commentId}/edit");
         $form = $crawler->selectButton('Save')->form([
-            'form[author]' => 'Updated Author',
             'form[content]' => 'New content',
         ]);
         $this->client->submit($form);
@@ -1882,7 +1880,8 @@ final class AdminControllerTest extends WebTestCase
 
         $this->em->clear();
         $updated = $this->em->getRepository(Comment::class)->find($commentId);
-        $this->assertSame('Updated Author', $updated->getAuthor());
+        $this->assertSame('Original Author', $updated->getAuthor());
+        $this->assertSame('New content', $updated->getContent());
     }
 
     public function testRelationDelete(): void

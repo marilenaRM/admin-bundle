@@ -93,6 +93,7 @@ final class ArticleResource extends AbstractResource
 A manager extends `AbstractRelationManager`:
 
 ```php
+use App\Entity\Comment;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
 use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
@@ -102,6 +103,7 @@ use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\TextareaField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Relation\AbstractRelationManager;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 final class ArticleCommentsRelationManager extends AbstractRelationManager
 {
@@ -110,7 +112,7 @@ final class ArticleCommentsRelationManager extends AbstractRelationManager
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('author'),
+            TextField::new('author')->hideOnForm(),
             TextareaField::new('content')->setRows(4),
             DateTimeField::new('createdAt')->hideOnForm(),
         ]);
@@ -124,6 +126,13 @@ final class ArticleCommentsRelationManager extends AbstractRelationManager
             DeleteAction::make(),
         ]);
     }
+
+    public function initializeNewEntity(object $entity, object $parentEntity, ?UserInterface $user): void
+    {
+        if ($entity instanceof Comment && $user !== null) {
+            $entity->setAuthor($user->getUserIdentifier());
+        }
+    }
 }
 ```
 
@@ -131,6 +140,7 @@ final class ArticleCommentsRelationManager extends AbstractRelationManager
 |---|---|
 | `configureFields()` | Fields used by the relation table and create/edit forms. Form-only and list-only visibility rules still apply. |
 | `configureActions()` | Enables create, edit and delete actions for the related records. |
+| `initializeNewEntity(object $entity, object $parentEntity, ?UserInterface $user)` | Optional hook called after the new child is linked to the parent and before the form is handled. Use it for server-owned values such as the current author. |
 | `getRelationship()` | Returns the Doctrine association property on the parent entity. The default returns the protected `$relationship` value. |
 | `getLabel()` | Returns the panel label. The default is `ucfirst($relationship)`. |
 | `getRelatedEntityClass(EntityManagerInterface $em, object $parentEntity)` | Resolves the child entity class from Doctrine metadata. Override only for advanced mappings. |
@@ -157,6 +167,7 @@ Relation managers rely on Doctrine association metadata:
 - New child records are instantiated from the association target class.
 - For one-to-many associations with `mappedBy`, the bundle sets the mapped-by property on the child to the parent before form handling.
 - If the parent association value is a Doctrine `Collection`, the new child is added to that collection before the form is submitted.
+- `initializeNewEntity()` runs before form handling, after the parent association has been set.
 - A relation manager must not expose the mapped-by field in `configureFields()`. The controller throws a `LogicException` to prevent users from changing the parent link on create.
 
 Keep entity add/remove methods and Doctrine cascade/orphan-removal settings consistent with the workflow you expose. The bundle persists new children and removes deleted children, but your mapping still controls database constraints and lifecycle behavior.

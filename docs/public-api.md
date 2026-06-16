@@ -133,6 +133,7 @@ Stable methods to implement or override:
 
 - `configureFields(): FieldCollection`
 - `configureActions(): ActionCollection`
+- `initializeNewEntity(object $entity, object $parentEntity, ?UserInterface $user): void`
 - `getRelationship(): string`
 - `getLabel(): string`
 - `getRelatedEntityClass(EntityManagerInterface $em, object $parentEntity): string`

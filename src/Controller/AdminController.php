@@ -617,6 +617,8 @@ final class AdminController extends AbstractController
             $parentCollection->add($child);
         }
 
+        $rm->initializeNewEntity($child, $parent, $this->getUser());
+
         $form = $this->buildEntityForm($rmFields, $child);
         $form->handleRequest($request);
 
