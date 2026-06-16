@@ -7,6 +7,7 @@ services:
       - .:/srv:cached
       - composer_cache:/composer
     working_dir: /srv/app
+    command: sh -c "mkdir -p /srv/app/public/uploads/images && chmod -R 0777 /srv/app/public/uploads && php-fpm"
     environment:
       COMPOSER_HOME: /composer
       DATABASE_URL: "postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@db:5432/${POSTGRES_DB:-app}?serverVersion=16&charset=utf8"

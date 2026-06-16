@@ -16,6 +16,12 @@ nav.dashboard: 'Tableau de bord'
 nav.resources: Ressources
 nav.logout: Déconnexion
 
+language.switch: 'Changer de langue'
+language.english: Anglais
+language.french: Français
+
+theme.toggle: 'Basculer le mode sombre'
+
 dashboard.subtitle: "Vue d'ensemble de vos ressources"
 dashboard.no_resource: 'Aucune ressource configurée'
 dashboard.run_command: Lancez

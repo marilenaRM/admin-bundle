@@ -31,4 +31,7 @@ return [
     '@kurkle/color' => [
         'version' => '0.3.4',
     ],
+    '@hotwired/turbo' => [
+        'version' => '8.0.23',
+    ],
 ];

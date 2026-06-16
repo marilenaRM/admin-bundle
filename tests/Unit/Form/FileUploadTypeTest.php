@@ -126,6 +126,37 @@ final class FileUploadTypeTest extends TypeTestCase
         self::assertCount(1, $files, 'A valid upload must create exactly one file on disk.');
     }
 
+    public function testValidUploadCreatesMissingUploadDirectory(): void
+    {
+        rmdir($this->absoluteUploadDir);
+
+        $tmpPath = $this->createValidPng();
+
+        $uploadedFile = new UploadedFile(
+            $tmpPath,
+            'image.png',
+            'image/png',
+            null,
+            true,
+        );
+
+        $form = $this->factory->create(FileUploadType::class, null, [
+            'upload_dir' => $this->uploadDir,
+            'allowed_mime_types' => ['image/png'],
+        ]);
+
+        $form->submit([
+            'file' => $uploadedFile,
+            'current_filename' => '',
+        ]);
+
+        self::assertTrue($form->isValid());
+        self::assertDirectoryExists($this->absoluteUploadDir);
+
+        $files = glob($this->absoluteUploadDir . '/*') ?: [];
+        self::assertCount(1, $files, 'A valid upload must create the missing upload directory.');
+    }
+
     public function testReplacementDeletesOldFileWhenDeleteOrphansIsTrue(): void
     {
         $oldFilename = 'old-photo.png';

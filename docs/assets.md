@@ -35,15 +35,16 @@ The demo app uses a conventional entrypoint:
 
 ```js
 // assets/app.js
+import '@hotwired/turbo';
 import './stimulus_bootstrap.js';
 import './styles/app.css';
 ```
 
-AssetMapper exposes the application entrypoint, local application assets and package assets declared by importmap. The bundle templates call `asset()` only for public paths such as uploaded files; the JavaScript behavior is loaded through Stimulus and importmap.
+AssetMapper exposes the application entrypoint, local application assets and package assets declared by importmap. The bundle templates call `asset()` only for public paths such as uploaded files; the JavaScript behavior is loaded through Stimulus, Turbo and importmap.
 
 ## JavaScript Runtime
 
-The consuming application needs Symfony UX's Stimulus bootstrap and the LiveComponent runtime in its importmap:
+The consuming application needs Hotwire Turbo, Symfony UX's Stimulus bootstrap and the LiveComponent runtime in its importmap:
 
 ```php
 // app/importmap.php
@@ -54,6 +55,9 @@ return [
     ],
     '@hotwired/stimulus' => [
         'version' => '3.2.2',
+    ],
+    '@hotwired/turbo' => [
+        'version' => '8.0.23',
     ],
     '@symfony/stimulus-bundle' => [
         'path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js',
@@ -71,6 +75,8 @@ return [
 ```
 
 Chart entries are only required when chart widgets are used.
+
+Turbo is required for row modal actions because their forms are loaded into a `<turbo-frame>`. Without `@hotwired/turbo` in the entrypoint, the modal opens but keeps displaying its loading state.
 
 The demo app's `assets/controllers.json` enables Symfony UX LiveComponent and auto-imports its CSS:
 
@@ -141,7 +147,8 @@ Per DEC-006, Alpine.js is not a bundle dependency and is not part of the public 
 For a consuming application, the minimal frontend checklist is:
 
 1. Include the bundle templates in Tailwind's `@source`.
-2. Load the standard Symfony Stimulus bootstrap.
-3. Keep `@symfony/ux-live-component` in the importmap.
-4. Add Chart.js only if you use dashboard charts.
-5. Do not add Alpine.js for the bundle itself.
+2. Load `@hotwired/turbo` from the application entrypoint.
+3. Load the standard Symfony Stimulus bootstrap.
+4. Keep `@symfony/ux-live-component` in the importmap.
+5. Add Chart.js only if you use dashboard charts.
+6. Do not add Alpine.js for the bundle itself.

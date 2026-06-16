@@ -87,7 +87,7 @@
                                             </a>
                                         {% endif %}
                                         {% if actions.has('edit') and row.canEdit %}
-                                            <a href="{{ path('admin_resource_edit', {resourceSlug: resourceSlug, id: row.id}) }}"
+                                            <a href="{{ path('admin_resource_edit', {resourceSlug: resourceSlug, id: row.id, _redirect: app.request.requestUri}) }}"
                                                class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
                                                 {{ 'action.edit'|trans({}, 'LumineAdminBundle') }}
                                             </a>

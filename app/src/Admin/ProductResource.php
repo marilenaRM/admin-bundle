@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
+use App\Admin\Field\ProductPriceField;
 use App\Entity\Category;
 use App\Entity\Product;
 use App\Entity\Tag;
@@ -23,6 +24,7 @@ use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Field\ImageField;
 use Sensiolabs\LumineAdminBundle\Field\MoneyField;
 use Sensiolabs\LumineAdminBundle\Field\RelationField;
 use Sensiolabs\LumineAdminBundle\Field\Section;
@@ -61,6 +63,12 @@ final class ProductResource extends AbstractResource
                 ->setLabel('Nom')
                 ->setSortable()
                 ->setSearchable(),
+            ImageField::new('coverImage')
+                ->setLabel('Image')
+                ->setUploadDir('uploads/images/products')
+                ->setDeleteOrphans()
+                ->setThumbnailWidth(56)
+                ->setThumbnailHeight(56),
             TextareaField::new('description')
                 ->setLabel('Description')
                 ->setRows(5)
@@ -69,10 +77,15 @@ final class ProductResource extends AbstractResource
                 ->description('Prix catalogue et disponibilité utilisés par les équipes commerciales.')
                 ->columns(2)
                 ->fields([
+                    ProductPriceField::new('priceListing')
+                        ->setLabel('Prix')
+                        ->hideOnForm()
+                        ->hideOnDetail(),
                     MoneyField::new('price')
                         ->setLabel('Prix')
                         ->setCurrency('EUR')
-                        ->setSortable(),
+                        ->setSortable()
+                        ->hideOnIndex(),
                     BooleanField::new('inStock')
                         ->setLabel('En stock'),
                 ]),
@@ -103,15 +116,15 @@ final class ProductResource extends AbstractResource
         return FilterCollection::make([
             TextFilter::new('name')->setLabel('Nom'),
             BooleanFilter::new('inStock')->setLabel('En stock'),
-            NumberRangeFilter::new('price')->setLabel('Prix (€)'),
+            NumberRangeFilter::new('price')->setLabel('Prix (€)')->setMin(0),
             DateRangeFilter::new('createdAt')->setLabel('Créé entre'),
             EntityFilter::new('category')->setLabel('Catégorie (entity)'),
-            SelectFilter::new('category_filter')
-                ->withField('category')
-                ->setLabel('Catégorie (select)')
-                ->options(fn (\Doctrine\ORM\EntityManagerInterface $em) => $em->getRepository(Category::class)->findAll())
+            SelectFilter::new('tags_filter')
+                ->withField('tags')
+                ->setLabel('Tags')
+                ->options(fn (\Doctrine\ORM\EntityManagerInterface $em) => $em->getRepository(Tag::class)->findAll())
                 ->multiple()
-                ->asRelation(),
+                ->asCollectionRelation(),
         ]);
     }
 

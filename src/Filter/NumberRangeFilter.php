@@ -9,6 +9,33 @@ use Doctrine\ORM\QueryBuilder;
 
 final class NumberRangeFilter extends AbstractFilter
 {
+    private ?float $min = null;
+    private ?float $max = null;
+
+    public function setMin(float $min): static
+    {
+        $this->min = $min;
+
+        return $this;
+    }
+
+    public function setMax(float $max): static
+    {
+        $this->max = $max;
+
+        return $this;
+    }
+
+    public function getMin(): ?float
+    {
+        return $this->min;
+    }
+
+    public function getMax(): ?float
+    {
+        return $this->max;
+    }
+
     public function getType(): string
     {
         return 'number_range';
@@ -23,8 +50,8 @@ final class NumberRangeFilter extends AbstractFilter
         $minRaw = isset($value['min']) && $value['min'] !== '' ? $value['min'] : null;
         $maxRaw = isset($value['max']) && $value['max'] !== '' ? $value['max'] : null;
 
-        $min = $minRaw !== null ? (string) $minRaw : null;
-        $max = $maxRaw !== null ? (string) $maxRaw : null;
+        $min = $this->normalizeBound($minRaw);
+        $max = $this->normalizeBound($maxRaw);
 
         $field = \sprintf('%s.%s', $this->getAlias(), $this->getField());
         $name = $this->getName();
@@ -66,5 +93,29 @@ final class NumberRangeFilter extends AbstractFilter
             'min' => $filters[$this->getName() . '_min'] ?? null,
             'max' => $filters[$this->getName() . '_max'] ?? null,
         ];
+    }
+
+    private function normalizeBound(mixed $raw): ?string
+    {
+        if ($raw === null) {
+            return null;
+        }
+
+        $value = (float) $raw;
+        if ($this->min !== null && $value < $this->min) {
+            $value = $this->min;
+        }
+        if ($this->max !== null && $value > $this->max) {
+            $value = $this->max;
+        }
+
+        return $this->formatDecimal($value);
+    }
+
+    private function formatDecimal(float $value): string
+    {
+        $formatted = rtrim(rtrim(sprintf('%.12F', $value), '0'), '.');
+
+        return $formatted === '-0' ? '0' : $formatted;
     }
 }

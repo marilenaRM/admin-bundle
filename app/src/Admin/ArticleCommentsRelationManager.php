@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
+use App\Entity\Comment;
+use App\Entity\User;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
 use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
@@ -13,6 +15,7 @@ use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\TextareaField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Relation\AbstractRelationManager;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 final class ArticleCommentsRelationManager extends AbstractRelationManager
 {
@@ -21,7 +24,7 @@ final class ArticleCommentsRelationManager extends AbstractRelationManager
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('author')->setLabel('Auteur'),
+            TextField::new('author')->setLabel('Auteur')->hideOnForm(),
             TextareaField::new('content')->setLabel('Contenu')->setRows(4),
             DateTimeField::new('createdAt')->setLabel('Créé le')->hideOnForm(),
         ]);
@@ -34,5 +37,14 @@ final class ArticleCommentsRelationManager extends AbstractRelationManager
             EditAction::make(),
             DeleteAction::make(),
         ]);
+    }
+
+    public function initializeNewEntity(object $entity, object $parentEntity, ?UserInterface $user): void
+    {
+        if (!$entity instanceof Comment) {
+            return;
+        }
+
+        $entity->setAuthor($user instanceof User ? $user->getName() : ($user?->getUserIdentifier() ?? ''));
     }
 }

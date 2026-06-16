@@ -17,6 +17,8 @@ final class AdminExtension extends AbstractExtension implements GlobalsInterface
         private readonly string $primaryColor,
         #[Autowire(param: 'lumine_admin.dark_mode')]
         private readonly bool $darkMode,
+        #[Autowire(param: 'lumine_admin.locales')]
+        private readonly array $locales,
     ) {}
 
     public function getGlobals(): array
@@ -26,6 +28,7 @@ final class AdminExtension extends AbstractExtension implements GlobalsInterface
                 'title' => $this->title,
                 'primary_color' => $this->primaryColor,
                 'dark_mode' => $this->darkMode,
+                'locales' => $this->locales,
             ],
         ];
     }

@@ -27,8 +27,17 @@ class Product
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2)]
     private string $price = '0.00';
 
+    #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: true)]
+    private ?string $originalPrice = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $discountPercent = null;
+
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $description = null;
+
+    #[ORM\Column(length: 200, nullable: true)]
+    private ?string $coverImage = null;
 
     #[ORM\Column]
     private bool $inStock = true;
@@ -46,6 +55,8 @@ class Product
         $this->tags = new ArrayCollection();
     }
 
+    public function __toString(): string { return $this->name; }
+
     public function getId(): ?int { return $this->id; }
     public function getName(): string { return $this->name; }
     public function applyDiscount(int $percent): void
@@ -53,14 +64,36 @@ class Product
         if ($percent < 1 || $percent > 100) {
             throw new \InvalidArgumentException('Le pourcentage doit être entre 1 et 100.');
         }
+        $this->originalPrice = $this->price;
+        $this->discountPercent = $percent;
         $this->price = number_format((float) $this->price * (1 - $percent / 100), 2, '.', '');
     }
 
     public function setName(string $name): static { $this->name = $name; return $this; }
     public function getPrice(): string { return $this->price; }
-    public function setPrice(string $price): static { $this->price = $price; return $this; }
+    public function setPrice(string $price): static
+    {
+        $this->price = $price;
+        $this->originalPrice = null;
+        $this->discountPercent = null;
+
+        return $this;
+    }
+    public function getOriginalPrice(): ?string { return $this->originalPrice; }
+    public function getDiscountPercent(): ?int { return $this->discountPercent; }
+    /** @return array{price: string, originalPrice: ?string, discountPercent: ?int} */
+    public function getPriceListing(): array
+    {
+        return [
+            'price' => $this->price,
+            'originalPrice' => $this->originalPrice,
+            'discountPercent' => $this->discountPercent,
+        ];
+    }
     public function getDescription(): ?string { return $this->description; }
     public function setDescription(?string $description): static { $this->description = $description; return $this; }
+    public function getCoverImage(): ?string { return $this->coverImage; }
+    public function setCoverImage(?string $coverImage): static { $this->coverImage = $coverImage; return $this; }
     public function isInStock(): bool { return $this->inStock; }
     public function setInStock(bool $inStock): static { $this->inStock = $inStock; return $this; }
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }

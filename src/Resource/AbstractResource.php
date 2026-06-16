@@ -112,6 +112,33 @@ abstract class AbstractResource
         return $entity->getId() ?? throw new \LogicException(sprintf('Entity "%s" has no identifier.', $entity::class));
     }
 
+    public function getEntityLabel(object $entity): string
+    {
+        if (method_exists($entity, '__toString')) {
+            $label = trim((string) $entity);
+            if ($label !== '') {
+                return $label;
+            }
+        }
+
+        foreach (['name', 'title', 'label', 'number', 'code', 'reference', 'email'] as $property) {
+            $getter = 'get' . ucfirst($property);
+            if (!method_exists($entity, $getter)) {
+                continue;
+            }
+
+            $value = $entity->{$getter}();
+            if (\is_scalar($value) || $value instanceof \Stringable) {
+                $label = trim((string) $value);
+                if ($label !== '') {
+                    return $label;
+                }
+            }
+        }
+
+        return '#' . $this->getEntityIdentifier($entity);
+    }
+
     public function isSoftDeletable(): bool
     {
         $entityClass = $this->getEntityClass();

@@ -67,6 +67,7 @@ lumine_admin:
     route_prefix: '/admin'       # URL prefix for all admin routes
     primary_color: 'indigo'      # Tailwind color name for buttons and accents
     dark_mode: false             # Static default — users can toggle at runtime
+    locales: ['en', 'fr']        # Locales exposed in the admin language switcher
 
     security:
         guard_role: 'ROLE_ADMIN'   # Role required to access any admin page
@@ -104,6 +105,14 @@ Any Tailwind v4 color name: `blue`, `violet`, `emerald`, `rose`, etc. Used for p
 | `lumine_admin.dark_mode` | `false` | `bool` |
 
 Static default loaded on first visit. Users can toggle dark mode at runtime; the choice is stored in `localStorage`.
+
+### `locales`
+
+| Key | Default | Type |
+|---|---|---|
+| `lumine_admin.locales` | `['en', 'fr']` | `string[]` |
+
+Locales exposed in the navbar language switcher. The selected locale is stored in the user's session and applied to later admin requests.
 
 ### `security.guard_role`
 
@@ -177,6 +186,7 @@ Routes are generated automatically from `route_prefix`:
 | Name | Path | Route methods | Action |
 |---|---|---|---|
 | `admin_dashboard` | `/admin` | ANY | Dashboard |
+| `admin_locale_switch` | `/admin/_locale` | POST | Persist the selected admin locale in the session |
 | `admin_resource_list` | `/admin/{resourceSlug}` | ANY | List (LiveComponent) |
 | `admin_resource_new` | `/admin/{resourceSlug}/new` | ANY | Create |
 | `admin_resource_export` | `/admin/{resourceSlug}/export` | GET | CSV export (`?format=xlsx` for Excel if `phpoffice/phpspreadsheet` is installed) |

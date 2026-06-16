@@ -208,6 +208,8 @@ final class AdminControllerTest extends WebTestCase
         $this->client->request('GET', "/admin/product/{$product->getId()}/edit");
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('form');
+        $this->assertSelectorTextContains('h1', 'Edit — Old Name');
+        $this->assertSelectorTextNotContains('h1', sprintf('Produits — #%d', $product->getId()));
         $this->assertInputValueSame('form[name]', 'Old Name');
     }
 
@@ -227,6 +229,19 @@ final class AdminControllerTest extends WebTestCase
         $this->em->clear();
         $updated = $this->em->getRepository(Product::class)->find($product->getId());
         $this->assertSame('Updated Name', $updated->getName());
+    }
+
+    public function testProductListRendersCoverImageThumbnail(): void
+    {
+        $product = $this->createProduct('Product With Cover');
+        $product->setCoverImage('product-cover.png');
+        $this->em->flush();
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('table img[src="/uploads/images/products/product-cover.png"]');
     }
 
     public function testProductEditNotFound(): void
@@ -355,6 +370,8 @@ final class AdminControllerTest extends WebTestCase
         $this->client->loginUser($this->createAdminUser());
         $this->client->request('GET', "/admin/product/{$product->getId()}");
         $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('h1', 'Visible Product');
+        $this->assertSelectorTextNotContains('h1', sprintf('Produits — #%d', $product->getId()));
         $this->assertSelectorTextContains('body', 'Visible Product');
     }
 
@@ -653,6 +670,39 @@ final class AdminControllerTest extends WebTestCase
         $this->assertCount(2, $product->getTags());
     }
 
+    public function testProductListFiltersByTags(): void
+    {
+        $tag = $this->createTag('Promo');
+        $matchingProduct = $this->createProduct('Tagged Filter Match');
+        $matchingProduct->addTag($tag);
+        $this->createProduct('Tagged Filter Miss');
+        $this->em->flush();
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product', [
+            'filters' => [
+                'tags_filter' => [(string) $tag->getId()],
+            ],
+        ]);
+
+        $this->assertResponseIsSuccessful();
+        $content = (string) $this->client->getResponse()->getContent();
+        $this->assertStringContainsString('Tags', $content);
+        $this->assertStringNotContainsString('Catégorie (select)', $content);
+        $this->assertSelectorTextContains('body', 'Tagged Filter Match');
+        $this->assertSelectorTextNotContains('body', 'Tagged Filter Miss');
+    }
+
+    public function testProductPriceFilterDoesNotAllowNegativeValues(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/product');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertCount(1, $crawler->filterXPath('//input[@type="number" and @data-model="on(change)|filters.price_min" and @min="0"]'));
+        $this->assertCount(1, $crawler->filterXPath('//input[@type="number" and @data-model="on(change)|filters.price_max" and @min="0"]'));
+    }
+
     public function testTagList(): void
     {
         $this->createTag('Promo');
@@ -718,6 +768,20 @@ final class AdminControllerTest extends WebTestCase
         $this->client->request('GET', '/admin/product');
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('hr');
+    }
+
+    public function testSidebarNavigationIsVerticallyScrollable(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product');
+        $this->assertResponseIsSuccessful();
+
+        $content = (string) $this->client->getResponse()->getContent();
+        $this->assertStringContainsString('class="fixed inset-y-0 left-0 z-30 flex w-64 transform flex-col -translate-x-full lg:translate-x-0 bg-slate-900"', $content);
+        $this->assertStringContainsString('class="flex h-16 shrink-0 items-center justify-between px-6 border-b border-slate-700"', $content);
+        $this->assertStringContainsString('class="min-h-0 flex-1 flex flex-col gap-1 p-4 overflow-y-auto"', $content);
+        $this->assertStringContainsString('class="shrink-0 border-t border-slate-700 p-4"', $content);
+        $this->assertStringNotContainsString('absolute bottom-0 left-0 right-0 border-t border-slate-700 p-4', $content);
     }
 
     // --- Navigation badge ---
@@ -801,11 +865,18 @@ final class AdminControllerTest extends WebTestCase
 
     public function testProductListRendersRowActionButton(): void
     {
-        $this->createProduct('Row Action Product');
+        $product = $this->createProduct('Row Action Product');
         $this->client->loginUser($this->createAdminUser());
-        $this->client->request('GET', '/admin/product');
+        $crawler = $this->client->request('GET', '/admin/product');
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextContains('body', 'Fiche');
+
+        $modalButton = $crawler->filter('button[data-action="click->lumine-modal-action#open"]');
+        $this->assertCount(1, $modalButton);
+        $this->assertSame(
+            "/admin/product/{$product->getId()}/modal/applyDiscount",
+            $modalButton->attr('data-lumine-modal-action-url-param')
+        );
     }
 
     public function testDemoProductActionRolesAreEnforcedOnServerEndpoints(): void
@@ -1102,6 +1173,63 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorExists('input[type="checkbox"][name^="form[distributionChannels]"]');
     }
 
+    public function testArticleFormPersistsUploadedCoverImage(): void
+    {
+        $tmpPath = $this->createValidPng();
+
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/article/new');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('form[enctype="multipart/form-data"]');
+
+        $form = $crawler->selectButton('Create')->form([
+            'form[title]' => 'Article With Cover',
+        ]);
+        $form['form[coverImage][file]']->upload($tmpPath);
+
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/article');
+
+        $this->em->clear();
+        $article = $this->em->getRepository(Article::class)->findOneBy(['title' => 'Article With Cover']);
+
+        $this->assertNotNull($article);
+        $this->assertNotNull($article->getCoverImage());
+        $this->assertFileExists(\dirname(__DIR__, 2) . '/app/public/uploads/images/' . $article->getCoverImage());
+    }
+
+    public function testArticleEditRedirectsToRequestedOrigin(): void
+    {
+        $article = $this->createArticle('Redirect Origin Article');
+
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', "/admin/article/{$article->getId()}/edit?_redirect=/admin");
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('a[href="/admin"]');
+
+        $form = $crawler->selectButton('Save')->form([
+            'form[title]' => 'Updated Redirect Origin Article',
+        ]);
+
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin');
+    }
+
+    public function testArticleListRendersCoverImageThumbnail(): void
+    {
+        $article = $this->createArticle('Article With List Cover');
+        $article->setCoverImage('article-cover.png');
+        $this->em->flush();
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/article');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('table img[src="/uploads/images/article-cover.png"]');
+    }
+
     public function testArticleDetailRendersCollectionBadgeAndDynamicColor(): void
     {
         $article = $this->createArticle('Demo field coverage');
@@ -1381,6 +1509,14 @@ final class AdminControllerTest extends WebTestCase
         $this->em->clear();
         $updated = $this->em->getRepository(Product::class)->find($product->getId());
         $this->assertSame('80.00', $updated->getPrice());
+        $this->assertSame('100.00', $updated->getOriginalPrice());
+        $this->assertSame(20, $updated->getDiscountPercent());
+
+        $this->client->request('GET', '/admin/product');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', '100,00');
+        $this->assertSelectorTextContains('body', '-20%');
+        $this->assertSelectorTextContains('body', '80,00');
     }
 
     public function testModalActionUnknownActionReturns404(): void
@@ -1620,9 +1756,12 @@ final class AdminControllerTest extends WebTestCase
 
     public function testOrderResourceShowDisplaysRelationManager(): void
     {
-        $admin = $this->createAdminUser();
+        $admin = $this->createAdminUser('Marie Dupont');
+        $product = $this->createProduct('Clavier mecanique');
+        $product->setCoverImage('keyboard-cover.png');
         $order = $this->createOrder($admin, OrderStatus::Pending);
-        $this->createOrderItem($order, 2, '15.00');
+        $this->createOrderItem($order, 2, '15.00', $product);
+        $this->em->flush();
         $orderId = $order->getId();
         $this->em->clear();
 
@@ -1630,6 +1769,12 @@ final class AdminControllerTest extends WebTestCase
         $this->client->request('GET', "/admin/order/{$orderId}");
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('table');
+        $this->assertSelectorTextContains('h1', sprintf('Commande #%d', $orderId));
+        $this->assertSelectorTextContains('body', 'Marie Dupont');
+        $this->assertSelectorTextContains('body', 'Clavier mecanique');
+        $this->assertSelectorExists('#relation-items img[src="/uploads/images/products/keyboard-cover.png"]');
+        $this->assertSelectorTextNotContains('body', 'Proxies\\__CG__\\App\\Entity\\User');
+        $this->assertSelectorTextNotContains('body', 'Proxies\\__CG__\\App\\Entity\\Product');
     }
 
     // --- Helpers ---
@@ -1666,6 +1811,14 @@ final class AdminControllerTest extends WebTestCase
         $this->em->persist($article);
         $this->em->flush();
         return $article;
+    }
+
+    private function createValidPng(): string
+    {
+        $path = sys_get_temp_dir() . '/lumine_functional_png_' . uniqid('', true) . '.png';
+        file_put_contents($path, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='));
+
+        return $path;
     }
 
     private function createArticleWithSlug(string $title, string $slug): Article
@@ -1708,12 +1861,17 @@ final class AdminControllerTest extends WebTestCase
         return $order;
     }
 
-    private function createOrderItem(Order $order, int $quantity = 1, string $unitPrice = '10.00'): OrderItem
+    private function createOrderItem(Order $order, int $quantity = 1, string $unitPrice = '10.00', ?Product $product = null): OrderItem
     {
         $item = (new OrderItem())
             ->setOrder($order)
             ->setQuantity($quantity)
             ->setUnitPrice($unitPrice);
+
+        if ($product !== null) {
+            $item->setProduct($product);
+        }
+
         $this->em->persist($item);
         $this->em->flush();
         return $item;
@@ -1771,24 +1929,23 @@ final class AdminControllerTest extends WebTestCase
         $this->client->request('GET', "/admin/article/{$article->getId()}/relation/comments/new");
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('form');
-        $this->assertSelectorExists('input[name="form[author]"]');
+        $this->assertSelectorNotExists('input[name="form[author]"]');
     }
 
     public function testRelationCreate(): void
     {
         $article = $this->createArticle('Article For Create');
-        $this->client->loginUser($this->createAdminUser());
+        $this->client->loginUser($this->createAdminUser('Current Admin'));
 
         $crawler = $this->client->request('GET', "/admin/article/{$article->getId()}/relation/comments/new");
         $form = $crawler->selectButton('Create')->form([
-            'form[author]' => 'Test Author',
             'form[content]' => 'Test content',
         ]);
         $this->client->submit($form);
-        $this->assertResponseRedirects("/admin/article/{$article->getId()}");
+        $this->assertResponseRedirects("/admin/article/{$article->getId()}#relation-comments");
 
         $this->em->clear();
-        $comment = $this->em->getRepository(Comment::class)->findOneBy(['author' => 'Test Author']);
+        $comment = $this->em->getRepository(Comment::class)->findOneBy(['author' => 'Current Admin']);
         $this->assertNotNull($comment);
         $this->assertSame($article->getId(), $comment->getArticle()?->getId());
     }
@@ -1802,15 +1959,15 @@ final class AdminControllerTest extends WebTestCase
 
         $crawler = $this->client->request('GET', "/admin/article/{$article->getId()}/relation/comments/{$commentId}/edit");
         $form = $crawler->selectButton('Save')->form([
-            'form[author]' => 'Updated Author',
             'form[content]' => 'New content',
         ]);
         $this->client->submit($form);
-        $this->assertResponseRedirects("/admin/article/{$article->getId()}");
+        $this->assertResponseRedirects("/admin/article/{$article->getId()}#relation-comments");
 
         $this->em->clear();
         $updated = $this->em->getRepository(Comment::class)->find($commentId);
-        $this->assertSame('Updated Author', $updated->getAuthor());
+        $this->assertSame('Original Author', $updated->getAuthor());
+        $this->assertSame('New content', $updated->getContent());
     }
 
     public function testRelationDelete(): void
@@ -1939,6 +2096,26 @@ final class AdminControllerTest extends WebTestCase
         $this->client->setServerParameter('HTTP_ACCEPT_LANGUAGE', '');
     }
 
+    public function testDashboardLocaleSwitcherPersistsSelectedLocale(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('select[name="locale"]');
+
+        $form = $crawler->filter('form[action="/admin/_locale"]')->form([
+            'locale' => 'fr',
+        ]);
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin');
+
+        $this->client->followRedirect();
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'Tableau de bord');
+        $this->assertSelectorExists('html[lang="fr"]');
+        $this->assertSelectorExists('select[name="locale"] option[value="fr"][selected]');
+    }
+
     public function testDarkModeConfigFalseRendersDefaultDarkFalseInScript(): void
     {
         // Config has dark_mode: false — the layout must embed `defaultDark = false`
@@ -1964,6 +2141,11 @@ final class AdminControllerTest extends WebTestCase
         // importmap must declare the Stimulus runtime
         // Verified by asserting the importmap script tag is present
         $this->assertSelectorExists('script[type="importmap"]');
+        $this->assertStringContainsString('@hotwired/turbo', $content);
+        $modalDialogClass = $this->client->getCrawler()
+            ->filter('dialog[data-lumine-modal-action-target="dialog"]')
+            ->attr('class');
+        $this->assertStringContainsString('m-auto', (string) $modalDialogClass);
     }
 
     public function testArticleShowBySlug(): void
