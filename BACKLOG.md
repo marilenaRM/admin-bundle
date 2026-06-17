@@ -865,9 +865,11 @@ Plusieurs chaines utilisateur contournaient les catalogues `en`/`fr` — resolu 
 
 ### BKL-078-debt - [i18n-debt] aria-label en dur dans lumine_tags_controller.js
 
-Statut : ouvert
+Statut : fait
 
 `assets/controllers/lumine_tags_controller.js:68` : `btn.setAttribute('aria-label', \`Supprimer ${tag}\`)` — texte fige en francais, le controller Stimulus n'a pas acces au translator Symfony cote client. Necessiterait de passer le libelle traduit via une `data-*-value` depuis Twig (pattern deja utilise pour `data-chart-dataset-label-value` etc.).
+
+Implementation : les libelles dynamiques des controllers Stimulus tags, password et rich text sont maintenant passes depuis Twig via des `data-*-value` traduites dans le domaine `LumineAdminBundle`; les tests fonctionnels couvrent EN/FR et les tests Vitest couvrent l'utilisation cote controller.
 
 ### BKL-079 - [dette] Exclure les value objects de `services.yaml`
 

@@ -3,6 +3,7 @@
 {%- block lumine_tags_widget -%}
     <div data-controller="lumine-tags"
          data-lumine-tags-separator-value="{{ separator }}"
+         data-lumine-tags-remove-label-value="{{ 'tags.remove_tag'|trans({'%tag%': '__tag__'}, 'LumineAdminBundle') }}"
          data-lumine-tags-pill-classes="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-medium text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300"
          data-lumine-tags-remove-btn-classes="ml-0.5 inline-flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-indigo-400 hover:bg-indigo-200 hover:text-indigo-500 dark:hover:bg-indigo-800 dark:hover:text-indigo-200 focus:outline-none transition"
          class="space-y-2">
@@ -71,6 +72,8 @@
                 aria-label="{{ 'password.show_toggle'|trans({}, 'LumineAdminBundle') }}"
                 data-action="click->lumine-password#toggle"
                 data-lumine-password-target="toggle"
+                data-lumine-password-show-label-value="{{ 'password.show_toggle'|trans({}, 'LumineAdminBundle') }}"
+                data-lumine-password-hide-label-value="{{ 'password.hide_toggle'|trans({}, 'LumineAdminBundle') }}"
                 class="absolute right-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 focus:outline-none p-1">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.641 0-8.573-3.007-9.964-7.178Z" />

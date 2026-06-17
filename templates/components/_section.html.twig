@@ -41,6 +41,14 @@
                 {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5'}}) }}
                 <div data-controller="lumine-rich-text"
                      data-lumine-rich-text-toolbar-value="{{ formField.vars.toolbar|json_encode }}"
+                     data-lumine-rich-text-labels-value="{{ {
+                         bold: 'rich_text.bold'|trans({}, 'LumineAdminBundle'),
+                         italic: 'rich_text.italic'|trans({}, 'LumineAdminBundle'),
+                         underline: 'rich_text.underline'|trans({}, 'LumineAdminBundle'),
+                         strikeThrough: 'rich_text.strike'|trans({}, 'LumineAdminBundle'),
+                         insertOrderedList: 'rich_text.ordered_list'|trans({}, 'LumineAdminBundle'),
+                         insertUnorderedList: 'rich_text.unordered_list'|trans({}, 'LumineAdminBundle')
+                     }|json_encode }}"
                      data-lumine-rich-text-toolbar-class="flex items-center gap-1 px-2 py-1.5 border-b border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-800"
                      data-lumine-rich-text-editor-class="min-h-48 px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none"
                      data-lumine-rich-text-button-class="px-2 py-1 rounded text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition"
