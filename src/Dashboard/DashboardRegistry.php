@@ -11,8 +11,16 @@ final class DashboardRegistry
     public function __construct(iterable $dashboards)
     {
         foreach ($dashboards as $dashboard) {
+            if (null !== $this->dashboard) {
+                throw new \LogicException(sprintf(
+                    'Multiple dashboards registered: "%s" and "%s". Only one class may extend "%s".',
+                    $this->dashboard::class,
+                    $dashboard::class,
+                    AbstractDashboard::class,
+                ));
+            }
+
             $this->dashboard = $dashboard;
-            break;
         }
     }
 
