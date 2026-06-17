@@ -2,7 +2,10 @@ import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
     static targets = ['hidden', 'pills', 'input'];
-    static values  = { separator: { type: String, default: ',' } };
+    static values  = {
+        separator: { type: String, default: ',' },
+        removeLabel: { type: String, default: 'Remove __tag__' },
+    };
     static classes = ['pill', 'removeBtn'];
 
     #tags = [];
@@ -65,7 +68,7 @@ export default class extends Controller {
             btn.dataset.action = 'click->lumine-tags#removeTag';
             btn.dataset.tag = tag;
             btn.className = btnCls;
-            btn.setAttribute('aria-label', `Supprimer ${tag}`);
+            btn.setAttribute('aria-label', this.removeLabelValue.split('__tag__').join(tag));
             btn.innerHTML = '<svg class="h-3 w-3 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>';
 
             pill.appendChild(btn);

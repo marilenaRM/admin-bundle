@@ -2311,6 +2311,51 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorExists('select[name="locale"] option[value="fr"][selected]');
     }
 
+    public function testStimulusFormLabelsRenderEnglishTranslationsByDefault(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+
+        $crawler = $this->client->request('GET', '/admin/article/new');
+        $this->assertResponseIsSuccessful();
+
+        $content = (string) $this->client->getResponse()->getContent();
+        $this->assertStringContainsString('data-lumine-tags-remove-label-value="Remove __tag__"', $content);
+        $this->assertStringContainsString('placeholder="Add a tag…"', $content);
+
+        $richTextLabels = json_decode(
+            (string) $crawler->filter('[data-controller="lumine-rich-text"]')->attr('data-lumine-rich-text-labels-value'),
+            true,
+            512,
+            \JSON_THROW_ON_ERROR,
+        );
+        self::assertSame('Bold', $richTextLabels['bold']);
+        self::assertSame('Numbered list', $richTextLabels['insertOrderedList']);
+    }
+
+    public function testStimulusFormLabelsRenderFrenchTranslations(): void
+    {
+        $this->client->setServerParameter('HTTP_ACCEPT_LANGUAGE', 'fr');
+        $this->client->loginUser($this->createAdminUser());
+
+        $crawler = $this->client->request('GET', '/admin/article/new');
+        $this->assertResponseIsSuccessful();
+
+        $content = (string) $this->client->getResponse()->getContent();
+
+        $this->assertStringContainsString('data-lumine-tags-remove-label-value="Supprimer __tag__"', $content);
+        $this->assertStringContainsString('placeholder="Ajouter un tag…"', $content);
+
+        $richTextLabels = json_decode(
+            (string) $crawler->filter('[data-controller="lumine-rich-text"]')->attr('data-lumine-rich-text-labels-value'),
+            true,
+            512,
+            \JSON_THROW_ON_ERROR,
+        );
+        self::assertSame('Gras', $richTextLabels['bold']);
+        self::assertSame('Liste numérotée', $richTextLabels['insertOrderedList']);
+        $this->client->setServerParameter('HTTP_ACCEPT_LANGUAGE', '');
+    }
+
     public function testDarkModeConfigFalseRendersDefaultDarkFalseInScript(): void
     {
         // Config has dark_mode: false — the layout must embed `defaultDark = false`

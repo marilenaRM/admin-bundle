@@ -61,10 +61,10 @@ final class TagsType extends AbstractType
     {
         $resolver->setDefaults([
             'empty_data' => '[]',
-            'placeholder' => 'Ajouter un tag…',
+            'placeholder' => null,
             'separator' => ',',
         ]);
-        $resolver->setAllowedTypes('placeholder', 'string');
+        $resolver->setAllowedTypes('placeholder', ['null', 'string']);
         $resolver->setAllowedTypes('separator', 'string');
     }
 

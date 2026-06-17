@@ -1,7 +1,20 @@
 import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
-    static values = { toolbar: Array };
+    static values = {
+        toolbar: Array,
+        labels: {
+            type: Object,
+            default: {
+                bold: 'Bold',
+                italic: 'Italic',
+                underline: 'Underline',
+                strikeThrough: 'Strikethrough',
+                insertOrderedList: 'Numbered list',
+                insertUnorderedList: 'Bulleted list',
+            },
+        },
+    };
     static classes = ['toolbar', 'editor', 'button'];
 
     #textarea = null;
@@ -60,20 +73,20 @@ export default class extends Controller {
 
     #buildButtons(container) {
         const commands = [
-            { cmd: 'bold', html: '<strong>B</strong>', title: 'Gras' },
-            { cmd: 'italic', html: '<em>I</em>', title: 'Italique' },
-            { cmd: 'underline', html: '<u>U</u>', title: 'Souligné' },
-            { cmd: 'strikeThrough', html: '<s>S</s>', title: 'Barré' },
-            { cmd: 'insertOrderedList', html: '1.', title: 'Liste numérotée' },
-            { cmd: 'insertUnorderedList', html: '•', title: 'Liste à puces' },
+            { cmd: 'bold', html: '<strong>B</strong>' },
+            { cmd: 'italic', html: '<em>I</em>' },
+            { cmd: 'underline', html: '<u>U</u>' },
+            { cmd: 'strikeThrough', html: '<s>S</s>' },
+            { cmd: 'insertOrderedList', html: '1.' },
+            { cmd: 'insertUnorderedList', html: '•' },
         ];
         const allowed = this.toolbarValue;
-        for (const { cmd, html, title } of commands) {
+        for (const { cmd, html } of commands) {
             if (allowed.length > 0 && !allowed.includes(cmd)) continue;
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.innerHTML = html;
-            btn.title = title;
+            btn.title = this.labelsValue[cmd] ?? cmd;
             btn.className = this.buttonClasses.join(' ');
             btn.addEventListener('mousedown', (e) => {
                 e.preventDefault();
