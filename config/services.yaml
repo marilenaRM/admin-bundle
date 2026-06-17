@@ -5,6 +5,11 @@ services:
             - '../src/LumineAdminBundle.php'
             - '../src/Attribute/'
             - '../src/Maker/'
+            - '../src/Field/'
+            - '../src/Filter/'
+            - '../src/Action/'
+            - '../src/Navigation/'
+            - '../src/Dashboard/Widget/'
         autoconfigure: true
         autowire: true
 
