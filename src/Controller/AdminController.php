@@ -273,6 +273,7 @@ final class AdminController extends AbstractController
             'sort' => $request->query->getString('sort'),
             'dir' => $request->query->getString('dir', 'ASC'),
             'filters' => $request->query->all('filters'),
+            'showDeleted' => $request->query->getBoolean('showDeleted'),
         ]);
 
         $headers = array_map(fn ($f) => $this->translator->trans($f->getLabel()), $fields);
