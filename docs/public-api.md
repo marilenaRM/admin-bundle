@@ -116,6 +116,8 @@ The following widget classes and interfaces are stable builders:
 
 Dashboard services are discovered through autoconfiguration.
 
+`AbstractChartWidget` is an internal base class shared by the built-in chart widgets. Applications should keep using `PieChart`, `LineChart`, `BarChart` or `ChartWidgetInterface` instead of extending it directly.
+
 ### Navigation
 
 The following navigation classes are stable value objects/builders:
