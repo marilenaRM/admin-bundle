@@ -100,4 +100,38 @@ final class EntityFilterTest extends TestCase
     {
         self::assertSame($expected, EntityFilter::new('category')->isEmpty($value));
     }
+
+    public function testGetMaxResultsDefaultsTo100(): void
+    {
+        self::assertSame(100, EntityFilter::new('category')->getMaxResults());
+    }
+
+    public function testSetMaxResultsChangesValue(): void
+    {
+        $filter = EntityFilter::new('category')->setMaxResults(50);
+
+        self::assertSame(50, $filter->getMaxResults());
+    }
+
+    public function testSetMaxResultsReturnsSameInstance(): void
+    {
+        $filter = EntityFilter::new('category');
+        $returned = $filter->setMaxResults(25);
+
+        self::assertSame($filter, $returned);
+    }
+
+    public function testSetMaxResultsThrowsOnZero(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        EntityFilter::new('category')->setMaxResults(0);
+    }
+
+    public function testSetMaxResultsThrowsOnNegative(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        EntityFilter::new('category')->setMaxResults(-1);
+    }
 }

@@ -841,7 +841,8 @@ Implementation : les liens CSV/XLSX propagent `showDeleted`, l'endpoint d'export
 
 ### BKL-076 - [P2] Borner les choix de `EntityFilter` (BUG-20)
 
-Statut : ouvert
+Statut : terminé
+Livré : setMaxResults(int, défaut 100) sur EntityFilter + getEntityFilterChoicesMap() utilise createQueryBuilder avec ORDER BY e.id ASC + guard InvalidArgumentException si max < 1.
 
 `EntityFilter` charge la table cible entiere (`findAll()`) a chaque rendu du composant. Sur une table volumineuse, la page liste devient inutilisable.
 
