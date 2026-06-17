@@ -45,7 +45,7 @@ class LumineAdminBundle extends AbstractBundle
                     ->addDefaultsIfNotSet()
                     ->children()
                         ->scalarNode('guard_role')->defaultValue('ROLE_ADMIN')->end()
-                        ->scalarNode('login_route')->defaultValue('app_login')->end()
+                        ->scalarNode('logout_route')->defaultValue('app_logout')->end()
                     ->end()
                 ->end()
             ->end()

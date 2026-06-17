@@ -4,4 +4,4 @@ lumine_admin:
     dark_mode: false
     security:
         guard_role: 'ROLE_ADMIN'
-        login_route: 'app_login'
+        logout_route: 'app_logout'

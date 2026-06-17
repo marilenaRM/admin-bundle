@@ -76,11 +76,13 @@
                 <div class="min-w-0 flex-1">
                     <p class="truncate text-sm font-medium text-white">{{ app.user.userIdentifier }}</p>
                 </div>
-                <a href="{{ path('app_logout') }}" class="text-slate-400 hover:text-white" title="{{ 'nav.logout'|trans({}, 'LumineAdminBundle') }}">
-                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m-3 0-3-3m0 0 3-3m-3 3H15" />
-                    </svg>
-                </a>
+                {% if admin.logout_route_exists %}
+                    <a href="{{ path(admin.logout_route) }}" class="text-slate-400 hover:text-white" title="{{ 'nav.logout'|trans({}, 'LumineAdminBundle') }}">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m-3 0-3-3m0 0 3-3m-3 3H15" />
+                        </svg>
+                    </a>
+                {% endif %}
             </div>
         {% endif %}
     </div>

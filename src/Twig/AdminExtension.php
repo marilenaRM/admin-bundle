@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Twig;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Routing\RouterInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\Extension\GlobalsInterface;
 
@@ -19,6 +20,9 @@ final class AdminExtension extends AbstractExtension implements GlobalsInterface
         private readonly bool $darkMode,
         #[Autowire(param: 'lumine_admin.locales')]
         private readonly array $locales,
+        #[Autowire(param: 'lumine_admin.security')]
+        private readonly array $security,
+        private readonly RouterInterface $router,
     ) {}
 
     public function getGlobals(): array
@@ -29,6 +33,8 @@ final class AdminExtension extends AbstractExtension implements GlobalsInterface
                 'primary_color' => $this->primaryColor,
                 'dark_mode' => $this->darkMode,
                 'locales' => $this->locales,
+                'logout_route' => $this->security['logout_route'],
+                'logout_route_exists' => $this->router->getRouteCollection()->get($this->security['logout_route']) !== null,
             ],
         ];
     }

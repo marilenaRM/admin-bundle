@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Twig;
+
+use PHPUnit\Framework\TestCase;
+use Sensiolabs\LumineAdminBundle\Twig\AdminExtension;
+use Symfony\Component\Routing\Route;
+use Symfony\Component\Routing\RouteCollection;
+use Symfony\Component\Routing\RouterInterface;
+
+final class AdminExtensionTest extends TestCase
+{
+    public function testGetGlobalsExposesConfiguredLogoutRoute(): void
+    {
+        $extension = $this->createExtension(routeExists: true);
+
+        self::assertSame('app_logout', $extension->getGlobals()['admin']['logout_route']);
+    }
+
+    public function testGetGlobalsReportsLogoutRouteExistsWhenRegistered(): void
+    {
+        $extension = $this->createExtension(routeExists: true);
+
+        self::assertTrue($extension->getGlobals()['admin']['logout_route_exists']);
+    }
+
+    public function testGetGlobalsReportsLogoutRouteMissingWhenNotRegistered(): void
+    {
+        $extension = $this->createExtension(routeExists: false);
+
+        self::assertFalse($extension->getGlobals()['admin']['logout_route_exists']);
+    }
+
+    private function createExtension(bool $routeExists): AdminExtension
+    {
+        $routes = new RouteCollection();
+
+        if ($routeExists) {
+            $routes->add('app_logout', new Route('/logout'));
+        }
+
+        $router = $this->createMock(RouterInterface::class);
+        $router->method('getRouteCollection')->willReturn($routes);
+
+        return new AdminExtension(
+            'Administration',
+            'indigo',
+            false,
+            ['en', 'fr'],
+            ['guard_role' => 'ROLE_ADMIN', 'logout_route' => 'app_logout'],
+            $router,
+        );
+    }
+}

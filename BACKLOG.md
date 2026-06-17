@@ -807,7 +807,9 @@ Renommer en `delete_{slug}_{id}`, `restore_{slug}_{id}`, `relation_delete_{slug}
 
 ### BKL-072 - [P2] Route de logout configurable (BUG-16)
 
-Statut : ouvert
+Statut : résolu
+
+Implémentation : `security.logout_route` configurable (defaut `app_logout`), bouton logout masqué si route absente, `login_route` mort supprimé.
 
 `templates/components/sidebar.html.twig:81` : `path('app_logout')` en dur. Si l'app hote n'a pas cette route, chaque page admin leve une exception de routing. `security.login_route` est configure dans la config du bundle mais n'est lu nulle part.
 

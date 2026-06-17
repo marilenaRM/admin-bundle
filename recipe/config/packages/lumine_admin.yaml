@@ -16,5 +16,5 @@ lumine_admin:
         # Minimum role required to access any admin page
         guard_role: 'ROLE_ADMIN'
 
-        # Route name used to redirect unauthenticated users
-        login_route: 'app_login'
+        # Route name used for the logout link in the sidebar (hidden if undefined)
+        logout_route: 'app_logout'

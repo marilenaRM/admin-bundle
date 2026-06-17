@@ -16,6 +16,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class LumineAdminBundleTest extends TestCase
@@ -31,7 +32,7 @@ final class LumineAdminBundleTest extends TestCase
         self::assertSame(['en', 'fr'], $container->getParameter('lumine_admin.locales'));
         self::assertSame([
             'guard_role' => 'ROLE_ADMIN',
-            'login_route' => 'app_login',
+            'logout_route' => 'app_logout',
         ], $container->getParameter('lumine_admin.security'));
     }
 
@@ -45,7 +46,7 @@ final class LumineAdminBundleTest extends TestCase
             'locales' => ['fr', 'en'],
             'security' => [
                 'guard_role' => 'ROLE_BACK_OFFICE',
-                'login_route' => 'security_login',
+                'logout_route' => 'security_logout',
             ],
         ]);
 
@@ -56,7 +57,7 @@ final class LumineAdminBundleTest extends TestCase
         self::assertSame(['fr', 'en'], $container->getParameter('lumine_admin.locales'));
         self::assertSame([
             'guard_role' => 'ROLE_BACK_OFFICE',
-            'login_route' => 'security_login',
+            'logout_route' => 'security_logout',
         ], $container->getParameter('lumine_admin.security'));
     }
 
@@ -69,7 +70,7 @@ final class LumineAdminBundleTest extends TestCase
             'dark_mode' => true,
             'security' => [
                 'guard_role' => 'ROLE_OPS',
-                'login_route' => 'ops_login',
+                'logout_route' => 'ops_logout',
             ],
         ], publicServiceIds: [
             AdminController::class,
@@ -82,6 +83,10 @@ final class LumineAdminBundleTest extends TestCase
         self::assertSame('rose', $adminExtension->getArgument(1));
         self::assertTrue($adminExtension->getArgument(2));
         self::assertSame(['en', 'fr'], $adminExtension->getArgument(3));
+        self::assertSame([
+            'guard_role' => 'ROLE_OPS',
+            'logout_route' => 'ops_logout',
+        ], $adminExtension->getArgument(4));
 
         $routeLoader = $container->getDefinition(AdminRouteLoader::class);
         self::assertSame('/ops', $routeLoader->getArgument(0));
@@ -89,7 +94,7 @@ final class LumineAdminBundleTest extends TestCase
         $controller = $container->getDefinition(AdminController::class);
         self::assertSame([
             'guard_role' => 'ROLE_OPS',
-            'login_route' => 'ops_login',
+            'logout_route' => 'ops_logout',
         ], $controller->getArgument(6));
     }
 
@@ -188,6 +193,7 @@ final class LumineAdminBundleTest extends TestCase
         $container->register(UrlGeneratorInterface::class)->setSynthetic(true);
         $container->register(TranslatorInterface::class)->setSynthetic(true);
         $container->register(Security::class)->setSynthetic(true);
+        $container->register(RouterInterface::class)->setSynthetic(true);
         $container->setAlias(ContainerInterface::class, 'service_container');
 
         return $container;

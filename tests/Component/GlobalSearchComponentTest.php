@@ -298,7 +298,7 @@ final class GlobalSearchComponentTest extends KernelTestCase
             static::getContainer()->get(PropertyAccessorInterface::class),
             static::getContainer()->get(UrlGeneratorInterface::class),
             static::getContainer()->get(Security::class),
-            ['guard_role' => 'ROLE_ADMIN', 'login_route' => 'app_login'],
+            ['guard_role' => 'ROLE_ADMIN'],
         );
         $component->query = 'BadFieldTest';
 
@@ -320,7 +320,7 @@ final class GlobalSearchComponentTest extends KernelTestCase
             static::getContainer()->get(PropertyAccessorInterface::class),
             static::getContainer()->get(UrlGeneratorInterface::class),
             $security,
-            ['guard_role' => 'ROLE_ADMIN', 'login_route' => 'app_login'],
+            ['guard_role' => 'ROLE_ADMIN'],
         );
 
         $component->checkGuardRole();
@@ -340,7 +340,7 @@ final class GlobalSearchComponentTest extends KernelTestCase
             static::getContainer()->get(PropertyAccessorInterface::class),
             static::getContainer()->get(UrlGeneratorInterface::class),
             $security,
-            ['guard_role' => 'ROLE_ADMIN', 'login_route' => 'app_login'],
+            ['guard_role' => 'ROLE_ADMIN'],
         );
 
         $this->expectException(AccessDeniedException::class);
