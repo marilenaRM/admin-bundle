@@ -874,11 +874,13 @@ Implementation : les libelles dynamiques des controllers Stimulus tags, password
 
 ### BKL-079 - [dette] Exclure les value objects de `services.yaml`
 
-Statut : ouvert
+Statut : ✅ livré
 
 `config/services.yaml` enregistre tout `src/` comme services, y compris les value objects (Fields, Filters, Actions, Section...) a constructeur `final` exigeant des arguments. Ils sont silencieusement droppes, mais fragiles.
 
 Exclure `Field/`, `Filter/`, `Action/`, `Navigation/`, `Dashboard/Widget/` de l'autoconfiguration.
+
+Implémentation : 5 entrées `exclude:` ajoutées dans `config/services.yaml`. 709 tests verts.
 
 ### BKL-080 - [dette] `primary_color` config — implementer ou supprimer
 
