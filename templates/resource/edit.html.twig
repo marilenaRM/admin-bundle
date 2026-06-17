@@ -35,7 +35,7 @@
         <form method="post"
               action="{{ path('admin_resource_delete', {resourceSlug: resource.slug, id: entity.id}) }}"
               id="delete-form-edit">
-            <input type="hidden" name="_token" value="{{ csrf_token('delete_' ~ entity.id) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('delete.' ~ resource.slug ~ '.' ~ entity.id) }}">
             <button type="button"
                     data-action="click->lumine-confirm-modal#open"
                     data-lumine-confirm-modal-form-id-param="delete-form-edit"

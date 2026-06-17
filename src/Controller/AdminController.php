@@ -569,7 +569,7 @@ final class AdminController extends AbstractController
         $resource = $this->getResource($resourceSlug);
         $this->denyUnauthorizedAction($resource, 'delete');
 
-        if (!$this->isCsrfTokenValid('delete_' . $id, $request->request->getString('_token'))) {
+        if (!$this->isCsrfTokenValid('delete.' . $resourceSlug . '.' . $id, $request->request->getString('_token'))) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
 
@@ -620,7 +620,7 @@ final class AdminController extends AbstractController
             $this->denyAccessUnlessGranted($requiredRole);
         }
 
-        if (!$this->isCsrfTokenValid('restore_' . $id, $request->request->getString('_token'))) {
+        if (!$this->isCsrfTokenValid('restore.' . $resourceSlug . '.' . $id, $request->request->getString('_token'))) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
 
@@ -747,7 +747,7 @@ final class AdminController extends AbstractController
 
         $this->assertChildBelongsToParent($resource, $rm, $child, $parent);
 
-        if (!$this->isCsrfTokenValid('relation_delete_' . $relId, $request->request->getString('_token'))) {
+        if (!$this->isCsrfTokenValid('relation_delete.' . $resourceSlug . '.' . $relationship . '.' . $relId, $request->request->getString('_token'))) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
 
