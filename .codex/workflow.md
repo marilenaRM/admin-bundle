@@ -43,6 +43,8 @@ For each user story:
 - inside the PHP container, the repository is mounted at `/srv` and the demo app at `/srv/app`
 - for targeted root test runs, use paths rooted at `/srv`, for example:
   `docker compose exec php php /srv/app/vendor/bin/phpunit --configuration /srv/phpunit.xml.dist /srv/tests/Unit/Routing/AdminRouteLoaderTest.php`
+- on a fresh Docker stack for a real Git worktree, create the test database before targeted PHPUnit runs if it does not exist yet; `./bin/agent-check` does this automatically, but manual targeted runs may need:
+  `docker compose exec php sh -lc 'cd /srv/app && APP_ENV=test DATABASE_URL="postgresql://app:app@db:5432/app_test?serverVersion=16&charset=utf8" php bin/console doctrine:database:create --if-not-exists'`
 - after changing the demo importmap or frontend entrypoint, run:
   `docker compose exec php php /srv/app/bin/console asset-map:compile --env=test`
   before functional tests that assert rendered importmap or compiled asset URLs

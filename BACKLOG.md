@@ -817,11 +817,13 @@ Ajouter `security.logout_route` (defaut `app_logout`), n'afficher le bouton que 
 
 ### BKL-073 - [P2] Echapper `%` et `_` dans les recherches LIKE (BUG-17)
 
-Statut : ouvert
+Statut : fait
 
 `AbstractResource::buildFilteredQueryBuilder()`, `TextFilter`, `GlobalSearchComponent` : les caracteres `%` et `_` saisis par l'utilisateur sont interpretes comme jokers SQL (resultats faux, scans complets sur `%%%`).
 
 Extraire un helper `addcslashes($q, '%_\\')` utilise par les trois endroits.
+
+Livre : helper interne commun pour les motifs `LIKE`, utilise par la recherche resource, le `TextFilter` et la recherche globale, avec tests couvrant `%` et `_` comme caracteres litteraux.
 
 ### BKL-074 - [P2] `DashboardRegistry` : exception si plusieurs dashboards (BUG-18)
 

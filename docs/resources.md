@@ -136,6 +136,8 @@ public function configureFields(): FieldCollection
 
 Fields drive the list, detail and form views. Field visibility methods such as `hideOnIndex()`, `hideOnForm()`, `onlyOnDetail()` and role-based visibility affect UI rendering only. They are not a security boundary; use resource or action permissions for authorization.
 
+Searchable fields use a case-insensitive `LIKE` query. User-entered `%` and `_` characters are escaped and matched literally instead of acting as SQL wildcards.
+
 For the complete field list, see the [Field reference](fields.md).
 
 ### `configureActions()`

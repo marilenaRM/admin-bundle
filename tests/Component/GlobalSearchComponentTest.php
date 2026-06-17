@@ -83,6 +83,29 @@ final class GlobalSearchComponentTest extends KernelTestCase
         $this->assertStringContainsString('GlobalSearchMixedCaseLaptop', $html);
     }
 
+    public function testTreatsLikeWildcardsAsLiterals(): void
+    {
+        $this->createProduct('Global 100% Match');
+        $this->createProduct('Global 100X Match');
+        $this->createProduct('Global SKU_A');
+        $this->createProduct('Global SKUXA');
+
+        $component = $this->createLiveComponent(name: 'Admin:GlobalSearch', data: [])
+            ->actingAs($this->createAdminUser());
+
+        $component->set('query', '100%');
+        $percentHtml = $component->render()->toString();
+
+        $this->assertStringContainsString('Global 100% Match', $percentHtml);
+        $this->assertStringNotContainsString('Global 100X Match', $percentHtml);
+
+        $component->set('query', 'SKU_');
+        $underscoreHtml = $component->render()->toString();
+
+        $this->assertStringContainsString('Global SKU_A', $underscoreHtml);
+        $this->assertStringNotContainsString('Global SKUXA', $underscoreHtml);
+    }
+
     public function testFindsArticleByTitle(): void
     {
         $this->createArticle('GlobalSearchTestArticleXYZ');
