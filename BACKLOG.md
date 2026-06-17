@@ -851,9 +851,11 @@ Ajouter un `setMaxResults` configurable (defaut 100) + documentation ; a terme, 
 
 ### BKL-077 - [dette] Dedupliquer BarChart / LineChart / PieChart
 
-Statut : ouvert
+Statut : fait
 
 `src/Dashboard/Widget/BarChart.php`, `LineChart.php`, `PieChart.php` : trois classes strictement identiques hors `getType()`. Extraire `AbstractChartWidget` (~140 lignes dupliquees).
+
+Implementation : `AbstractChartWidget` porte maintenant l'etat commun, la resolution des callbacks et les accesseurs de donnees ; les trois widgets publics conservent leurs factories et fluent methods. Un test unitaire couvre les donnees statiques et dynamiques des trois variantes.
 
 ### BKL-078 - [dette] Supprimer les chaines i18n en dur
 
