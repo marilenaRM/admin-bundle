@@ -833,9 +833,11 @@ Si deux classes etendent `AbstractDashboard`, la premiere du tagged iterator est
 
 ### BKL-075 - [P2] Transmettre `showDeleted` a l'export (BUG-19)
 
-Statut : ouvert
+Statut : fait
 
 `AdminController::export()` ne transmet pas `showDeleted` au query builder, et le lien d'export ne le passe pas non plus. Impossible d'exporter ce que l'on voit en mode "corbeille".
+
+Implementation : les liens CSV/XLSX propagent `showDeleted`, l'endpoint d'export transmet le critere au query builder filtre, et les tests fonctionnels couvrent le lien ainsi que l'inclusion des lignes soft-deleted avec `showDeleted=1`.
 
 ### BKL-076 - [P2] Borner les choix de `EntityFilter` (BUG-20)
 

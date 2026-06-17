@@ -275,7 +275,7 @@ Examples:
 /admin/product?filters[createdAt_from]=2026-01-01&filters[createdAt_to]=2026-01-31
 ```
 
-Changing a filter re-renders the list through LiveComponent without a full page load and keeps the URL bookmarkable. Export links include the current `q`, `sort`, `dir` and `filters` values, so CSV/XLSX exports use the same filtered query as the list.
+Changing a filter re-renders the list through LiveComponent without a full page load and keeps the URL bookmarkable. Export links include the current `q`, `sort`, `dir`, `filters` and `showDeleted` values, so CSV/XLSX exports use the same filtered query and soft-delete visibility mode as the list.
 
 The `page` URL state is normalized server-side. Values below `1` render the first page, and values above the last available page render the last page instead of triggering a Doctrine offset error or an empty out-of-range result.
 

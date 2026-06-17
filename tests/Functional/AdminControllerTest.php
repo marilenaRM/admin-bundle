@@ -1246,6 +1246,39 @@ final class AdminControllerTest extends WebTestCase
         }
     }
 
+    public function testExportLinksPreserveShowDeletedMode(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/article?showDeleted=1');
+
+        $this->assertResponseIsSuccessful();
+
+        $href = $crawler->filterXPath('//a[contains(@href, "/article/export") and contains(@href, "showDeleted=1")]')->first()->attr('href');
+        $this->assertNotNull($href);
+    }
+
+    public function testExportCsvIncludesSoftDeletedRowsWhenShowDeletedModeIsEnabled(): void
+    {
+        $active = $this->createArticle('BKL075 Active Export');
+        $deleted = $this->createArticle('BKL075 Deleted Export');
+        $deleted->setDeletedAt(new \DateTimeImmutable('-1 day'));
+        $this->em->flush();
+        $this->em->clear();
+
+        $this->client->loginUser($this->createAdminUser());
+        $defaultContent = $this->getCsvContent('/admin/article/export?q=BKL075');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertStringContainsString($active->getTitle(), $defaultContent);
+        $this->assertStringNotContainsString($deleted->getTitle(), $defaultContent);
+
+        $showDeletedContent = $this->getCsvContent('/admin/article/export?q=BKL075&showDeleted=1');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertStringContainsString($active->getTitle(), $showDeletedContent);
+        $this->assertStringContainsString($deleted->getTitle(), $showDeletedContent);
+    }
+
     // --- Soft delete (US-075) ---
 
     public function testSoftDeleteSetsDeletedAt(): void
