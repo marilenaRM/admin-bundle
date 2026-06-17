@@ -458,6 +458,8 @@ Select avec recherche live (typeahead) pour les relations avec beaucoup d'enregi
 - Endpoint `/admin/_autocomplete/{resource}/{field}` protégé
 - Debounce 300ms, min 2 caractères, résultats limités à 20
 
+**Note:** BKL-076 a livré la limite de résultats (setMaxResults) comme prérequis intermédiaire pour les EntityFilter.
+
 ```php
 RelationField::make('author')
     ->searchable()

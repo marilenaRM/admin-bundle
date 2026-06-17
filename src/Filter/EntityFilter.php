@@ -10,6 +10,8 @@ final class EntityFilter extends AbstractFilter
 {
     private string $choiceLabel = '__toString';
 
+    private int $maxResults = 100;
+
     public function setChoiceLabel(string $choiceLabel): static
     {
         $this->choiceLabel = $choiceLabel;
@@ -20,6 +22,22 @@ final class EntityFilter extends AbstractFilter
     public function getChoiceLabel(): string
     {
         return $this->choiceLabel;
+    }
+
+    public function setMaxResults(int $max): static
+    {
+        if ($max < 1) {
+            throw new \InvalidArgumentException(sprintf('Max results must be a positive integer, %d given.', $max));
+        }
+
+        $this->maxResults = $max;
+
+        return $this;
+    }
+
+    public function getMaxResults(): int
+    {
+        return $this->maxResults;
     }
 
     public function getType(): string

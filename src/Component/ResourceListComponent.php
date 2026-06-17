@@ -264,7 +264,12 @@ final class ResourceListComponent
                 $idField = 'id';
             }
             $result[$filter->getName()] = [
-                'choices' => $this->em->getRepository($targetClass)->findAll(),
+                'choices' => $this->em->getRepository($targetClass)
+                    ->createQueryBuilder('e')
+                    ->orderBy('e.id', 'ASC')
+                    ->setMaxResults($filter->getMaxResults())
+                    ->getQuery()
+                    ->getResult(),
                 'idField' => $idField,
             ];
         }
