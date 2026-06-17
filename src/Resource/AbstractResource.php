@@ -11,6 +11,7 @@ use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\RowActionCollection;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
+use Sensiolabs\LumineAdminBundle\Doctrine\LikePattern;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Filter\AbstractFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
@@ -214,7 +215,7 @@ abstract class AbstractResource
             foreach ($searchableFields as $field) {
                 $conditions[] = sprintf('LOWER(%s.%s) LIKE LOWER(:q)', $alias, $field->getName());
             }
-            $qb->andWhere(implode(' OR ', $conditions))->setParameter('q', '%' . $q . '%');
+            $qb->andWhere(implode(' OR ', $conditions))->setParameter('q', LikePattern::contains($q));
         }
 
         $activeFilters = $criteria['filters'] ?? [];

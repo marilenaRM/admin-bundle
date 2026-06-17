@@ -53,6 +53,21 @@ final class TextFilterTest extends TestCase
         TextFilter::new('email')->apply($qb, '@example.com');
     }
 
+    public function testApplyEscapesLikeWildcards(): void
+    {
+        $qb = $this->createMock(QueryBuilder::class);
+        $qb->expects(self::once())
+            ->method('andWhere')
+            ->with('LOWER(e.name) LIKE LOWER(:filter_name)')
+            ->willReturnSelf();
+        $qb->expects(self::once())
+            ->method('setParameter')
+            ->with('filter_name', '%100\\%\\_ready\\\\soon%')
+            ->willReturnSelf();
+
+        TextFilter::new('name')->apply($qb, '100%_ready\\soon');
+    }
+
     public function testApplyIsCaseInsensitive(): void
     {
         $qb = $this->createMock(QueryBuilder::class);

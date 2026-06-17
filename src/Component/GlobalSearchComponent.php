@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Component;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\Doctrine\LikePattern;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -95,7 +96,7 @@ final class GlobalSearchComponent
             $orX = $qb->expr()->orX();
             foreach ($fields as $i => $field) {
                 $orX->add(sprintf('LOWER(e.%s) LIKE LOWER(:term_%d)', $field, $i));
-                $qb->setParameter(sprintf('term_%d', $i), '%' . $term . '%');
+                $qb->setParameter(sprintf('term_%d', $i), LikePattern::contains($term));
             }
             $qb->andWhere($orX);
 

@@ -77,6 +77,31 @@ final class ResourceListComponentTest extends KernelTestCase
         $this->assertStringNotContainsString('Laptop', $html);
     }
 
+    public function testLiveSearchTreatsLikeWildcardsAsLiterals(): void
+    {
+        $this->createProduct('100% Match');
+        $this->createProduct('100X Match');
+        $this->createProduct('SKU_A');
+        $this->createProduct('SKUXA');
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product'],
+        )->actingAs($this->createAdminUser());
+
+        $component->set('q', '100%');
+        $percentHtml = $component->render()->toString();
+
+        $this->assertStringContainsString('100% Match', $percentHtml);
+        $this->assertStringNotContainsString('100X Match', $percentHtml);
+
+        $component->set('q', 'SKU_');
+        $underscoreHtml = $component->render()->toString();
+
+        $this->assertStringContainsString('SKU_A', $underscoreHtml);
+        $this->assertStringNotContainsString('SKUXA', $underscoreHtml);
+    }
+
     public function testLiveSortAsc(): void
     {
         $this->createProduct('Zebra');
@@ -228,6 +253,31 @@ final class ResourceListComponentTest extends KernelTestCase
 
         $this->assertStringContainsString('Laptop', $html);
         $this->assertStringNotContainsString('Mouse', $html);
+    }
+
+    public function testTextFilterTreatsLikeWildcardsAsLiterals(): void
+    {
+        $this->createProduct('Filter 100% Match');
+        $this->createProduct('Filter 100X Match');
+        $this->createProduct('Filter SKU_A');
+        $this->createProduct('Filter SKUXA');
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product'],
+        )->actingAs($this->createAdminUser());
+
+        $component->set('filters', ['name' => '100%']);
+        $percentHtml = $component->render()->toString();
+
+        $this->assertStringContainsString('Filter 100% Match', $percentHtml);
+        $this->assertStringNotContainsString('Filter 100X Match', $percentHtml);
+
+        $component->set('filters', ['name' => 'SKU_']);
+        $underscoreHtml = $component->render()->toString();
+
+        $this->assertStringContainsString('Filter SKU_A', $underscoreHtml);
+        $this->assertStringNotContainsString('Filter SKUXA', $underscoreHtml);
     }
 
     public function testBooleanFilterFiltersResults(): void
