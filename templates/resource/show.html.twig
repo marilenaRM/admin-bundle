@@ -45,7 +45,7 @@
                 <form method="post"
                       action="{{ path('admin_resource_delete', {resourceSlug: resource.slug, id: entityId}) }}"
                       id="delete-form-show">
-                    <input type="hidden" name="_token" value="{{ csrf_token('delete_' ~ entityId) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete.' ~ resource.slug ~ '.' ~ entityId) }}">
                     <button type="button"
                             data-action="click->lumine-confirm-modal#open"
                             data-lumine-confirm-modal-form-id-param="delete-form-show"
@@ -188,7 +188,7 @@
                                     {% endif %}
                                     {% if rm.actions.has('delete') %}
                                         <form method="post" action="{{ path('admin_relation_delete', {resourceSlug: resource.slug, id: entityId, relationship: rm.relationship, relId: row.id}) }}" id="rel-del-{{ rm.relationship }}-{{ row.id }}" class="inline">
-                                            <input type="hidden" name="_token" value="{{ csrf_token('relation_delete_' ~ row.id) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('relation_delete.' ~ resource.slug ~ '.' ~ rm.relationship ~ '.' ~ row.id) }}">
                                             <button type="button"
                                                     data-action="click->lumine-confirm-modal#open"
                                                     data-lumine-confirm-modal-form-id-param="rel-del-{{ rm.relationship }}-{{ row.id }}"

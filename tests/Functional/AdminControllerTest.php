@@ -1425,7 +1425,7 @@ final class AdminControllerTest extends WebTestCase
         // Inject a CSRF token directly into the session with the expected key
         $session = $this->client->getRequest()->getSession();
         $token = 'test_restore_csrf_token';
-        $session->set('_csrf/restore_' . $id, $token);
+        $session->set('_csrf/restore.article.' . $id, $token);
         $session->save();
 
         $this->client->request('POST', "/admin/article/{$id}/restore", [
@@ -1480,7 +1480,7 @@ final class AdminControllerTest extends WebTestCase
 
         $session = $this->client->getRequest()->getSession();
         $token = 'test_restore_csrf_token';
-        $session->set('_csrf/restore_' . $id, $token);
+        $session->set('_csrf/restore.article.' . $id, $token);
         $session->save();
 
         $this->client->request('POST', "/admin/article/{$id}/restore", [
@@ -1597,7 +1597,7 @@ final class AdminControllerTest extends WebTestCase
 
         $session = $this->client->getRequest()->getSession();
         $token = 'delete_current_user_token';
-        $session->set('_csrf/delete_' . $currentUser->getId(), $token);
+        $session->set('_csrf/delete.user.' . $currentUser->getId(), $token);
         $session->save();
 
         $this->client->request('POST', "/admin/user/{$currentUser->getId()}/delete", [
@@ -2341,7 +2341,7 @@ final class AdminControllerTest extends WebTestCase
 
         $token = 'test_delete_slug_token';
         $session = $this->client->getRequest()->getSession();
-        $session->set('_csrf/delete_' . $slug, $token);
+        $session->set('_csrf/delete.article.' . $slug, $token);
         $session->save();
 
         $this->client->request('POST', "/admin/article/{$slug}/delete", [
@@ -2366,7 +2366,7 @@ final class AdminControllerTest extends WebTestCase
 
         $token = 'test_restore_slug_token';
         $session = $this->client->getRequest()->getSession();
-        $session->set('_csrf/restore_' . $slug, $token);
+        $session->set('_csrf/restore.article.' . $slug, $token);
         $session->save();
 
         $this->client->request('POST', "/admin/article/{$slug}/restore", [
@@ -2435,7 +2435,7 @@ final class AdminControllerTest extends WebTestCase
         // Inject a CSRF token directly into the session with the expected key
         $session = $this->client->getRequest()->getSession();
         $token = 'test_note_restore_csrf_token';
-        $session->set('_csrf/restore_' . $id, $token);
+        $session->set('_csrf/restore.note.' . $id, $token);
         $session->save();
 
         $this->client->request('POST', "/admin/note/{$id}/restore", [
