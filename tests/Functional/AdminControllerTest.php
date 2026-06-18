@@ -2646,6 +2646,99 @@ final class AdminControllerTest extends WebTestCase
 
 // --- BKL-059: Default resource metadata fallbacks ---
 
+    // --- BKL-084: Configurable post-submit redirections ---
+
+    public function testProductCreateRedirectsToEditWhenSaveAndContinue(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/product/new');
+
+        $form = $crawler->selectButton('Save and continue editing')->form([
+            'form[name]'    => 'Continue Edit Product',
+            'form[price]'   => '10.00',
+            'form[inStock]' => '1',
+        ]);
+        $this->client->submit($form);
+
+        $this->em->clear();
+        $product = $this->em->getRepository(Product::class)->findOneBy(['name' => 'Continue Edit Product']);
+        $this->assertNotNull($product);
+        $this->assertResponseRedirects('/admin/product/' . $product->getId() . '/edit');
+    }
+
+    public function testProductCreateRedirectsToNewWhenSaveAndNew(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/product/new');
+
+        $form = $crawler->selectButton('Save and create another')->form([
+            'form[name]'    => 'Save And New Product',
+            'form[price]'   => '5.00',
+            'form[inStock]' => '1',
+        ]);
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/product/new');
+    }
+
+    public function testProductUpdateRedirectsToEditWhenSaveAndContinue(): void
+    {
+        $product = $this->createProduct('Edit Continue Product');
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/product/' . $product->getId() . '/edit');
+
+        $form = $crawler->selectButton('Save and continue editing')->form([
+            'form[name]'  => 'Edit Continue Product Updated',
+            'form[price]' => '20.00',
+        ]);
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/product/' . $product->getId() . '/edit');
+    }
+
+    public function testProductUpdateRedirectsToNewWhenSaveAndNew(): void
+    {
+        $product = $this->createProduct('Save New From Edit Product');
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/product/' . $product->getId() . '/edit');
+
+        $form = $crawler->selectButton('Save and create another')->form([
+            'form[name]'  => 'Save New From Edit Product',
+            'form[price]' => '30.00',
+        ]);
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/product/new');
+    }
+
+    public function testArticleEditRedirectsToShowWhenSaveAndShow(): void
+    {
+        $article = $this->createArticleWithSlug('Show Redirect Article', 'show-redirect-article');
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/article/show-redirect-article/edit');
+
+        $form = $crawler->selectButton('Save and view')->form([
+            'form[title]' => 'Show Redirect Article Updated',
+        ]);
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/article/show-redirect-article');
+    }
+
+    public function testProductEditShowRedirectFallsBackToListWhenShowNotConfigured(): void
+    {
+        // product-featured has only EditAction (no ShowAction) — show token must fall back to list
+        $product = $this->createProduct('Show Fallback Product');
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/product-featured/' . $product->getId() . '/edit');
+        $token = $crawler->filter('input[name="form[_token]"]')->attr('value');
+
+        $this->client->request('POST', '/admin/product-featured/' . $product->getId() . '/edit', [
+            'form' => [
+                'name'   => 'Show Fallback Product',
+                '_token' => $token,
+            ],
+            '_redirect' => 'show',
+        ]);
+        $this->assertResponseRedirects('/admin/product-featured');
+    }
+
     public function testDefaultResourceMetadataFallbacks(): void
     {
         $resource = new CommentResource();
