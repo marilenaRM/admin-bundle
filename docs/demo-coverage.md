@@ -76,6 +76,7 @@ Coverage categories:
 | Translations and locale switcher | `translations/LumineAdminBundle.en.yaml` and `translations/LumineAdminBundle.fr.yaml` ship bundle messages; the navbar exposes the configured `lumine_admin.locales` | Template rendering uses the translation domain; `testDashboardLocaleSwitcherPersistsSelectedLocale()` covers the session-backed switcher | None (`testDashboardRendersEnglishTranslationsByDefault()` and `testDashboardRendersFrenchTranslationsWithAcceptLanguageHeader()` cover EN and FR label rendering) |
 | Optional PhpSpreadsheet integration | Root `composer.json` suggests `phpoffice/phpspreadsheet`; the demo app installs it to prove XLSX end to end | Import/export tests cover absence/presence behavior and demo XLSX export with active filters | None |
 | Default resource metadata fallbacks | `app/src/Admin/CommentResource.php` uses bare `#[AsAdminResource]` with no arguments, proving label/slug/icon/order are resolved by fallback; appears in the ungrouped catch-all sidebar group (not in any named navigation group) | `testDefaultResourceMetadataFallbacks()` asserts `Comments`/`comment`/`squares-2x2`/`0` and that the list route responds 200 | None |
+| Custom admin pages | `app/src/Admin/FeaturesPage.php` and `app/templates/admin/features.html.twig` provide an application-owned feature catalogue in the sidebar | Functional tests cover rendering, breadcrumbs, navigation metadata, role-based hiding and direct 403 enforcement | None |
 
 ## Not UI-Representable
 

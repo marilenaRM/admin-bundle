@@ -7,6 +7,9 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Routing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Sensiolabs\LumineAdminBundle\Routing\AdminRouteLoader;
+use Sensiolabs\LumineAdminBundle\Attribute\AsAdminPage;
+use Sensiolabs\LumineAdminBundle\Page\AbstractAdminPage;
+use Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry;
 use Symfony\Component\Routing\Matcher\UrlMatcher;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\Route;
@@ -68,6 +71,21 @@ final class AdminRouteLoaderTest extends TestCase
 
         self::assertSame('admin_resource_show', $params['_route']);
         self::assertSame('550e8400-e29b-41d4-a716-446655440000', $params['id']);
+    }
+
+    public function testLoadsCustomPagesBeforeResourceCatchAllRoute(): void
+    {
+        $page = new #[AsAdminPage('/features', 'Features')] class extends AbstractAdminPage {
+            public function getTemplate(): string { return 'admin/features.html.twig'; }
+        };
+        $routes = (new AdminRouteLoader('/admin', new AdminPageRegistry([$page])))();
+        $matcher = new UrlMatcher($routes, new RequestContext());
+
+        $route = $routes->get('admin_page_features');
+        self::assertInstanceOf(Route::class, $route);
+        self::assertSame('/admin/features', $route->getPath());
+        self::assertSame(['GET'], $route->getMethods());
+        self::assertSame('admin_page_features', $matcher->match('/admin/features')['_route']);
     }
 
     public function testRouteAcceptsStringId(): void

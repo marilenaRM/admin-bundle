@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle;
 
 use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
+use Sensiolabs\LumineAdminBundle\Page\AbstractAdminPage;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -27,6 +28,9 @@ class LumineAdminBundle extends AbstractBundle
 
         $container->registerForAutoconfiguration(AbstractDashboard::class)
             ->addTag('lumine_admin.dashboard');
+
+        $container->registerForAutoconfiguration(AbstractAdminPage::class)
+            ->addTag('lumine_admin.page');
     }
 
     public function configure(DefinitionConfigurator $definition): void

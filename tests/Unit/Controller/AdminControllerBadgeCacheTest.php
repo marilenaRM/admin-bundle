@@ -9,6 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Controller\AdminController;
 use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
+use Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
@@ -57,6 +58,7 @@ final class AdminControllerBadgeCacheTest extends TestCase
             \dirname(__DIR__, 3) . '/app',
             $this->createMock(EventDispatcherInterface::class),
             ['enabled' => true, 'create' => true, 'update' => true, 'delete' => true],
+            new AdminPageRegistry([]),
         );
 
         $resolveNavigation = new \ReflectionMethod($controller, 'resolveNavigation');

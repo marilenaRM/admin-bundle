@@ -1,4 +1,9 @@
 services:
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\Pages\:
+        resource: '../../tests/Fixtures/Admin/Pages/'
+        autowire: true
+        autoconfigure: true
+
     Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\BulkDelete\:
         resource: '../../tests/Fixtures/Admin/BulkDelete/'
         autowire: true

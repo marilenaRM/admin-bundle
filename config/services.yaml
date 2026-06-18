@@ -22,6 +22,10 @@ services:
         arguments:
             $dashboards: !tagged_iterator lumine_admin.dashboard
 
+    Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry:
+        arguments:
+            $tagged: !tagged_iterator lumine_admin.page
+
     Sensiolabs\LumineAdminBundle\Routing\AdminRouteLoader:
         autowire: true
         tags:

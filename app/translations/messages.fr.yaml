@@ -122,6 +122,21 @@ nav.group.content: Contenu
 nav.group.users: Utilisateurs
 nav.group.media: Médias
 nav.group.configuration: Configuration
+page.features.title: Fonctionnalités de LumineAdminBundle
+page.features.label: Fonctionnalités
+page.features.intro: Découvrez les principales capacités fournies par le bundle et démontrées par cette application.
+page.features.crud.title: CRUD généré
+page.features.crud.description: Les ressources fournissent les parcours de liste, création, détail, édition, suppression, restauration, import et export.
+page.features.fields.title: Champs et mises en page
+page.features.fields.description: Composez les formulaires et pages détail avec des champs typés, sections, onglets et assistants.
+page.features.filters.title: Recherche et filtres
+page.features.filters.description: Combinez recherche live, tri, pagination et filtres Doctrine persistés dans l’URL.
+page.features.actions.title: Actions
+page.features.actions.description: Configurez les actions CRUD, de ligne, groupées et modales avec autorisation côté serveur.
+page.features.dashboard.title: Dashboard et navigation
+page.features.dashboard.description: Créez des dashboards avec statistiques, graphiques et tables, puis organisez les ressources en groupes de navigation.
+page.features.security.title: Sécurité
+page.features.security.description: Appliquez une garde globale, des voters Symfony, des rôles d’action et des permissions par enregistrement.
 nav.link.documentation: Documentation
 
 # Settings
