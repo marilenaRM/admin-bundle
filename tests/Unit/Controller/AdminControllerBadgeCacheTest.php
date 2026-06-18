@@ -13,6 +13,7 @@ use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\PropertyAccess\PropertyAccessor;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -51,6 +52,7 @@ final class AdminControllerBadgeCacheTest extends TestCase
             $this->createMock(Security::class),
             ['guard_role' => 'ROLE_ADMIN'],
             \dirname(__DIR__, 3) . '/app',
+            $this->createMock(EventDispatcherInterface::class),
         );
 
         $resolveNavigation = new \ReflectionMethod($controller, 'resolveNavigation');
