@@ -10,6 +10,7 @@ services:
             - '../src/Action/'
             - '../src/Navigation/'
             - '../src/Dashboard/Widget/'
+            - '../src/Security/Voter/'
         autoconfigure: true
         autowire: true
 
@@ -25,3 +26,8 @@ services:
         autowire: true
         tags:
             - { name: routing.route_loader }
+
+    Sensiolabs\LumineAdminBundle\Security\Voter\ResourcePermissionVoter:
+        autowire: true
+        tags:
+            - { name: security.voter, priority: -255 }

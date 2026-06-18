@@ -49,21 +49,22 @@ Last checked: 2026-06-18
 - `BKL-072`, `BKL-073`, and `BKL-075` to `BKL-080` are done.
 - `BKL-082 - Pagination configurable par resource` is implemented on branch `feat/bkl-082-resource-pagination`.
 - `BKL-083 - Sidebar filtree par permissions (canShow)` is implemented on branch `feat/bkl-083-sidebar-permissions`.
+- `BKL-084 - Redirections post-submit configurables` is done.
+- `BKL-085 - DateRangeFilter bounds and end-of-day handling` is done.
 - `BKL-088` to `BKL-128` are product backlog items derived from the Filament demo analysis files. They are queued after the currently open correctness/security/robustness items.
 
 ## Next User Story
 
-`BKL-084 - [feature] Redirections post-submit configurables`
+`BKL-087-debt - [i18n-debt] Messages d'erreur d'import CSV non traduits`
 
-Goal: make create/edit post-submit redirects configurable.
+Goal: translate CSV import errors without losing their line context.
 
 Expected outcome:
 
-- support "save and continue editing";
-- support "save and create another";
-- support redirecting to the show page;
-- preserve current list redirects as the default;
-- cover redirect choices with functional tests and document the public behavior.
+- separate the import line number from the translated error message;
+- translate demo import validation errors;
+- preserve the existing error cap and reporting behavior;
+- cover the translated output with functional tests.
 
 ## Operational Notes
 

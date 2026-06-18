@@ -101,35 +101,4 @@ final class UserResource extends AbstractResource
         return ['name', 'email'];
     }
 
-    public function canDelete(): bool|string
-    {
-        return 'ROLE_SUPER_ADMIN';
-    }
-
-    public function canEditRecord(object $record): bool
-    {
-        if (!$record instanceof User) {
-            return true;
-        }
-        return !in_array('ROLE_SUPER_ADMIN', $record->getRoles(), true)
-            || $this->security->isGranted('ROLE_SUPER_ADMIN');
-    }
-
-    public function canShowRecord(object $record): bool
-    {
-        return !$record instanceof User
-            || $record->isActive()
-            || $this->security->isGranted('ROLE_SUPER_ADMIN');
-    }
-
-    public function canDeleteRecord(object $record): bool
-    {
-        if (!$record instanceof User) {
-            return true;
-        }
-
-        $currentUser = $this->security->getUser();
-
-        return !$currentUser instanceof User || $currentUser->getId() !== $record->getId();
-    }
 }

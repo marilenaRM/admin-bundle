@@ -32,7 +32,7 @@
         </div>
 
         <div class="inline-flex items-center gap-2">
-            {% if resource.configureActions().has('edit') and resource.canEditRecord(entity) %}
+            {% if resource.configureActions().has('edit') and canEdit %}
                 <a href="{{ path('admin_resource_edit', {resourceSlug: resource.slug, id: entityId, _redirect: app.request.requestUri}) }}"
                    class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-3 py-2 text-sm font-medium text-white hover:bg-primary-700 transition">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -41,7 +41,7 @@
                     {{ 'action.edit'|trans({}, 'LumineAdminBundle') }}
                 </a>
             {% endif %}
-            {% if resource.configureActions().has('delete') and resource.canDeleteRecord(entity) %}
+            {% if resource.configureActions().has('delete') and canDelete %}
                 <form method="post"
                       action="{{ path('admin_resource_delete', {resourceSlug: resource.slug, id: entityId}) }}"
                       id="delete-form-show">

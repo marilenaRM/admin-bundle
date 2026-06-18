@@ -89,7 +89,7 @@ final class AppDashboard extends AbstractDashboard
 | `configureWidgets(): array` | Required. Return widget instances rendered on the dashboard page. |
 | `configureNavigation(): array` | Optional. Return `NavigationGroup`, `NavigationLink` and `NavigationSeparator` instances for the sidebar. |
 
-Resource links are filtered for the current user through the resource `canShow()` hook. Empty resource groups are omitted after filtering; external links and separators are left unchanged.
+Resource links are filtered for the current user through the `LUMINE_ADMIN_LIST` voter attribute. Empty resource groups are omitted after filtering; external links and separators are left unchanged. Direct list routes use the same decision.
 
 Only the first registered dashboard service is used by the current registry.
 

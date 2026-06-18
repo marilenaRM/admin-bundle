@@ -7,6 +7,8 @@ namespace Sensiolabs\LumineAdminBundle\Component;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Doctrine\LikePattern;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
+use Sensiolabs\LumineAdminBundle\Security\AdminAuthorizationSubject;
+use Sensiolabs\LumineAdminBundle\Security\AdminPermission;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
@@ -60,12 +62,10 @@ final class GlobalSearchComponent
                 continue;
             }
 
-            $canShow = $resource->canShow();
-            if ($canShow === false) {
-                continue;
-            }
-
-            if (is_string($canShow) && !$this->security->isGranted($canShow)) {
+            if (!$this->security->isGranted(
+                AdminPermission::List->value,
+                new AdminAuthorizationSubject($resource),
+            )) {
                 continue;
             }
 
@@ -109,6 +109,13 @@ final class GlobalSearchComponent
             $items = [];
 
             foreach ($entities as $entity) {
+                if (!$this->security->isGranted(
+                    AdminPermission::View->value,
+                    new AdminAuthorizationSubject($resource, $entity),
+                )) {
+                    continue;
+                }
+
                 $entityId = $this->accessor->getValue($entity, $idField);
                 $firstField = $fields[0];
                 try {

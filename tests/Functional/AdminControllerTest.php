@@ -857,7 +857,7 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorExists('a[href="/admin/user"]');
     }
 
-    public function testNavigationHidesResourceWhenCanShowReturnsFalse(): void
+    public function testNavigationHidesResourceDeniedByApplicationVoter(): void
     {
         $this->client->loginUser($this->createAdminUser());
         $this->client->request('GET', '/admin/product');
@@ -867,7 +867,7 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorNotExists('a[href="/admin/product-locked"]');
     }
 
-    public function testNavigationHidesResourceWhenCanShowRoleIsNotGranted(): void
+    public function testNavigationHidesResourceWhenApplicationVoterRoleIsNotGranted(): void
     {
         $this->client->loginUser($this->createAdminUser('Regular Admin', 'regular-navigation@test.com', ['ROLE_ADMIN']));
         $this->client->request('GET', '/admin/product');
@@ -876,7 +876,7 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorNotExists('a[href="/admin/private-product"]');
     }
 
-    public function testNavigationShowsResourceWhenCanShowRoleIsGranted(): void
+    public function testNavigationShowsResourceWhenApplicationVoterRoleIsGranted(): void
     {
         $this->client->loginUser($this->createAdminUser());
         $this->client->request('GET', '/admin/product');
@@ -890,6 +890,14 @@ final class AdminControllerTest extends WebTestCase
         $product = $this->createProduct('Private Product');
         $this->client->loginUser($this->createAdminUser('Regular Admin', 'regular-direct-access@test.com', ['ROLE_ADMIN']));
         $this->client->request('GET', sprintf('/admin/private-product/%d', $product->getId()));
+
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testHiddenNavigationResourceDeniesDirectListAccess(): void
+    {
+        $this->client->loginUser($this->createAdminUser('Regular Admin', 'regular-list-access@test.com', ['ROLE_ADMIN']));
+        $this->client->request('GET', '/admin/private-product');
 
         $this->assertResponseStatusCodeSame(403);
     }

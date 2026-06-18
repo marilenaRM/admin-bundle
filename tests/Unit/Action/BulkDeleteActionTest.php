@@ -72,7 +72,7 @@ final class BulkDeleteActionTest extends TestCase
         BulkDeleteAction::make()->execute(['99999'], $em, $resource);
     }
 
-    public function testExecuteSkipsDeniedRecords(): void
+    public function testExecuteDoesNotReevaluateRecordAuthorization(): void
     {
         $allowed = new \stdClass();
         $denied  = new \stdClass();
@@ -91,12 +91,10 @@ final class BulkDeleteActionTest extends TestCase
 
         $resource = $this->createMock(AbstractResource::class);
         $resource->method('getEntityClass')->willReturn('App\Entity\Product');
-        $resource->method('canDeleteRecord')
-            ->willReturnCallback(fn (object $entity): bool => $entity === $allowed);
         $resource->method('isSoftDeletable')->willReturn(false);
 
         BulkDeleteAction::make()->execute(['1', '2'], $em, $resource);
 
-        $this->assertSame([$allowed], $removed);
+        $this->assertSame([$allowed, $denied], $removed);
     }
 }

@@ -40,14 +40,14 @@ All primary actions support:
 DeleteAction::make()->requireRole('ROLE_SUPER_ADMIN');
 ```
 
-For CRUD actions, `requireRole()` is checked after the corresponding resource-level hook:
+For CRUD actions, `requireRole()` is checked after the corresponding admin voter permission:
 
-| Action | Resource hook | Record hook |
+| Action | Resource permission | Record permission |
 |---|---|---|
-| `CreateAction` | `canCreate()` | none |
-| `ShowAction` | `canShow()` | `canShowRecord(object $record)` |
-| `EditAction` | `canEdit()` | `canEditRecord(object $record)` |
-| `DeleteAction` | `canDelete()` | `canDeleteRecord(object $record)` |
+| `CreateAction` | `LUMINE_ADMIN_CREATE` | none |
+| `ShowAction` | `LUMINE_ADMIN_VIEW` | same permission with the record |
+| `EditAction` | `LUMINE_ADMIN_EDIT` | same permission with the record |
+| `DeleteAction` | `LUMINE_ADMIN_DELETE` | same permission with the record |
 
 The global `lumine_admin.security.guard_role` is always checked before resource actions.
 
@@ -91,7 +91,7 @@ Enables the `admin_resource_delete` route and delete controls.
 DeleteAction::make()->requireRole('ROLE_SUPER_ADMIN')
 ```
 
-Delete is submitted with `POST` and a CSRF token. For soft-deletable resources, deletion calls the resource soft-delete behavior; otherwise the entity is removed. The restore route uses the same `DeleteAction`, `canDelete()` hook and `requireRole()` requirement.
+Delete is submitted with `POST` and a CSRF token. For soft-deletable resources, deletion calls the resource soft-delete behavior; otherwise the entity is removed. The restore route uses `LUMINE_ADMIN_RESTORE` plus the same `DeleteAction` and `requireRole()` requirement.
 
 ## `ExportAction`
 
@@ -120,7 +120,7 @@ composer require phpoffice/phpspreadsheet
 
 Exported data comes from the resource list fields and uses the active search, sort and filter query parameters. Values are rendered through the field renderer, stripped of HTML and written as strings. CSV and XLSX exports prefix values starting with `=`, `+`, `-` or `@` with a single quote to avoid spreadsheet formula injection. The generated filename uses the resource slug and current date.
 
-Effective authorization for the export endpoint is the global guard role, a configured `ExportAction`, `canShow()`, the action `requireRole()` when set, and an allowed format.
+Effective authorization for the export endpoint is the global guard role, a configured `ExportAction`, `LUMINE_ADMIN_EXPORT`, the action `requireRole()` when set, and an allowed format.
 
 ## `ImportAction`
 
@@ -172,7 +172,7 @@ Errors shown to the user include:
 | Batch flush fails | `Batch flush failed: message` |
 | Final flush fails | `Final flush failed: message` |
 
-Import requires the action to be configured. Authorization checks the global guard role, `canCreate()` and the action `requireRole()`.
+Import requires the action to be configured. Authorization checks the global guard role, `LUMINE_ADMIN_IMPORT` and the action `requireRole()`.
 
 ## Bulk Actions
 
@@ -290,7 +290,7 @@ The modal handler receives:
 | `$data` | `array` | Submitted form data keyed by field name. |
 | `$em` | `EntityManagerInterface` | Entity manager used by the bundle. |
 
-Authorization checks the global guard role and the modal action `requireRole()`. Modal actions do not currently call `canEditRecord()` or another record-level resource hook, so record-specific rules should be enforced in the handler or by a dedicated role.
+Authorization checks the global guard role, the modal action `requireRole()` and `LUMINE_ADMIN_EDIT` for the record unless `skipRecordPermissionCheck()` is configured.
 
 Error handling:
 

@@ -38,9 +38,6 @@ final class BulkDeleteAction implements BulkActionInterface
             if ($entity === null) {
                 continue;
             }
-            if (!$resource->canDeleteRecord($entity)) {
-                continue;
-            }
             if ($softDeletable) {
                 $resource->softDelete($entity);
             } else {
