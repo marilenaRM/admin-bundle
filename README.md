@@ -65,7 +65,6 @@ lumine_admin:
 lumine_admin:
     title: 'My Administration'
     route_prefix: '/admin'
-    primary_color: 'indigo'
     security:
         guard_role: 'ROLE_ADMIN'
         login_route: 'app_login'

@@ -23,7 +23,6 @@ return [
 admin:
     title: 'Mon Administration'
     route_prefix: '/admin'        # non fonctionnel Phase 1 — hardcodé
-    primary_color: 'indigo'
     dark_mode: false
     security:
         guard_role: 'ROLE_ADMIN'

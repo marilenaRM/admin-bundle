@@ -16,6 +16,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -27,7 +28,6 @@ final class LumineAdminBundleTest extends TestCase
 
         self::assertSame('Administration', $container->getParameter('lumine_admin.title'));
         self::assertSame('/admin', $container->getParameter('lumine_admin.route_prefix'));
-        self::assertSame('indigo', $container->getParameter('lumine_admin.primary_color'));
         self::assertFalse($container->getParameter('lumine_admin.dark_mode'));
         self::assertSame(['en', 'fr'], $container->getParameter('lumine_admin.locales'));
         self::assertSame([
@@ -41,7 +41,6 @@ final class LumineAdminBundleTest extends TestCase
         $container = $this->loadBundle([
             'title' => 'Back Office',
             'route_prefix' => '/back-office',
-            'primary_color' => 'emerald',
             'dark_mode' => true,
             'locales' => ['fr', 'en'],
             'security' => [
@@ -52,7 +51,6 @@ final class LumineAdminBundleTest extends TestCase
 
         self::assertSame('Back Office', $container->getParameter('lumine_admin.title'));
         self::assertSame('/back-office', $container->getParameter('lumine_admin.route_prefix'));
-        self::assertSame('emerald', $container->getParameter('lumine_admin.primary_color'));
         self::assertTrue($container->getParameter('lumine_admin.dark_mode'));
         self::assertSame(['fr', 'en'], $container->getParameter('lumine_admin.locales'));
         self::assertSame([
@@ -66,7 +64,6 @@ final class LumineAdminBundleTest extends TestCase
         $container = $this->loadBundle([
             'title' => 'Operations',
             'route_prefix' => '/ops',
-            'primary_color' => 'rose',
             'dark_mode' => true,
             'security' => [
                 'guard_role' => 'ROLE_OPS',
@@ -80,13 +77,12 @@ final class LumineAdminBundleTest extends TestCase
 
         $adminExtension = $container->getDefinition(AdminExtension::class);
         self::assertSame('Operations', $adminExtension->getArgument(0));
-        self::assertSame('rose', $adminExtension->getArgument(1));
-        self::assertTrue($adminExtension->getArgument(2));
-        self::assertSame(['en', 'fr'], $adminExtension->getArgument(3));
+        self::assertTrue($adminExtension->getArgument(1));
+        self::assertSame(['en', 'fr'], $adminExtension->getArgument(2));
         self::assertSame([
             'guard_role' => 'ROLE_OPS',
             'logout_route' => 'ops_logout',
-        ], $adminExtension->getArgument(4));
+        ], $adminExtension->getArgument(3));
 
         $routeLoader = $container->getDefinition(AdminRouteLoader::class);
         self::assertSame('/ops', $routeLoader->getArgument(0));
@@ -194,6 +190,7 @@ final class LumineAdminBundleTest extends TestCase
         $container->register(TranslatorInterface::class)->setSynthetic(true);
         $container->register(Security::class)->setSynthetic(true);
         $container->register(RouterInterface::class)->setSynthetic(true);
+        $container->register(EventDispatcherInterface::class)->setSynthetic(true);
         $container->setAlias(ContainerInterface::class, 'service_container');
 
         return $container;

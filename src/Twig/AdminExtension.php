@@ -14,8 +14,6 @@ final class AdminExtension extends AbstractExtension implements GlobalsInterface
     public function __construct(
         #[Autowire(param: 'lumine_admin.title')]
         private readonly string $title,
-        #[Autowire(param: 'lumine_admin.primary_color')]
-        private readonly string $primaryColor,
         #[Autowire(param: 'lumine_admin.dark_mode')]
         private readonly bool $darkMode,
         #[Autowire(param: 'lumine_admin.locales')]
@@ -30,7 +28,6 @@ final class AdminExtension extends AbstractExtension implements GlobalsInterface
         return [
             'admin' => [
                 'title' => $this->title,
-                'primary_color' => $this->primaryColor,
                 'dark_mode' => $this->darkMode,
                 'locales' => $this->locales,
                 'logout_route' => $this->security['logout_route'],

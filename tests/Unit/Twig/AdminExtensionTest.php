@@ -46,7 +46,6 @@ final class AdminExtensionTest extends TestCase
 
         return new AdminExtension(
             'Administration',
-            'indigo',
             false,
             ['en', 'fr'],
             ['guard_role' => 'ROLE_ADMIN', 'logout_route' => 'app_logout'],

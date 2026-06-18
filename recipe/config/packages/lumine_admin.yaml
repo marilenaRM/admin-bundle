@@ -5,10 +5,6 @@ lumine_admin:
     # URL prefix for all admin routes (default: /admin)
     # route_prefix: '/admin'
 
-    # Tailwind primary color for buttons and accents
-    # Any Tailwind v4 color name: blue, violet, emerald, rose, etc.
-    # primary_color: 'indigo'
-
     # Enable dark mode by default (users can also toggle at runtime)
     # dark_mode: false
 

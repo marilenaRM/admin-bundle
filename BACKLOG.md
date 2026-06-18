@@ -884,21 +884,25 @@ Implémentation : 5 entrées `exclude:` ajoutées dans `config/services.yaml`. 7
 
 ### BKL-080 - [dette] `primary_color` config — implementer ou supprimer
 
-Statut : ouvert
+Statut : done
 
 Le parametre `primary_color` est declare, documente dans README et expose comme global Twig `admin.primary_color`, mais aucun template ni asset ne l'utilise : les classes `primary-*` sont des classes Tailwind que l'app hote doit definir elle-meme. Config trompeuse.
 
 Soit implémenter le mecanisme (CSS variable injectable), soit supprimer la config et le documenter.
 
+Implémentation : config node, DI parameter, Twig global et dynamic class template supprimés. Classes Tailwind littérales `indigo` substituées dans `layout.html.twig`. Tests et docs mis à jour.
+
 ---
 
 ### BKL-081 - [feature] Lifecycle hooks / events Symfony sur les operations CRUD
 
-Statut : ouvert
+Statut : fait
 
 Aucun point d'extension autour de la persistance cote bundle. Il est impossible d'intercepter une creation/modification admin sans listener Doctrine global.
 
 Dispatcher des events Symfony (`LumineAdmin\Event\BeforeCreate`, `AfterUpdate`, etc.) depuis `AdminController` avant/apres flush. Permet aux apps hotes de brancher leurs propres listeners sans toucher au bundle. Point le plus structurant avant stabilisation M3.
+
+Implémentation : 6 classes d'événements dans src/Event/ (BeforeCreate/AfterCreate/BeforeUpdate/AfterUpdate/BeforeDelete/AfterDelete) + EventDispatcherInterface injecté dans AdminController. Before* implémentent StoppableEventInterface. 6 tests fonctionnels verts. 715 tests passants.
 
 ### BKL-082 - [feature] Pagination configurable par resource
 
