@@ -79,6 +79,12 @@ lumine_admin:
 
 Use this role for the minimum permission required to enter the admin area. Users without this role receive Symfony's normal access-denied handling.
 
+## Custom Page Roles
+
+Custom pages always enforce the global guard. Their optional `AsAdminPage(role: 'ROLE_REPORTS')` metadata adds a second Symfony role check. The sidebar omits pages whose role is not granted, and the generated page controller repeats the check so a direct URL request returns 403.
+
+The page role protects rendering the page itself. Any application route used by forms or links inside that Twig template must enforce its own authorization and CSRF rules.
+
 The dashboard, resource list, CRUD routes, import/export routes, bulk routes, relation manager routes and modal action routes all check this global guard.
 
 Resource list pages and sidebar entries both require `LUMINE_ADMIN_LIST`. List data comes from `findDataCollection()`; per-record data restrictions still belong in that query or in a Doctrine-level restriction because rendering permissions does not remove rows from the result set.

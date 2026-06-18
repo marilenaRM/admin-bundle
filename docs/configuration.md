@@ -238,6 +238,8 @@ Routes are generated automatically from `route_prefix`:
 `ANY` means the current route loader does not restrict the HTTP method at the routing layer.
 The `id` and `relId` route parameters accept any non-slash string value (numeric IDs, UUIDs, slugs). Override `findDataItem()` in your resource to resolve the identifier accordingly.
 
+Autoconfigured [custom admin pages](pages.md) add GET routes before the resource catch-all route. For example, a page declaring `/features` generates `admin_page_features` at `/admin/features`.
+
 Import them in your app:
 
 ```yaml

@@ -122,6 +122,21 @@ nav.group.content: Content
 nav.group.users: Users
 nav.group.media: Media
 nav.group.configuration: Configuration
+page.features.title: LumineAdminBundle features
+page.features.label: Features
+page.features.intro: Explore the main capabilities provided by the bundle and demonstrated by this application.
+page.features.crud.title: Generated CRUD
+page.features.crud.description: Resources provide list, create, detail, edit, delete, restore, import and export workflows.
+page.features.fields.title: Fields and layouts
+page.features.fields.description: Compose forms and detail pages with typed fields, sections, tabs and wizards.
+page.features.filters.title: Search and filters
+page.features.filters.description: Combine live search, sorting, pagination and URL-persisted Doctrine filters.
+page.features.actions.title: Actions
+page.features.actions.description: Configure CRUD, row, bulk and modal actions with server-side authorization.
+page.features.dashboard.title: Dashboard and navigation
+page.features.dashboard.description: Build dashboards with stats, charts and tables, then organize resources into navigation groups.
+page.features.security.title: Security
+page.features.security.description: Apply a global guard, Symfony voters, action roles and record-level permissions.
 nav.link.documentation: Documentation
 
 # Settings

@@ -208,6 +208,7 @@ Optional:
 - [Layout reference](docs/layouts.md)
 - [Relation reference](docs/relations.md)
 - [Dashboard reference](docs/dashboard.md)
+- [Custom page reference](docs/pages.md)
 - [Security reference](docs/security.md)
 - [Configuration reference](docs/configuration.md)
 - [Demo coverage matrix](docs/demo-coverage.md)

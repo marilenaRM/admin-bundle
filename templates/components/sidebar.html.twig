@@ -62,6 +62,18 @@
                             {% endif %}
                         </a>
                     {% endfor %}
+                    {% for page in item.pages|default([]) %}
+                        {% set isActive = app.request.attributes.get('_route') == page.routeName %}
+                        <a href="{{ path(page.routeName) }}"
+                           data-page-icon="{{ page.icon }}"
+                           class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors
+                                  {{ isActive ? 'bg-primary-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                            <span class="flex h-5 w-5 shrink-0 items-center justify-center text-[10px] font-semibold uppercase" aria-hidden="true">
+                                {{ page.icon|slice(0, 2) }}
+                            </span>
+                            {{ page.label|trans }}
+                        </a>
+                    {% endfor %}
                 {% endif %}
             {% endfor %}
         {% endif %}

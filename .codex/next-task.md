@@ -52,20 +52,23 @@ Last checked: 2026-06-18
 - `BKL-084 - Redirections post-submit configurables` is done.
 - `BKL-085 - DateRangeFilter bounds and end-of-day handling` is done.
 - `BKL-086 - Harmoniser la sensibilite a la casse des recherches LIKE` is done.
-- `BKL-088` to `BKL-128` are product backlog items derived from the Filament demo analysis files. They are queued after the currently open correctness/security/robustness items.
+- `BKL-087-debt - Messages d'erreur d'import CSV non traduits` is done.
+- `BKL-088 - Ajouter des pages admin custom` is implemented on branch `feat/bkl-088-custom-admin-pages`.
+- `BKL-089 - Ajouter des filtres de dashboard partages par les widgets` is done.
+- `BKL-090` to `BKL-128` are product backlog items derived from the Filament demo analysis files.
 
 ## Next User Story
 
-`BKL-087-debt - [i18n-debt] Messages d'erreur d'import CSV non traduits`
+`BKL-090 - [feature/P1] Ajouter des widgets de resource au-dessus des listes`
 
-Goal: translate CSV import errors without losing their line context.
+Goal: display list-level indicators such as total products, inventory, average price, orders and open orders.
 
 Expected outcome:
 
-- separate the import line number from the translated error message;
-- translate demo import validation errors;
-- preserve the existing error cap and reporting behavior;
-- cover the translated output with functional tests.
+- add a `configureListWidgets()` API or equivalent on resources;
+- reuse `StatsCard` where practical;
+- pass the active search/filter/tab state to widgets where relevant;
+- prove the behavior on an existing demo resource and document its relationship to dashboard widgets.
 
 ## Operational Notes
 

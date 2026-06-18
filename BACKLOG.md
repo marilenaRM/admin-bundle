@@ -990,7 +990,7 @@ Les US ci-dessous sont ajoutees apres les corrections ouvertes existantes (`BKL-
 
 ### BKL-088 - [feature/P1] Ajouter des pages admin custom
 
-Statut : ouvert
+Statut : livré (`feat/bkl-088-custom-admin-pages`)
 
 Objectif : pouvoir reproduire la page Welcome Filament et toute page admin non-CRUD.
 
@@ -1001,6 +1001,8 @@ Attendu :
 - integrer la page dans la sidebar et les breadcrumbs ;
 - ajouter une page demo "Features" ou "Welcome" qui reference les capacites LumineAdminBundle ;
 - documenter l'API publique et la securite.
+
+Livré : API publique `AsAdminPage` + `AbstractAdminPage`, registre et routes GET statiques, rendu Twig applicatif, navigation groupée/ordonnée, contrôle optionnel de rôle en sidebar et accès direct, page demo `Features`, tests unitaires/fonctionnels et documentation dédiée.
 
 ### BKL-089 - [feature/P1] Ajouter des filtres de dashboard partages par les widgets
 

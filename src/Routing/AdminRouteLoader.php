@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Routing;
 
+use Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
@@ -13,6 +14,7 @@ final class AdminRouteLoader
     public function __construct(
         #[Autowire(param: 'lumine_admin.route_prefix')]
         private readonly string $routePrefix,
+        private readonly ?AdminPageRegistry $pageRegistry = null,
     ) {}
 
     public function __invoke(): RouteCollection
@@ -30,6 +32,13 @@ final class AdminRouteLoader
             ['_controller' => 'Sensiolabs\LumineAdminBundle\Controller\LocaleController::switch'],
             methods: ['POST'],
         ));
+        foreach ($this->pageRegistry?->all() ?? [] as $page) {
+            $routes->add($page->getRouteName(), new Route(
+                $prefix . $page->getRoute(),
+                ['_controller' => $ctrl . '::page', 'pageRouteName' => $page->getRouteName()],
+                methods: ['GET'],
+            ));
+        }
         $routes->add('admin_resource_list', new Route(
             $prefix . '/{resourceSlug}',
             ['_controller' => $ctrl . '::list'],

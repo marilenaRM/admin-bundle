@@ -869,6 +869,28 @@ final class AdminControllerTest extends WebTestCase
 
     // --- Navigation groups ---
 
+    public function testCustomPageIsRenderedWithNavigationAndBreadcrumbs(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/features');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('h1', 'LumineAdminBundle features');
+        $this->assertSelectorExists('a[href="/admin/features"][data-page-icon="sparkles"]');
+        $this->assertSelectorTextContains('header nav', 'LumineAdminBundle features');
+    }
+
+    public function testCustomPageRoleHidesNavigationAndDeniesDirectAccess(): void
+    {
+        $this->client->loginUser($this->createAdminUser('Regular Admin', 'regular-page@test.com', ['ROLE_ADMIN']));
+        $this->client->request('GET', '/admin/features');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorNotExists('a[href="/admin/restricted-page"]');
+
+        $this->client->request('GET', '/admin/restricted-page');
+        $this->assertResponseStatusCodeSame(403);
+    }
+
     public function testNavigationGroupLabelsAppearInSidebar(): void
     {
         $this->client->loginUser($this->createAdminUser());

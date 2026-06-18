@@ -22,6 +22,8 @@ use Sensiolabs\LumineAdminBundle\Field\Wizard;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationLink;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
+use Sensiolabs\LumineAdminBundle\Page\AbstractAdminPage;
+use Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry;
 use Sensiolabs\LumineAdminBundle\Event\AfterCreate;
 use Sensiolabs\LumineAdminBundle\Event\AfterDelete;
 use Sensiolabs\LumineAdminBundle\Event\AfterUpdate;
@@ -64,7 +66,23 @@ final class AdminController extends AbstractController
         private readonly EventDispatcherInterface $eventDispatcher,
         #[Autowire(param: 'lumine_admin.events')]
         private readonly array $eventsConfig,
+        private readonly AdminPageRegistry $pageRegistry,
     ) {}
+
+    public function page(string $pageRouteName): Response
+    {
+        $this->denyAccessUnlessGranted($this->security['guard_role']);
+
+        $page = $this->pageRegistry->get($pageRouteName);
+        if (null !== $page->getRole()) {
+            $this->denyAccessUnlessGranted($page->getRole());
+        }
+
+        return $this->render($page->getTemplate(), array_merge($page->getContext(), [
+            'page' => $page,
+            'navigationGroups' => $this->resolveNavigation(),
+        ]));
+    }
 
     public function dashboard(Request $request): Response
     {
@@ -1082,14 +1100,57 @@ final class AdminController extends AbstractController
                     }
                 }
 
-                return $resolved;
+                return $this->addPagesToNavigation($resolved);
             }
         }
 
-        return [['type' => 'group', 'label' => '', 'icon' => '', 'resources' => array_map(
+        return $this->addPagesToNavigation([['type' => 'group', 'label' => '', 'icon' => '', 'resources' => array_map(
             fn (AbstractResource $r) => ['resource' => $r, 'badge' => $r->resolveBadge($this->em), 'badgeColor' => $r->resolveBadgeColor()],
             $navigableResources,
-        )]];
+        )]]);
+    }
+
+    /**
+     * @param list<array<string, mixed>> $navigation
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function addPagesToNavigation(array $navigation): array
+    {
+        foreach ($this->pageRegistry->all() as $page) {
+            if (!$this->isPageGranted($page)) {
+                continue;
+            }
+
+            $groupIndex = null;
+            foreach ($navigation as $index => $item) {
+                if ('group' === ($item['type'] ?? null) && $item['label'] === $page->getGroup()) {
+                    $groupIndex = $index;
+                    break;
+                }
+            }
+
+            if (null === $groupIndex) {
+                $navigation[] = [
+                    'type' => 'group',
+                    'label' => $page->getGroup(),
+                    'icon' => '',
+                    'resources' => [],
+                    'pages' => [],
+                ];
+                $groupIndex = array_key_last($navigation);
+            }
+
+            $navigation[$groupIndex]['pages'] ??= [];
+            $navigation[$groupIndex]['pages'][] = $page;
+        }
+
+        return $navigation;
+    }
+
+    private function isPageGranted(AbstractAdminPage $page): bool
+    {
+        return null === $page->getRole() || $this->sfSecurity->isGranted($page->getRole());
     }
 
     /** @return list<AbstractResource> */
