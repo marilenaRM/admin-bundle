@@ -57,6 +57,40 @@ final class AbstractResourceTest extends TestCase
         self::assertSame(0, $resource->getOrder());
     }
 
+    public function testGetPerPageDefaultWithoutAttribute(): void
+    {
+        $resource = $this->bareResource();
+        self::assertSame(15, $resource->getPerPage());
+    }
+
+    public function testGetPerPageFromAttribute(): void
+    {
+        $resource = new AttributePaginatedResource();
+        self::assertSame(25, $resource->getPerPage());
+    }
+
+    public function testGetPerPageCanBeOverridden(): void
+    {
+        $resource = new class extends AbstractResource {
+            public function getEntityClass(): string { return \stdClass::class; }
+            public function configureFields(): FieldCollection { return FieldCollection::make(); }
+            public function configureActions(): ActionCollection { return ActionCollection::make(); }
+            public function getPerPage(): int { return 50; }
+        };
+
+        self::assertSame(50, $resource->getPerPage());
+    }
+
+    public function testGetPerPageRejectsInvalidAttributeValue(): void
+    {
+        $resource = new InvalidAttributePaginatedResource();
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('must configure a positive per-page value');
+
+        $resource->getPerPage();
+    }
+
     public function testGetEntityLabelUsesStringRepresentation(): void
     {
         $resource = $this->bareResource();
@@ -192,4 +226,20 @@ final class AbstractResourceTest extends TestCase
         $this->expectExceptionMessage('without any usable root alias');
         $resource->buildFilteredQueryBuilder($em, FieldCollection::make(), []);
     }
+}
+
+#[AsAdminResource(perPage: 25)]
+final class AttributePaginatedResource extends AbstractResource
+{
+    public function getEntityClass(): string { return \stdClass::class; }
+    public function configureFields(): FieldCollection { return FieldCollection::make(); }
+    public function configureActions(): ActionCollection { return ActionCollection::make(); }
+}
+
+#[AsAdminResource(perPage: 0)]
+final class InvalidAttributePaginatedResource extends AbstractResource
+{
+    public function getEntityClass(): string { return \stdClass::class; }
+    public function configureFields(): FieldCollection { return FieldCollection::make(); }
+    public function configureActions(): ActionCollection { return ActionCollection::make(); }
 }
