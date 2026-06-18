@@ -146,6 +146,8 @@ user.field.name: Nom
 user.field.is_active: Actif
 user.field.created_at: Créé le
 user.field.password: Mot de passe
+user.import.error.required_columns: 'Les colonnes « name » et « email » sont obligatoires.'
+user.import.error.invalid_email: 'Adresse e-mail invalide : « %email% ».'
 
 # Login
 login.title: Connexion

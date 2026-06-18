@@ -117,6 +117,13 @@ import.success_count: '%count% ligne(s) importée(s)'
 import.error_count: '%count% erreur(s)'
 import.errors_title: 'Erreurs'
 import.no_errors: "Aucune erreur — import réussi."
+import.error.line: 'Ligne %line% : %message%'
+import.error.invalid_file: 'Aucun fichier valide envoyé.'
+import.error.invalid_configuration: "ImportAction n'est pas correctement configurée (colonnes ou handler manquants)."
+import.error.open_file: "Impossible d'ouvrir le fichier envoyé."
+import.error.batch_flush_failed: "Échec de l'enregistrement du lot à la ligne %line% : %message%. Import interrompu."
+import.error.final_flush_failed: "Échec de l'enregistrement final : %message%. Import interrompu."
+import.error.more_errors: '+%count% erreurs supplémentaires non affichées.'
 flash.relation_created: 'Élément lié créé avec succès.'
 flash.relation_updated: 'Élément lié mis à jour avec succès.'
 flash.relation_deleted: 'Élément lié supprimé avec succès.'

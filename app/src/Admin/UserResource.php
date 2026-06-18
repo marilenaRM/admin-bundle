@@ -21,6 +21,7 @@ use Sensiolabs\LumineAdminBundle\Field\PasswordField;
 use Sensiolabs\LumineAdminBundle\Field\Tabs;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use Symfony\Component\Translation\TranslatableMessage;
 
 #[AsAdminResource(label: 'resource.user.label', icon: 'user', order: 1)]
 final class UserResource extends AbstractResource
@@ -71,12 +72,14 @@ final class UserResource extends AbstractResource
             DeleteAction::make()->requireRole('ROLE_SUPER_ADMIN'),
             ImportAction::make()
                 ->withColumns(['name', 'email', 'roles'])
-                ->withHandler(function (array $row, EntityManagerInterface $em): ?string {
+                ->withHandler(function (array $row, EntityManagerInterface $em): string|TranslatableMessage|null {
                     if (empty($row['name']) || empty($row['email'])) {
-                        return 'Columns "name" and "email" are required.';
+                        return new TranslatableMessage('user.import.error.required_columns');
                     }
                     if (!filter_var($row['email'], FILTER_VALIDATE_EMAIL)) {
-                        return sprintf('Invalid email address: "%s".', $row['email']);
+                        return new TranslatableMessage('user.import.error.invalid_email', [
+                            '%email%' => $row['email'],
+                        ]);
                     }
                     $roles = array_values(array_filter(array_map('trim', explode('|', (string) ($row['roles'] ?? '')))));
                     $user = new User();

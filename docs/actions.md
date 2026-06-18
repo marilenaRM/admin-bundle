@@ -129,13 +129,14 @@ Effective authorization for the export endpoint is the global guard role, a conf
 ```php
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ImportAction;
+use Symfony\Component\Translation\TranslatableMessage;
 
 ImportAction::make()
     ->withColumns(['name', 'email', 'roles'])
     ->withChunkSize(100)
-    ->withHandler(function (array $row, EntityManagerInterface $em): ?string {
+    ->withHandler(function (array $row, EntityManagerInterface $em): string|TranslatableMessage|null {
         if ($row['name'] === '' || $row['email'] === '') {
-            return 'Columns "name" and "email" are required.';
+            return new TranslatableMessage('user.import.error.required_columns');
         }
 
         $user = new User();
@@ -159,7 +160,17 @@ CSV handling:
 | Long rows | Extra values beyond configured columns are ignored. |
 | Flush | The entity manager is flushed every `withChunkSize()` successful rows and once at the end. |
 
-The handler receives the mapped row and the entity manager. It should persist or update entities itself. Return `null` for success, or return a string to record a line-level error. Throwing an exception also records a line-level error.
+The handler receives the mapped row and the entity manager. It should persist or update entities itself. Return `null` for success, or return a string to record a line-level error. Existing string errors remain supported and are passed through the translator, falling back to the original string when no message exists.
+
+For localizable errors, return Symfony's `TranslatableMessage`. It carries the application translation key, parameters and optional domain without translating before the request locale is resolved:
+
+```php
+return new TranslatableMessage('user.import.error.invalid_email', [
+    '%email%' => $row['email'],
+]);
+```
+
+The bundle stores the CSV line number separately and translates the final `Line N: message` wrapper in the `LumineAdminBundle` domain. Throwing an exception also records a line-level error; exception messages are displayed as-is unless the application translation catalogue contains a matching key.
 
 Errors shown to the user include:
 
@@ -167,7 +178,7 @@ Errors shown to the user include:
 |---|---|
 | Missing columns or handler | `ImportAction is not properly configured...` |
 | Invalid or missing uploaded file | `No valid file uploaded.` |
-| Handler returns a string | `Line N: message` |
+| Handler returns a string or `TranslatableMessage` | Localized `Line N: message` |
 | Handler throws an exception | `Line N: exception message` |
 | Batch flush fails | `Batch flush failed: message` |
 | Final flush fails | `Final flush failed: message` |

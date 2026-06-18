@@ -44,6 +44,8 @@ use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
+use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class AdminController extends AbstractController
@@ -466,7 +468,10 @@ final class AdminController extends AbstractController
                     ));
                 }
             } else {
-                $results = ['total' => 0, 'success' => 0, 'errors' => ['No valid file uploaded.']];
+                $results = ['total' => 0, 'success' => 0, 'errors' => [[
+                    'line' => null,
+                    'message' => new TranslatableMessage('import.error.invalid_file', domain: 'LumineAdminBundle'),
+                ]]];
             }
         }
 
@@ -479,7 +484,11 @@ final class AdminController extends AbstractController
     }
 
     /**
-     * @return array{total: int, success: int, errors: list<string>}
+     * @return array{
+     *     total: int,
+     *     success: int,
+     *     errors: list<array{line: int|null, message: string|TranslatableInterface}>
+     * }
      */
     private function processCsvImport(\Sensiolabs\LumineAdminBundle\Action\ImportAction $importAction, string $filePath): array
     {
@@ -488,21 +497,27 @@ final class AdminController extends AbstractController
         $handler = $importAction->getHandler();
 
         if ($handler === null || $columns === []) {
-            $results['errors'][] = 'ImportAction is not properly configured (missing columns or handler).';
+            $results['errors'][] = [
+                'line' => null,
+                'message' => new TranslatableMessage('import.error.invalid_configuration', domain: 'LumineAdminBundle'),
+            ];
             return $results;
         }
 
         $handle = fopen($filePath, 'r');
         if ($handle === false) {
-            $results['errors'][] = 'Could not open the uploaded file.';
+            $results['errors'][] = [
+                'line' => null,
+                'message' => new TranslatableMessage('import.error.open_file', domain: 'LumineAdminBundle'),
+            ];
             return $results;
         }
 
         $maxErrors = 100;
         $extraErrorCount = 0;
-        $addError = function (string $message) use (&$results, &$extraErrorCount, $maxErrors): void {
+        $addError = function (string|TranslatableInterface $message, ?int $line = null) use (&$results, &$extraErrorCount, $maxErrors): void {
             if (count($results['errors']) < $maxErrors) {
-                $results['errors'][] = $message;
+                $results['errors'][] = ['line' => $line, 'message' => $message];
             } else {
                 ++$extraErrorCount;
             }
@@ -525,7 +540,10 @@ final class AdminController extends AbstractController
                 try {
                     $error = $handler($mapped, $this->em);
                     if ($error !== null) {
-                        $addError(sprintf('Line %d: %s', $lineNumber, $error));
+                        if (!\is_string($error) && !$error instanceof TranslatableInterface) {
+                            throw new \UnexpectedValueException(sprintf('Import handlers must return null, a string, or an instance of %s; %s returned.', TranslatableInterface::class, get_debug_type($error)));
+                        }
+                        $addError($error, $lineNumber);
                     } else {
                         ++$pendingInBatch;
                         if ($pendingInBatch >= $chunkSize) {
@@ -533,14 +551,17 @@ final class AdminController extends AbstractController
                                 $this->em->flush();
                                 $results['success'] += $pendingInBatch;
                             } catch (\Exception $e) {
-                                $addError(sprintf('Batch flush failed at line %d: %s. Import stopped.', $lineNumber, $e->getMessage()));
+                                $addError(new TranslatableMessage('import.error.batch_flush_failed', [
+                                    '%line%' => $lineNumber,
+                                    '%message%' => $e->getMessage(),
+                                ], 'LumineAdminBundle'));
                                 $aborted = true;
                             }
                             $pendingInBatch = 0;
                         }
                     }
                 } catch (\Exception $e) {
-                    $addError(sprintf('Line %d: %s', $lineNumber, $e->getMessage()));
+                    $addError($e->getMessage(), $lineNumber);
                 }
             }
 
@@ -549,7 +570,9 @@ final class AdminController extends AbstractController
                     $this->em->flush();
                     $results['success'] += $pendingInBatch;
                 } catch (\Exception $e) {
-                    $addError(sprintf('Final flush failed: %s. Import stopped.', $e->getMessage()));
+                    $addError(new TranslatableMessage('import.error.final_flush_failed', [
+                        '%message%' => $e->getMessage(),
+                    ], 'LumineAdminBundle'));
                 }
             }
         } finally {
@@ -557,7 +580,12 @@ final class AdminController extends AbstractController
         }
 
         if ($extraErrorCount > 0) {
-            $results['errors'][] = sprintf('+%d more errors not shown.', $extraErrorCount);
+            $results['errors'][] = [
+                'line' => null,
+                'message' => new TranslatableMessage('import.error.more_errors', [
+                    '%count%' => $extraErrorCount,
+                ], 'LumineAdminBundle'),
+            ];
         }
 
         return $results;

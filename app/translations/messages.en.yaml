@@ -146,6 +146,8 @@ user.field.name: Name
 user.field.is_active: Active
 user.field.created_at: Created at
 user.field.password: Password
+user.import.error.required_columns: 'Columns "name" and "email" are required.'
+user.import.error.invalid_email: 'Invalid email address: "%email%".'
 
 # Login
 login.title: Login
