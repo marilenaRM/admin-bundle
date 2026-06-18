@@ -340,7 +340,7 @@ public function configureGlobalSearchFields(): array
 }
 ```
 
-Global search queries the configured fields with `LIKE`, excludes soft-deleted records, limits each resource to five results and links results to `admin_resource_show`. The first configured field is used as the result label.
+Global search queries the configured fields with a case-insensitive `LIKE`, independently of the database collation. It excludes soft-deleted records, limits each resource to five results and links results to `admin_resource_show`. The first configured field is used as the result label.
 
 Global search checks `LUMINE_ADMIN_LIST` for each resource and `LUMINE_ADMIN_VIEW` for each returned record.
 

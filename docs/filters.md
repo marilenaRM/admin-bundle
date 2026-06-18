@@ -56,7 +56,7 @@ Current implementation limitation: the resource list, counts, exports, search, s
 
 ## `TextFilter`
 
-`TextFilter` renders a debounced text input and applies a `LIKE` condition:
+`TextFilter` renders a debounced text input and applies a case-insensitive `LIKE` condition:
 
 ```php
 TextFilter::new('name')
@@ -65,10 +65,10 @@ TextFilter::new('name')
 It filters on:
 
 ```sql
-e.name LIKE :filter_name
+LOWER(e.name) LIKE LOWER(:filter_name)
 ```
 
-The submitted value is wrapped in `%...%`. Use it for string columns such as names, titles, slugs or email addresses.
+The submitted value is wrapped in `%...%`. Case handling is explicit and does not depend on the database collation. Use it for string columns such as names, titles, slugs or email addresses.
 Literal `%` and `_` characters entered by the user are escaped before the query is executed, so they do not act as SQL wildcards.
 
 Avoid using `TextFilter` on non-string Doctrine fields. Doctrine may cast some database values, but that behavior is platform-specific and not part of the bundle contract. Use a range, boolean, entity or select filter for typed values.
