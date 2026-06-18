@@ -48,20 +48,22 @@ Last checked: 2026-06-18
 - `BKL-067` to `BKL-070` are done.
 - `BKL-072`, `BKL-073`, and `BKL-075` to `BKL-080` are done.
 - `BKL-082 - Pagination configurable par resource` is implemented on branch `feat/bkl-082-resource-pagination`.
+- `BKL-083 - Sidebar filtree par permissions (canShow)` is implemented on branch `feat/bkl-083-sidebar-permissions`.
 - `BKL-088` to `BKL-128` are product backlog items derived from the Filament demo analysis files. They are queued after the currently open correctness/security/robustness items.
 
 ## Next User Story
 
-`BKL-083 - [feature] Sidebar filtree par permissions (canShow)`
+`BKL-084 - [feature] Redirections post-submit configurables`
 
-Goal: filter admin navigation entries for resources whose `canShow()` returns `false`.
+Goal: make create/edit post-submit redirects configurable.
 
 Expected outcome:
 
-- resources hidden by `canShow()` no longer appear in the sidebar;
-- direct access still returns 403 as today;
-- tests cover visible and hidden resources in navigation;
-- docs/backlog notes are updated if public behavior changes.
+- support "save and continue editing";
+- support "save and create another";
+- support redirecting to the show page;
+- preserve current list redirects as the default;
+- cover redirect choices with functional tests and document the public behavior.
 
 ## Operational Notes
 

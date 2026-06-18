@@ -62,6 +62,8 @@ Each hook returns `bool|string`:
 | `false` | Deny the operation with a 403 response. |
 | `string` | Require the returned Symfony role with `denyAccessUnlessGranted()`. |
 
+The sidebar applies `canShow()` before rendering resource links. A resource is hidden when the hook returns `false`, or when it returns a role that the current user does not have. This is presentation behavior only: generated routes keep enforcing their existing server-side authorization independently.
+
 `AbstractResource` receives Symfony's `Security` service through autowiring. Use `$this->security` inside resource subclasses when a role string is not expressive enough.
 
 ## CRUD Authorization Matrix

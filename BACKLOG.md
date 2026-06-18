@@ -916,9 +916,11 @@ Implémentation : `AsAdminResource` expose `perPage` avec un defaut a 15, `Abstr
 
 ### BKL-083 - [feature] Sidebar filtree par permissions (canShow)
 
-Statut : ouvert
+Statut : fait
 
 La navigation affiche toutes les resources meme si `canShow()` renvoie `false` → clic → 403. Filtrer la navigation dans `resolveNavigation()` en excluant les resources ou `$resource->canShow() === false`.
+
+Implémentation : la navigation filtre les resources selon toute la sémantique de `canShow()` : `false` masque le lien, et un rôle non accordé le masque pour l'utilisateur courant. Les groupes devenus vides sont omis et les routes directes conservent leurs contrôles serveur existants.
 
 ### BKL-084 - [feature] Redirections post-submit configurables
 

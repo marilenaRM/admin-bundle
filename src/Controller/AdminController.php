@@ -994,6 +994,20 @@ final class AdminController extends AbstractController
 
     private function computeNavigation(): array
     {
+        $navigableResources = array_values(array_filter(
+            $this->registry->all(),
+            function (AbstractResource $resource): bool {
+                $permission = $resource->canShow();
+
+                return true === $permission
+                    || (is_string($permission) && $this->sfSecurity->isGranted($permission));
+            },
+        ));
+        $navigableSlugs = array_fill_keys(
+            array_map(fn (AbstractResource $resource): string => $resource->getSlug(), $navigableResources),
+            true,
+        );
+
         $dashboard = $this->dashboardRegistry->get();
         if ($dashboard !== null) {
             $items = $dashboard->configureNavigation();
@@ -1009,7 +1023,8 @@ final class AdminController extends AbstractController
                             array_map(
                                 fn (string $class) => $this->registry->getByClass($class),
                                 array_unique($item->getResourceClasses())
-                            )
+                            ),
+                            fn (?AbstractResource $resource): bool => $resource !== null && isset($navigableSlugs[$resource->getSlug()]),
                         ));
                         $uniqueResources = [];
                         foreach ($resources as $resource) {
@@ -1033,7 +1048,7 @@ final class AdminController extends AbstractController
 
                 if ($hasGroup) {
                     $ungrouped = array_values(array_filter(
-                        $this->registry->all(),
+                        $navigableResources,
                         fn (AbstractResource $r) => !isset($groupedSlugs[$r->getSlug()])
                     ));
 
@@ -1051,7 +1066,7 @@ final class AdminController extends AbstractController
 
         return [['type' => 'group', 'label' => '', 'icon' => '', 'resources' => array_map(
             fn (AbstractResource $r) => ['resource' => $r, 'badge' => $r->resolveBadge($this->em), 'badgeColor' => $r->resolveBadgeColor()],
-            $this->registry->all(),
+            $navigableResources,
         )]];
     }
 
