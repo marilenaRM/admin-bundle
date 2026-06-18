@@ -33,7 +33,7 @@ final class DateRangeFilterTest extends TestCase
         self::assertSame('filter_createdAt_from', $calls[0][0]);
         self::assertEquals(new \DateTimeImmutable('2024-01-01'), $calls[0][1]);
         self::assertSame('filter_createdAt_to', $calls[1][0]);
-        self::assertEquals(new \DateTimeImmutable('2024-12-31'), $calls[1][1]);
+        self::assertEquals(new \DateTimeImmutable('2024-12-31 23:59:59'), $calls[1][1]);
     }
 
     public function testApplyFromOnly(): void
@@ -60,7 +60,7 @@ final class DateRangeFilterTest extends TestCase
             ->willReturnSelf();
         $qb->expects(self::once())
             ->method('setParameter')
-            ->with('filter_createdAt_to', new \DateTimeImmutable('2024-12-31'))
+            ->with('filter_createdAt_to', new \DateTimeImmutable('2024-12-31 23:59:59'))
             ->willReturnSelf();
 
         DateRangeFilter::new('createdAt')->apply($qb, ['from' => '', 'to' => '2024-12-31']);
@@ -93,6 +93,61 @@ final class DateRangeFilterTest extends TestCase
         $qb->expects(self::never())->method('andWhere');
 
         DateRangeFilter::new('createdAt')->apply($qb, ['from' => '', 'to' => '']);
+    }
+
+    public function testApplyInvertedBoundsSwapped(): void
+    {
+        $qb = $this->createMock(QueryBuilder::class);
+        $qb->expects(self::once())
+            ->method('andWhere')
+            ->with('e.createdAt BETWEEN :filter_createdAt_from AND :filter_createdAt_to')
+            ->willReturnSelf();
+
+        $calls = [];
+        $qb->method('setParameter')
+            ->willReturnCallback(function (string $name, mixed $value) use ($qb, &$calls): QueryBuilder {
+                $calls[] = [$name, $value];
+
+                return $qb;
+            });
+
+        DateRangeFilter::new('createdAt')->apply($qb, ['from' => '2026-06-01', 'to' => '2026-01-01']);
+
+        self::assertCount(2, $calls);
+        self::assertSame('filter_createdAt_from', $calls[0][0]);
+        self::assertEquals(new \DateTimeImmutable('2026-01-01'), $calls[0][1]);
+        self::assertSame('filter_createdAt_to', $calls[1][0]);
+        self::assertEquals(new \DateTimeImmutable('2026-06-01 23:59:59'), $calls[1][1]);
+    }
+
+    public function testApplyToOnlyDateHasEndOfDay(): void
+    {
+        $qb = $this->createMock(QueryBuilder::class);
+        $qb->expects(self::once())
+            ->method('andWhere')
+            ->with('e.createdAt <= :filter_createdAt_to')
+            ->willReturnSelf();
+        $qb->expects(self::once())
+            ->method('setParameter')
+            ->with('filter_createdAt_to', new \DateTimeImmutable('2026-01-01 23:59:59'))
+            ->willReturnSelf();
+
+        DateRangeFilter::new('createdAt')->apply($qb, ['from' => '', 'to' => '2026-01-01']);
+    }
+
+    public function testApplyToWithTimestampUnchanged(): void
+    {
+        $qb = $this->createMock(QueryBuilder::class);
+        $qb->expects(self::once())
+            ->method('andWhere')
+            ->with('e.createdAt <= :filter_createdAt_to')
+            ->willReturnSelf();
+        $qb->expects(self::once())
+            ->method('setParameter')
+            ->with('filter_createdAt_to', new \DateTimeImmutable('2026-01-01T12:00:00'))
+            ->willReturnSelf();
+
+        DateRangeFilter::new('createdAt')->apply($qb, ['from' => '', 'to' => '2026-01-01T12:00:00']);
     }
 
     /** @return array<string, array{mixed, bool}> */

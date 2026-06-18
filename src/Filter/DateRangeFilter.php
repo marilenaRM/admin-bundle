@@ -26,11 +26,22 @@ final class DateRangeFilter extends AbstractFilter
             $from = $fromRaw !== null ? new \DateTimeImmutable($fromRaw) : null;
         } catch (\Exception) {
             $from = null;
+            $fromRaw = null;
         }
         try {
             $to = $toRaw !== null ? new \DateTimeImmutable($toRaw) : null;
         } catch (\Exception) {
             $to = null;
+            $toRaw = null;
+        }
+
+        if ($from !== null && $to !== null && $from > $to) {
+            [$from, $to] = [$to, $from];
+            [$fromRaw, $toRaw] = [$toRaw, $fromRaw];
+        }
+
+        if ($to !== null && $toRaw !== null && !str_contains($toRaw, ':')) {
+            $to = new \DateTimeImmutable($toRaw . ' 23:59:59');
         }
 
         $field = sprintf('%s.%s', $this->getAlias(), $this->getField());
