@@ -13,6 +13,8 @@ use App\Entity\OrderStatus;
 use App\Entity\Product;
 use App\Entity\User;
 use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
+use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilter;
+use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\BarChart;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\LineChart;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\PieChart;
@@ -23,23 +25,95 @@ use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
 
 final class AppDashboard extends AbstractDashboard
 {
+    public function configureFilters(): array
+    {
+        return [
+            DashboardFilter::new('start_date')
+                ->withLabel('dashboard.filter.start_date')
+                ->withType('date'),
+            DashboardFilter::new('end_date')
+                ->withLabel('dashboard.filter.end_date')
+                ->withType('date'),
+            DashboardFilter::new('order_status')
+                ->withLabel('dashboard.filter.order_status')
+                ->withType('select')
+                ->withOptions(OrderStatus::class),
+        ];
+    }
+
     public function configureWidgets(): array
     {
         return [
+            // --- Filter-aware Shop stats ---
+            StatsCard::new('dashboard.widget.total_orders')
+                ->withIcon('shopping-cart')
+                ->withValue(function ($em, ?DashboardFilters $filters) {
+                    $qb = $em->getRepository(Order::class)
+                        ->createQueryBuilder('o')
+                        ->select('COUNT(o.id)');
+                    if ($filters?->has('start_date')) {
+                        $qb->andWhere('o.createdAt >= :start')
+                            ->setParameter('start', new \DateTimeImmutable($filters->get('start_date')));
+                    }
+                    if ($filters?->has('end_date')) {
+                        $qb->andWhere('o.createdAt <= :end')
+                            ->setParameter('end', new \DateTimeImmutable($filters->get('end_date') . ' 23:59:59'));
+                    }
+                    if ($filters?->has('order_status')) {
+                        $qb->andWhere('o.status = :status')
+                            ->setParameter('status', OrderStatus::from($filters->get('order_status')));
+                    }
+                    return (int) $qb->getQuery()->getSingleScalarResult();
+                }),
+            StatsCard::new('dashboard.widget.delivered_orders')
+                ->withIcon('check-circle')
+                ->withTrend(12.5)
+                ->withValue(function ($em, ?DashboardFilters $filters) {
+                    $qb = $em->getRepository(Order::class)
+                        ->createQueryBuilder('o')
+                        ->select('COUNT(o.id)')
+                        ->andWhere('o.status = :status')
+                        ->setParameter('status', OrderStatus::Delivered);
+                    if ($filters?->has('start_date')) {
+                        $qb->andWhere('o.createdAt >= :start')
+                            ->setParameter('start', new \DateTimeImmutable($filters->get('start_date')));
+                    }
+                    if ($filters?->has('end_date')) {
+                        $qb->andWhere('o.createdAt <= :end')
+                            ->setParameter('end', new \DateTimeImmutable($filters->get('end_date') . ' 23:59:59'));
+                    }
+                    return (int) $qb->getQuery()->getSingleScalarResult();
+                }),
+            StatsCard::new('dashboard.widget.pending_orders')
+                ->withIcon('clock')
+                ->withValue(function ($em, ?DashboardFilters $filters) {
+                    $qb = $em->getRepository(Order::class)
+                        ->createQueryBuilder('o')
+                        ->select('COUNT(o.id)')
+                        ->andWhere('o.status = :status')
+                        ->setParameter('status', OrderStatus::Pending);
+                    if ($filters?->has('start_date')) {
+                        $qb->andWhere('o.createdAt >= :start')
+                            ->setParameter('start', new \DateTimeImmutable($filters->get('start_date')));
+                    }
+                    if ($filters?->has('end_date')) {
+                        $qb->andWhere('o.createdAt <= :end')
+                            ->setParameter('end', new \DateTimeImmutable($filters->get('end_date') . ' 23:59:59'));
+                    }
+                    return (int) $qb->getQuery()->getSingleScalarResult();
+                }),
+            StatsCard::new('dashboard.widget.products_in_catalogue')
+                ->withIcon('shopping-bag')
+                ->withDescription('dashboard.widget.products_description')
+                ->withValue(fn($em) => $em->getRepository(Product::class)->count([])),
+
+            // --- Pre-existing widgets ---
             StatsCard::new('dashboard.widget.users')
                 ->withValue(fn($em) => $em->getRepository(User::class)->count([]))
                 ->withIcon('users'),
             StatsCard::new('dashboard.widget.published_articles')
                 ->withValue(fn($em) => $em->getRepository(Article::class)->count(['status' => ArticleStatus::Published]))
                 ->withIcon('document-text'),
-            StatsCard::new('dashboard.widget.products')
-                ->withValue(fn($em) => $em->getRepository(Product::class)->count([]))
-                ->withDescription('dashboard.widget.products_description')
-                ->withIcon('shopping-bag'),
-            StatsCard::new('dashboard.widget.delivered_orders')
-                ->withValue(fn($em) => $em->getRepository(Order::class)->count(['status' => OrderStatus::Delivered]))
-                ->withTrend(12.5)
-                ->withIcon('check-circle'),
             StatsCard::new('dashboard.widget.media')
                 ->withValue(fn($em) => $em->getRepository(Media::class)->count([]))
                 ->withIcon('photo'),

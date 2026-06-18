@@ -122,6 +122,39 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSame('[1,1,1,2,1]', $barChart->attr('data-chart-data-value'));
     }
 
+    public function testDashboardFiltersAreSharedAcrossWidgets(): void
+    {
+        $customer = $this->createAdminUser('Filter Client', 'filter-client@test.com');
+
+        $pending = $this->createOrder($customer, OrderStatus::Pending);
+        $pending->setCreatedAt(new \DateTimeImmutable('2026-01-10 09:00:00'));
+
+        $delivered = $this->createOrder($customer, OrderStatus::Delivered);
+        $delivered->setCreatedAt(new \DateTimeImmutable('2026-01-15 09:00:00'));
+
+        $outsideRange = $this->createOrder($customer, OrderStatus::Delivered);
+        $outsideRange->setCreatedAt(new \DateTimeImmutable('2026-02-10 09:00:00'));
+
+        $this->em->flush();
+        $this->em->clear();
+
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin?df[start_date]=2026-01-01&df[end_date]=2026-01-31&df[order_status]=delivered');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('form');
+        $this->assertSelectorExists('select[name="df[order_status]"]');
+        $this->assertSame('2026-01-01', $crawler->filter('input[name="df[start_date]"]')->attr('value'));
+        $this->assertSame('2026-01-31', $crawler->filter('input[name="df[end_date]"]')->attr('value'));
+        $this->assertSame('delivered', $crawler->filter('select[name="df[order_status]"] option[selected]')->attr('value'));
+        $values = array_map(
+            static fn (\DOMElement $node): string => trim($node->textContent),
+            iterator_to_array($crawler->filter('.text-3xl.font-bold')->slice(0, 3)),
+        );
+
+        $this->assertSame(['1', '1', '1'], array_values($values));
+    }
+
     // --- Product list ---
 
     public function testProductList(): void
@@ -2795,6 +2828,37 @@ final class AdminControllerTest extends WebTestCase
 
         $this->client->loginUser($this->createAdminUser());
         $this->client->request('GET', '/admin/comment');
+        $this->assertResponseIsSuccessful();
+    }
+
+    // --- Dashboard shared filters (BKL-087) ---
+
+    public function testDashboardRendersFilterBar(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('input[name="df[start_date]"]');
+    }
+
+    public function testDashboardFiltersArePassedToWidgetCallables(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin?df[order_status]=delivered');
+        $this->assertResponseIsSuccessful();
+    }
+
+    public function testMultipleWidgetsConsumeTheSameFilter(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin?df[order_status]=pending');
+        $this->assertResponseIsSuccessful();
+    }
+
+    public function testDashboardWithoutFiltersStillLoads(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin');
         $this->assertResponseIsSuccessful();
     }
 

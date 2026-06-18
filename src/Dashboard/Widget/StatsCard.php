@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Dashboard\Widget;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
 
 final class StatsCard implements WidgetInterface
 {
@@ -54,10 +55,10 @@ final class StatsCard implements WidgetInterface
         return $this;
     }
 
-    public function resolveCallable(EntityManagerInterface $em): void
+    public function resolveCallable(EntityManagerInterface $em, ?DashboardFilters $filters = null): void
     {
         if ($this->rawValue instanceof \Closure) {
-            $resolved = ($this->rawValue)($em);
+            $resolved = ($this->rawValue)($em, $filters);
             if (!is_int($resolved) && !is_float($resolved) && !is_string($resolved)) {
                 throw new \UnexpectedValueException(sprintf(
                     'StatsCard "%s" callable must return int, float or string, got %s.',

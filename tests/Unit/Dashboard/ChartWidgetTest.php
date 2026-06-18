@@ -7,6 +7,7 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Dashboard;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\BarChart;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\LineChart;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\PieChart;
@@ -37,14 +38,16 @@ final class ChartWidgetTest extends TestCase
     public function testChartWidgetsResolveCallableData(\Closure $factory, string $type): void
     {
         $em = $this->createMock(EntityManagerInterface::class);
+        $filters = new DashboardFilters(['start_date' => '2026-01-01']);
         $widget = $factory()
-            ->withData(static function (EntityManagerInterface $receivedEm) use ($em): array {
+            ->withData(static function (EntityManagerInterface $receivedEm, ?DashboardFilters $receivedFilters) use ($em, $filters): array {
                 self::assertSame($em, $receivedEm);
+                self::assertSame($filters, $receivedFilters);
 
                 return ['Pending' => 5, 'Delivered' => 9];
             });
 
-        $widget->resolveCallable($em);
+        $widget->resolveCallable($em, $filters);
 
         self::assertSame($type, $widget->getType());
         self::assertSame(['Pending', 'Delivered'], $widget->getLabels());
