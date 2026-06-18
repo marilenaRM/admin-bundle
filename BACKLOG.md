@@ -930,11 +930,11 @@ _redirect POST token (list/edit/new/show) in AdminController::new() + edit(); th
 
 ### BKL-085 - [feature] DateRangeFilter — inverser les bornes + fin de journee
 
-Statut : ouvert
+Statut : [x] livré feat/BKL-085-date-range-filter-swap-and-end-of-day
 
 `DateRangeFilter` n'inverse pas les bornes from/to si saisies dans le mauvais ordre (contrairement a `NumberRangeFilter` qui swappe correctement). De plus, une borne `to` a `2026-01-01` exclut toute la journee du 01/01 (manque `23:59:59`).
 
-Appliquer le pattern swap du `NumberRangeFilter` et ajouter `T23:59:59` sur la borne haute quand l'heure n'est pas fournie.
+Implémentation : apply() swap bounds when from > to, extend date-only to with 23:59:59 end-of-day after swap, 3 new unit tests added.
 
 ### BKL-086 - [fix] Harmoniser la sensibilite a la casse des recherches LIKE
 
