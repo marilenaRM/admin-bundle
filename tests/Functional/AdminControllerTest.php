@@ -71,6 +71,10 @@ final class AdminControllerTest extends WebTestCase
         $this->client->request('GET', '/admin');
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('h1');
+        self::assertStringContainsString(
+            '--color-primary-600: var(--color-indigo-600, #4f46e5);',
+            (string) $this->client->getResponse()->getContent(),
+        );
     }
 
     public function testDashboardTableWidgetRendersOrders(): void

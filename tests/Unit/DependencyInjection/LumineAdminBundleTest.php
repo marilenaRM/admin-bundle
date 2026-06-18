@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Unit\DependencyInjection;
 
-use PHPUnit\Framework\TestCase;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Sensiolabs\LumineAdminBundle\Controller\AdminController;
 use Sensiolabs\LumineAdminBundle\LumineAdminBundle;
@@ -60,6 +61,23 @@ final class LumineAdminBundleTest extends TestCase
             'guard_role' => 'ROLE_BACK_OFFICE',
             'logout_route' => 'security_logout',
         ], $container->getParameter('lumine_admin.security'));
+    }
+
+    #[DataProvider('invalidPrimaryColorProvider')]
+    public function testPrimaryColorRejectsValuesThatCannotFormSafeCssVariableNames(mixed $primaryColor): void
+    {
+        $this->expectException(\Symfony\Component\Config\Definition\Exception\InvalidConfigurationException::class);
+        $this->expectExceptionMessage('The "lumine_admin.primary_color" option must be a Tailwind color name');
+
+        $this->loadBundle(['primary_color' => $primaryColor]);
+    }
+
+    /** @return iterable<string, array{mixed}> */
+    public static function invalidPrimaryColorProvider(): iterable
+    {
+        yield 'CSS injection' => ['indigo; color: red'];
+        yield 'CSS variable namespace recursion' => ['primary'];
+        yield 'non-string value' => [500];
     }
 
     public function testServicesReceiveConfigurationParametersThroughAutowiringAttributes(): void

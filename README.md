@@ -75,9 +75,27 @@ lumine_admin:
 
 ```css
 /* assets/styles/app.css */
-@import "tailwindcss";
+@import "tailwindcss" theme(static);
 @source "../vendor/sensiolabs/lumine-admin-bundle/templates/**/*.twig";
+
+@theme {
+    /* Declares the semantic utilities overridden by primary_color at runtime. */
+    --color-primary-50: var(--color-indigo-50);
+    --color-primary-100: var(--color-indigo-100);
+    --color-primary-200: var(--color-indigo-200);
+    --color-primary-300: var(--color-indigo-300);
+    --color-primary-400: var(--color-indigo-400);
+    --color-primary-500: var(--color-indigo-500);
+    --color-primary-600: var(--color-indigo-600);
+    --color-primary-700: var(--color-indigo-700);
+    --color-primary-800: var(--color-indigo-800);
+    --color-primary-900: var(--color-indigo-900);
+    --color-primary-950: var(--color-indigo-950);
+}
 ```
+
+`theme(static)` keeps the Tailwind palettes available so the bundle can switch the
+`primary-*` utilities at runtime from `lumine_admin.primary_color`.
 
 ```bash
 php bin/console tailwind:build

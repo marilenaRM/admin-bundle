@@ -44,6 +44,11 @@ Prefix for all auto-generated routes (`admin_dashboard`, `admin_resource_list`, 
 
 Any Tailwind v4 color name: `blue`, `violet`, `emerald`, `rose`, etc. Used for primary buttons and focus rings.
 
+The base layout maps the semantic `primary-*` CSS variables to this palette at
+runtime. Import Tailwind with `theme(static)` and declare the `primary` namespace
+as shown in the Getting Started stylesheet, so every selectable palette is emitted
+by the host stylesheet.
+
 ### `dark_mode`
 
 | Default | Type |

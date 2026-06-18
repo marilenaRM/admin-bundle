@@ -1,6 +1,6 @@
 # Next Task
 
-Last checked: 2026-06-16
+Last checked: 2026-06-18
 
 ## Current State
 
@@ -45,6 +45,8 @@ Last checked: 2026-06-16
 - `BKL-064 - Page show - resoudre l'identifiant dynamiquement` is implemented on branch `fix/bkl-064-show-dynamic-identifier`.
 - `BKL-065 - ColorField -> ColorType natif Symfony` is done.
 - `BKL-066 - Clamper page dans ResourceListComponent` is done.
+- `BKL-067` to `BKL-070` are done.
+- `BKL-072`, `BKL-073`, and `BKL-075` to `BKL-080` are done.
 - `BKL-082 - Pagination configurable par resource` is implemented on branch `feat/bkl-082-resource-pagination`.
 - `BKL-088` to `BKL-128` are product backlog items derived from the Filament demo analysis files. They are queued after the currently open correctness/security/robustness items.
 

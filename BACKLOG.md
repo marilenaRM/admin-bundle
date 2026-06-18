@@ -884,11 +884,15 @@ Implémentation : 5 entrées `exclude:` ajoutées dans `config/services.yaml`. 7
 
 ### BKL-080 - [dette] `primary_color` config — implementer ou supprimer
 
-Statut : ouvert
+Statut : fait
 
 Le parametre `primary_color` est declare, documente dans README et expose comme global Twig `admin.primary_color`, mais aucun template ni asset ne l'utilise : les classes `primary-*` sont des classes Tailwind que l'app hote doit definir elle-meme. Config trompeuse.
 
 Soit implémenter le mecanisme (CSS variable injectable), soit supprimer la config et le documenter.
+
+Implementation : le layout mappe desormais les variables CSS `--color-primary-*`
+vers la palette Tailwind configuree, la valeur est validee pour produire des noms
+de variables surs, et l'integration Tailwind/documentation emet les palettes requises.
 
 ---
 
