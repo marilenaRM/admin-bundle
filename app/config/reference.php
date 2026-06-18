@@ -1276,7 +1276,13 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     locales?: list<scalar|Param|null>,
  *     security?: array{
  *         guard_role?: scalar|Param|null, // Default: "ROLE_ADMIN"
- *         login_route?: scalar|Param|null, // Default: "app_login"
+ *         logout_route?: scalar|Param|null, // Default: "app_logout"
+ *     },
+ *     events?: array{
+ *         enabled?: bool|Param, // Default: true
+ *         create?: bool|Param, // Default: true
+ *         update?: bool|Param, // Default: true
+ *         delete?: bool|Param, // Default: true
  *     },
  * }
  * @psalm-type SymfonycastsTailwindConfig = array{
@@ -1359,6 +1365,20 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         security?: SecurityConfig,
  *         doctrine?: DoctrineConfig,
  *         maker?: MakerConfig,
+ *         lumine_admin?: LumineAdminConfig,
+ *         symfonycasts_tailwind?: SymfonycastsTailwindConfig,
+ *         twig_component?: TwigComponentConfig,
+ *         stimulus?: StimulusConfig,
+ *         live_component?: LiveComponentConfig,
+ *     },
+ *     "when@test_no_events"?: array{
+ *         imports?: ImportsConfig,
+ *         parameters?: ParametersConfig,
+ *         services?: ServicesConfig,
+ *         framework?: FrameworkConfig,
+ *         twig?: TwigConfig,
+ *         security?: SecurityConfig,
+ *         doctrine?: DoctrineConfig,
  *         lumine_admin?: LumineAdminConfig,
  *         symfonycasts_tailwind?: SymfonycastsTailwindConfig,
  *         twig_component?: TwigComponentConfig,
@@ -1450,6 +1470,7 @@ namespace Symfony\Component\Routing\Loader\Configurator;
  *     "when@dev"?: array<string, RouteConfig|ImportConfig|AliasConfig>,
  *     "when@prod"?: array<string, RouteConfig|ImportConfig|AliasConfig>,
  *     "when@test"?: array<string, RouteConfig|ImportConfig|AliasConfig>,
+ *     "when@test_no_events"?: array<string, RouteConfig|ImportConfig|AliasConfig>,
  *     ...<string, RouteConfig|ImportConfig|AliasConfig>
  * }
  */
