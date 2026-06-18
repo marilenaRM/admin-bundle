@@ -19,6 +19,13 @@ final class AdminExtensionTest extends TestCase
         self::assertSame('app_logout', $extension->getGlobals()['admin']['logout_route']);
     }
 
+    public function testGetGlobalsExposesConfiguredPrimaryColor(): void
+    {
+        $extension = $this->createExtension(routeExists: true, primaryColor: 'emerald');
+
+        self::assertSame('emerald', $extension->getGlobals()['admin']['primary_color']);
+    }
+
     public function testGetGlobalsReportsLogoutRouteExistsWhenRegistered(): void
     {
         $extension = $this->createExtension(routeExists: true);
@@ -33,7 +40,7 @@ final class AdminExtensionTest extends TestCase
         self::assertFalse($extension->getGlobals()['admin']['logout_route_exists']);
     }
 
-    private function createExtension(bool $routeExists): AdminExtension
+    private function createExtension(bool $routeExists, string $primaryColor = 'indigo'): AdminExtension
     {
         $routes = new RouteCollection();
 
@@ -46,7 +53,7 @@ final class AdminExtensionTest extends TestCase
 
         return new AdminExtension(
             'Administration',
-            'indigo',
+            $primaryColor,
             false,
             ['en', 'fr'],
             ['guard_role' => 'ROLE_ADMIN', 'logout_route' => 'app_logout'],

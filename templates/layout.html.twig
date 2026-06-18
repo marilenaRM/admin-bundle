@@ -14,6 +14,18 @@
         })();
     </script>
     <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+    <style>
+        :root {
+            {% set primaryFallbacks = {
+                50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe', 300: '#a5b4fc',
+                400: '#818cf8', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca',
+                800: '#3730a3', 900: '#312e81', 950: '#1e1b4b'
+            } %}
+            {% for shade, fallback in primaryFallbacks %}
+            --color-primary-{{ shade }}: var(--color-{{ admin.primary_color }}-{{ shade }}, {{ fallback }});
+            {% endfor %}
+        }
+    </style>
     {% block stylesheets %}{% endblock %}
     {{ importmap('app') }}
 </head>
@@ -70,7 +82,7 @@
                     <select id="lumine-locale-switcher"
                             name="locale"
                             onchange="this.form.submit()"
-                            class="rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-700 shadow-sm hover:bg-gray-50 focus:border-{{ admin.primary_color }}-500 focus:outline-none focus:ring-2 focus:ring-{{ admin.primary_color }}-500 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600">
+                            class="rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-700 shadow-sm hover:bg-gray-50 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600">
                         {% set locale_labels = {
                             en: 'language.english'|trans({}, 'LumineAdminBundle'),
                             fr: 'language.french'|trans({}, 'LumineAdminBundle')

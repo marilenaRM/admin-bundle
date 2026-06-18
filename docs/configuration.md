@@ -98,6 +98,39 @@ Prefix for all auto-generated routes (`admin_dashboard`, `admin_resource_list`, 
 
 Any Tailwind v4 color name: `blue`, `violet`, `emerald`, `rose`, etc. Used for primary buttons and focus rings.
 
+The bundle maps every `primary-*` CSS variable to the configured Tailwind palette
+in the base layout, so changing this option changes buttons, links, focus rings,
+badges, and other accents consistently. The value must be a Tailwind color name;
+arbitrary CSS and the reserved name `primary` are rejected.
+
+The host stylesheet must emit the Tailwind palettes and declare the semantic
+`primary` namespace used by the bundle templates:
+
+```css
+@import "tailwindcss" theme(static);
+@source "../vendor/sensiolabs/lumine-admin-bundle/templates/**/*.twig";
+
+@theme {
+    --color-primary-50: var(--color-indigo-50);
+    --color-primary-100: var(--color-indigo-100);
+    --color-primary-200: var(--color-indigo-200);
+    --color-primary-300: var(--color-indigo-300);
+    --color-primary-400: var(--color-indigo-400);
+    --color-primary-500: var(--color-indigo-500);
+    --color-primary-600: var(--color-indigo-600);
+    --color-primary-700: var(--color-indigo-700);
+    --color-primary-800: var(--color-indigo-800);
+    --color-primary-900: var(--color-indigo-900);
+    --color-primary-950: var(--color-indigo-950);
+}
+```
+
+Applications overriding the `stylesheets` block should keep the variables emitted
+by the base layout or reproduce the same aliases in their own stylesheet. The base
+layout falls back to the current indigo palette when a selected Tailwind variable
+is absent, preserving the default rendering for applications using the previous
+stylesheet setup.
+
 ### `dark_mode`
 
 | Key | Default | Type |
