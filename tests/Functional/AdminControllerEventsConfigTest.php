@@ -11,10 +11,6 @@ use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-/**
- * Tests that the lumine_admin.events configuration correctly enables/disables event dispatching.
- * Uses environment "test_no_events" (packages/test_no_events/lumine_admin.yaml → events.enabled: false).
- */
 final class AdminControllerEventsConfigTest extends WebTestCase
 {
     private KernelBrowser $client;

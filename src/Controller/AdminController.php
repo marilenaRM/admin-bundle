@@ -126,7 +126,8 @@ final class AdminController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->finalizeFileUploads($form, $fieldCollection, $entity, $oldUploadFilenames);
-            if ($this->shouldDispatch('create')) {
+            $dispatchCreate = $this->shouldDispatch('create');
+            if ($dispatchCreate) {
                 $beforeCreate = new BeforeCreate($entity, $resource);
                 $this->eventDispatcher->dispatch($beforeCreate);
                 if ($beforeCreate->isPropagationStopped()) {
@@ -141,7 +142,7 @@ final class AdminController extends AbstractController
             }
             $this->em->persist($entity);
             $this->em->flush();
-            if ($this->shouldDispatch('create')) {
+            if ($dispatchCreate) {
                 $this->eventDispatcher->dispatch(new AfterCreate($entity, $resource));
             }
             $this->addFlash('success', $this->translator->trans('flash.created', ['%label%' => $this->translator->trans($resource->getLabel())], 'LumineAdminBundle'));
@@ -235,7 +236,8 @@ final class AdminController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->finalizeFileUploads($form, $fieldCollection, $entity, $oldUploadFilenames);
-            if ($this->shouldDispatch('update')) {
+            $dispatchUpdate = $this->shouldDispatch('update');
+            if ($dispatchUpdate) {
                 $beforeUpdate = new BeforeUpdate($entity, $resource);
                 $this->eventDispatcher->dispatch($beforeUpdate);
                 if ($beforeUpdate->isPropagationStopped()) {
@@ -251,7 +253,7 @@ final class AdminController extends AbstractController
                 }
             }
             $this->em->flush();
-            if ($this->shouldDispatch('update')) {
+            if ($dispatchUpdate) {
                 $this->eventDispatcher->dispatch(new AfterUpdate($entity, $resource));
             }
             $this->addFlash('success', $this->translator->trans('flash.updated', ['%label%' => $this->translator->trans($resource->getLabel())], 'LumineAdminBundle'));
@@ -624,7 +626,8 @@ final class AdminController extends AbstractController
             throw $this->createAccessDeniedException(sprintf('Access denied for record #%s (delete).', $id));
         }
 
-        if ($this->shouldDispatch('delete')) {
+        $dispatchDelete = $this->shouldDispatch('delete');
+        if ($dispatchDelete) {
             $beforeDelete = new BeforeDelete($entity, $resource);
             $this->eventDispatcher->dispatch($beforeDelete);
             if ($beforeDelete->isPropagationStopped()) {
@@ -635,14 +638,14 @@ final class AdminController extends AbstractController
         if ($resource->isSoftDeletable()) {
             $resource->softDelete($entity);
             $this->em->flush();
-            if ($this->shouldDispatch('delete')) {
+            if ($dispatchDelete) {
                 $this->eventDispatcher->dispatch(new AfterDelete($entity, $resource));
             }
             $this->addFlash('success', $this->translator->trans('flash.soft_deleted', [], 'LumineAdminBundle'));
         } else {
             $this->em->remove($entity);
             $this->em->flush();
-            if ($this->shouldDispatch('delete')) {
+            if ($dispatchDelete) {
                 $this->eventDispatcher->dispatch(new AfterDelete($entity, $resource));
             }
             $this->addFlash('success', $this->translator->trans('flash.deleted', [], 'LumineAdminBundle'));
@@ -1336,6 +1339,6 @@ final class AdminController extends AbstractController
 
     private function shouldDispatch(string $operation): bool
     {
-        return $this->eventsConfig['enabled'] && $this->eventsConfig[$operation];
+        return $this->eventsConfig['enabled'] && ($this->eventsConfig[$operation] ?? false);
     }
 }

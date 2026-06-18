@@ -53,6 +53,7 @@ final class AdminControllerBadgeCacheTest extends TestCase
             ['guard_role' => 'ROLE_ADMIN'],
             \dirname(__DIR__, 3) . '/app',
             $this->createMock(EventDispatcherInterface::class),
+            ['enabled' => true, 'create' => true, 'update' => true, 'delete' => true],
         );
 
         $resolveNavigation = new \ReflectionMethod($controller, 'resolveNavigation');
