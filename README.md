@@ -139,7 +139,7 @@ Open **`/admin`** — done.
 |---|---|
 | CRUD | Auto-generated list, create, edit, delete, show |
 | Live search | Debounced AJAX via Symfony UX LiveComponent |
-| Sorting & pagination | Column sort, configurable per page |
+| Sorting & pagination | Column sort, per-resource page size |
 | Fields | TextField, EmailField, TextareaField, NumberField, MoneyField, BooleanField, DateTimeField, ChoiceField, EnumField, RelationField, OneToManyField, CollectionField, FileField, ImageField, RichTextField, ColorField, PasswordField, TagsField, RangeField, SlugField, KeyValueField |
 | Form layout | `Section`, `Tabs`, `Wizard` — grouped forms with validation-aware navigation and URL-hash persistence |
 | Actions | CreateAction, EditAction, DeleteAction, ShowAction, ExportAction, ImportAction + per-action role |

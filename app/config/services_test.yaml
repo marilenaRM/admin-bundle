@@ -23,6 +23,11 @@ services:
         autowire: true
         autoconfigure: true
 
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\Pagination\:
+        resource: '../../tests/Fixtures/Admin/Pagination/'
+        autowire: true
+        autoconfigure: true
+
     Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\CodeNamedRecordResource:
         autowire: true
         autoconfigure: true

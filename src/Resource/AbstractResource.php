@@ -324,6 +324,16 @@ abstract class AbstractResource
         return $this->readAttribute()?->order ?? 0;
     }
 
+    public function getPerPage(): int
+    {
+        $perPage = $this->readAttribute()?->perPage ?? 15;
+        if ($perPage < 1) {
+            throw new \LogicException(sprintf('Resource "%s" must configure a positive per-page value.', static::class));
+        }
+
+        return $perPage;
+    }
+
     public function isGloballySearchable(): bool
     {
         return false;

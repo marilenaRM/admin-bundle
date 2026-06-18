@@ -45,20 +45,20 @@ Last checked: 2026-06-16
 - `BKL-064 - Page show - resoudre l'identifiant dynamiquement` is implemented on branch `fix/bkl-064-show-dynamic-identifier`.
 - `BKL-065 - ColorField -> ColorType natif Symfony` is done.
 - `BKL-066 - Clamper page dans ResourceListComponent` is done.
+- `BKL-082 - Pagination configurable par resource` is implemented on branch `feat/bkl-082-resource-pagination`.
 - `BKL-088` to `BKL-128` are product backlog items derived from the Filament demo analysis files. They are queued after the currently open correctness/security/robustness items.
 
 ## Next User Story
 
-`BKL-067 - [P1] Fiabiliser le rapport d'import`
+`BKL-083 - [feature] Sidebar filtree par permissions (canShow)`
 
-Goal: report CSV import successes only after successful flushes, stop cleanly after a failed flush, and cap the displayed error list.
+Goal: filter admin navigation entries for resources whose `canShow()` returns `false`.
 
 Expected outcome:
 
-- import success counts reflect persisted rows, not accepted rows;
-- a batch flush failure stops the import with an explicit error;
-- error reporting is capped with a remaining-error count;
-- tests cover successful imports, row errors and failed flush behavior;
+- resources hidden by `canShow()` no longer appear in the sidebar;
+- direct access still returns 403 as today;
+- tests cover visible and hidden resources in navigation;
 - docs/backlog notes are updated if public behavior changes.
 
 ## Operational Notes

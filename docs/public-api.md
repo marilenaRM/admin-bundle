@@ -44,12 +44,13 @@ Stable methods to implement or override:
 - `canShowRecord(object $record): bool`
 - `isGloballySearchable(): bool`
 - `configureGlobalSearchFields(): array`
+- `getPerPage(): int`
 
 `findDataCollection()` may return a `QueryBuilder` using any valid Doctrine root alias. The bundle detects the root alias via `QueryBuilder::getRootAliases()` and layers search, sort, filters, soft-delete conditions, list counts and exports onto the detected alias. The returned `QueryBuilder` must define a root entity; if no root alias is available the bundle throws an explicit `\LogicException`.
 
 Generated record routes accept any non-slash identifier segment. `findDataItem()` accepts `int|string`, so resources may resolve numeric IDs, UUIDs, slugs or other string identifiers as long as the value does not contain `/`. Generated record links use `getEntityIdentifier()` so resources whose Doctrine primary key is not named `id`, or whose public admin identifier is a slug, should override it.
 
-`AsAdminResource` is a stable attribute for declaring label, slug, icon, and order metadata.
+`AsAdminResource` is a stable attribute for declaring label, slug, icon, order, and per-page metadata.
 
 ### Fields
 

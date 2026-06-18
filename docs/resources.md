@@ -25,7 +25,7 @@ use Sensiolabs\LumineAdminBundle\Field\MoneyField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
-#[AsAdminResource(label: 'Products', slug: 'product', icon: 'shopping-bag', order: 10)]
+#[AsAdminResource(label: 'Products', slug: 'product', icon: 'shopping-bag', order: 10, perPage: 25)]
 final class ProductResource extends AbstractResource
 {
     public function getEntityClass(): string
@@ -61,8 +61,30 @@ If the attribute is omitted or partial:
 - `slug` falls back to the lowercased entity short class name.
 - `icon` defaults to `squares-2x2`.
 - `order` defaults to `0`.
+- `perPage` defaults to `15`.
 
 Resource slugs must be unique across all registered admin resources. If two resources resolve to the same slug, the bundle fails during resource registry initialization and reports both conflicting resource classes.
+
+The resource list uses `perPage` as its page size. For static configuration, set it on the attribute:
+
+```php
+#[AsAdminResource(label: 'Products', perPage: 50)]
+final class ProductResource extends AbstractResource
+{
+    // ...
+}
+```
+
+Override `getPerPage()` when the value must be derived in PHP:
+
+```php
+public function getPerPage(): int
+{
+    return 25;
+}
+```
+
+The resolved value must be greater than zero.
 
 Autodiscovery depends on normal Symfony service registration. A typical application uses:
 
