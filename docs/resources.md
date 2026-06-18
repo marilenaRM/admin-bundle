@@ -208,6 +208,36 @@ public function configureFilters(): FilterCollection
 
 Filters are applied to the query returned by `findDataCollection()`. The default filter alias is `e`; filters keeping that default are automatically rewritten to the detected root alias of the resource query before being applied. Call `setAlias()` explicitly on a filter to use a specific alias and bypass the rewrite.
 
+### List Widgets
+
+Override `configureListWidgets()` to display metric cards between the resource heading and the list controls. The hook returns `StatsCard` instances:
+
+```php
+use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
+use Sensiolabs\LumineAdminBundle\Resource\ResourceListState;
+
+public function configureListWidgets(): array
+{
+    return [
+        StatsCard::new('Total products')
+            ->withValue(function (EntityManagerInterface $em, ResourceListState $state): int {
+                $qb = $this->buildFilteredQueryBuilder($em, $this->configureFields(), $state->toCriteria());
+                $alias = $qb->getRootAliases()[0];
+
+                return (int) $qb->select(sprintf('COUNT(%s)', $alias))
+                    ->resetDQLPart('orderBy')
+                    ->getQuery()
+                    ->getSingleScalarResult();
+            }),
+    ];
+}
+```
+
+Dynamic values receive `EntityManagerInterface` and the current `ResourceListState`. Its search, filters and soft-delete flag follow LiveComponent rerenders, so cards stay aligned with the visible rows. `toCriteria()` can be passed directly to `buildFilteredQueryBuilder()`; sorting and pagination are intentionally excluded because aggregate cards describe the complete filtered result set. `getActiveTab()` is reserved for table scopes and currently returns `null` until a tab API is configured.
+
+List widgets reuse the visual `StatsCard` builder, but they are configured on one resource and react to that list. Dashboard widgets are configured on `AbstractDashboard`, may combine unrelated resources and receive `DashboardFilters` instead.
+
 ### Bulk Actions
 
 Override `configureBulkActions()` to enable actions on selected rows:

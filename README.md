@@ -166,7 +166,7 @@ Open **`/admin`** — done.
 | Modal actions | ModalAction(form + callable) — row-level modal forms with CSRF protection |
 | Column filters | TextFilter, BooleanFilter, DateRangeFilter, NumberRangeFilter, EntityFilter, SelectFilter — filter bar UI with active count badge, reset button, URL-persisted via LiveComponent |
 | Global search | Cross-resource LiveComponent search via `isGloballySearchable()` and `configureGlobalSearchFields()` |
-| Dashboard | StatsCard, PieChart, LineChart, BarChart, shared filters, table widgets via Chart.js |
+| Dashboard and list metrics | StatsCard, PieChart, LineChart, BarChart, shared dashboard filters, table widgets, and filter-aware resource list cards |
 | Relations | RelationField and relation managers for related-record CRUD from a detail page |
 | Navigation | `configureNavigation()` — group sidebar resources via `NavigationGroup`, add external links via `NavigationLink`, insert dividers via `NavigationSeparator`; `setBadge(callable)` adds a live counter badge on any resource link |
 | Maker | `make:admin:resource` — interactive, autocomplete entity names |

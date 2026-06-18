@@ -77,6 +77,26 @@ final class ResourceListComponentTest extends KernelTestCase
         $this->assertStringNotContainsString('Laptop', $html);
     }
 
+    public function testListWidgetsReceiveCurrentSearchAndFilterState(): void
+    {
+        $this->createProduct('Laptop', '999.00', true);
+        $this->createProduct('Mouse', '25.00', false);
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product'],
+        )->actingAs($this->createAdminUser());
+
+        $initial = $component->render()->crawler();
+        $this->assertSame('2', trim($initial->filter('[data-lumine-list-widget] [data-lumine-stats-card-value]')->first()->text()));
+
+        $component->set('q', 'Mouse');
+        $component->set('filters', ['inStock' => '0']);
+        $filtered = $component->render()->crawler();
+
+        $this->assertSame('1', trim($filtered->filter('[data-lumine-list-widget] [data-lumine-stats-card-value]')->first()->text()));
+    }
+
     public function testLiveSearchTreatsLikeWildcardsAsLiterals(): void
     {
         $this->createProduct('100% Match');

@@ -8,6 +8,7 @@ use App\Admin\Field\ProductPriceField;
 use App\Entity\Category;
 use App\Entity\Product;
 use App\Entity\Tag;
+use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
@@ -21,6 +22,7 @@ use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\RowActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\ShowAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
+use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
@@ -38,8 +40,8 @@ use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
 use Sensiolabs\LumineAdminBundle\Filter\NumberRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
 use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
-use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use Sensiolabs\LumineAdminBundle\Resource\ResourceListState;
 
 #[AsAdminResource(label: 'resource.product.label', icon: 'shopping-bag', order: 2)]
 final class ProductResource extends AbstractResource
@@ -126,6 +128,51 @@ final class ProductResource extends AbstractResource
                 ->multiple()
                 ->asCollectionRelation(),
         ]);
+    }
+
+    public function configureListWidgets(): array
+    {
+        return [
+            StatsCard::new('product.widget.total')
+                ->withIcon('shopping-bag')
+                ->withDescription('product.widget.filtered_description')
+                ->withValue(function (EntityManagerInterface $em, ResourceListState $state): int {
+                    $qb = $this->buildFilteredQueryBuilder($em, $this->configureFields(), $state->toCriteria());
+                    $alias = $qb->getRootAliases()[0];
+
+                    return (int) $qb->select(sprintf('COUNT(%s)', $alias))
+                        ->resetDQLPart('orderBy')
+                        ->getQuery()
+                        ->getSingleScalarResult();
+                }),
+            StatsCard::new('product.widget.in_stock')
+                ->withIcon('check-circle')
+                ->withDescription('product.widget.filtered_description')
+                ->withValue(function (EntityManagerInterface $em, ResourceListState $state): int {
+                    $qb = $this->buildFilteredQueryBuilder($em, $this->configureFields(), $state->toCriteria());
+                    $alias = $qb->getRootAliases()[0];
+
+                    return (int) $qb->select(sprintf('COUNT(%s)', $alias))
+                        ->andWhere(sprintf('%s.inStock = :list_widget_in_stock', $alias))
+                        ->setParameter('list_widget_in_stock', true)
+                        ->resetDQLPart('orderBy')
+                        ->getQuery()
+                        ->getSingleScalarResult();
+                }),
+            StatsCard::new('product.widget.average_price')
+                ->withIcon('currency-euro')
+                ->withDescription('product.widget.filtered_description')
+                ->withValue(function (EntityManagerInterface $em, ResourceListState $state): string {
+                    $qb = $this->buildFilteredQueryBuilder($em, $this->configureFields(), $state->toCriteria());
+                    $alias = $qb->getRootAliases()[0];
+                    $average = $qb->select(sprintf('AVG(%s.price)', $alias))
+                        ->resetDQLPart('orderBy')
+                        ->getQuery()
+                        ->getSingleScalarResult();
+
+                    return sprintf('€%.2f', (float) $average);
+                }),
+        ];
     }
 
     public function configureActions(): ActionCollection

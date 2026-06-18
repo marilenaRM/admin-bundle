@@ -27,6 +27,7 @@ Stable methods to implement or override:
 - `configureFields(): FieldCollection`
 - `configureActions(): ActionCollection`
 - `configureFilters(): FilterCollection`
+- `configureListWidgets(): array`
 - `configureBulkActions(): BulkActionCollection`
 - `configureRowActions(): RowActionCollection`
 - `configureModalActions(): ModalActionCollection`
@@ -58,6 +59,8 @@ Applications may register Symfony voters for these attributes and subjects. The 
 Generated record routes accept any non-slash identifier segment. `findDataItem()` accepts `int|string`, so resources may resolve numeric IDs, UUIDs, slugs or other string identifiers as long as the value does not contain `/`. Generated record links use `getEntityIdentifier()` so resources whose Doctrine primary key is not named `id`, or whose public admin identifier is a slug, should override it.
 
 `AsAdminResource` is a stable attribute for declaring label, slug, icon, order, and per-page metadata.
+
+`Resource\ResourceListState` is a stable immutable value object passed to resource list `StatsCard` callbacks. Its getters expose the current search, filters, soft-delete visibility and active tab; `toCriteria()` returns the subset accepted by `buildFilteredQueryBuilder()`.
 
 ### Fields
 
@@ -131,6 +134,8 @@ The dashboard filter builders are also stable:
 Dashboard services are discovered through autoconfiguration.
 
 Widget closures may receive the active `DashboardFilters` instance as an optional second argument when the dashboard defines filters.
+
+`StatsCard` instances returned by `AbstractResource::configureListWidgets()` instead receive `ResourceListState` through their value closure. `StatsCard::resolveResourceCallable()` is public orchestration used by the list component; applications normally configure the closure through `withValue()` rather than calling the resolver.
 
 `AbstractChartWidget` is an internal base class shared by the built-in chart widgets. Applications should keep using `PieChart`, `LineChart`, `BarChart` or `ChartWidgetInterface` instead of extending it directly.
 

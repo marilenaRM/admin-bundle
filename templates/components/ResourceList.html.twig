@@ -8,6 +8,7 @@
 {% set bulkActions    = this.bulkActions %}
 {% set rowActions     = this.rowActions %}
 {% set modalActions   = this.modalActions %}
+{% set listWidgets    = this.listWidgets %}
 <div {{ attributes }}>
     <div data-loading class="hidden fixed top-4 right-4 z-50 flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-2 shadow-lg text-sm text-gray-600 dark:text-gray-300">
         <svg class="h-4 w-4 animate-spin text-primary-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -66,6 +67,16 @@
             {% endif %}
         </div>
     </div>
+
+    {% if listWidgets|length > 0 %}
+        <div data-lumine-list-widgets class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {% for widget in listWidgets %}
+                <div data-lumine-list-widget="{{ widget.label|trans }}">
+                    {% include '@LumineAdmin/components/widgets/stats_card.html.twig' with {widget: widget} %}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
 
     <div class="mb-4 flex gap-2 items-center">
         <div class="relative flex-1 max-w-sm">

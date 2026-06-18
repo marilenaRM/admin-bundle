@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Filter-aware resource list `StatsCard` widgets through `AbstractResource::configureListWidgets()` and `ResourceListState`
 - Prioritized Symfony voter authorization through `AdminPermission` and `AdminAuthorizationSubject`
 - CI/CD workflow (GitHub Actions, PHP 8.3, PostgreSQL 16)
 - `docs/fields.md` — field reference

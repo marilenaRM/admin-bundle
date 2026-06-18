@@ -11,6 +11,7 @@ use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\RowActionCollection;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
+use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
 use Sensiolabs\LumineAdminBundle\Doctrine\LikePattern;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Filter\AbstractFilter;
@@ -75,6 +76,12 @@ abstract class AbstractResource
     public function configureFilters(): FilterCollection
     {
         return FilterCollection::make();
+    }
+
+    /** @return list<StatsCard> */
+    public function configureListWidgets(): array
+    {
+        return [];
     }
 
     public function configureBulkActions(): BulkActionCollection

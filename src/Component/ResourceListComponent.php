@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\RowAction;
+use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
@@ -18,6 +19,7 @@ use Sensiolabs\LumineAdminBundle\Filter\NumberRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use Sensiolabs\LumineAdminBundle\Resource\ResourceListState;
 use Sensiolabs\LumineAdminBundle\Security\AdminAuthorizationSubject;
 use Sensiolabs\LumineAdminBundle\Security\AdminPermission;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -121,6 +123,28 @@ final class ResourceListComponent
     public function getActions(): ActionCollection
     {
         return $this->getResource()->configureActions();
+    }
+
+    /** @return list<StatsCard> */
+    public function getListWidgets(): array
+    {
+        $widgets = $this->getResource()->configureListWidgets();
+        $state = new ResourceListState($this->q, $this->filters, $this->showDeleted);
+
+        foreach ($widgets as $widget) {
+            if (!$widget instanceof StatsCard) {
+                throw new \UnexpectedValueException(sprintf(
+                    '%s::configureListWidgets() must return only %s instances, got %s.',
+                    $this->getResource()::class,
+                    StatsCard::class,
+                    get_debug_type($widget),
+                ));
+            }
+
+            $widget->resolveResourceCallable($this->em, $state);
+        }
+
+        return $widgets;
     }
 
     public function getBulkActions(): BulkActionCollection
