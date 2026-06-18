@@ -57,6 +57,8 @@ final class AdminController extends AbstractController
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
         private readonly EventDispatcherInterface $eventDispatcher,
+        #[Autowire(param: 'lumine_admin.events')]
+        private readonly array $eventsConfig,
     ) {}
 
     public function dashboard(): Response
@@ -124,20 +126,25 @@ final class AdminController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->finalizeFileUploads($form, $fieldCollection, $entity, $oldUploadFilenames);
-            $beforeCreate = new BeforeCreate($entity, $resource);
-            $this->eventDispatcher->dispatch($beforeCreate);
-            if ($beforeCreate->isPropagationStopped()) {
-                return $this->render('@LumineAdmin/resource/new.html.twig', [
-                    'resource' => $resource,
-                    'resources' => $this->registry->all(),
-                    'form' => $form,
-                    'fieldSections' => $this->buildFormSections($fieldCollection),
-                    'navigationGroups' => $this->resolveNavigation(),
-                ]);
+            $dispatchCreate = $this->shouldDispatch('create');
+            if ($dispatchCreate) {
+                $beforeCreate = new BeforeCreate($entity, $resource);
+                $this->eventDispatcher->dispatch($beforeCreate);
+                if ($beforeCreate->isPropagationStopped()) {
+                    return $this->render('@LumineAdmin/resource/new.html.twig', [
+                        'resource' => $resource,
+                        'resources' => $this->registry->all(),
+                        'form' => $form,
+                        'fieldSections' => $this->buildFormSections($fieldCollection),
+                        'navigationGroups' => $this->resolveNavigation(),
+                    ]);
+                }
             }
             $this->em->persist($entity);
             $this->em->flush();
-            $this->eventDispatcher->dispatch(new AfterCreate($entity, $resource));
+            if ($dispatchCreate) {
+                $this->eventDispatcher->dispatch(new AfterCreate($entity, $resource));
+            }
             $this->addFlash('success', $this->translator->trans('flash.created', ['%label%' => $this->translator->trans($resource->getLabel())], 'LumineAdminBundle'));
 
             return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
@@ -229,21 +236,26 @@ final class AdminController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->finalizeFileUploads($form, $fieldCollection, $entity, $oldUploadFilenames);
-            $beforeUpdate = new BeforeUpdate($entity, $resource);
-            $this->eventDispatcher->dispatch($beforeUpdate);
-            if ($beforeUpdate->isPropagationStopped()) {
-                return $this->render('@LumineAdmin/resource/edit.html.twig', [
-                    'resource' => $resource,
-                    'resources' => $this->registry->all(),
-                    'form' => $form,
-                    'entity' => $entity,
-                    'fieldSections' => $this->buildFormSections($fieldCollection),
-                    'navigationGroups' => $this->resolveNavigation(),
-                    'redirectPath' => $this->getLocalRedirectPath($request),
-                ]);
+            $dispatchUpdate = $this->shouldDispatch('update');
+            if ($dispatchUpdate) {
+                $beforeUpdate = new BeforeUpdate($entity, $resource);
+                $this->eventDispatcher->dispatch($beforeUpdate);
+                if ($beforeUpdate->isPropagationStopped()) {
+                    return $this->render('@LumineAdmin/resource/edit.html.twig', [
+                        'resource' => $resource,
+                        'resources' => $this->registry->all(),
+                        'form' => $form,
+                        'entity' => $entity,
+                        'fieldSections' => $this->buildFormSections($fieldCollection),
+                        'navigationGroups' => $this->resolveNavigation(),
+                        'redirectPath' => $this->getLocalRedirectPath($request),
+                    ]);
+                }
             }
             $this->em->flush();
-            $this->eventDispatcher->dispatch(new AfterUpdate($entity, $resource));
+            if ($dispatchUpdate) {
+                $this->eventDispatcher->dispatch(new AfterUpdate($entity, $resource));
+            }
             $this->addFlash('success', $this->translator->trans('flash.updated', ['%label%' => $this->translator->trans($resource->getLabel())], 'LumineAdminBundle'));
 
             if (($redirectPath = $this->getLocalRedirectPath($request)) !== null) {
@@ -614,21 +626,28 @@ final class AdminController extends AbstractController
             throw $this->createAccessDeniedException(sprintf('Access denied for record #%s (delete).', $id));
         }
 
-        $beforeDelete = new BeforeDelete($entity, $resource);
-        $this->eventDispatcher->dispatch($beforeDelete);
-        if ($beforeDelete->isPropagationStopped()) {
-            return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
+        $dispatchDelete = $this->shouldDispatch('delete');
+        if ($dispatchDelete) {
+            $beforeDelete = new BeforeDelete($entity, $resource);
+            $this->eventDispatcher->dispatch($beforeDelete);
+            if ($beforeDelete->isPropagationStopped()) {
+                return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
+            }
         }
 
         if ($resource->isSoftDeletable()) {
             $resource->softDelete($entity);
             $this->em->flush();
-            $this->eventDispatcher->dispatch(new AfterDelete($entity, $resource));
+            if ($dispatchDelete) {
+                $this->eventDispatcher->dispatch(new AfterDelete($entity, $resource));
+            }
             $this->addFlash('success', $this->translator->trans('flash.soft_deleted', [], 'LumineAdminBundle'));
         } else {
             $this->em->remove($entity);
             $this->em->flush();
-            $this->eventDispatcher->dispatch(new AfterDelete($entity, $resource));
+            if ($dispatchDelete) {
+                $this->eventDispatcher->dispatch(new AfterDelete($entity, $resource));
+            }
             $this->addFlash('success', $this->translator->trans('flash.deleted', [], 'LumineAdminBundle'));
         }
 
@@ -1316,5 +1335,10 @@ final class AdminController extends AbstractController
         }
 
         return $path;
+    }
+
+    private function shouldDispatch(string $operation): bool
+    {
+        return $this->eventsConfig['enabled'] && ($this->eventsConfig[$operation] ?? false);
     }
 }

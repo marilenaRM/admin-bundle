@@ -54,6 +54,15 @@ class LumineAdminBundle extends AbstractBundle
                         ->scalarNode('logout_route')->defaultValue('app_logout')->end()
                     ->end()
                 ->end()
+                ->arrayNode('events')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->booleanNode('enabled')->defaultTrue()->end()
+                        ->booleanNode('create')->defaultTrue()->end()
+                        ->booleanNode('update')->defaultTrue()->end()
+                        ->booleanNode('delete')->defaultTrue()->end()
+                    ->end()
+                ->end()
             ->end()
         ;
     }
@@ -96,5 +105,6 @@ class LumineAdminBundle extends AbstractBundle
         $builder->setParameter('lumine_admin.dark_mode', $config['dark_mode']);
         $builder->setParameter('lumine_admin.locales', $config['locales']);
         $builder->setParameter('lumine_admin.security', $config['security']);
+        $builder->setParameter('lumine_admin.events', $config['events']);
     }
 }

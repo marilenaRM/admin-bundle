@@ -36,6 +36,12 @@ final class LumineAdminBundleTest extends TestCase
             'guard_role' => 'ROLE_ADMIN',
             'logout_route' => 'app_logout',
         ], $container->getParameter('lumine_admin.security'));
+        self::assertSame([
+            'enabled' => true,
+            'create' => true,
+            'update' => true,
+            'delete' => true,
+        ], $container->getParameter('lumine_admin.events'));
     }
 
     public function testCustomConfigurationLoadsExpectedParameters(): void
