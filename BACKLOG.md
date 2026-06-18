@@ -1002,7 +1002,9 @@ Attendu :
 
 ### BKL-089 - [feature/P1] Ajouter des filtres de dashboard partages par les widgets
 
-Statut : ouvert
+Statut : terminé
+
+Note : DashboardFilter value object + DashboardFilters DTO (IteratorAggregate) ; configureFilters() sur AbstractDashboard ; filtres transmis aux callbacks widgets via ?df[] ; bar de filtres GET form dans dashboard.html.twig.
 
 Objectif : reproduire le dashboard Shop Filament avec filtres `Start date`, `End date`, `Order status`, `Product category`.
 
