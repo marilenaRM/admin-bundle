@@ -147,7 +147,8 @@ final class AdminController extends AbstractController
             }
             $this->addFlash('success', $this->translator->trans('flash.created', ['%label%' => $this->translator->trans($resource->getLabel())], 'LumineAdminBundle'));
 
-            return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
+            $redirectToken = $request->request->getString('_redirect', 'list');
+            return $this->resolvePostSubmitRedirect($redirectToken, $resourceSlug, $entity, $resource, $resource->configureActions()->has('show'));
         }
 
         return $this->render('@LumineAdmin/resource/new.html.twig', [
@@ -233,6 +234,7 @@ final class AdminController extends AbstractController
         $oldUploadFilenames = $this->snapshotFileFieldValues($fieldCollection, $entity);
         $form = $this->buildEntityForm($fieldCollection, $entity);
         $form->handleRequest($request);
+        $hasShowAction = $resource->configureActions()->has('show');
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->finalizeFileUploads($form, $fieldCollection, $entity, $oldUploadFilenames);
@@ -249,6 +251,7 @@ final class AdminController extends AbstractController
                         'fieldSections' => $this->buildFormSections($fieldCollection),
                         'navigationGroups' => $this->resolveNavigation(),
                         'redirectPath' => $this->getLocalRedirectPath($request),
+                        'hasShowAction' => $hasShowAction,
                     ]);
                 }
             }
@@ -262,7 +265,8 @@ final class AdminController extends AbstractController
                 return $this->redirect($redirectPath);
             }
 
-            return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
+            $redirectToken = $request->request->getString('_redirect', 'list');
+            return $this->resolvePostSubmitRedirect($redirectToken, $resourceSlug, $entity, $resource, $hasShowAction);
         }
 
         return $this->render('@LumineAdmin/resource/edit.html.twig', [
@@ -273,6 +277,7 @@ final class AdminController extends AbstractController
             'fieldSections' => $this->buildFormSections($fieldCollection),
             'navigationGroups' => $this->resolveNavigation(),
             'redirectPath' => $this->getLocalRedirectPath($request),
+            'hasShowAction' => $hasShowAction,
         ]);
     }
 
@@ -1324,6 +1329,33 @@ final class AdminController extends AbstractController
                 $absoluteDir,
             ));
         }
+    }
+
+    private function resolvePostSubmitRedirect(
+        string $redirectToken,
+        string $resourceSlug,
+        object $entity,
+        AbstractResource $resource,
+        bool $hasShowAction = false,
+    ): Response {
+        $entityId = $resource->getEntityIdentifier($entity);
+
+        return match ($redirectToken) {
+            'edit' => $this->redirectToRoute('admin_resource_edit', [
+                'resourceSlug' => $resourceSlug,
+                'id'           => $entityId,
+            ]),
+            'new' => $this->redirectToRoute('admin_resource_new', [
+                'resourceSlug' => $resourceSlug,
+            ]),
+            'show' => $hasShowAction
+                ? $this->redirectToRoute('admin_resource_show', [
+                    'resourceSlug' => $resourceSlug,
+                    'id'           => $entityId,
+                  ])
+                : $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]),
+            default => $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]),
+        };
     }
 
     private function getLocalRedirectPath(Request $request): ?string

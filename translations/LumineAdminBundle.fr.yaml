@@ -12,6 +12,9 @@ action.export: Export
 action.export_csv: Exporter CSV
 action.export_xlsx: Exporter Excel
 action.import: Importer CSV
+action.save_and_continue: "Enregistrer et continuer l'édition"
+action.save_and_new: 'Enregistrer et créer un autre'
+action.save_and_show: 'Enregistrer et voir'
 
 nav.dashboard: 'Tableau de bord'
 nav.resources: Ressources

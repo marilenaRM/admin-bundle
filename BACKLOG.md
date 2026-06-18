@@ -922,9 +922,11 @@ La navigation affiche toutes les resources meme si `canShow()` renvoie `false` �
 
 ### BKL-084 - [feature] Redirections post-submit configurables
 
-Statut : ouvert
+Statut : fait
 
 Apres create/edit, redirection toujours vers la liste. Manquent : "Enregistrer et continuer l'edition", "Enregistrer et creer un autre", retour a la page show. Implémenter via un champ hidden `_redirect` dans les formulaires.
+
+_redirect POST token (list/edit/new/show) in AdminController::new() + edit(); three submit buttons in new.html.twig, four in edit.html.twig when ShowAction configured; 6 new functional tests.
 
 ### BKL-085 - [feature] DateRangeFilter — inverser les bornes + fin de journee
 
