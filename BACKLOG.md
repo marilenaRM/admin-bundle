@@ -1052,7 +1052,9 @@ Attendu :
 
 ### BKL-092 - [feature/P1] Ajouter des colonnes toggleables
 
-Statut : ouvert
+Statut : terminé
+
+Note : `AbstractField::toggleable()` alimente un menu de colonnes accessible sur les listes ; les préférences de colonnes masquées sont conservées par resource dans `localStorage`, avec rendu serveur complet en fallback. Recherche et exports restent indépendants de cette préférence de présentation.
 
 Objectif : afficher un menu `Columns` permettant a l'utilisateur d'afficher/masquer des colonnes.
 

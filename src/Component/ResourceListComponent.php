@@ -12,6 +12,7 @@ use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
+use Sensiolabs\LumineAdminBundle\Field\ToggleableFieldInterface;
 use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterInterface;
@@ -118,6 +119,24 @@ final class ResourceListComponent
     public function getFields(): array
     {
         return $this->getResource()->configureFields()->getListFields($this->security);
+    }
+
+    /** @return FieldInterface[] */
+    public function getToggleableFields(): array
+    {
+        return array_values(array_filter(
+            $this->getFields(),
+            static fn (FieldInterface $field): bool => $field instanceof ToggleableFieldInterface && $field->isToggleable(),
+        ));
+    }
+
+    /** @return list<string> */
+    public function getToggleableFieldNames(): array
+    {
+        return array_map(
+            static fn (FieldInterface $field): string => $field->getName(),
+            $this->getToggleableFields(),
+        );
     }
 
     public function getActions(): ActionCollection
