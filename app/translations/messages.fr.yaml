@@ -101,6 +101,9 @@ dashboard.widget.published_articles: Articles publiés
 dashboard.widget.products: Produits
 dashboard.widget.products_description: Références visibles dans le catalogue
 dashboard.widget.delivered_orders: Commandes livrées
+dashboard.widget.total_orders: Total des commandes
+dashboard.widget.pending_orders: Commandes en attente
+dashboard.widget.products_in_catalogue: Produits au catalogue
 dashboard.widget.media: Médias
 dashboard.widget.recent_orders: Dernières commandes
 dashboard.chart.articles_by_month: Articles publiés par mois
@@ -108,6 +111,9 @@ dashboard.chart.articles_by_status: Articles par statut
 dashboard.chart.products_in_stock: Produits en stock
 dashboard.chart.orders_by_status: Commandes par statut
 dashboard.chart.user_roles: User Roles
+dashboard.filter.start_date: Date de début
+dashboard.filter.end_date: Date de fin
+dashboard.filter.order_status: Statut de commande
 
 # Navigation
 nav.group.catalog: Catalogue

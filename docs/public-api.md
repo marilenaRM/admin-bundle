@@ -111,6 +111,7 @@ Action roles configured with `requireRole()` are stable. The exact controller or
 
 - `configureWidgets(): array`
 - `configureNavigation(): array`
+- `configureFilters(): array`
 
 The following widget classes and interfaces are stable builders:
 
@@ -122,7 +123,14 @@ The following widget classes and interfaces are stable builders:
 - `WidgetInterface`
 - `ChartWidgetInterface`
 
+The dashboard filter builders are also stable:
+
+- `DashboardFilter`
+- `DashboardFilters`
+
 Dashboard services are discovered through autoconfiguration.
+
+Widget closures may receive the active `DashboardFilters` instance as an optional second argument when the dashboard defines filters.
 
 `AbstractChartWidget` is an internal base class shared by the built-in chart widgets. Applications should keep using `PieChart`, `LineChart`, `BarChart` or `ChartWidgetInterface` instead of extending it directly.
 

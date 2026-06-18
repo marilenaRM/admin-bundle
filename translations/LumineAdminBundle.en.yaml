@@ -32,6 +32,10 @@ dashboard.run_command: Run
 dashboard.run_command_suffix: 'to get started.'
 dashboard.no_widget: 'No widget configured in your dashboard.'
 
+dashboard.filter.apply: Apply
+dashboard.filter.reset: Reset
+dashboard.filter.all: All
+
 resource.count_singular: '%count% entry total'
 resource.count_plural: '%count% entries total'
 

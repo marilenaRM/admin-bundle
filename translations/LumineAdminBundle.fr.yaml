@@ -32,6 +32,10 @@ dashboard.run_command: Lancez
 dashboard.run_command_suffix: 'pour commencer.'
 dashboard.no_widget: 'Aucun widget configuré dans votre tableau de bord.'
 
+dashboard.filter.apply: Appliquer
+dashboard.filter.reset: Réinitialiser
+dashboard.filter.all: Tous
+
 resource.count_singular: '%count% entrée au total'
 resource.count_plural: '%count% entrées au total'
 

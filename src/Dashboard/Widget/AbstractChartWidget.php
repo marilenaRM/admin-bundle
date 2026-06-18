@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Dashboard\Widget;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
 
 /**
  * @internal Shared implementation for the built-in chart widgets.
@@ -19,10 +20,10 @@ abstract class AbstractChartWidget implements ChartWidgetInterface
         private readonly string $label,
     ) {}
 
-    final public function resolveCallable(EntityManagerInterface $em): void
+    final public function resolveCallable(EntityManagerInterface $em, ?DashboardFilters $filters = null): void
     {
         if ($this->rawData instanceof \Closure) {
-            $this->resolvedData = ($this->rawData)($em);
+            $this->resolvedData = ($this->rawData)($em, $filters);
         }
     }
 

@@ -9,6 +9,7 @@ use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\ExportAction;
 use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
 use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
+use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\AbstractTableWidget;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
@@ -63,7 +64,7 @@ final class AdminController extends AbstractController
         private readonly array $eventsConfig,
     ) {}
 
-    public function dashboard(): Response
+    public function dashboard(Request $request): Response
     {
         $this->denyAccessUnlessGranted($this->security['guard_role']);
 
@@ -72,18 +73,26 @@ final class AdminController extends AbstractController
         $navigationGroups = $this->resolveNavigation();
 
         if ($dashboard !== null) {
+            $filterDefinitions = $dashboard->configureFilters();
+            $filters = $filterDefinitions !== []
+                ? DashboardFilters::fromRequest($request->query->all(), $filterDefinitions)
+                : null;
+
             $widgets = $dashboard->configureWidgets();
             foreach ($widgets as $widget) {
                 if (method_exists($widget, 'resolveCallable')) {
-                    $widget->resolveCallable($this->em);
+                    $widget->resolveCallable($this->em, $filters);
                 }
                 if ($widget instanceof AbstractTableWidget) {
-                    $widget->resolveRows($this->em, $this->registry, $this->accessor, $this->translator);
+                    $widget->resolveRows($this->em, $this->registry, $this->accessor, $this->translator, $filters);
                 }
             }
 
             return $this->render('@LumineAdmin/dashboard.html.twig', [
                 'widgets' => $widgets,
+                'filters' => $filterDefinitions,
+                'filterOptions' => $this->resolveFilterOptions($filterDefinitions),
+                'activeFilters' => $filters,
                 'resources' => $resources,
                 'navigationGroups' => $navigationGroups,
             ]);
@@ -948,6 +957,37 @@ final class AdminController extends AbstractController
     }
 
     private ?array $resolvedNavigation = null;
+
+    /**
+     * Resolves DashboardFilter options into plain arrays for Twig rendering.
+     * BackedEnum class-strings are expanded to [value => label] maps.
+     *
+     * @param \Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilter[] $filterDefinitions
+     * @return array<string, array<string, string>>
+     */
+    private function resolveFilterOptions(array $filterDefinitions): array
+    {
+        $resolved = [];
+        foreach ($filterDefinitions as $filter) {
+            $options = $filter->getOptions();
+            if (is_string($options) && enum_exists($options)) {
+                /** @var class-string<\BackedEnum> $options */
+                $map = [];
+                foreach ($options::cases() as $case) {
+                    $map[$case->value] = method_exists($case, 'label') ? $case->label() : $case->name;
+                }
+                $resolved[$filter->getName()] = $map;
+            } elseif ($options instanceof \Closure) {
+                $result = $options();
+                $resolved[$filter->getName()] = is_array($result) ? $result : [];
+            } elseif (is_array($options)) {
+                $resolved[$filter->getName()] = $options;
+            } else {
+                $resolved[$filter->getName()] = [];
+            }
+        }
+        return $resolved;
+    }
 
     private function resolveNavigation(): array
     {

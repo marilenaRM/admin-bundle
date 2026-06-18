@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Dashboard\Widget;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
@@ -16,6 +17,7 @@ abstract class AbstractTableWidget implements WidgetInterface
 {
     private array $rows = [];
     private string $resourceSlug = '';
+    protected ?DashboardFilters $dashboardFilters = null;
 
     /** @return class-string */
     abstract protected function configureResource(): string;
@@ -37,8 +39,9 @@ abstract class AbstractTableWidget implements WidgetInterface
         return preg_replace('/Widget$/', '', $shortName) ?? $shortName;
     }
 
-    public function resolveRows(EntityManagerInterface $em, ResourceRegistry $registry, PropertyAccessorInterface $accessor, ?TranslatorInterface $translator = null): void
+    public function resolveRows(EntityManagerInterface $em, ResourceRegistry $registry, PropertyAccessorInterface $accessor, ?TranslatorInterface $translator = null, ?DashboardFilters $filters = null): void
     {
+        $this->dashboardFilters = $filters;
         $resource = $registry->getByClass($this->configureResource());
         if ($resource === null) {
             return;
@@ -92,5 +95,10 @@ abstract class AbstractTableWidget implements WidgetInterface
     public function getResourceSlug(): string
     {
         return $this->resourceSlug;
+    }
+
+    protected function getDashboardFilters(): ?DashboardFilters
+    {
+        return $this->dashboardFilters;
     }
 }

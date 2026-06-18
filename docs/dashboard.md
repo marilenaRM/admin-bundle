@@ -2,13 +2,14 @@
 
 For the public API and backward compatibility contract, see the [Public API and BC policy](public-api.md).
 
-Dashboards define the admin landing page and the sidebar structure. A dashboard class extends `AbstractDashboard`, returns widgets from `configureWidgets()`, and can optionally return navigation items from `configureNavigation()`.
+Dashboards define the admin landing page and the sidebar structure. A dashboard class extends `AbstractDashboard`, returns widgets from `configureWidgets()`, and can optionally return navigation items from `configureNavigation()` and shared filter definitions from `configureFilters()`.
 
 ```php
 namespace App\Admin;
 
 use App\Entity\Article;
 use App\Entity\Product;
+use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilter;
 use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\BarChart;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\LineChart;
@@ -20,6 +21,22 @@ use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
 
 final class AppDashboard extends AbstractDashboard
 {
+    public function configureFilters(): array
+    {
+        return [
+            DashboardFilter::new('start_date')
+                ->withLabel('dashboard.filter.start_date')
+                ->withType('date'),
+            DashboardFilter::new('status')
+                ->withLabel('dashboard.filter.status')
+                ->withType('select')
+                ->withOptions([
+                    'draft' => 'Draft',
+                    'published' => 'Published',
+                ]),
+        ];
+    }
+
     public function configureWidgets(): array
     {
         return [
@@ -88,6 +105,7 @@ final class AppDashboard extends AbstractDashboard
 |---|---|
 | `configureWidgets(): array` | Required. Return widget instances rendered on the dashboard page. |
 | `configureNavigation(): array` | Optional. Return `NavigationGroup`, `NavigationLink` and `NavigationSeparator` instances for the sidebar. |
+| `configureFilters(): array` | Optional. Return `DashboardFilter` instances rendered as a GET filter bar above the widgets. |
 
 Resource links are filtered for the current user through the `LUMINE_ADMIN_LIST` voter attribute. Empty resource groups are omitted after filtering; external links and separators are left unchanged. Direct list routes use the same decision.
 
@@ -119,6 +137,8 @@ StatsCard::new('Revenue growth')
 | `withIcon(string $name)` | Displays a small icon label in the card. |
 
 Dynamic values must resolve to `int`, `float` or `string`. Any other return type throws an `UnexpectedValueException`.
+
+When the dashboard defines filters, `StatsCard` value closures and chart widget data closures receive the active `DashboardFilters` instance as an optional second argument.
 
 ## Chart Widgets
 
@@ -182,6 +202,38 @@ Return chart data as an associative array where keys become labels and values be
 
 Keep dashboard callbacks query-focused. Put reusable aggregation logic in repositories or dedicated application services instead of building complex business rules in the dashboard class.
 
+## Dashboard Filters
+
+Use `DashboardFilter` to describe the controls rendered above the dashboard widgets:
+
+```php
+use App\Entity\OrderStatus;
+use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilter;
+
+public function configureFilters(): array
+{
+    return [
+        DashboardFilter::new('start_date')
+            ->withLabel('Start date')
+            ->withType('date'),
+        DashboardFilter::new('status')
+            ->withLabel('Status')
+            ->withType('select')
+            ->withOptions(OrderStatus::class),
+    ];
+}
+```
+
+| Method | Description |
+|---|---|
+| `DashboardFilter::new(string $name)` | Creates a new filter definition. |
+| `withLabel(string $label)` | Sets the visible label. Use translation keys if you want the filter bar localized. |
+| `withType(string $type)` | Sets the HTML input type. `select` renders a `<select>`, other values render a text-style input. |
+| `withOptions(array|\Closure|class-string<BackedEnum> $options)` | Supplies select options. Enum class strings are expanded into `value => label` pairs. |
+| `withPlaceholder(string $placeholder)` | Sets the input placeholder for non-select filters. |
+
+The dashboard controller exposes the submitted values through `DashboardFilters`. Values are read from the `df[...]` query-string namespace and only declared filters are kept.
+
 ## Table Widgets
 
 Extend `AbstractTableWidget` to show the latest records from a resource.
@@ -240,6 +292,8 @@ public function configureWidgets(): array
 | `configureLimit(): int` | Maximum number of rows. |
 | `configureColumns(): array` | Return field instances used to render table columns. Property paths are read through Symfony PropertyAccess. |
 | `getLabel(): string` | Optional override for the panel label. The default removes the `Widget` suffix from the class name. |
+
+Custom table widgets may inspect the active dashboard filter state through the protected `getDashboardFilters()` helper after `resolveRows()` has run.
 
 The table widget resolves the resource through the bundle registry, orders rows by the entity identifier in descending order, and links each row to `admin_resource_show`. If the configured resource is not registered, the widget renders no rows.
 
