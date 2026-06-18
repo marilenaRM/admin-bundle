@@ -114,6 +114,10 @@ dashboard.chart.user_roles: User Roles
 dashboard.filter.start_date: Start date
 dashboard.filter.end_date: End date
 dashboard.filter.order_status: Order status
+product.widget.total: Total products
+product.widget.in_stock: Products in stock
+product.widget.average_price: Average price
+product.widget.filtered_description: Reflects the active search and filters
 
 # Navigation
 nav.group.catalog: Catalog

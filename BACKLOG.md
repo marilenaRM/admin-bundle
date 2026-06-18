@@ -1022,7 +1022,9 @@ Attendu :
 
 ### BKL-090 - [feature/P1] Ajouter des widgets de resource au-dessus des listes
 
-Statut : ouvert
+Statut : terminé
+
+Note : `configureListWidgets()` sur `AbstractResource` réutilise `StatsCard` ; `ResourceListState` transmet recherche, filtres et soft-delete aux callbacks lors des rerendus LiveComponent ; la resource Product de démonstration expose total filtré, stock et prix moyen.
 
 Objectif : afficher des indicateurs de liste comme `Total Products`, `Product Inventory`, `Average price`, `Orders`, `Open orders`.
 

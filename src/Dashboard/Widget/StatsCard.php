@@ -6,6 +6,7 @@ namespace Sensiolabs\LumineAdminBundle\Dashboard\Widget;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
+use Sensiolabs\LumineAdminBundle\Resource\ResourceListState;
 
 final class StatsCard implements WidgetInterface
 {
@@ -57,17 +58,12 @@ final class StatsCard implements WidgetInterface
 
     public function resolveCallable(EntityManagerInterface $em, ?DashboardFilters $filters = null): void
     {
-        if ($this->rawValue instanceof \Closure) {
-            $resolved = ($this->rawValue)($em, $filters);
-            if (!is_int($resolved) && !is_float($resolved) && !is_string($resolved)) {
-                throw new \UnexpectedValueException(sprintf(
-                    'StatsCard "%s" callable must return int, float or string, got %s.',
-                    $this->label,
-                    get_debug_type($resolved),
-                ));
-            }
-            $this->resolvedValue = $resolved;
-        }
+        $this->resolveValue($em, $filters);
+    }
+
+    public function resolveResourceCallable(EntityManagerInterface $em, ResourceListState $state): void
+    {
+        $this->resolveValue($em, $state);
     }
 
     public function getType(): string
@@ -98,5 +94,22 @@ final class StatsCard implements WidgetInterface
     public function getDescription(): ?string
     {
         return $this->description;
+    }
+
+    private function resolveValue(EntityManagerInterface $em, DashboardFilters|ResourceListState|null $context): void
+    {
+        if (!$this->rawValue instanceof \Closure) {
+            return;
+        }
+
+        $resolved = ($this->rawValue)($em, $context);
+        if (!is_int($resolved) && !is_float($resolved) && !is_string($resolved)) {
+            throw new \UnexpectedValueException(sprintf(
+                'StatsCard "%s" callable must return int, float or string, got %s.',
+                $this->label,
+                get_debug_type($resolved),
+            ));
+        }
+        $this->resolvedValue = $resolved;
     }
 }

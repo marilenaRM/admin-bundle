@@ -140,6 +140,8 @@ Dynamic values must resolve to `int`, `float` or `string`. Any other return type
 
 When the dashboard defines filters, `StatsCard` value closures and chart widget data closures receive the active `DashboardFilters` instance as an optional second argument.
 
+The same `StatsCard` builder can be returned from `AbstractResource::configureListWidgets()`. Resource list cards receive `ResourceListState`, not `DashboardFilters`, and are recalculated with the list's active search and filters. See the [resource reference](resources.md#list-widgets).
+
 ## Chart Widgets
 
 `PieChart`, `LineChart` and `BarChart` share the same builder shape:
