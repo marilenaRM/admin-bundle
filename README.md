@@ -174,7 +174,7 @@ Open **`/admin`** — done.
 | i18n | EN + FR translations bundled |
 | Export | CSV export (built-in); Excel `.xlsx` export when `phpoffice/phpspreadsheet` is installed — active filters applied, formula-injection safe |
 | Soft delete | Implement `SoftDeletableInterface` (or add a `deletedAt` property) — delete moves entities to trash, "Show deleted" toggle in list, Restore button per row |
-| Security | Per-resource guard role, per-action role override |
+| Security | Global guard, prioritized Symfony voters for resources/records, per-action role override |
 
 ---
 

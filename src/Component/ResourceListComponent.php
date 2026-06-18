@@ -18,6 +18,8 @@ use Sensiolabs\LumineAdminBundle\Filter\NumberRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use Sensiolabs\LumineAdminBundle\Security\AdminAuthorizationSubject;
+use Sensiolabs\LumineAdminBundle\Security\AdminPermission;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
@@ -76,6 +78,14 @@ final class ResourceListComponent
     {
         if (!$this->security->isGranted($this->securityConfig['guard_role'])) {
             throw new AccessDeniedException('Your role no longer grants access to this view.');
+        }
+    }
+
+    #[PreReRender]
+    public function checkResourcePermission(): void
+    {
+        if (!$this->isResourceGranted(AdminPermission::List, $this->getResource())) {
+            throw new AccessDeniedException('You no longer have access to this resource.');
         }
     }
 
@@ -196,9 +206,10 @@ final class ResourceListComponent
                 'values' => $values,
                 'rowActionUrls' => $rowActionUrls,
                 'isDeleted' => $resource->isEntityDeleted($entity),
-                'canEdit' => $resource->canEditRecord($entity),
-                'canDelete' => $resource->canDeleteRecord($entity),
-                'canShow' => $resource->canShowRecord($entity),
+                'canEdit' => $this->isResourceGranted(AdminPermission::Edit, $resource, $entity),
+                'canDelete' => $this->isResourceGranted(AdminPermission::Delete, $resource, $entity),
+                'canRestore' => $this->isResourceGranted(AdminPermission::Restore, $resource, $entity),
+                'canShow' => $this->isResourceGranted(AdminPermission::View, $resource, $entity),
             ];
         }
 
@@ -208,6 +219,14 @@ final class ResourceListComponent
     public function getPerPage(): int
     {
         return $this->getResource()->getPerPage();
+    }
+
+    private function isResourceGranted(AdminPermission $permission, AbstractResource $resource, ?object $record = null): bool
+    {
+        return $this->security->isGranted(
+            $permission->value,
+            new AdminAuthorizationSubject($resource, $record),
+        );
     }
 
     public function getCurrentPage(): int

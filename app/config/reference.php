@@ -1276,7 +1276,13 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     locales?: list<scalar|Param|null>,
  *     security?: array{
  *         guard_role?: scalar|Param|null, // Default: "ROLE_ADMIN"
- *         login_route?: scalar|Param|null, // Default: "app_login"
+ *         logout_route?: scalar|Param|null, // Default: "app_logout"
+ *     },
+ *     events?: array{
+ *         enabled?: bool|Param, // Default: true
+ *         create?: bool|Param, // Default: true
+ *         update?: bool|Param, // Default: true
+ *         delete?: bool|Param, // Default: true
  *     },
  * }
  * @psalm-type SymfonycastsTailwindConfig = array{

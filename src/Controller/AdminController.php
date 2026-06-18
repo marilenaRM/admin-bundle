@@ -30,6 +30,8 @@ use Sensiolabs\LumineAdminBundle\Event\BeforeUpdate;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Relation\AbstractRelationManager;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use Sensiolabs\LumineAdminBundle\Security\AdminAuthorizationSubject;
+use Sensiolabs\LumineAdminBundle\Security\AdminPermission;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -66,7 +68,7 @@ final class AdminController extends AbstractController
         $this->denyAccessUnlessGranted($this->security['guard_role']);
 
         $dashboard = $this->dashboardRegistry->get();
-        $resources = $this->registry->all();
+        $resources = $this->getNavigableResources();
         $navigationGroups = $this->resolveNavigation();
 
         if ($dashboard !== null) {
@@ -103,8 +105,11 @@ final class AdminController extends AbstractController
     {
         $this->denyAccessUnlessGranted($this->security['guard_role']);
 
+        $resource = $this->getResource($resourceSlug);
+        $this->denyResourcePermission(AdminPermission::List, $resource);
+
         return $this->render('@LumineAdmin/resource/list.html.twig', [
-            'resource' => $this->getResource($resourceSlug),
+            'resource' => $resource,
             'resources' => $this->registry->all(),
             'navigationGroups' => $this->resolveNavigation(),
         ]);
@@ -169,10 +174,7 @@ final class AdminController extends AbstractController
 
         $entity = $this->findEntityOrThrow($resource, $id);
         $entityId = $resource->getEntityIdentifier($entity);
-
-        if (!$resource->canShowRecord($entity)) {
-            throw $this->createAccessDeniedException(sprintf('Access denied for record #%s (show).', $id));
-        }
+        $this->denyResourcePermission(AdminPermission::View, $resource, $entity);
 
         $fieldCollection = $resource->configureFields();
         $detailFields = $fieldCollection->getDetailFields($this->sfSecurity);
@@ -214,6 +216,8 @@ final class AdminController extends AbstractController
             'values' => $values,
             'navigationGroups' => $this->resolveNavigation(),
             'relationManagers' => $relationManagers,
+            'canEdit' => $this->isResourceGranted(AdminPermission::Edit, $resource, $entity),
+            'canDelete' => $this->isResourceGranted(AdminPermission::Delete, $resource, $entity),
         ]);
     }
 
@@ -225,10 +229,7 @@ final class AdminController extends AbstractController
         $this->denyUnauthorizedAction($resource, 'edit');
 
         $entity = $this->findEntityOrThrow($resource, $id);
-
-        if (!$resource->canEditRecord($entity)) {
-            throw $this->createAccessDeniedException(sprintf('Access denied for record #%s (edit).', $id));
-        }
+        $this->denyResourcePermission(AdminPermission::Edit, $resource, $entity);
 
         $fieldCollection = $resource->configureFields();
         $oldUploadFilenames = $this->snapshotFileFieldValues($fieldCollection, $entity);
@@ -287,13 +288,7 @@ final class AdminController extends AbstractController
 
         $resource = $this->getResource($resourceSlug);
 
-        $permission = $resource->canShow();
-        if ($permission === false) {
-            throw $this->createAccessDeniedException('Access denied for action "export".');
-        }
-        if (is_string($permission)) {
-            $this->denyAccessUnlessGranted($permission);
-        }
+        $this->denyResourcePermission(AdminPermission::Export, $resource);
 
         $actions = $resource->configureActions();
         if (!$actions->has('export')) {
@@ -431,13 +426,7 @@ final class AdminController extends AbstractController
             throw $this->createAccessDeniedException('Action "import" is not configured for this resource.');
         }
 
-        $permission = $resource->canCreate();
-        if ($permission === false) {
-            throw $this->createAccessDeniedException('Access denied for action "import".');
-        }
-        if (is_string($permission)) {
-            $this->denyAccessUnlessGranted($permission);
-        }
+        $this->denyResourcePermission(AdminPermission::Import, $resource);
 
         $action = $actions->get('import');
         if (!$action instanceof \Sensiolabs\LumineAdminBundle\Action\ImportAction) {
@@ -584,13 +573,7 @@ final class AdminController extends AbstractController
         }
 
         if ($bulkAction instanceof BulkDeleteAction) {
-            $permission = $resource->canDelete();
-            if ($permission === false) {
-                throw $this->createAccessDeniedException('Access denied for action "delete".');
-            }
-            if (is_string($permission)) {
-                $this->denyAccessUnlessGranted($permission);
-            }
+            $this->denyResourcePermission(AdminPermission::Delete, $resource);
 
             $actions = $resource->configureActions();
             if ($actions->has('delete')) {
@@ -606,6 +589,13 @@ final class AdminController extends AbstractController
         }
 
         $ids = array_filter($request->request->all('ids'));
+        if ($bulkAction instanceof BulkDeleteAction) {
+            $ids = array_values(array_filter($ids, function (string $id) use ($resource): bool {
+                $record = $resource->findDataItem($this->em, $id);
+
+                return $record !== null && $this->isResourceGranted(AdminPermission::Delete, $resource, $record);
+            }));
+        }
         $bulkAction->execute($ids, $this->em, $resource);
         $this->em->flush();
 
@@ -626,10 +616,7 @@ final class AdminController extends AbstractController
         }
 
         $entity = $this->findEntityOrThrow($resource, $id);
-
-        if (!$resource->canDeleteRecord($entity)) {
-            throw $this->createAccessDeniedException(sprintf('Access denied for record #%s (delete).', $id));
-        }
+        $this->denyResourcePermission(AdminPermission::Delete, $resource, $entity);
 
         $dispatchDelete = $this->shouldDispatch('delete');
         if ($dispatchDelete) {
@@ -674,14 +661,6 @@ final class AdminController extends AbstractController
             throw $this->createAccessDeniedException('Action "delete" is not configured for this resource.');
         }
 
-        $permission = $resource->canDelete();
-        if ($permission === false) {
-            throw $this->createAccessDeniedException('Access denied for action "restore".');
-        }
-        if (is_string($permission)) {
-            $this->denyAccessUnlessGranted($permission);
-        }
-
         $requiredRole = $actions->get('delete')->getRequiredRole();
         if ($requiredRole !== null) {
             $this->denyAccessUnlessGranted($requiredRole);
@@ -692,6 +671,7 @@ final class AdminController extends AbstractController
         }
 
         $entity = $this->findEntityOrThrow($resource, $id);
+        $this->denyResourcePermission(AdminPermission::Restore, $resource, $entity);
         $resource->restore($entity);
         $this->em->flush();
         $this->addFlash('success', $this->translator->trans('flash.restored', [], 'LumineAdminBundle'));
@@ -849,19 +829,12 @@ final class AdminController extends AbstractController
         }
 
         $permission = match($actionName) {
-            'create' => $resource->canCreate(),
-            'edit'   => $resource->canEdit(),
-            'delete' => $resource->canDelete(),
-            'show'   => $resource->canShow(),
+            'create' => AdminPermission::Create,
+            'edit'   => AdminPermission::Edit,
+            'delete' => AdminPermission::Delete,
+            'show'   => AdminPermission::View,
         };
-
-        if ($permission === false) {
-            throw $this->createAccessDeniedException(sprintf('Access denied for action "%s".', $actionName));
-        }
-
-        if (is_string($permission)) {
-            $this->denyAccessUnlessGranted($permission);
-        }
+        $this->denyResourcePermission($permission, $resource);
 
         $requiredRole = $actions->get($actionName)->getRequiredRole();
         if ($requiredRole !== null) {
@@ -875,13 +848,7 @@ final class AdminController extends AbstractController
         AbstractResource $resource,
         object $parent,
     ): void {
-        $editPermission = $resource->canEdit();
-        if ($editPermission === false) {
-            throw $this->createAccessDeniedException(sprintf('Access denied for action "%s".', $actionName));
-        }
-        if (is_string($editPermission)) {
-            $this->denyAccessUnlessGranted($editPermission);
-        }
+        $this->denyResourcePermission(AdminPermission::Edit, $resource, $parent);
 
         $actions = $rm->configureActions();
 
@@ -896,11 +863,6 @@ final class AdminController extends AbstractController
             $this->denyAccessUnlessGranted($requiredRole);
         }
 
-        if (!$resource->canEditRecord($parent)) {
-            throw $this->createAccessDeniedException(
-                'Access denied: parent record permission check failed for relation action "' . $actionName . '".',
-            );
-        }
     }
 
     private function resolveRelationManager(AbstractResource $resource, string $relationship): AbstractRelationManager
@@ -994,6 +956,12 @@ final class AdminController extends AbstractController
 
     private function computeNavigation(): array
     {
+        $navigableResources = $this->getNavigableResources();
+        $navigableSlugs = array_fill_keys(
+            array_map(fn (AbstractResource $resource): string => $resource->getSlug(), $navigableResources),
+            true,
+        );
+
         $dashboard = $this->dashboardRegistry->get();
         if ($dashboard !== null) {
             $items = $dashboard->configureNavigation();
@@ -1009,7 +977,8 @@ final class AdminController extends AbstractController
                             array_map(
                                 fn (string $class) => $this->registry->getByClass($class),
                                 array_unique($item->getResourceClasses())
-                            )
+                            ),
+                            fn (?AbstractResource $resource): bool => $resource !== null && isset($navigableSlugs[$resource->getSlug()]),
                         ));
                         $uniqueResources = [];
                         foreach ($resources as $resource) {
@@ -1033,7 +1002,7 @@ final class AdminController extends AbstractController
 
                 if ($hasGroup) {
                     $ungrouped = array_values(array_filter(
-                        $this->registry->all(),
+                        $navigableResources,
                         fn (AbstractResource $r) => !isset($groupedSlugs[$r->getSlug()])
                     ));
 
@@ -1051,8 +1020,36 @@ final class AdminController extends AbstractController
 
         return [['type' => 'group', 'label' => '', 'icon' => '', 'resources' => array_map(
             fn (AbstractResource $r) => ['resource' => $r, 'badge' => $r->resolveBadge($this->em), 'badgeColor' => $r->resolveBadgeColor()],
-            $this->registry->all(),
+            $navigableResources,
         )]];
+    }
+
+    /** @return list<AbstractResource> */
+    private function getNavigableResources(): array
+    {
+        return array_values(array_filter(
+            $this->registry->all(),
+            fn (AbstractResource $resource): bool => $this->isResourceGranted(AdminPermission::List, $resource),
+        ));
+    }
+
+    private function isResourceGranted(AdminPermission $permission, AbstractResource $resource, ?object $record = null): bool
+    {
+        return $this->sfSecurity->isGranted(
+            $permission->value,
+            new AdminAuthorizationSubject($resource, $record),
+        );
+    }
+
+    private function denyResourcePermission(AdminPermission $permission, AbstractResource $resource, ?object $record = null): void
+    {
+        if (!$this->isResourceGranted($permission, $resource, $record)) {
+            throw $this->createAccessDeniedException(sprintf(
+                'Access denied for admin permission "%s" on resource "%s".',
+                $permission->value,
+                $resource->getSlug(),
+            ));
+        }
     }
 
     private function buildFormSections(FieldCollection $collection): array
@@ -1134,10 +1131,8 @@ final class AdminController extends AbstractController
 
         $entity = $this->findEntityOrThrow($resource, $id);
 
-        if ($modalAction->checksRecordPermission() && !$resource->canEditRecord($entity)) {
-            throw $this->createAccessDeniedException(
-                sprintf('Access denied for record #%s (modal action "%s").', $id, $action)
-            );
+        if ($modalAction->checksRecordPermission()) {
+            $this->denyResourcePermission(AdminPermission::Edit, $resource, $entity);
         }
 
         $form = $this->buildModalActionForm($modalAction->getFields(), $resourceSlug, $action, $id);
@@ -1171,10 +1166,8 @@ final class AdminController extends AbstractController
 
         $entity = $this->findEntityOrThrow($resource, $id);
 
-        if ($modalAction->checksRecordPermission() && !$resource->canEditRecord($entity)) {
-            throw $this->createAccessDeniedException(
-                sprintf('Access denied for record #%s (modal action "%s").', $id, $action)
-            );
+        if ($modalAction->checksRecordPermission()) {
+            $this->denyResourcePermission(AdminPermission::Edit, $resource, $entity);
         }
 
         $form = $this->buildModalActionForm($modalAction->getFields(), $resourceSlug, $action, $id);

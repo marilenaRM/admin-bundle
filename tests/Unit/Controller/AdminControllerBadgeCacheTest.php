@@ -43,13 +43,16 @@ final class AdminControllerBadgeCacheTest extends TestCase
         $registry = new ResourceRegistry([$resource]);
         $dashboardRegistry = new DashboardRegistry([]);
 
+        $security = $this->createMock(Security::class);
+        $security->method('isGranted')->willReturn(true);
+
         $controller = new AdminController(
             $registry,
             $dashboardRegistry,
             $em,
             new PropertyAccessor(),
             $this->createMock(TranslatorInterface::class),
-            $this->createMock(Security::class),
+            $security,
             ['guard_role' => 'ROLE_ADMIN'],
             \dirname(__DIR__, 3) . '/app',
             $this->createMock(EventDispatcherInterface::class),

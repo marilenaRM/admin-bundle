@@ -36,18 +36,4 @@ final class LockedProductResource extends AbstractResource
         ]);
     }
 
-    public function canCreate(): bool|string
-    {
-        return false;
-    }
-
-    public function canEdit(): bool|string
-    {
-        return $this->security?->isGranted('ROLE_SUPER_ADMIN') ?? false;
-    }
-
-    public function canShow(): bool|string
-    {
-        return false;
-    }
 }

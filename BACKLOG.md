@@ -914,11 +914,13 @@ Statut : fait
 
 Implémentation : `AsAdminResource` expose `perPage` avec un defaut a 15, `AbstractResource::getPerPage()` peut etre surchargee, et `ResourceListComponent` applique cette taille pour les limites, offsets et le calcul de derniere page. Le selecteur UI reste hors scope de cette US.
 
-### BKL-083 - [feature] Sidebar filtree par permissions (canShow)
+### BKL-083 - [feature] Autorisation unifiee des resources et records
 
-Statut : ouvert
+Statut : fait
 
 La navigation affiche toutes les resources meme si `canShow()` renvoie `false` → clic → 403. Filtrer la navigation dans `resolveNavigation()` en excluant les resources ou `$resource->canShow() === false`.
+
+Implémentation : ajout d'un sujet d'autorisation resource/record, d'attributs `LUMINE_ADMIN_*` et d'un voter Symfony par défaut à faible priorité. La navigation, les routes, les LiveComponents, la recherche globale, les relations, les modales et le bulk delete utilisent tous le même contrôle. La démo active la stratégie `priority` et fournit des voters applicatifs Product/User qui remplacent les hooks par défaut.
 
 ### BKL-084 - [feature] Redirections post-submit configurables
 

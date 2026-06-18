@@ -5,10 +5,61 @@ For the public API and backward compatibility contract, see the [Public API and 
 LumineAdminBundle has three authorization layers:
 
 1. The global admin guard role configured in `lumine_admin.security.guard_role`.
-2. Resource-level hooks such as `canCreate()` and `canEdit()`.
+2. Symfony voters receiving an admin permission and a resource/record subject.
 3. Action-level roles configured with `->requireRole()`.
 
-Record-level hooks add a fourth layer for the CRUD operations that act on an existing entity. Hidden fields, read-only fields, tabs, wizards and client-side controls are presentation behavior only; they are not an authorization boundary.
+The bundle's low-priority voter maps permission decisions to the resource hooks as a fallback. Hidden fields, read-only fields, tabs, wizards and client-side controls are presentation behavior only; they are not an authorization boundary.
+
+## Prioritized Symfony Voters
+
+Every resource and record authorization check uses an `AdminAuthorizationSubject`:
+
+```php
+use Sensiolabs\LumineAdminBundle\Security\AdminAuthorizationSubject;
+use Sensiolabs\LumineAdminBundle\Security\AdminPermission;
+
+$security->isGranted(
+    AdminPermission::Edit->value,
+    new AdminAuthorizationSubject($resource, $record),
+);
+```
+
+Available permissions are `List`, `View`, `Create`, `Edit`, `Delete`, `Restore`, `Export` and `Import`. The record is `null` for resource-level decisions such as sidebar visibility, list access and create.
+
+The default `ResourcePermissionVoter` is registered with priority `-255`. Applications can override it with an ordinary Symfony voter and the `priority` access-decision strategy:
+
+```yaml
+# config/packages/security.yaml
+security:
+    access_decision_manager:
+        strategy: priority
+        allow_if_all_abstain: false
+```
+
+```php
+use Sensiolabs\LumineAdminBundle\Security\AdminAuthorizationSubject;
+use Sensiolabs\LumineAdminBundle\Security\AdminPermission;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Authorization\Voter\Voter;
+
+final class ProductAdminVoter extends Voter
+{
+    protected function supports(string $attribute, mixed $subject): bool
+    {
+        return $subject instanceof AdminAuthorizationSubject
+            && $subject->resource->getEntityClass() === Product::class
+            && AdminPermission::tryFrom($attribute) !== null;
+    }
+
+    protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token): bool
+    {
+        return AdminPermission::from($attribute) !== AdminPermission::Delete
+            || ($subject->record instanceof Product && $subject->record->getOwner() === $token->getUser());
+    }
+}
+```
+
+With `priority`, the first non-abstaining voter decides. Application voters use the normal autoconfigured priority `0`, so they run before the bundle fallback. Do not use the default `affirmative` strategy for overrides: a grant from the fallback voter would outvote an application denial.
 
 ## Global Guard Role
 
@@ -30,11 +81,11 @@ Use this role for the minimum permission required to enter the admin area. Users
 
 The dashboard, resource list, CRUD routes, import/export routes, bulk routes, relation manager routes and modal action routes all check this global guard.
 
-There is no dedicated `canList()` hook today. Resource list pages are protected by the global guard role, and list data comes from `findDataCollection()`. If list visibility must depend on the current user, constrain the query returned by `findDataCollection()` or split the workflow into separate resources with different guard/action rules.
+Resource list pages and sidebar entries both require `LUMINE_ADMIN_LIST`. List data comes from `findDataCollection()`; per-record data restrictions still belong in that query or in a Doctrine-level restriction because rendering permissions does not remove rows from the result set.
 
-## Resource Permission Hooks
+## Fallback Resource Permission Hooks
 
-Override the permission hooks on a resource to restrict a whole operation:
+Override the permission hooks on a resource for simple rules that do not justify a dedicated application voter:
 
 ```php
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
@@ -62,6 +113,8 @@ Each hook returns `bool|string`:
 | `false` | Deny the operation with a 403 response. |
 | `string` | Require the returned Symfony role with `denyAccessUnlessGranted()`. |
 
+The fallback voter applies `canShow()` to `List`, `View` and `Export`; `canCreate()` to `Create` and `Import`; and the matching hooks to edit/delete/restore. Navigation and generated routes enforce the same voter decisions.
+
 `AbstractResource` receives Symfony's `Security` service through autowiring. Use `$this->security` inside resource subclasses when a role string is not expressive enough.
 
 ## CRUD Authorization Matrix
@@ -70,17 +123,17 @@ For primary CRUD actions, authorization is checked in this order:
 
 1. `lumine_admin.security.guard_role`
 2. the action is configured in `configureActions()`
-3. the resource-level hook
+3. the resource-level voter decision
 4. the action role from `->requireRole()`
-5. the record-level hook when the route acts on an existing record
+5. the voter decision with the record when the route acts on an existing record
 
-| Operation | Action required | Resource hook | Record hook |
+| Operation | Action required | Resource permission | Record decision |
 |---|---|---|---|
-| Create | `CreateAction` | `canCreate()` | none |
-| Show | `ShowAction` | `canShow()` | `canShowRecord(object $record)` |
-| Edit | `EditAction` | `canEdit()` | `canEditRecord(object $record)` |
-| Delete | `DeleteAction` | `canDelete()` | `canDeleteRecord(object $record)` |
-| Restore | `DeleteAction` | `canDelete()` | none |
+| Create | `CreateAction` | `LUMINE_ADMIN_CREATE` | none |
+| Show | `ShowAction` | `LUMINE_ADMIN_VIEW` | same permission with record |
+| Edit | `EditAction` | `LUMINE_ADMIN_EDIT` | same permission with record |
+| Delete | `DeleteAction` | `LUMINE_ADMIN_DELETE` | same permission with record |
+| Restore | `DeleteAction` | `LUMINE_ADMIN_RESTORE` | same permission with record |
 
 Example:
 
@@ -114,7 +167,7 @@ public function canEditRecord(object $record): bool
 }
 ```
 
-The resource-level hook applies to the route. The record-level hook applies after the entity is loaded.
+The resource-level decision applies before loading a record. The record decision applies after the entity is loaded.
 
 ## Record-Level Hooks
 
@@ -137,7 +190,7 @@ public function canDeleteRecord(object $record): bool
 }
 ```
 
-They are used by the generated show, edit and delete routes. The list LiveComponent also calls them to decide whether the built-in show, edit, delete and restore controls should be rendered for each row.
+The fallback voter uses them for generated show, edit and delete routes. The list LiveComponent asks the same voter attributes to decide whether the built-in show, edit, delete and restore controls should be rendered for each row.
 
 Do not put expensive per-row queries in these hooks unless the resource list size is controlled. The list calls them for every rendered row.
 
@@ -153,13 +206,13 @@ use Sensiolabs\LumineAdminBundle\Action\ExportAction;
 ExportAction::make()->withFormats(['csv', 'xlsx']);
 ```
 
-The export endpoint checks the global guard role, requires `ExportAction` to be configured, checks `canShow()`, applies `ExportAction::requireRole()` when set and rejects formats not declared by `withFormats()`. It exports list fields using the current search, sort and filter query parameters.
+The export endpoint checks the global guard role, requires `ExportAction` to be configured, checks `LUMINE_ADMIN_EXPORT`, applies `ExportAction::requireRole()` when set and rejects formats not declared by `withFormats()`. It exports list fields using the current search, sort and filter query parameters.
 
 Record-level `canShowRecord()` is not applied to each exported row by the current implementation. If exports must exclude records per user, enforce that in `findDataCollection()` or a Doctrine-level query restriction.
 
 ### Global Search
 
-Global search is available only for resources that opt in with `isGloballySearchable()`. The search component checks `canShow()` before querying a resource: `false` excludes the resource, and a returned role string must be granted. Record-level `canShowRecord()` is not evaluated for each result, so per-user result filtering belongs in `findDataCollection()` or in the query used by the resource.
+Global search is available only for resources that opt in with `isGloballySearchable()`. The search component checks `LUMINE_ADMIN_LIST` before querying a resource and `LUMINE_ADMIN_VIEW` for every returned record.
 
 ### Import
 
@@ -178,7 +231,7 @@ Authorization checks:
 
 1. the global guard role
 2. the action is configured
-3. `canCreate()`
+3. `LUMINE_ADMIN_IMPORT`
 4. the import action role from `->requireRole()`
 5. a valid CSRF token for submitted CSV files
 
@@ -207,7 +260,7 @@ The bulk endpoint checks:
 3. the bulk action role from `->requireRole()`
 4. a valid CSRF token
 
-Bulk actions do not automatically call `canEditRecord()` or `canDeleteRecord()` for every selected ID. `BulkDeleteAction` deletes or soft-deletes the submitted IDs. Custom bulk handlers should reload the affected records and enforce record-level rules when needed.
+`BulkDeleteAction` applies `LUMINE_ADMIN_DELETE` to every selected record and skips denied records. Custom bulk handlers remain responsible for their own record-level voter checks because their business intent is application-defined.
 
 ## Row Actions
 
@@ -248,9 +301,10 @@ The modal form and submit routes check:
 1. the global guard role
 2. the modal action exists
 3. the modal action role from `->requireRole()`
-4. form validity on submit
+4. `LUMINE_ADMIN_EDIT` for the record unless the action opts out
+5. form validity on submit
 
-Modal actions do not currently call `canEditRecord()` or another resource record-level hook. Enforce record-specific authorization in the modal handler, in a dedicated role, or in domain methods that reject invalid state transitions.
+Modal actions apply `LUMINE_ADMIN_EDIT` to their record by default. `skipRecordPermissionCheck()` remains an explicit opt-out for workflows whose authorization is entirely handled by the modal action role or handler.
 
 ## Relation Managers
 
@@ -289,7 +343,7 @@ Use resource hooks, action roles, Symfony voters, entity setters, validation con
 Keep the layers simple:
 
 - use `security.guard_role` for broad admin access;
-- use `canCreate()`, `canEdit()`, `canDelete()` and `canShow()` for operation-level restrictions;
+- prefer application voters for domain authorization and use resource hooks only as the default fallback;
 - use `->requireRole()` when one configured action needs a stricter role than the resource default;
 - use record-level hooks for per-entity CRUD rules;
 - use application handlers or domain methods for bulk, modal, import and custom workflows;

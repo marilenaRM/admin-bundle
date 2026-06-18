@@ -157,7 +157,7 @@ Minimum role required to access **any** admin page. Individual actions can requi
 
 ### Per-action permissions (resource-level)
 
-Override `canCreate()`, `canEdit()`, `canDelete()`, or `canShow()` on your resource to apply action-level permissions. The return type is `bool|string`:
+Authorization is evaluated through Symfony voters using `AdminPermission` and `AdminAuthorizationSubject`. Override `canCreate()`, `canEdit()`, `canDelete()`, or `canShow()` only for simple fallback rules. The return type is `bool|string`:
 
 - `true` — allow (default)
 - `false` — deny (403)
@@ -178,7 +178,7 @@ public function canEdit(): bool|string
 }
 ```
 
-`$this->security` is automatically injected into every resource. Resource-level checks run before the action's `->requireRole()` when both are set.
+`$this->security` is automatically injected into every resource. The fallback voter runs before the action's `->requireRole()` when both are set. Configure Symfony's `priority` access-decision strategy and add an application voter to replace fallback decisions with entity-specific rules.
 
 ### `security.login_route`
 

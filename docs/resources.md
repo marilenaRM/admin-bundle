@@ -182,7 +182,7 @@ public function configureActions(): ActionCollection
 
 An action must be configured before its route can be used. For example, `admin_resource_edit` exists globally, but a resource without `EditAction::make()` denies edit access.
 
-Action-level roles can be added with `->requireRole('ROLE_NAME')`. Resource-level permission hooks still run for CRUD, import/export and restore as described below.
+Action-level roles can be added with `->requireRole('ROLE_NAME')`. Symfony voters receive the resource and optional record for CRUD, import/export and restore as described below.
 
 ## Optional Hooks
 
@@ -274,7 +274,7 @@ public function configureModalActions(): ModalActionCollection
 }
 ```
 
-Modal actions may define `->requireRole()`. The current controller checks the configured modal action and its role, then loads the record and executes the callback on valid form submission.
+Modal actions may define `->requireRole()`. The controller checks the configured action and its role, loads the record, applies `LUMINE_ADMIN_EDIT` unless explicitly skipped, then executes the callback on valid submission.
 
 ### Relation Managers
 
@@ -342,7 +342,7 @@ public function configureGlobalSearchFields(): array
 
 Global search queries the configured fields with `LIKE`, excludes soft-deleted records, limits each resource to five results and links results to `admin_resource_show`. The first configured field is used as the result label.
 
-Global search also checks `canShow()`: resources returning `false` are skipped, and string return values are treated as Symfony roles.
+Global search checks `LUMINE_ADMIN_LIST` for each resource and `LUMINE_ADMIN_VIEW` for each returned record.
 
 ## Permissions
 
@@ -350,7 +350,7 @@ Every admin page first requires `lumine_admin.security.guard_role`. Resource met
 
 ### Resource-Level Permissions
 
-Override `canCreate()`, `canEdit()`, `canDelete()` and `canShow()`:
+For simple fallback rules, override `canCreate()`, `canEdit()`, `canDelete()` and `canShow()`. For domain rules or application overrides, register a higher-priority Symfony voter using `AdminPermission` and `AdminAuthorizationSubject`:
 
 ```php
 public function canDelete(): bool|string
@@ -370,20 +370,21 @@ Return values:
 - `false` denies the action.
 - A `string` is passed to Symfony Security as a required role or attribute.
 
-`CreateAction`, `EditAction`, `DeleteAction` and `ShowAction` also support `->requireRole()`. Both the resource hook and the configured action role must allow access.
+`CreateAction`, `EditAction`, `DeleteAction` and `ShowAction` also support `->requireRole()`. Both the voter decision and the configured action role must allow access.
 
 Current data-action mapping:
 
 | Workflow | Resource-level hook |
 |---|---|
-| Create | `canCreate()` |
-| Edit | `canEdit()` |
-| Delete | `canDelete()` |
-| Restore | `canDelete()` |
-| Show | `canShow()` |
-| Export | `canShow()` |
-| Import | `canCreate()` |
-| Global search visibility | `canShow()` |
+| Create | `LUMINE_ADMIN_CREATE` |
+| Edit | `LUMINE_ADMIN_EDIT` |
+| Delete | `LUMINE_ADMIN_DELETE` |
+| Restore | `LUMINE_ADMIN_RESTORE` |
+| Show | `LUMINE_ADMIN_VIEW` |
+| List/sidebar | `LUMINE_ADMIN_LIST` |
+| Export | `LUMINE_ADMIN_EXPORT` |
+| Import | `LUMINE_ADMIN_IMPORT` |
+| Global search visibility | `LUMINE_ADMIN_LIST` then `LUMINE_ADMIN_VIEW` per record |
 
 Bulk actions and modal actions use their own configured `->requireRole()` when present. Row actions are links and rely on the target route.
 

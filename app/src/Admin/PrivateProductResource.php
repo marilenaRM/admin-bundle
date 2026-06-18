@@ -20,11 +20,6 @@ final class PrivateProductResource extends AbstractResource
         return Product::class;
     }
 
-    public function canShow(): bool|string
-    {
-        return 'ROLE_SUPER_ADMIN';
-    }
-
     public function isGloballySearchable(): bool
     {
         return true;
