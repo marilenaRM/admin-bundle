@@ -48,9 +48,10 @@ Last checked: 2026-06-18
 - `BKL-067` to `BKL-070` are done.
 - `BKL-072`, `BKL-073`, and `BKL-075` to `BKL-080` are done.
 - `BKL-082 - Pagination configurable par resource` is implemented on branch `feat/bkl-082-resource-pagination`.
-- `BKL-083 - Sidebar filtree par permissions (canShow)` is implemented on branch `feat/bkl-083-sidebar-permissions`.
+- `BKL-083 - Autorisation unifiee des resources et records` is done.
 - `BKL-084 - Redirections post-submit configurables` is done.
 - `BKL-085 - DateRangeFilter bounds and end-of-day handling` is done.
+- `BKL-086 - Harmoniser la sensibilite a la casse des recherches LIKE` is done.
 - `BKL-088` to `BKL-128` are product backlog items derived from the Filament demo analysis files. They are queued after the currently open correctness/security/robustness items.
 
 ## Next User Story
