@@ -36,8 +36,6 @@ final class ResourceListComponent
 {
     use DefaultActionTrait;
 
-    private const int PER_PAGE = 15;
-
     #[LiveProp]
     public string $resourceSlug = '';
 
@@ -158,10 +156,11 @@ final class ResourceListComponent
         $this->normalizePage();
 
         $resource = $this->getResource();
+        $perPage = $this->getPerPage();
         $idField = $this->getIdField();
         $entities = $this->buildQueryBuilder()
-            ->setMaxResults(self::PER_PAGE)
-            ->setFirstResult(($this->page - 1) * self::PER_PAGE)
+            ->setMaxResults($perPage)
+            ->setFirstResult(($this->page - 1) * $perPage)
             ->getQuery()
             ->getResult();
 
@@ -208,7 +207,7 @@ final class ResourceListComponent
 
     public function getPerPage(): int
     {
-        return self::PER_PAGE;
+        return $this->getResource()->getPerPage();
     }
 
     public function getCurrentPage(): int
@@ -373,6 +372,6 @@ final class ResourceListComponent
 
     private function getLastPage(): int
     {
-        return max(1, (int) ceil($this->getTotal() / self::PER_PAGE));
+        return max(1, (int) ceil($this->getTotal() / $this->getPerPage()));
     }
 }

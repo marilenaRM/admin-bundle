@@ -12,5 +12,6 @@ final class AsAdminResource
         public readonly string $slug = '',
         public readonly string $icon = 'squares-2x2',
         public readonly int $order = 0,
+        public readonly int $perPage = 15,
     ) {}
 }

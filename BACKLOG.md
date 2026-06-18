@@ -904,9 +904,11 @@ Implémentation : 6 classes d'événements dans src/Event/ (BeforeCreate/AfterCr
 
 ### BKL-082 - [feature] Pagination configurable par resource
 
-Statut : ouvert
+Statut : fait
 
 `PER_PAGE = 15` est une constante dans `ResourceListComponent`. Manquent : taille par resource (`#[AsAdminResource(perPage: 25)]` ou methode `getPerPage()`), et optionnellement un selecteur "15/50/100" dans l'UI.
+
+Implémentation : `AsAdminResource` expose `perPage` avec un defaut a 15, `AbstractResource::getPerPage()` peut etre surchargee, et `ResourceListComponent` applique cette taille pour les limites, offsets et le calcul de derniere page. Le selecteur UI reste hors scope de cette US.
 
 ### BKL-083 - [feature] Sidebar filtree par permissions (canShow)
 
