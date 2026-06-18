@@ -51,15 +51,15 @@ final class AppDashboard extends AbstractDashboard
                     $qb = $em->getRepository(Order::class)
                         ->createQueryBuilder('o')
                         ->select('COUNT(o.id)');
-                    if ($filters?->has('start_date') && $filters->get('start_date') !== '') {
+                    if ($filters?->has('start_date')) {
                         $qb->andWhere('o.createdAt >= :start')
                             ->setParameter('start', new \DateTimeImmutable($filters->get('start_date')));
                     }
-                    if ($filters?->has('end_date') && $filters->get('end_date') !== '') {
+                    if ($filters?->has('end_date')) {
                         $qb->andWhere('o.createdAt <= :end')
                             ->setParameter('end', new \DateTimeImmutable($filters->get('end_date') . ' 23:59:59'));
                     }
-                    if ($filters?->has('order_status') && $filters->get('order_status') !== '') {
+                    if ($filters?->has('order_status')) {
                         $qb->andWhere('o.status = :status')
                             ->setParameter('status', OrderStatus::from($filters->get('order_status')));
                     }
@@ -74,11 +74,11 @@ final class AppDashboard extends AbstractDashboard
                         ->select('COUNT(o.id)')
                         ->andWhere('o.status = :status')
                         ->setParameter('status', OrderStatus::Delivered);
-                    if ($filters?->has('start_date') && $filters->get('start_date') !== '') {
+                    if ($filters?->has('start_date')) {
                         $qb->andWhere('o.createdAt >= :start')
                             ->setParameter('start', new \DateTimeImmutable($filters->get('start_date')));
                     }
-                    if ($filters?->has('end_date') && $filters->get('end_date') !== '') {
+                    if ($filters?->has('end_date')) {
                         $qb->andWhere('o.createdAt <= :end')
                             ->setParameter('end', new \DateTimeImmutable($filters->get('end_date') . ' 23:59:59'));
                     }
@@ -92,11 +92,11 @@ final class AppDashboard extends AbstractDashboard
                         ->select('COUNT(o.id)')
                         ->andWhere('o.status = :status')
                         ->setParameter('status', OrderStatus::Pending);
-                    if ($filters?->has('start_date') && $filters->get('start_date') !== '') {
+                    if ($filters?->has('start_date')) {
                         $qb->andWhere('o.createdAt >= :start')
                             ->setParameter('start', new \DateTimeImmutable($filters->get('start_date')));
                     }
-                    if ($filters?->has('end_date') && $filters->get('end_date') !== '') {
+                    if ($filters?->has('end_date')) {
                         $qb->andWhere('o.createdAt <= :end')
                             ->setParameter('end', new \DateTimeImmutable($filters->get('end_date') . ' 23:59:59'));
                     }

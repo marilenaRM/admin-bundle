@@ -50,7 +50,7 @@ final class DashboardFilters implements \ArrayAccess, \IteratorAggregate
 
     public function has(string $name): bool
     {
-        return isset($this->values[$name]);
+        return ($this->values[$name] ?? '') !== '';
     }
 
     /** @return array<string, mixed> */
@@ -79,15 +79,11 @@ final class DashboardFilters implements \ArrayAccess, \IteratorAggregate
 
     public function offsetSet(mixed $offset, mixed $value): void
     {
-        if ($offset === null) {
-            $this->values[] = $value;
-        } else {
-            $this->values[$offset] = $value;
-        }
+        throw new \BadMethodCallException('DashboardFilters is read-only');
     }
 
     public function offsetUnset(mixed $offset): void
     {
-        unset($this->values[$offset]);
+        throw new \BadMethodCallException('DashboardFilters is read-only');
     }
 }

@@ -978,7 +978,7 @@ final class AdminController extends AbstractController
                 }
                 $resolved[$filter->getName()] = $map;
             } elseif ($options instanceof \Closure) {
-                $result = $options();
+                $result = $options($this->em);
                 $resolved[$filter->getName()] = is_array($result) ? $result : [];
             } elseif (is_array($options)) {
                 $resolved[$filter->getName()] = $options;

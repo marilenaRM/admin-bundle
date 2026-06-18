@@ -48,6 +48,7 @@ final class DashboardFiltersTest extends TestCase
         $dto = DashboardFilters::fromRequest(['df' => []], $defs);
 
         $this->assertSame('', $dto->get('end_date'));
+        $this->assertFalse($dto->has('end_date'));
     }
 
     public function testFromRequestWhenDfKeyAbsent(): void
@@ -56,6 +57,7 @@ final class DashboardFiltersTest extends TestCase
 
         $this->assertSame('', $dto->get('start_date'));
         $this->assertSame('', $dto->get('order_status'));
+        $this->assertFalse($dto->has('start_date'));
     }
 
     public function testDashboardFiltersIsIterable(): void
