@@ -894,11 +894,13 @@ Soit implémenter le mecanisme (CSS variable injectable), soit supprimer la conf
 
 ### BKL-081 - [feature] Lifecycle hooks / events Symfony sur les operations CRUD
 
-Statut : ouvert
+Statut : fait
 
 Aucun point d'extension autour de la persistance cote bundle. Il est impossible d'intercepter une creation/modification admin sans listener Doctrine global.
 
 Dispatcher des events Symfony (`LumineAdmin\Event\BeforeCreate`, `AfterUpdate`, etc.) depuis `AdminController` avant/apres flush. Permet aux apps hotes de brancher leurs propres listeners sans toucher au bundle. Point le plus structurant avant stabilisation M3.
+
+Implémentation : 6 classes d'événements dans src/Event/ (BeforeCreate/AfterCreate/BeforeUpdate/AfterUpdate/BeforeDelete/AfterDelete) + EventDispatcherInterface injecté dans AdminController. Before* implémentent StoppableEventInterface. 6 tests fonctionnels verts. 715 tests passants.
 
 ### BKL-082 - [feature] Pagination configurable par resource
 

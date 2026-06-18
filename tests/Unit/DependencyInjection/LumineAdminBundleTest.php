@@ -16,6 +16,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -194,6 +195,7 @@ final class LumineAdminBundleTest extends TestCase
         $container->register(TranslatorInterface::class)->setSynthetic(true);
         $container->register(Security::class)->setSynthetic(true);
         $container->register(RouterInterface::class)->setSynthetic(true);
+        $container->register(EventDispatcherInterface::class)->setSynthetic(true);
         $container->setAlias(ContainerInterface::class, 'service_container');
 
         return $container;
