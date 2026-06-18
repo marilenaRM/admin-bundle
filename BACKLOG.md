@@ -970,9 +970,11 @@ Livre : domaine `messages` force (sans `'LumineAdminBundle'` explicite) sur tous
 
 ### BKL-087-debt - [i18n-debt] Messages d'erreur d'import CSV non traduits
 
-Statut : ouvert
+Statut : fait
 
 `UserResource::import` retourne des messages d'erreur en dur ('Columns "name" and "email" are required.', 'Invalid email address: "%s".'). Non traduits car `AdminController::processCsvImport()` compose `sprintf('Line %d: %s', ...)` avant stockage, et `templates/resource/import.html.twig` affiche `{{ error }}` sans filtre `trans`. Necessiterait de separer le numero de ligne du message traduit dans le controller et le template du bundle (refonte hors perimetre BKL-087, jugee non YAGNI pour ce sprint).
+
+Livre : `ImportAction` accepte toujours les erreurs `string` et supporte en plus `TranslatableMessage` pour les cles parametrees applicatives. `AdminController` conserve le numero de ligne separement du message ; le template traduit d'abord le message puis le prefixe localise. Les erreurs internes d'import et les deux validations CSV de la demo sont disponibles en anglais et en francais, avec tests fonctionnels sur le numero de ligne et les parametres.
 
 ## Parite Filament demo - backlog produit deduplique
 

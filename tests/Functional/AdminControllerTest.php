@@ -1901,14 +1901,24 @@ final class AdminControllerTest extends WebTestCase
         $this->client->request('POST', '/admin/user/import', ['_token' => $token], ['csv_file' => $file]);
 
         $this->assertResponseIsSuccessful();
-        $content = $this->client->getResponse()->getContent();
-        $this->assertStringContainsString('Line 2', $content);
+        $this->assertSelectorTextContains('ul li', 'Line 2: Columns "name" and "email" are required.');
 
         $this->em->clear();
         $valid = $this->em->getRepository(User::class)->findOneBy(['email' => 'valid@import.test']);
         $this->assertNotNull($valid, 'Valid row should still be imported');
 
         @unlink($tmpFile);
+    }
+
+    public function testImportCsvTranslatesParameterizedRowErrorsInFrench(): void
+    {
+        $this->client->setServerParameter('HTTP_ACCEPT_LANGUAGE', 'fr');
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->submitImportCsv('user', "name,email,roles\nInvalid Email,bad-email,\n");
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('ul li', 'Ligne 2 : Adresse e-mail invalide : « bad-email ».');
     }
 
     public function testImportCsvWithMissingColumnsConfigurationShowsError(): void

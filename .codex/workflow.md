@@ -50,6 +50,8 @@ For each user story:
   before functional tests that assert rendered importmap or compiled asset URLs
 - on a freshly created Git worktree, install the demo application dependencies in the container before targeted PHPUnit runs if `app/vendor` is absent:
   `docker compose exec php composer install`
+- on a fresh worktree, build the demo Tailwind CSS before functional tests if `app/public/styles/app.css` is absent:
+  `docker compose exec php php /srv/app/bin/console tailwind:build --env=test`
 - on a freshly created Git worktree, compile Tailwind before the full gate because functional environments render the built stylesheet:
   `docker compose exec php php /srv/app/bin/console tailwind:build`
 - if a generated or Docker-written file is owned by `root` or `nobody` on the host and `apply_patch` cannot write it, make the smallest edit through `docker compose exec php` against the mounted path, then verify the host diff

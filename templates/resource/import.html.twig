@@ -51,7 +51,16 @@
                     <h3 class="text-sm font-medium text-red-700 dark:text-red-400 mb-2">{{ 'import.errors_title'|trans({}, 'LumineAdminBundle') }}</h3>
                     <ul class="space-y-1 text-sm text-red-700 dark:text-red-300 list-disc list-inside">
                         {% for error in results.errors %}
-                            <li>{{ error }}</li>
+                            <li>
+                                {% if error.line is not null %}
+                                    {{ 'import.error.line'|trans({
+                                        '%line%': error.line,
+                                        '%message%': error.message|trans,
+                                    }, 'LumineAdminBundle') }}
+                                {% else %}
+                                    {{ error.message|trans }}
+                                {% endif %}
+                            </li>
                         {% endfor %}
                     </ul>
                 {% else %}
