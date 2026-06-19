@@ -4,6 +4,11 @@
     {{ form_start(form, {attr: {class: 'p-6 space-y-4', 'data-turbo-frame': '_top'}}) }}
         <input type="hidden" name="_secondary_action" value="" data-lumine-modal-action-target="secondaryActionInput">
         {{ form_errors(form) }}
+        {% if modalAction.requiresConfirmationPrompt %}
+            <p class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-200">
+                {{ 'modal.record_action_warning'|trans({}, 'LumineAdminBundle') }}
+            </p>
+        {% endif %}
         {% for field in modalAction.fields %}
             {{ field_row(form[field.name]) }}
         {% endfor %}

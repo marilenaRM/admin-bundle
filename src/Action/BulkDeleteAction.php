@@ -9,6 +9,8 @@ use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
 final class BulkDeleteAction implements BulkActionInterface
 {
+    use ConditionalActionTrait;
+
     private ?string $requiredRole = null;
 
     private function __construct() {}

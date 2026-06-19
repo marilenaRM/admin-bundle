@@ -67,16 +67,22 @@
                                     <div class="inline-flex items-center gap-1">
                                         {% if rowActions is defined %}
                                             {% for rowAction in rowActions %}
-                                                <a href="{{ row.rowActionUrls[rowAction.name] ?? '#' }}"
-                                                   class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
-                                                    {{ rowAction.label|trans }}
-                                                </a>
+                                                {% set rowActionState = row.rowActionStates[rowAction.name] ?? {visible: true, disabled: false} %}
+                                                {% if rowActionState.visible %}
+                                                    {% if rowActionState.disabled %}
+                                                        <button type="button" disabled aria-disabled="true" class="cursor-not-allowed rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-400 opacity-60">{{ rowAction.label|trans }}</button>
+                                                    {% else %}
+                                                        <a href="{{ row.rowActionUrls[rowAction.name] ?? '#' }}" class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">{{ rowAction.label|trans }}</a>
+                                                    {% endif %}
+                                                {% endif %}
                                             {% endfor %}
                                         {% endif %}
                                         {% if modalActions is defined %}
                                             {% for modalAction in modalActions %}
-                                                {% if not modalAction.checksRecordPermission or row.canEdit %}
+                                                {% set modalActionState = row.modalActionStates[modalAction.name] ?? {visible: true, disabled: false} %}
+                                                {% if modalActionState.visible and (not modalAction.checksRecordPermission or row.canEdit) %}
                                                     <button type="button"
+                                                            {{ modalActionState.disabled ? 'disabled aria-disabled="true"' : '' }}
                                                             data-action="click->lumine-modal-action#open"
                                                             data-lumine-modal-action-url-param="{{ path('admin_modal_action_form', {resourceSlug: resourceSlug, id: row.id, action: modalAction.name}) }}"
                                                             data-lumine-modal-action-label-param="{{ modalAction.label|trans|e }}"
@@ -86,6 +92,7 @@
                                                             data-lumine-modal-action-heading-param="{{ modalAction.modalHeading }}"
                                                             data-lumine-modal-action-description-param="{{ modalAction.modalDescription }}"
                                                             class="rounded-md px-2.5 py-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 hover:text-indigo-700 dark:hover:text-indigo-300 transition">
+                                                            class="rounded-md px-2.5 py-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 hover:text-indigo-700 dark:hover:text-indigo-300 transition disabled:cursor-not-allowed disabled:opacity-50">
                                                         {{ modalAction.label|trans }}
                                                     </button>
                                                 {% endif %}
@@ -93,7 +100,8 @@
                                         {% endif %}
                                         {% if actionGroups is not empty %}
                                             {% for group in actionGroups %}
-                                                {% if group.requiredRole is null or is_granted(group.requiredRole) %}
+                                                {% set visibleGroupItems = group.items|filter(item => (row.groupItemStates[group.name][item.name] ?? {visible: false}).visible) %}
+                                                {% if (group.requiredRole is null or is_granted(group.requiredRole)) and visibleGroupItems is not empty %}
                                                 <div class="relative inline-block text-left" data-controller="lumine-dropdown" data-action="keydown->lumine-dropdown#onKeydown">
                                                     <button type="button"
                                                             data-lumine-dropdown-target="trigger"
@@ -111,14 +119,15 @@
                                                         inert
                                                         class="absolute right-0 z-10 mt-1 w-44 origin-top-right rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 py-1 shadow-lg transition">
                                                         {% set rowActionNames = group.rowActions|map(a => a.name) %}
-                                                        {% for item in group.items %}
-                                                            {% if item.requiredRole is null or is_granted(item.requiredRole) %}
+                                                        {% for item in visibleGroupItems %}
+                                                            {% set groupItemState = row.groupItemStates[group.name][item.name] %}
                                                                 {% if item.name in rowActionNames %}
                                                                     <li role="none">
-                                                                        <a role="menuitem"
-                                                                           tabindex="-1"
-                                                                           href="{{ row.groupItemUrls[group.name][item.name] ?? '#' }}"
-                                                                           class="block px-4 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">{{ item.label|trans }}</a>
+                                                                        {% if groupItemState.disabled %}
+                                                                            <button type="button" role="menuitem" tabindex="-1" disabled aria-disabled="true" class="block w-full cursor-not-allowed px-4 py-2 text-left text-xs text-gray-400 opacity-60">{{ item.label|trans }}</button>
+                                                                        {% else %}
+                                                                            <a role="menuitem" tabindex="-1" href="{{ row.groupItemUrls[group.name][item.name] ?? '#' }}" class="block px-4 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">{{ item.label|trans }}</a>
+                                                                        {% endif %}
                                                                     </li>
                                                                 {% else %}
                                                                     {% if not item.checksRecordPermission or row.canEdit %}
@@ -126,6 +135,7 @@
                                                                             <button type="button"
                                                                                     role="menuitem"
                                                                                     tabindex="-1"
+                                                                                    {{ groupItemState.disabled ? 'disabled aria-disabled="true"' : '' }}
                                                                                     data-action="click->lumine-modal-action#open"
                                                                                     data-lumine-modal-action-url-param="{{ path('admin_modal_action_form', {resourceSlug: resourceSlug, id: row.id, action: item.name}) }}"
                                                                                     data-lumine-modal-action-label-param="{{ item.label|trans|e }}"
@@ -135,29 +145,32 @@
                                                                                     data-lumine-modal-action-heading-param="{{ item.modalHeading }}"
                                                                                     data-lumine-modal-action-description-param="{{ item.modalDescription }}"
                                                                                     class="block w-full text-left px-4 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">{{ item.label|trans }}</button>
+                                                                                    class="block w-full text-left px-4 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-50">{{ item.label|trans }}</button>
                                                                         </li>
                                                                     {% endif %}
                                                                 {% endif %}
-                                                            {% endif %}
                                                         {% endfor %}
                                                     </ul>
                                                 </div>
                                                 {% endif %}
                                             {% endfor %}
                                         {% endif %}
-                                        {% if actions.has('show') and row.canShow %}
+                                        {% set showState = row.actionStates.show ?? {visible: true, disabled: false} %}
+                                        {% if actions.has('show') and row.canShow and showState.visible and not showState.disabled %}
                                             <a href="{{ path('admin_resource_show', {resourceSlug: resourceSlug, id: row.id}) }}"
                                                class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
                                                 {{ 'action.show'|trans({}, 'LumineAdminBundle') }}
                                             </a>
                                         {% endif %}
-                                        {% if actions.has('edit') and row.canEdit %}
+                                        {% set editState = row.actionStates.edit ?? {visible: true, disabled: false} %}
+                                        {% if actions.has('edit') and row.canEdit and editState.visible and not editState.disabled %}
                                             <a href="{{ path('admin_resource_edit', {resourceSlug: resourceSlug, id: row.id, _redirect: app.request.requestUri}) }}"
                                                class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
                                                 {{ 'action.edit'|trans({}, 'LumineAdminBundle') }}
                                             </a>
                                         {% endif %}
-                                        {% if actions.has('delete') %}
+                                        {% set deleteState = row.actionStates.delete ?? {visible: true, disabled: false} %}
+                                        {% if actions.has('delete') and deleteState.visible and not deleteState.disabled %}
                                             {% if row.isDeleted is defined and row.isDeleted and row.canRestore %}
                                                 <form method="post"
                                                       action="{{ path('admin_resource_restore', {resourceSlug: resourceSlug, id: row.id}) }}"

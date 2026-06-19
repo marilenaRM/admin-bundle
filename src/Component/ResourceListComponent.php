@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\ActionGroupCollection;
 use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\ConditionalActionInterface;
 use Sensiolabs\LumineAdminBundle\Action\RowAction;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
@@ -220,7 +221,29 @@ final class ResourceListComponent
 
     public function getActions(): ActionCollection
     {
-        return $this->getResource()->configureActions();
+        return ActionCollection::make(array_values(array_filter(
+            $this->getResource()->configureActions()->all(),
+            fn ($action): bool => $this->isRoleGranted($action->getRequiredRole()),
+        )));
+    }
+
+    /** @return array<string, array{visible: bool, disabled: bool}> */
+    public function getPageActionStates(): array
+    {
+        $states = [];
+        $actions = $this->getActions();
+        foreach (['create', 'export', 'import'] as $name) {
+            if (!$actions->has($name)) {
+                continue;
+            }
+            $action = $actions->get($name);
+            $states[$name] = [
+                'visible' => !$action instanceof ConditionalActionInterface || $action->isVisible(),
+                'disabled' => $action instanceof ConditionalActionInterface && $action->isDisabled(),
+            ];
+        }
+
+        return $states;
     }
 
     /** @return list<StatsCard> */
@@ -247,18 +270,27 @@ final class ResourceListComponent
 
     public function getBulkActions(): BulkActionCollection
     {
-        return $this->getResource()->configureBulkActions();
+        return BulkActionCollection::make(array_values(array_filter(
+            $this->getResource()->configureBulkActions()->all(),
+            fn ($action): bool => $this->isActionVisible($action, []) && $this->isRoleGranted($action->getRequiredRole()),
+        )));
     }
 
     /** @return RowAction[] */
     public function getRowActions(): array
     {
-        return $this->getResource()->configureRowActions()->all();
+        return array_values(array_filter(
+            $this->getResource()->configureRowActions()->all(),
+            fn (RowAction $action): bool => $this->isRoleGranted($action->getRequiredRole()),
+        ));
     }
 
     public function getModalActions(): \Sensiolabs\LumineAdminBundle\Action\ModalActionCollection
     {
-        return $this->getResource()->configureModalActions();
+        return \Sensiolabs\LumineAdminBundle\Action\ModalActionCollection::make(array_values(array_filter(
+            $this->getResource()->configureModalActions()->all(),
+            fn ($action): bool => $this->isRoleGranted($action->getRequiredRole()),
+        )));
     }
 
     public function getActionGroups(): ActionGroupCollection
@@ -306,7 +338,9 @@ final class ResourceListComponent
             }
         }
 
-        $rowActions = $this->getResource()->configureRowActions()->all();
+        $rowActions = $this->getRowActions();
+        $modalActions = $this->getModalActions();
+        $actions = $this->getActions();
         $actionGroups = $this->getResource()->configureActionGroups()->all();
         $rows = [];
         foreach ($entities as $entity) {
@@ -320,7 +354,12 @@ final class ResourceListComponent
                 $values[$field->getName()] = $field->renderValue($value);
             }
             $rowActionUrls = [];
+            $rowActionStates = [];
             foreach ($rowActions as $rowAction) {
+                $rowActionStates[$rowAction->getName()] = [
+                    'visible' => $rowAction->isVisible($entity),
+                    'disabled' => $rowAction->isDisabled($entity),
+                ];
                 try {
                     $rowActionUrls[$rowAction->getName()] = $rowAction->generateUrl($entity, $this->urlGenerator);
                 } catch (\Throwable) {
@@ -328,20 +367,48 @@ final class ResourceListComponent
                 }
             }
             $groupItemUrls = [];
+            $groupItemStates = [];
             foreach ($actionGroups as $group) {
-                foreach ($group->getRowActions() as $rowAction) {
-                    try {
-                        $groupItemUrls[$group->getName()][$rowAction->getName()] = $rowAction->generateUrl($entity, $this->urlGenerator);
-                    } catch (\Throwable) {
-                        $groupItemUrls[$group->getName()][$rowAction->getName()] = '#';
+                foreach ($group->getItems() as $item) {
+                    $groupItemStates[$group->getName()][$item->getName()] = [
+                        'visible' => $this->isRoleGranted($item->getRequiredRole()) && $item->isVisible($entity),
+                        'disabled' => $item->isDisabled($entity),
+                    ];
+                    if ($item instanceof RowAction) {
+                        try {
+                            $groupItemUrls[$group->getName()][$item->getName()] = $item->generateUrl($entity, $this->urlGenerator);
+                        } catch (\Throwable) {
+                            $groupItemUrls[$group->getName()][$item->getName()] = '#';
+                        }
                     }
                 }
+            }
+            $modalActionStates = [];
+            foreach ($modalActions as $modalAction) {
+                $modalActionStates[$modalAction->getName()] = [
+                    'visible' => $modalAction->isVisible($entity),
+                    'disabled' => $modalAction->isDisabled($entity),
+                ];
+            }
+            $actionStates = [];
+            foreach ($actions->all() as $action) {
+                if (!$action instanceof ConditionalActionInterface || !\in_array($action->getName(), ['show', 'edit', 'delete'], true)) {
+                    continue;
+                }
+                $actionStates[$action->getName()] = [
+                    'visible' => $action->isVisible($entity),
+                    'disabled' => $action->isDisabled($entity),
+                ];
             }
             $rows[] = [
                 'id' => $resource->getEntityIdentifier($entity),
                 'values' => $values,
                 'rowActionUrls' => $rowActionUrls,
                 'groupItemUrls' => $groupItemUrls,
+                'groupItemStates' => $groupItemStates,
+                'rowActionStates' => $rowActionStates,
+                'modalActionStates' => $modalActionStates,
+                'actionStates' => $actionStates,
                 'isDeleted' => $resource->isEntityDeleted($entity),
                 'canEdit' => $this->isResourceGranted(AdminPermission::Edit, $resource, $entity),
                 'canDelete' => $this->isResourceGranted(AdminPermission::Delete, $resource, $entity),
@@ -351,6 +418,16 @@ final class ResourceListComponent
         }
 
         return $this->rows = $rows;
+    }
+
+    private function isRoleGranted(?string $role): bool
+    {
+        return null === $role || $this->security->isGranted($role);
+    }
+
+    private function isActionVisible(object $action, mixed $subject = null): bool
+    {
+        return !$action instanceof ConditionalActionInterface || $action->isVisible($subject);
     }
 
     /** @return array<string, array{page: string, total: string}> */

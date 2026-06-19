@@ -38,6 +38,7 @@ product.filter.tags: Tags
 product.filter.advanced: Filtres avancés
 product.action.show_product: Fiche
 product.action.apply_discount: Appliquer remise
+product.action.discount_requires_positive_price: Une remise exige un prix produit positif.
 
 # Category
 category.field.name: Nom

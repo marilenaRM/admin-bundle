@@ -3,6 +3,7 @@
 {% set toggleableFields = this.toggleableFields %}
 {% set toggleableFieldNames = this.toggleableFieldNames %}
 {% set actions     = this.actions %}
+{% set pageActionStates = this.pageActionStates %}
 {% set rows        = this.rows %}
 {% set total       = this.total %}
 {% set page        = this.currentPage %}
@@ -35,11 +36,12 @@
             </p>
         </div>
         <div class="flex items-center gap-2">
-            {% if actions.has('export') %}
+            {% set exportState = pageActionStates.export ?? {visible: true, disabled: false} %}
+            {% if actions.has('export') and exportState.visible %}
                 {% set exportAction = actions.get('export') %}
                 {% if exportAction.hasFormat('csv') %}
-                    <a href="{{ path('admin_resource_export', {resourceSlug: resourceSlug, q: q, sort: sort, dir: dir, filters: filters, showDeleted: showDeleted, tab: tab ?: null}) }}"
-                       class="inline-flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-200 transition">
+                    <a {% if exportState.disabled %}aria-disabled="true" tabindex="-1"{% else %}href="{{ path('admin_resource_export', {resourceSlug: resourceSlug, q: q, sort: sort, dir: dir, filters: filters, showDeleted: showDeleted, tab: tab ?: null}) }}"{% endif %}
+                       class="inline-flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-200 transition {{ exportState.disabled ? 'cursor-not-allowed opacity-50' : '' }}">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
                         </svg>
@@ -47,8 +49,8 @@
                     </a>
                 {% endif %}
                 {% if lumine_xlsx_available and exportAction.hasFormat('xlsx') %}
-                    <a href="{{ path('admin_resource_export', {resourceSlug: resourceSlug, q: q, sort: sort, dir: dir, filters: filters, showDeleted: showDeleted, format: 'xlsx', tab: tab}) }}"
-                       class="inline-flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-200 transition">
+                    <a {% if exportState.disabled %}aria-disabled="true" tabindex="-1"{% else %}href="{{ path('admin_resource_export', {resourceSlug: resourceSlug, q: q, sort: sort, dir: dir, filters: filters, showDeleted: showDeleted, format: 'xlsx', tab: tab ?: null}) }}"{% endif %}
+                       class="inline-flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-200 transition {{ exportState.disabled ? 'cursor-not-allowed opacity-50' : '' }}">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
                         </svg>
@@ -56,18 +58,20 @@
                     </a>
                 {% endif %}
             {% endif %}
-            {% if actions.has('import') %}
-                <a href="{{ path('admin_resource_import', {resourceSlug: resourceSlug}) }}"
-                   class="inline-flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-200 transition">
+            {% set importState = pageActionStates.import ?? {visible: true, disabled: false} %}
+            {% if actions.has('import') and importState.visible %}
+                <a {% if importState.disabled %}aria-disabled="true" tabindex="-1"{% else %}href="{{ path('admin_resource_import', {resourceSlug: resourceSlug}) }}"{% endif %}
+                   class="inline-flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-200 transition {{ importState.disabled ? 'cursor-not-allowed opacity-50' : '' }}">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
                     </svg>
                     {{ 'action.import'|trans({}, 'LumineAdminBundle') }}
                 </a>
             {% endif %}
-            {% if actions.has('create') %}
-                <a href="{{ path('admin_resource_new', {resourceSlug: resourceSlug}) }}"
-                   class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition">
+            {% set createState = pageActionStates.create ?? {visible: true, disabled: false} %}
+            {% if actions.has('create') and createState.visible %}
+                <a {% if createState.disabled %}aria-disabled="true" tabindex="-1"{% else %}href="{{ path('admin_resource_new', {resourceSlug: resourceSlug}) }}"{% endif %}
+                   class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition {{ createState.disabled ? 'cursor-not-allowed opacity-50' : '' }}">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                     </svg>
@@ -390,11 +394,22 @@
                 </span>
                 <div class="ml-auto flex items-center gap-2">
                     {% for bulkAction in bulkActions.all %}
-                        <form method="post" action="{{ path('admin_resource_bulk', {resourceSlug: resourceSlug, action: bulkAction.name}) }}"
+                        {% set bulkFormId = 'bulk-form-' ~ resourceSlug ~ '-' ~ bulkAction.name %}
+                        <form id="{{ bulkFormId }}" method="post" action="{{ path('admin_resource_bulk', {resourceSlug: resourceSlug, action: bulkAction.name}) }}"
                               data-action="submit->lumine-bulk#submit">
                             <input type="hidden" name="_token" value="{{ csrf_token('bulk_' ~ resourceSlug ~ '_' ~ bulkAction.name) }}">
-                            <button type="submit"
-                                    class="{{ bulkAction.name == 'bulk_delete' ? 'text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-700' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white' }} rounded-md px-3 py-1.5 text-xs font-medium transition">
+                            {% set requiresConfirmation = bulkAction.requiresConfirmationPrompt is defined and bulkAction.requiresConfirmationPrompt %}
+                            {% set bulkDisabled = bulkAction.isDisabled([]) is defined and bulkAction.isDisabled([]) %}
+                            <button type="{{ requiresConfirmation ? 'button' : 'submit' }}"
+                                    {{ bulkDisabled ? 'disabled aria-disabled="true"' : '' }}
+                                    {% if requiresConfirmation %}
+                                        data-action="click->lumine-confirm-modal#open"
+                                        data-lumine-confirm-modal-form-id-param="{{ bulkFormId }}"
+                                        data-lumine-confirm-modal-title-param="{{ 'modal.confirm_action'|trans({}, 'LumineAdminBundle') }}"
+                                        data-lumine-confirm-modal-message-param="{{ 'modal.action_warning'|trans({}, 'LumineAdminBundle') }}"
+                                        data-lumine-confirm-modal-confirm-label-param="{{ bulkAction.label|trans }}"
+                                    {% endif %}
+                                    class="{{ bulkAction.name == 'bulk_delete' ? 'text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-700' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white' }} rounded-md px-3 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50">
                                 {{ bulkAction.label|trans }}
                             </button>
                         </form>

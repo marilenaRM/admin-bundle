@@ -211,8 +211,8 @@ final class ArticleResource extends AbstractResource
                 ->setIcon('ellipsis-horizontal')
                 ->setColor('gray')
                 ->setOrder(10)
-                ->add(RowAction::make('duplicate')->setLabel('Duplicate')->setIcon('document-duplicate')->setRoute('admin_resource_list', fn ($e) => ['resourceSlug' => 'article']))
-                ->add(RowAction::make('preview')->setLabel('Preview')->setIcon('eye')->setRoute('admin_resource_show', fn ($e) => ['resourceSlug' => 'article', 'id' => $e->getId()])),
+                ->add(RowAction::make('duplicate')->setLabel('Duplicate')->setIcon('document-duplicate')->setRoute('admin_resource_list', fn ($e) => ['resourceSlug' => 'article'])->disabledWhen(fn (Article $article): bool => ArticleStatus::Archived === $article->getStatus()))
+                ->add(RowAction::make('preview')->setLabel('Preview')->setIcon('eye')->setRoute('admin_resource_show', fn ($e) => ['resourceSlug' => 'article', 'id' => $e->getId()])->visibleWhen(fn (Article $article): bool => ArticleStatus::Archived !== $article->getStatus())),
         ]);
     }
 

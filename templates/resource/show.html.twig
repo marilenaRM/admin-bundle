@@ -32,6 +32,18 @@
         </div>
 
         <div class="inline-flex items-center gap-2">
+            {% for modalAction in modalActions %}
+                {% if not modalAction.checksRecordPermission or canEdit %}
+                    <button type="button"
+                            {{ modalActionDisabled[modalAction.name] ? 'disabled aria-disabled="true"' : '' }}
+                            data-action="click->lumine-modal-action#open"
+                            data-lumine-modal-action-url-param="{{ path('admin_modal_action_form', {resourceSlug: resource.slug, id: entityId, action: modalAction.name}) }}"
+                            data-lumine-modal-action-label-param="{{ modalAction.label|trans|e }}"
+                            class="inline-flex items-center gap-2 rounded-lg border border-primary-200 px-3 py-2 text-sm font-medium text-primary-700 hover:bg-primary-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-primary-800 dark:text-primary-300 dark:hover:bg-primary-900/30">
+                        {{ modalAction.label|trans }}
+                    </button>
+                {% endif %}
+            {% endfor %}
             {% if resource.configureActions().has('edit') and canEdit %}
                 <a href="{{ path('admin_resource_edit', {resourceSlug: resource.slug, id: entityId, _redirect: app.request.requestUri}) }}"
                    class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-3 py-2 text-sm font-medium text-white hover:bg-primary-700 transition">
