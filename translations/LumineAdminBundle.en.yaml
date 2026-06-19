@@ -119,6 +119,7 @@ section.expand: 'Expand section'
 bulk.items_selected: 'item(s) selected'
 bulk.clear: 'Clear selection'
 flash.bulk_done: 'Bulk action completed successfully.'
+flash.bulk_action_error: 'An unexpected error occurred while running the bulk action. Please try again.'
 
 tags.add_tag: 'Add tag'
 tags.remove_tag: 'Remove %tag%'

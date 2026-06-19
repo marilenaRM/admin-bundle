@@ -1,6 +1,6 @@
 # Next Task
 
-Last checked: 2026-06-18
+Last checked: 2026-06-19
 
 ## Current State
 
@@ -58,7 +58,8 @@ Last checked: 2026-06-18
 - `BKL-090` to `BKL-095` are done.
 - `BKL-096 - Unifier et enrichir les actions record/page/bulk` is implemented on branch `feat/bkl-096-unified-actions`.
 - `BKL-097 - Ajouter les groupes d'actions` is done.
-- `BKL-098` to `BKL-128` are product backlog items derived from the Filament demo analysis files.
+- `BKL-099 - Ajouter des hooks de cycle de vie sur les actions metier` is implemented on branch `feat/bkl-099-action-lifecycle-hooks`.
+- `BKL-098` and `BKL-100` to `BKL-128` are product backlog items derived from the Filament demo analysis files.
 
 ## Next User Story
 

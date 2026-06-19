@@ -7,9 +7,10 @@ namespace Sensiolabs\LumineAdminBundle\Action;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
-final class BulkAction implements BulkActionInterface
+final class BulkAction implements BulkActionInterface, LifecycleActionInterface
 {
     use ConditionalActionTrait;
+    use LifecycleActionTrait;
 
     private string $label = '';
     private string $icon = 'check';
@@ -58,6 +59,10 @@ final class BulkAction implements BulkActionInterface
 
     public function execute(array $ids, EntityManagerInterface $em, AbstractResource $resource): void
     {
-        ($this->handler)($ids, $em);
+        $this->executeWithLifecycle(
+            fn () => ($this->handler)($ids, $em),
+            $ids,
+            $em,
+        );
     }
 }
