@@ -6,6 +6,7 @@ namespace Sensiolabs\LumineAdminBundle\Component;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\ActionGroupCollection;
 use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\RowAction;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
@@ -260,6 +261,11 @@ final class ResourceListComponent
         return $this->getResource()->configureModalActions();
     }
 
+    public function getActionGroups(): ActionGroupCollection
+    {
+        return $this->getResource()->configureActionGroups();
+    }
+
     public function getIdField(): string
     {
         return $this->em->getClassMetadata($this->getResource()->getEntityClass())
@@ -301,6 +307,7 @@ final class ResourceListComponent
         }
 
         $rowActions = $this->getResource()->configureRowActions()->all();
+        $actionGroups = $this->getResource()->configureActionGroups()->all();
         $rows = [];
         foreach ($entities as $entity) {
             $values = [];
@@ -320,10 +327,21 @@ final class ResourceListComponent
                     $rowActionUrls[$rowAction->getName()] = '#';
                 }
             }
+            $groupItemUrls = [];
+            foreach ($actionGroups as $group) {
+                foreach ($group->getRowActions() as $rowAction) {
+                    try {
+                        $groupItemUrls[$group->getName()][$rowAction->getName()] = $rowAction->generateUrl($entity, $this->urlGenerator);
+                    } catch (\Throwable) {
+                        $groupItemUrls[$group->getName()][$rowAction->getName()] = '#';
+                    }
+                }
+            }
             $rows[] = [
                 'id' => $resource->getEntityIdentifier($entity),
                 'values' => $values,
                 'rowActionUrls' => $rowActionUrls,
+                'groupItemUrls' => $groupItemUrls,
                 'isDeleted' => $resource->isEntityDeleted($entity),
                 'canEdit' => $this->isResourceGranted(AdminPermission::Edit, $resource, $entity),
                 'canDelete' => $this->isResourceGranted(AdminPermission::Delete, $resource, $entity),
@@ -602,14 +620,6 @@ final class ResourceListComponent
         $this->page = 1;
         $this->showDeleted = false;
         $this->tab = '';
-        $this->total = null;
-    }
-
-    #[LiveAction]
-    public function switchTab(string $tab): void
-    {
-        $this->tab = $tab;
-        $this->page = 1;
         $this->total = null;
     }
 

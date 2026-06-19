@@ -1,3 +1,4 @@
+{% set actionGroups = actionGroups ?? [] %}
 <div class="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
     {% if rows is empty %}
         <div class="p-12 text-center">
@@ -39,7 +40,7 @@
                                 {% endif %}
                             </th>
                         {% endfor %}
-                        {% if actions.has('show') or actions.has('edit') or actions.has('delete') or (rowActions is defined and rowActions is not empty) or (modalActions is defined and not modalActions.isEmpty) %}
+                        {% if actions.has('show') or actions.has('edit') or actions.has('delete') or (rowActions is defined and rowActions is not empty) or (modalActions is defined and not modalActions.isEmpty) or (actionGroups is defined and actionGroups is not empty) %}
                             <th scope="col" class="relative px-4 py-3"><span class="sr-only">{{ 'table.actions_header'|trans({}, 'LumineAdminBundle') }}</span></th>
                         {% endif %}
                     </tr>
@@ -61,7 +62,7 @@
                                     {{ row.values[field.name]|raw }}
                                 </td>
                             {% endfor %}
-                            {% if actions.has('show') or actions.has('edit') or actions.has('delete') or (rowActions is defined and rowActions is not empty) or (modalActions is defined and not modalActions.isEmpty) %}
+                            {% if actions.has('show') or actions.has('edit') or actions.has('delete') or (rowActions is defined and rowActions is not empty) or (modalActions is defined and not modalActions.isEmpty) or (actionGroups is defined and actionGroups is not empty) %}
                                 <td class="px-4 py-3 text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1">
                                         {% if rowActions is defined %}
@@ -82,6 +83,55 @@
                                                             class="rounded-md px-2.5 py-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 hover:text-indigo-700 dark:hover:text-indigo-300 transition">
                                                         {{ modalAction.label|trans }}
                                                     </button>
+                                                {% endif %}
+                                            {% endfor %}
+                                        {% endif %}
+                                        {% if actionGroups is not empty %}
+                                            {% for group in actionGroups %}
+                                                {% if group.requiredRole is null or is_granted(group.requiredRole) %}
+                                                <div class="relative inline-block text-left" data-controller="lumine-dropdown" data-action="keydown->lumine-dropdown#onKeydown">
+                                                    <button type="button"
+                                                            data-lumine-dropdown-target="trigger"
+                                                            data-action="click->lumine-dropdown#toggle"
+                                                            aria-haspopup="menu"
+                                                            aria-expanded="false"
+                                                            class="inline-flex items-center rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
+                                                        <span class="sr-only">{{ group.label|trans }}</span>
+                                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm8 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm6 2a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>
+                                                    </button>
+                                                    <ul role="menu"
+                                                        data-lumine-dropdown-target="menu"
+                                                        aria-label="{{ group.label|trans }}"
+                                                        hidden
+                                                        inert
+                                                        class="absolute right-0 z-10 mt-1 w-44 origin-top-right rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 py-1 shadow-lg transition">
+                                                        {% set rowActionNames = group.rowActions|map(a => a.name) %}
+                                                        {% for item in group.items %}
+                                                            {% if item.requiredRole is null or is_granted(item.requiredRole) %}
+                                                                {% if item.name in rowActionNames %}
+                                                                    <li role="none">
+                                                                        <a role="menuitem"
+                                                                           tabindex="-1"
+                                                                           href="{{ row.groupItemUrls[group.name][item.name] ?? '#' }}"
+                                                                           class="block px-4 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">{{ item.label|trans }}</a>
+                                                                    </li>
+                                                                {% else %}
+                                                                    {% if not item.checksRecordPermission or row.canEdit %}
+                                                                        <li role="none">
+                                                                            <button type="button"
+                                                                                    role="menuitem"
+                                                                                    tabindex="-1"
+                                                                                    data-action="click->lumine-modal-action#open"
+                                                                                    data-lumine-modal-action-url-param="{{ path('admin_modal_action_form', {resourceSlug: resourceSlug, id: row.id, action: item.name}) }}"
+                                                                                    data-lumine-modal-action-label-param="{{ item.label|trans|e }}"
+                                                                                    class="block w-full text-left px-4 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">{{ item.label|trans }}</button>
+                                                                        </li>
+                                                                    {% endif %}
+                                                                {% endif %}
+                                                            {% endif %}
+                                                        {% endfor %}
+                                                    </ul>
+                                                </div>
                                                 {% endif %}
                                             {% endfor %}
                                         {% endif %}
@@ -145,7 +195,7 @@
                                         {% endif %}
                                     </td>
                                 {% endfor %}
-                                {% if actions.has('show') or actions.has('edit') or actions.has('delete') or (rowActions is defined and rowActions is not empty) or (modalActions is defined and not modalActions.isEmpty) %}
+                                {% if actions.has('show') or actions.has('edit') or actions.has('delete') or (rowActions is defined and rowActions is not empty) or (modalActions is defined and not modalActions.isEmpty) or (actionGroups is defined and actionGroups is not empty) %}
                                     <td class="px-4 py-2"></td>
                                 {% endif %}
                             </tr>
