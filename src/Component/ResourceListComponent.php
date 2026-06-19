@@ -173,7 +173,8 @@ final class ResourceListComponent
     {
         $counts = [];
         $resource = $this->getResource();
-        foreach ($resource->configureTableTabs()->all() as $tableTab) {
+        $tabs = $resource->configureTableTabs();
+        foreach ($tabs->all() as $tableTab) {
             if (!$tableTab->showBadge()) {
                 continue;
             }
@@ -601,6 +602,14 @@ final class ResourceListComponent
         $this->page = 1;
         $this->showDeleted = false;
         $this->tab = '';
+        $this->total = null;
+    }
+
+    #[LiveAction]
+    public function switchTab(string $tab): void
+    {
+        $this->tab = $tab;
+        $this->page = 1;
         $this->total = null;
     }
 
