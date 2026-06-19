@@ -34,11 +34,19 @@ Configured actions are stored by their action name. If two actions with the same
 
 `CreateAction`, `ShowAction`, `EditAction`, `DeleteAction`, `ExportAction` and `ImportAction` are created with `::make()`.
 
-All primary actions support:
+Primary, row, modal and built-in bulk actions share role, visibility, disabled-state and confirmation configuration:
 
 ```php
-DeleteAction::make()->requireRole('ROLE_SUPER_ADMIN');
+ModalAction::make('ship')
+    ->requireRole('ROLE_MANAGER')
+    ->visibleWhen(fn (Order $order): bool => $order->canShip())
+    ->disabledWhen(fn (Order $order): bool => $order->isLocked())
+    ->requiresConfirmation();
 ```
+
+`visibleWhen()` and `disabledWhen()` receive the current record for CRUD, row and modal actions, and the selected records for bulk actions. Page-level actions such as create, import and export receive `null`. Conditions are UI hints and server-enforced guards on bundle endpoints; a stale or forged request receives HTTP 403.
+
+`ConditionalActionInterface` exposes this common contract without changing `ActionInterface` or `BulkActionInterface`, so existing custom implementations remain compatible.
 
 For CRUD actions, `requireRole()` is checked after the corresponding admin voter permission:
 
@@ -225,7 +233,7 @@ It finds each selected entity by ID. Soft-deletable resources are soft-deleted; 
 
 ### Custom `BulkAction`
 
-`BulkAction::make(string $name, callable $handler)` creates a custom bulk action.
+`BulkAction::make(string $name, ?callable $handler = null)` creates a custom bulk action. The existing constructor handler remains supported; `->handle($handler)` is the common fluent alternative. `requiresConfirmation()` routes the submit through the shared confirmation dialog while preserving selected IDs.
 
 The handler receives:
 
@@ -235,6 +243,39 @@ The handler receives:
 | `$em` | `EntityManagerInterface` | Entity manager used by the bundle. |
 
 Use a stable, URL-safe action name because it becomes the `{action}` route parameter.
+
+On interruption, the bulk endpoint rolls back and redirects to the resource list with the validator or hook message in an error flash. Unexpected exceptions from `BulkAction` also roll back and produce a generic error flash. HTTP exceptions raised by application authorization remain unchanged.
+
+## Business Action Lifecycle
+
+Custom `BulkAction` and `ModalAction` builders support the same lifecycle hooks:
+
+```php
+use Sensiolabs\LumineAdminBundle\Action\ActionInterruptedException;
+use Symfony\Component\Translation\TranslatableMessage;
+
+ModalAction::make('approveExpense')
+    ->validateUsing(static fn (Expense $expense): ?TranslatableMessage => $expense->getTotal() <= 0
+        ? new TranslatableMessage('expense.total_must_be_positive')
+        : null)
+    ->before(static function (Expense $expense): void {
+        if ($expense->isLocked()) {
+            throw new ActionInterruptedException('This expense is locked.');
+        }
+    })
+    ->handle(static fn (Expense $expense): mixed => $expense->approve())
+    ->after(static fn (Expense $expense): mixed => $expense->recordApprovalAudit());
+```
+
+`validateUsing()` returns `null` to continue, or a string/`TranslatableInterface` to interrupt with a safe user-facing message. A `before()` hook may also interrupt explicitly by throwing `ActionInterruptedException`. The last callback configured for each hook replaces the previous one.
+
+Callbacks run in this order: `validateUsing()`, `before()`, the handler, then `after()`. Modal callbacks receive the same `$record`, `$data`, `$em` arguments as the modal handler. Bulk callbacks receive the same `$ids`, `$em` arguments as the bulk handler. Authorization, CSRF validation and modal form validation happen before lifecycle callbacks.
+
+The complete lifecycle and the controller flush run in one Doctrine transaction. An interruption or any exception from the validator, hooks, handler or flush rolls back database writes, including writes from an explicit handler-level `flush()` on the same connection. `after()` means after the handler but before the transaction commit, so an `after()` exception also rolls back the handler. The entity manager is cleared after rollback.
+
+Doctrine cannot roll back external side effects such as sent email, API calls or filesystem changes. Use Messenger or a transactional outbox for effects that must happen only after a successful commit.
+
+These hooks apply only to custom business actions. CRUD lifecycle remains covered by the configurable `BeforeCreate`, `AfterCreate`, `BeforeUpdate`, `AfterUpdate`, `BeforeDelete` and `AfterDelete` events; `BulkDeleteAction` does not duplicate them.
 
 ## Row Actions
 
@@ -259,7 +300,9 @@ public function configureRowActions(): RowActionCollection
 
 `setRoute()` is required before rendering. If no route is configured, URL generation throws a `LogicException`; the current list component catches URL generation failures and renders `#` for that row action.
 
-Row actions only generate links. Authorization belongs to the target route. `requireRole()` is available on the builder, but the current list rendering does not hide row actions based on that role.
+The same role, visibility and disabled-state rules apply when a row or modal action is nested in an `ActionGroup`; groups with no visible items are omitted.
+
+Row actions only generate links. `requireRole()`, `visibleWhen()` and `disabledWhen()` control list rendering. Authorization still belongs to the target route because the generated URL can point outside the bundle; protect sensitive targets with Symfony security.
 
 ## Modal Actions
 
@@ -283,7 +326,7 @@ public function configureModalActions(): ModalActionCollection
                     ->setMin(1)
                     ->setMax(100),
             ])
-            ->action(function (object $record, array $data, EntityManagerInterface $em): void {
+            ->handle(function (object $record, array $data, EntityManagerInterface $em): void {
                 $record->applyDiscount((int) $data['percent']);
             })
             ->requireRole('ROLE_MANAGER'),
@@ -291,7 +334,7 @@ public function configureModalActions(): ModalActionCollection
 }
 ```
 
-Modal form fields use the same field objects as resource forms. The form is loaded with `GET admin_modal_action_form` and submitted with `POST admin_modal_action_submit`.
+Modal form fields use the same field objects as resource forms. `action()` remains a backward-compatible alias of `handle()`. Actions are rendered on both resource lists and record detail headers. The form is loaded with `GET admin_modal_action_form` and submitted with `POST admin_modal_action_submit`.
 
 The modal handler receives:
 
@@ -301,7 +344,7 @@ The modal handler receives:
 | `$data` | `array` | Submitted form data keyed by field name. |
 | `$em` | `EntityManagerInterface` | Entity manager used by the bundle. |
 
-Authorization checks the global guard role, the modal action `requireRole()` and `LUMINE_ADMIN_EDIT` for the record unless `skipRecordPermissionCheck()` is configured.
+Authorization checks the global guard role, the modal action `requireRole()`, its visibility/disabled conditions and `LUMINE_ADMIN_EDIT` for the record unless `skipRecordPermissionCheck()` is configured. Conditions are checked on both GET and POST.
 
 Error handling:
 
@@ -309,8 +352,9 @@ Error handling:
 |---|---|
 | Unknown modal action | 404 response. |
 | Invalid form | Form is re-rendered with HTTP 422. |
-| Handler throws `LogicException` or `InvalidArgumentException` | Entity manager is cleared, the exception message is flashed, and the form is re-rendered with HTTP 422. |
-| Handler throws another exception | Entity manager is cleared, a generic error flash is shown, and the form is re-rendered with HTTP 422. |
-| Success | Entity manager is flushed, a success flash is shown, and the user is redirected to the resource list. |
+| Validator returns an interruption reason, or a hook throws `ActionInterruptedException` | The transaction is rolled back, the safe interruption message is flashed, and the form is re-rendered with HTTP 422. |
+| Handler or hook throws `LogicException` or `InvalidArgumentException` | The transaction is rolled back, the exception message is flashed, and the form is re-rendered with HTTP 422. |
+| Handler or hook throws another exception | The transaction is rolled back, a generic error flash is shown, and the form is re-rendered with HTTP 422. |
+| Success | The transaction is committed, a success flash is shown, and the user is redirected to the resource list. |
 
 Use modal actions for small record-level workflows. For full CRUD or multi-step workflows, prefer a dedicated route or resource.

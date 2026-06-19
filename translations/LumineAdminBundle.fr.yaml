@@ -58,6 +58,9 @@ modal_action.submit: 'Valider'
 
 modal.confirm_deletion: 'Confirmer la suppression'
 modal.delete_warning: "Cette action est irréversible. L'entrée sera définitivement supprimée."
+modal.confirm_action: "Confirmer l'action"
+modal.action_warning: 'Cette action sera appliquée aux enregistrements sélectionnés. Continuer ?'
+modal.record_action_warning: "Vérifiez les valeurs du formulaire avant de confirmer cette action."
 
 status.loading: 'Chargement…'
 
@@ -116,6 +119,7 @@ section.expand: 'Développer la section'
 bulk.items_selected: 'élément(s) sélectionné(s)'
 bulk.clear: 'Effacer la sélection'
 flash.bulk_done: 'Action groupée effectuée avec succès.'
+flash.bulk_action_error: 'Une erreur inattendue est survenue pendant l’action groupée. Veuillez réessayer.'
 
 tags.add_tag: 'Ajouter un tag'
 tags.remove_tag: 'Supprimer %tag%'

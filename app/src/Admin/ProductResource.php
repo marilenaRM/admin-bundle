@@ -43,6 +43,7 @@ use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
 use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Sensiolabs\LumineAdminBundle\Resource\ResourceListState;
+use Symfony\Component\Translation\TranslatableMessage;
 
 #[AsAdminResource(label: 'resource.product.label', icon: 'shopping-bag', order: 2)]
 final class ProductResource extends AbstractResource
@@ -239,6 +240,9 @@ final class ProductResource extends AbstractResource
                         ->setMin(1)
                         ->setMax(100),
                 ])
+                ->validateUsing(static fn (object $record): ?TranslatableMessage => $record instanceof Product && (float) $record->getPrice() <= 0
+                    ? new TranslatableMessage('product.action.discount_requires_positive_price')
+                    : null)
                 ->action(fn (object $record, array $data, EntityManagerInterface $em) => $record->applyDiscount((int) $data['percent']))
                 ->requireRole('ROLE_SUPER_ADMIN'),
         ]);

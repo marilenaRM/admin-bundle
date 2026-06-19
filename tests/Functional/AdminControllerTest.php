@@ -1071,6 +1071,67 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseRedirects();
     }
 
+    public function testBulkActionLifecycleCommitsSuccessfulHooks(): void
+    {
+        $product = $this->createProduct('Bulk lifecycle');
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/product-modal');
+        $token = $crawler->filter('form[action$="/bulk/lifecycleSuccess"] input[name="_token"]')->attr('value');
+
+        $this->client->request('POST', '/admin/product-modal/bulk/lifecycleSuccess', [
+            '_token' => $token,
+            'ids' => [(string) $product->getId()],
+        ]);
+
+        $this->assertResponseRedirects('/admin/product-modal');
+        $this->em->clear();
+        $updated = $this->em->getRepository(Product::class)->find($product->getId());
+        $this->assertSame('Bulk lifecycle:handle:after', $updated->getName());
+    }
+
+    public function testBulkActionValidationInterruptsWithUserMessage(): void
+    {
+        $product = $this->createProduct('Bulk interrupted');
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/product-modal');
+        $token = $crawler->filter('form[action$="/bulk/lifecycleInterrupted"] input[name="_token"]')->attr('value');
+
+        $this->client->request('POST', '/admin/product-modal/bulk/lifecycleInterrupted', [
+            '_token' => $token,
+            'ids' => [(string) $product->getId()],
+        ]);
+
+        $this->assertResponseRedirects('/admin/product-modal');
+        $this->assertSame(
+            ['Bulk processing is closed.'],
+            $this->client->getRequest()->getSession()->getFlashBag()->peek('error'),
+        );
+        $this->em->clear();
+        $updated = $this->em->getRepository(Product::class)->find($product->getId());
+        $this->assertSame('Bulk interrupted', $updated->getName());
+    }
+
+    public function testBulkActionExceptionRollsBackAnInternalFlush(): void
+    {
+        $product = $this->createProduct('Bulk rollback');
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/product-modal');
+        $token = $crawler->filter('form[action$="/bulk/lifecycleException"] input[name="_token"]')->attr('value');
+
+        $this->client->request('POST', '/admin/product-modal/bulk/lifecycleException', [
+            '_token' => $token,
+            'ids' => [(string) $product->getId()],
+        ]);
+
+        $this->assertResponseRedirects('/admin/product-modal');
+        $this->assertSame(
+            ['An unexpected error occurred while running the bulk action. Please try again.'],
+            $this->client->getRequest()->getSession()->getFlashBag()->peek('error'),
+        );
+        $updated = $this->em->getRepository(Product::class)->find($product->getId());
+        $this->assertSame('Bulk rollback', $updated->getName());
+    }
+
     public function testProductListRendersRowActionButton(): void
     {
         $product = $this->createProduct('Row Action Product');
@@ -1798,6 +1859,21 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseStatusCodeSame(403);
     }
 
+    public function testRowActionRequiredRoleControlsListRendering(): void
+    {
+        $this->createProduct('Restricted row action product');
+        $this->client->loginUser($this->createAdminUser('Regular Row Admin', 'regular-row@test.com', ['ROLE_ADMIN']));
+
+        $this->client->request('GET', '/admin/product-modal');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextNotContains('body', 'Restricted row link');
+
+        $this->client->loginUser($this->createAdminUser('Super Row Admin', 'super-row@test.com'));
+        $this->client->request('GET', '/admin/product-modal');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'Restricted row link');
+    }
+
     public function testModalActionInvalidValidationReturns422(): void
     {
         $product = $this->createProduct('Validation modal product', '100.00');
@@ -1853,6 +1929,100 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSame('Renamed through modal', $updated->getName());
     }
 
+    public function testModalActionLifecycleCommitsSuccessfulHooksInOrder(): void
+    {
+        $product = $this->createProduct('Modal lifecycle');
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', "/admin/product-modal/{$product->getId()}/modal/lifecycleSuccess");
+
+        $this->client->submit($crawler->selectButton('Submit')->form());
+
+        $this->assertResponseRedirects('/admin/product-modal');
+        $this->em->clear();
+        $updated = $this->em->getRepository(Product::class)->find($product->getId());
+        $this->assertSame('Modal lifecycle:before:handle:after', $updated->getName());
+    }
+
+    public function testModalActionValidationInterruptsWithUserMessage(): void
+    {
+        $product = $this->createProduct('Modal interrupted');
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', "/admin/product-modal/{$product->getId()}/modal/lifecycleInterrupted");
+
+        $this->client->submit($crawler->selectButton('Submit')->form());
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(
+            ['The total must be positive.'],
+            $this->client->getRequest()->getSession()->getFlashBag()->peek('error'),
+        );
+        $this->em->clear();
+        $updated = $this->em->getRepository(Product::class)->find($product->getId());
+        $this->assertSame('Modal interrupted', $updated->getName());
+    }
+
+    public function testModalActionTranslatesInterruptionMessage(): void
+    {
+        $product = $this->createProduct('Modal translated interruption');
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', "/admin/product-modal/{$product->getId()}/modal/lifecycleTranslatedInterruption");
+
+        $this->client->submit($crawler->selectButton('Submit')->form());
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(
+            ['A discount requires a positive product price.'],
+            $this->client->getRequest()->getSession()->getFlashBag()->peek('error'),
+        );
+    }
+
+    public function testModalBeforeInterruptionRollsBackAnInternalFlush(): void
+    {
+        $product = $this->createProduct('Modal before rollback');
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', "/admin/product-modal/{$product->getId()}/modal/lifecycleBeforeInterrupted");
+
+        $this->client->submit($crawler->selectButton('Submit')->form());
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(
+            ['Approval is closed.'],
+            $this->client->getRequest()->getSession()->getFlashBag()->peek('error'),
+        );
+        $updated = $this->em->getRepository(Product::class)->find($product->getId());
+        $this->assertSame('Modal before rollback', $updated->getName());
+    }
+
+    public function testModalActionExceptionRollsBackAnInternalFlush(): void
+    {
+        $product = $this->createProduct('Modal rollback');
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', "/admin/product-modal/{$product->getId()}/modal/lifecycleException");
+
+        $this->client->submit($crawler->selectButton('Submit')->form());
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(
+            ['An unexpected error occurred. Please try again.'],
+            $this->client->getRequest()->getSession()->getFlashBag()->peek('error'),
+        );
+        $updated = $this->em->getRepository(Product::class)->find($product->getId());
+        $this->assertSame('Modal rollback', $updated->getName());
+    }
+
+    public function testModalActionAfterExceptionRollsBackAnInternalFlush(): void
+    {
+        $product = $this->createProduct('Modal after rollback');
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', "/admin/product-modal/{$product->getId()}/modal/lifecycleAfterException");
+
+        $this->client->submit($crawler->selectButton('Submit')->form());
+
+        $this->assertResponseStatusCodeSame(422);
+        $updated = $this->em->getRepository(Product::class)->find($product->getId());
+        $this->assertSame('Modal after rollback', $updated->getName());
+    }
+
     public function testOrderModalActionFormRendered(): void
     {
         $user = $this->createAdminUser('Order User', 'order.user@test.com');
@@ -1861,6 +2031,39 @@ final class AdminControllerTest extends WebTestCase
         $this->client->request('GET', "/admin/order/{$order->getId()}/modal/cancelOrder");
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('form');
+    }
+
+    public function testRecordActionIsAvailableOnShowPageWhenTransitionIsValid(): void
+    {
+        $user = $this->createAdminUser('Action Customer', 'action-customer@test.com');
+        $order = $this->createOrder($user, OrderStatus::Pending);
+        $this->client->loginUser($this->createAdminUser('Action Admin', 'action-admin@test.com'));
+
+        $this->client->request('GET', "/admin/order/{$order->getId()}");
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists(sprintf(
+            'button[data-lumine-modal-action-url-param="/admin/order/%d/modal/cancelOrder"]',
+            $order->getId(),
+        ));
+    }
+
+    public function testDisabledRecordTransitionIsEnforcedByModalEndpoints(): void
+    {
+        $user = $this->createAdminUser('Shipped Customer', 'shipped-customer@test.com');
+        $order = $this->createOrder($user, OrderStatus::Shipped);
+        $this->client->loginUser($this->createAdminUser('Transition Admin', 'transition-admin@test.com'));
+
+        $this->client->request('GET', "/admin/order/{$order->getId()}/modal/cancelOrder");
+        $this->assertResponseStatusCodeSame(403);
+
+        $this->client->request('POST', "/admin/order/{$order->getId()}/modal/cancelOrder", [
+            'form' => ['reason' => 'Invalid transition'],
+        ]);
+        $this->assertResponseStatusCodeSame(403);
+
+        $this->em->clear();
+        self::assertSame(OrderStatus::Shipped, $this->em->find(Order::class, $order->getId())->getStatus());
     }
 
     public function testOrderModalActionCancelsOrder(): void
@@ -1881,7 +2084,7 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSame('Client request', $updated->getCancelledReason());
     }
 
-    public function testOrderModalActionAlreadyCancelledReturns422(): void
+    public function testOrderModalActionAlreadyCancelledIsRejectedBeforeFormHandling(): void
     {
         $user = $this->createAdminUser('Order User3', 'order.user3@test.com');
         $order = $this->createOrder($user);
@@ -1889,12 +2092,13 @@ final class AdminControllerTest extends WebTestCase
         $this->em->flush();
 
         $this->client->loginUser($this->createAdminUser('Admin4', 'admin4@test.com'));
-        $crawler = $this->client->request('GET', "/admin/order/{$order->getId()}/modal/cancelOrder");
-        $this->assertResponseIsSuccessful();
+        $this->client->request('GET', "/admin/order/{$order->getId()}/modal/cancelOrder");
+        $this->assertResponseStatusCodeSame(403);
 
-        $form = $crawler->selectButton('Submit')->form(['form[reason]' => 'Deuxième tentative']);
-        $this->client->submit($form);
-        $this->assertResponseStatusCodeSame(422);
+        $this->client->request('POST', "/admin/order/{$order->getId()}/modal/cancelOrder", [
+            'form' => ['reason' => 'Deuxième tentative'],
+        ]);
+        $this->assertResponseStatusCodeSame(403);
     }
 
     // --- B5-03/D4-04: ImportAction ---
