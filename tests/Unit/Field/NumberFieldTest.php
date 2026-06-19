@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Field;
 
 use Sensiolabs\LumineAdminBundle\Field\NumberField;
+use Sensiolabs\LumineAdminBundle\Table\TableSummary;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
@@ -52,5 +53,12 @@ final class NumberFieldTest extends TestCase
     {
         $html = NumberField::new('priority')->badge()->color(fn ($v) => $v > 5 ? 'red' : 'green')->renderValue(8);
         self::assertSame('<span class="badge badge-red">8.00</span>', $html);
+    }
+
+    public function testSummaryConfiguration(): void
+    {
+        $field = NumberField::new('quantity')->summarize(TableSummary::avg());
+
+        self::assertSame('avg', $field->getSummary()?->getOperation());
     }
 }

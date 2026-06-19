@@ -123,6 +123,7 @@ TextareaField::new('description')
 NumberField::new('quantity')
     ->setLabel('Quantity')
     ->setSortable()
+    ->summarize()
 ```
 
 Renders `null` as `—`, integers and floats as-is.
@@ -135,6 +136,22 @@ MoneyField::new('price')
     ->setCurrency('EUR')   // default; also: USD, GBP, CHF
     ->setSortable()
 ```
+
+### Column summaries
+
+`NumberField` and `MoneyField` can render aggregates in the table footer:
+
+```php
+use Sensiolabs\LumineAdminBundle\Table\TableSummary;
+
+NumberField::new('daysRequested')->summarize(); // sum by default
+MoneyField::new('totalPrice')->summarize(TableSummary::avg());
+MoneyField::new('shippingCost')->summarize('max');
+```
+
+Supported operations are `sum`, `avg`, `min`, `max` and `count`. Each summarized column displays two independently calculated values: the current page and the complete filtered query. Search, filters and soft-delete visibility therefore affect the filtered total; pagination affects only the page value. Both values use the source field's `renderValue()` method, including the configured currency for `MoneyField`.
+
+All filtered-query summaries are selected in one aggregate query per component render. Page summaries reuse the entities already loaded for the visible table page. Summary rows are UI metadata and are not appended to CSV or XLSX exports; exports continue to contain one row per record.
 
 Renders as `1 299,00 €` (French format, non-breaking thousands separator). Uses `input=string` internally to preserve decimal precision on Doctrine `decimal` columns.
 

@@ -11,6 +11,7 @@
 {% set rowActions     = this.rowActions %}
 {% set modalActions   = this.modalActions %}
 {% set listWidgets    = this.listWidgets %}
+{% set summaries      = this.summaries %}
 <div {{ attributes }}>
 <div {% if toggleableFields is not empty %}
          data-controller="lumine-table-columns"
@@ -297,7 +298,7 @@
     {% endif %}
 
     <div data-controller="lumine-bulk">
-        {% include '@LumineAdmin/components/table.html.twig' %}
+    {% include '@LumineAdmin/components/table.html.twig' %}
 
         {% if not bulkActions.isEmpty %}
             <div data-lumine-bulk-target="bar" hidden data-live-ignore

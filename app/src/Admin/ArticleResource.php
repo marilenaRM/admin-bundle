@@ -112,8 +112,8 @@ final class ArticleResource extends AbstractResource
                     NumberField::new('viewCount')
                         ->setLabel('article.field.views')
                         ->setSortable()
+                        ->summarize()
                         ->color(fn (mixed $value): string => (int) $value >= 1000 ? 'green' : 'gray')
-                        ->onlyOnDetail()
                         ->hideWhen(fn ($security): bool => !$security->isGranted('ROLE_SUPER_ADMIN')),
                     TagsField::make('keywords')
                         ->setLabel('article.field.keywords')

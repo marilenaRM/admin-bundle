@@ -240,6 +240,20 @@ Dynamic values receive `EntityManagerInterface` and the current `ResourceListSta
 
 List widgets reuse the visual `StatsCard` builder, but they are configured on one resource and react to that list. Dashboard widgets are configured on `AbstractDashboard`, may combine unrelated resources and receive `DashboardFilters` instead.
 
+### Column Summaries
+
+Call `summarize()` on an index-visible `NumberField` or `MoneyField` to add page and filtered-total aggregates to the table footer:
+
+```php
+use Sensiolabs\LumineAdminBundle\Table\TableSummary;
+
+MoneyField::new('totalPrice')
+    ->setCurrency('EUR')
+    ->summarize(TableSummary::sum());
+```
+
+The default operation is `sum`; `avg`, `min`, `max` and `count` are also available through `TableSummary` factories or their lowercase string names. A summary follows the resource query, search, filters and soft-delete state. Hidden/non-index fields do not produce a footer value. Summary rows are not included in exports.
+
 ### Bulk Actions
 
 Override `configureBulkActions()` to enable actions on selected rows:
