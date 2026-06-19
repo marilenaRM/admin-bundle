@@ -1304,8 +1304,9 @@ final class AdminController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $secondaryActionName = $request->request->getString('_secondary_action', '');
             try {
-                $modalAction->execute($entity, $form->getData(), $this->em);
+                $modalAction->execute($entity, $form->getData(), $this->em, $secondaryActionName);
                 $this->em->flush();
             } catch (\LogicException|\InvalidArgumentException $e) {
                 $this->em->clear();

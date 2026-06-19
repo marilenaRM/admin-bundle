@@ -10,6 +10,7 @@ use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\EditAction;
 use Sensiolabs\LumineAdminBundle\Action\ModalAction;
 use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\ModalSecondaryAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\NumberField;
@@ -92,6 +93,62 @@ final class ModalActionProductResource extends AbstractResource
 
                     $record->setName($data['name']);
                 })
+                ->skipRecordPermissionCheck(),
+            ModalAction::make('shipAndNotify')
+                ->setLabel('Ship and notify')
+                ->setModalHeading('Ship order')
+                ->setModalDescription('Mark as shipped and notify customer')
+                ->setModalIcon('truck')
+                ->setModalColor('green')
+                ->form([
+                    TextField::new('name'),
+                ])
+                ->action(static function (object $record, array $data, EntityManagerInterface $em): void {
+                    if (!$record instanceof Product) {
+                        return;
+                    }
+
+                    $record->setName('shipped:' . $data['name']);
+                })
+                ->addSecondaryAction(
+                    ModalSecondaryAction::make('notifyOnly')
+                        ->setLabel('Notify only')
+                        ->action(static function (object $record, array $data): void {
+                            if (!$record instanceof Product) {
+                                return;
+                            }
+
+                            $record->setName('notified:' . $data['name']);
+                        }),
+                )
+                ->skipRecordPermissionCheck(),
+            ModalAction::make('slideOverRename')
+                ->setLabel('Slide-over rename')
+                ->slideOver()
+                ->form([
+                    TextField::new('name'),
+                ])
+                ->action(static function (object $record, array $data, EntityManagerInterface $em): void {
+                    if (!$record instanceof Product) {
+                        return;
+                    }
+
+                    $record->setName($data['name']);
+                })
+                ->skipRecordPermissionCheck(),
+            ModalAction::make('failSecondary')
+                ->setLabel('Fail secondary')
+                ->form([
+                    TextField::new('name'),
+                ])
+                ->action(static function (object $record, array $data, EntityManagerInterface $em): void {})
+                ->addSecondaryAction(
+                    ModalSecondaryAction::make('throwLogic')
+                        ->setLabel('Throw')
+                        ->action(static function (): void {
+                            throw new \LogicException('Secondary domain error');
+                        }),
+                )
                 ->skipRecordPermissionCheck(),
         ]);
     }

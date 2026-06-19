@@ -2,6 +2,7 @@
 
 <turbo-frame id="modal-action-frame">
     {{ form_start(form, {attr: {class: 'p-6 space-y-4', 'data-turbo-frame': '_top'}}) }}
+        <input type="hidden" name="_secondary_action" value="" data-lumine-modal-action-target="secondaryActionInput">
         {{ form_errors(form) }}
         {% for field in modalAction.fields %}
             {{ field_row(form[field.name]) }}
@@ -13,9 +14,20 @@
                 {{ 'action.cancel'|trans({}, 'LumineAdminBundle') }}
             </button>
             <button type="submit"
+                    data-action="click->lumine-modal-action#clearSecondaryAction"
                     class="rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 transition-colors">
                 {{ 'modal_action.submit'|trans({}, 'LumineAdminBundle') }}
             </button>
+            {% if modalAction is defined and modalAction.secondaryActions|length > 0 %}
+                {% for secondary in modalAction.secondaryActions %}
+                    <button type="submit"
+                            data-action="click->lumine-modal-action#setSecondaryAction"
+                            data-lumine-modal-action-secondary-action-name-param="{{ secondary.name }}"
+                            class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 transition">
+                        {{ secondary.label }}
+                    </button>
+                {% endfor %}
+            {% endif %}
         </div>
     {{ form_end(form) }}
 </turbo-frame>

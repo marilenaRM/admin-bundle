@@ -16,6 +16,13 @@ final class ModalAction
     /** @var FieldInterface[] */
     private array $fields = [];
     private \Closure $handler;
+    private bool $slideOver = false;
+    private string $modalIcon = '';
+    private string $modalColor = '';
+    private string $modalHeading = '';
+    private string $modalDescription = '';
+    /** @var array<string, ModalSecondaryAction> */
+    private array $secondaryActions = [];
 
     private function __construct(private readonly string $name)
     {
@@ -70,6 +77,48 @@ final class ModalAction
         return $this;
     }
 
+    public function slideOver(): static
+    {
+        $this->slideOver = true;
+
+        return $this;
+    }
+
+    public function setModalIcon(string $icon): static
+    {
+        $this->modalIcon = $icon;
+
+        return $this;
+    }
+
+    public function setModalColor(string $color): static
+    {
+        $this->modalColor = $color;
+
+        return $this;
+    }
+
+    public function setModalHeading(string $heading): static
+    {
+        $this->modalHeading = $heading;
+
+        return $this;
+    }
+
+    public function setModalDescription(string $description): static
+    {
+        $this->modalDescription = $description;
+
+        return $this;
+    }
+
+    public function addSecondaryAction(ModalSecondaryAction $action): static
+    {
+        $this->secondaryActions[$action->getName()] = $action;
+
+        return $this;
+    }
+
     public function checksRecordPermission(): bool
     {
         return !$this->skipRecordPermissionCheck;
@@ -101,8 +150,45 @@ final class ModalAction
         return $this->fields;
     }
 
-    public function execute(object $record, array $data, EntityManagerInterface $em): void
+    public function isSlideOver(): bool
     {
+        return $this->slideOver;
+    }
+
+    public function getModalIcon(): string
+    {
+        return $this->modalIcon;
+    }
+
+    public function getModalColor(): string
+    {
+        return $this->modalColor;
+    }
+
+    public function getModalHeading(): string
+    {
+        return $this->modalHeading;
+    }
+
+    public function getModalDescription(): string
+    {
+        return $this->modalDescription;
+    }
+
+    /** @return array<string, ModalSecondaryAction> */
+    public function getSecondaryActions(): array
+    {
+        return $this->secondaryActions;
+    }
+
+    public function execute(object $record, array $data, EntityManagerInterface $em, string $secondaryActionName = ''): void
+    {
+        if ($secondaryActionName !== '' && isset($this->secondaryActions[$secondaryActionName])) {
+            $this->secondaryActions[$secondaryActionName]->execute($record, $data, $em);
+
+            return;
+        }
+
         ($this->handler)($record, $data, $em);
     }
 }

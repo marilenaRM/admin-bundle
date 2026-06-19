@@ -21,6 +21,8 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Sensiolabs\LumineAdminBundle\Tests\Fixtures\Entity\CodeNamedRecord;
+use Sensiolabs\LumineAdminBundle\Action\ModalAction;
+use Sensiolabs\LumineAdminBundle\Action\ModalSecondaryAction;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -2753,6 +2755,120 @@ final class AdminControllerTest extends WebTestCase
             'form' => ['name' => 'New Name'],
         ]);
         $this->assertResponseStatusCodeSame(403);
+    }
+
+    // --- BKL-098: Modal action enrichments ---
+
+    public function testModalActionSlideOverFlagIsTrue(): void
+    {
+        $action = ModalAction::make('x')->slideOver();
+        $this->assertTrue($action->isSlideOver());
+    }
+
+    public function testModalActionCenteredFlagIsFalse(): void
+    {
+        $action = ModalAction::make('x');
+        $this->assertFalse($action->isSlideOver());
+    }
+
+    public function testModalActionHeaderMetadataGetters(): void
+    {
+        $action = ModalAction::make('x')
+            ->setModalIcon('truck')
+            ->setModalColor('green')
+            ->setModalHeading('Ship order')
+            ->setModalDescription('Mark as shipped');
+
+        $this->assertSame('truck', $action->getModalIcon());
+        $this->assertSame('green', $action->getModalColor());
+        $this->assertSame('Ship order', $action->getModalHeading());
+        $this->assertSame('Mark as shipped', $action->getModalDescription());
+    }
+
+    public function testSecondaryActionDispatchesSeparateHandler(): void
+    {
+        $product = $this->createProduct('Secondary Action Product');
+        $this->client->loginUser($this->createAdminUser());
+
+        $crawler = $this->client->request('GET', "/admin/product-modal/{$product->getId()}/modal/shipAndNotify");
+        $this->assertResponseIsSuccessful();
+
+        $token = $crawler->filter('input[name="form[_token]"]')->attr('value');
+
+        $this->client->request('POST', "/admin/product-modal/{$product->getId()}/modal/shipAndNotify", [
+            'form' => ['name' => 'MyProduct', '_token' => $token],
+            '_secondary_action' => 'notifyOnly',
+        ]);
+        $this->assertResponseRedirects('/admin/product-modal');
+
+        $this->em->clear();
+        $updated = $this->em->getRepository(Product::class)->find($product->getId());
+        $this->assertNotNull($updated);
+        $this->assertStringStartsWith('notified:', $updated->getName());
+    }
+
+    public function testPrimaryActionDispatchedWhenSecondaryIsEmpty(): void
+    {
+        $product = $this->createProduct('Primary Action Product');
+        $this->client->loginUser($this->createAdminUser());
+
+        $crawler = $this->client->request('GET', "/admin/product-modal/{$product->getId()}/modal/shipAndNotify");
+        $this->assertResponseIsSuccessful();
+
+        $token = $crawler->filter('input[name="form[_token]"]')->attr('value');
+
+        $this->client->request('POST', "/admin/product-modal/{$product->getId()}/modal/shipAndNotify", [
+            'form' => ['name' => 'MyProduct', '_token' => $token],
+            '_secondary_action' => '',
+        ]);
+        $this->assertResponseRedirects('/admin/product-modal');
+
+        $this->em->clear();
+        $updated = $this->em->getRepository(Product::class)->find($product->getId());
+        $this->assertNotNull($updated);
+        $this->assertStringStartsWith('shipped:', $updated->getName());
+    }
+
+    public function testSecondaryActionDomainExceptionReturns422(): void
+    {
+        $product = $this->createProduct('Fail Secondary Product');
+        $this->client->loginUser($this->createAdminUser());
+
+        $crawler = $this->client->request('GET', "/admin/product-modal/{$product->getId()}/modal/failSecondary");
+        $this->assertResponseIsSuccessful();
+
+        $token = $crawler->filter('input[name="form[_token]"]')->attr('value');
+
+        $this->client->request('POST', "/admin/product-modal/{$product->getId()}/modal/failSecondary", [
+            'form' => ['name' => 'test', '_token' => $token],
+            '_secondary_action' => 'throwLogic',
+        ]);
+        $this->assertResponseStatusCodeSame(422);
+    }
+
+    public function testSlideOverModalFormRendered(): void
+    {
+        $product = $this->createProduct('Slide Over Product');
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('GET', "/admin/product-modal/{$product->getId()}/modal/slideOverRename");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('form');
+    }
+
+    public function testModalActionCsrfInvalidReturnsFormError(): void
+    {
+        $product = $this->createProduct('CSRF Test Product');
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('GET', "/admin/product-modal/{$product->getId()}/modal/rename");
+        $this->assertResponseIsSuccessful();
+
+        $this->client->request('POST', "/admin/product-modal/{$product->getId()}/modal/rename", [
+            'form' => ['name' => 'Tampered Name', '_token' => 'invalid_token'],
+        ]);
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSelectorExists('[data-form-error]');
     }
 
 // --- BKL-059: Default resource metadata fallbacks ---
