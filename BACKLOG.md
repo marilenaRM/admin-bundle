@@ -1137,17 +1137,9 @@ Implémenté : ActionGroup/ActionGroupCollection (src/Action/), configureActionG
 
 ### BKL-098 - [feature/P1] Enrichir les modales d'action et ajouter le mode slide-over
 
-Statut : ouvert
+Statut : ✅ livré 2026-06-19
 
-Objectif : couvrir slide-over modals, icon/couleur custom, confirmation custom et footer actions supplementaires.
-
-Attendu :
-
-- etendre `ModalAction` avec `slideOver()` ;
-- ajouter `modalIcon()`, `modalColor()`, `modalHeading()`, `modalDescription()` ;
-- permettre des actions secondaires dans le footer, par exemple `Ship & notify` ;
-- definir si les boutons partagent le meme formulaire ou declenchent des handlers distincts ;
-- tester focus trap, fermeture, CSRF et erreurs de validation.
+Note : ModalAction enrichi avec slideOver(), setModalIcon/Color/Heading/Description(), addSecondaryAction(ModalSecondaryAction). Stimulus lumine-modal-action: transitions enter/leave + guard reduced-motion + re-entrancy. 8 tests. 858 total.
 
 ### BKL-099 - [feature/P1] Ajouter des hooks de cycle de vie sur les actions metier
 
