@@ -281,7 +281,7 @@ RowAction::make('open_storefront')
 
 They do not execute code inside the bundle. Authorization belongs to the target route.
 
-`RowAction::requireRole()` exists on the builder, but current list rendering does not hide row actions based on that role and there is no bundle endpoint that enforces it. If a row action points to sensitive behavior, protect the target Symfony route with normal security rules or voters.
+`RowAction::requireRole()` is applied when rendering the list; `visibleWhen()` and `disabledWhen()` are evaluated for each record. Row actions remain links without a bundle execution endpoint, so protect the target Symfony route with normal security rules or voters.
 
 ## Modal Actions
 
@@ -311,6 +311,8 @@ The modal form and submit routes check:
 5. form validity on submit
 
 Modal actions apply `LUMINE_ADMIN_EDIT` to their record by default. `skipRecordPermissionCheck()` remains an explicit opt-out for workflows whose authorization is entirely handled by the modal action role or handler.
+
+All generated action endpoints re-evaluate `visibleWhen()` and `disabledWhen()` immediately before execution. These callbacks must be deterministic authorization-adjacent state checks, not a replacement for voters. Bulk callbacks receive the resolved selected records; modal and CRUD callbacks receive the addressed record.
 
 ## Relation Managers
 

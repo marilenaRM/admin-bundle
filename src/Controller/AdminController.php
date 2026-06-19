@@ -6,6 +6,7 @@ namespace Sensiolabs\LumineAdminBundle\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
+use Sensiolabs\LumineAdminBundle\Action\ConditionalActionInterface;
 use Sensiolabs\LumineAdminBundle\Action\ExportAction;
 use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
 use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
@@ -203,6 +204,7 @@ final class AdminController extends AbstractController
 
         $entity = $this->findEntityOrThrow($resource, $id);
         $entityId = $resource->getEntityIdentifier($entity);
+        $this->denyConditionalAction($resource->configureActions()->get('show'), $entity);
         $this->denyResourcePermission(AdminPermission::View, $resource, $entity);
 
         $fieldCollection = $resource->configureFields();
@@ -236,6 +238,25 @@ final class AdminController extends AbstractController
             ];
         }
 
+        $modalActions = ModalActionCollection::make(array_values(array_filter(
+            $resource->configureModalActions()->all(),
+            fn ($action): bool => (null === $action->getRequiredRole() || $this->isGranted($action->getRequiredRole()))
+                && $action->isVisible($entity),
+        )));
+        $modalActionDisabled = [];
+        foreach ($modalActions as $modalAction) {
+            $modalActionDisabled[$modalAction->getName()] = $modalAction->isDisabled($entity);
+        }
+        $actions = $resource->configureActions();
+        $canEdit = $actions->has('edit')
+            && (null === $actions->get('edit')->getRequiredRole() || $this->isGranted($actions->get('edit')->getRequiredRole()))
+            && $this->isConditionalActionAvailable($actions->get('edit'), $entity)
+            && $this->isResourceGranted(AdminPermission::Edit, $resource, $entity);
+        $canDelete = $actions->has('delete')
+            && (null === $actions->get('delete')->getRequiredRole() || $this->isGranted($actions->get('delete')->getRequiredRole()))
+            && $this->isConditionalActionAvailable($actions->get('delete'), $entity)
+            && $this->isResourceGranted(AdminPermission::Delete, $resource, $entity);
+
         return $this->render('@LumineAdmin/resource/show.html.twig', [
             'resource' => $resource,
             'resources' => $this->registry->all(),
@@ -245,8 +266,10 @@ final class AdminController extends AbstractController
             'values' => $values,
             'navigationGroups' => $this->resolveNavigation(),
             'relationManagers' => $relationManagers,
-            'canEdit' => $this->isResourceGranted(AdminPermission::Edit, $resource, $entity),
-            'canDelete' => $this->isResourceGranted(AdminPermission::Delete, $resource, $entity),
+            'canEdit' => $canEdit,
+            'canDelete' => $canDelete,
+            'modalActions' => $modalActions,
+            'modalActionDisabled' => $modalActionDisabled,
         ]);
     }
 
@@ -258,6 +281,7 @@ final class AdminController extends AbstractController
         $this->denyUnauthorizedAction($resource, 'edit');
 
         $entity = $this->findEntityOrThrow($resource, $id);
+        $this->denyConditionalAction($resource->configureActions()->get('edit'), $entity);
         $this->denyResourcePermission(AdminPermission::Edit, $resource, $entity);
 
         $fieldCollection = $resource->configureFields();
@@ -333,6 +357,8 @@ final class AdminController extends AbstractController
         if ($requiredRole !== null) {
             $this->denyAccessUnlessGranted($requiredRole);
         }
+
+        $this->denyConditionalAction($action);
 
         $format = $request->query->getString('format', 'csv');
         if (!$action->hasFormat($format)) {
@@ -467,6 +493,8 @@ final class AdminController extends AbstractController
         if ($requiredRole !== null) {
             $this->denyAccessUnlessGranted($requiredRole);
         }
+
+        $this->denyConditionalAction($action);
 
         $importAction = $action;
         $results = null;
@@ -645,6 +673,11 @@ final class AdminController extends AbstractController
         }
 
         $ids = array_filter($request->request->all('ids'));
+        $records = array_values(array_filter(array_map(
+            fn (string $id): ?object => $resource->findDataItem($this->em, $id),
+            $ids,
+        )));
+        $this->denyConditionalAction($bulkAction, $records);
         if ($bulkAction instanceof BulkDeleteAction) {
             $ids = array_values(array_filter($ids, function (string $id) use ($resource): bool {
                 $record = $resource->findDataItem($this->em, $id);
@@ -672,6 +705,7 @@ final class AdminController extends AbstractController
         }
 
         $entity = $this->findEntityOrThrow($resource, $id);
+        $this->denyConditionalAction($resource->configureActions()->get('delete'), $entity);
         $this->denyResourcePermission(AdminPermission::Delete, $resource, $entity);
 
         $dispatchDelete = $this->shouldDispatch('delete');
@@ -727,6 +761,7 @@ final class AdminController extends AbstractController
         }
 
         $entity = $this->findEntityOrThrow($resource, $id);
+        $this->denyConditionalAction($actions->get('delete'), $entity);
         $this->denyResourcePermission(AdminPermission::Restore, $resource, $entity);
         $resource->restore($entity);
         $this->em->flush();
@@ -896,6 +931,23 @@ final class AdminController extends AbstractController
         if ($requiredRole !== null) {
             $this->denyAccessUnlessGranted($requiredRole);
         }
+
+        if ('create' === $actionName) {
+            $this->denyConditionalAction($actions->get($actionName));
+        }
+    }
+
+    private function denyConditionalAction(object $action, mixed $subject = null): void
+    {
+        if (!$this->isConditionalActionAvailable($action, $subject)) {
+            throw $this->createAccessDeniedException(sprintf('Action "%s" is not available in the current state.', $action->getName()));
+        }
+    }
+
+    private function isConditionalActionAvailable(object $action, mixed $subject = null): bool
+    {
+        return !$action instanceof ConditionalActionInterface
+            || ($action->isVisible($subject) && !$action->isDisabled($subject));
     }
 
     private function denyUnauthorizedRelationAction(
@@ -1261,6 +1313,8 @@ final class AdminController extends AbstractController
 
         $entity = $this->findEntityOrThrow($resource, $id);
 
+        $this->denyConditionalAction($modalAction, $entity);
+
         if ($modalAction->checksRecordPermission()) {
             $this->denyResourcePermission(AdminPermission::Edit, $resource, $entity);
         }
@@ -1295,6 +1349,8 @@ final class AdminController extends AbstractController
         }
 
         $entity = $this->findEntityOrThrow($resource, $id);
+
+        $this->denyConditionalAction($modalAction, $entity);
 
         if ($modalAction->checksRecordPermission()) {
             $this->denyResourcePermission(AdminPermission::Edit, $resource, $entity);

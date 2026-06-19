@@ -1105,7 +1105,7 @@ Attendu :
 
 ### BKL-096 - [feature/P1] Unifier et enrichir les actions record/page/bulk
 
-Statut : ouvert
+Statut : terminé
 
 Objectif : couvrir les workflows Filament `Ship`, `Cancel`, `Deliver`, `Process`, `Show/Hide`, `Approve/Reject`, actions detail/header et actions conditionnelles.
 
@@ -1116,6 +1116,8 @@ Attendu :
 - server-enforcer conditions et permissions, pas seulement masquer l'UI ;
 - rendre `RowAction::requireRole()` effectif ou deprecier clairement son usage actuel ;
 - ajouter tests fonctionnels sur transitions invalides.
+
+Livré : contrat `ConditionalActionInterface` sans rupture des interfaces historiques, conditions et confirmation communes aux actions CRUD/row/modal/bulk, alias `handle()` pour modal/bulk, enforcement serveur, rôle `RowAction` effectif au rendu, actions record sur liste et détail, et workflow conditionnel d'annulation de commande dans la démo.
 
 ### BKL-097 - [feature/P1] Ajouter les groupes d'actions
 

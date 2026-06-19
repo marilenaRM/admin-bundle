@@ -58,6 +58,9 @@ modal_action.submit: 'Valider'
 
 modal.confirm_deletion: 'Confirmer la suppression'
 modal.delete_warning: "Cette action est irréversible. L'entrée sera définitivement supprimée."
+modal.confirm_action: "Confirmer l'action"
+modal.action_warning: 'Cette action sera appliquée aux enregistrements sélectionnés. Continuer ?'
+modal.record_action_warning: "Vérifiez les valeurs du formulaire avant de confirmer cette action."
 
 status.loading: 'Chargement…'
 

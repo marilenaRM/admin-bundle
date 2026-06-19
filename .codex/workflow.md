@@ -68,6 +68,7 @@ For each user story:
 - review your own diff critically
 - remove unnecessary complexity
 - ensure docs and tests match behavior
+- after rebasing onto a moving base branch, rerun PHP syntax/container lint before the full gate; a conflict-free semantic merge can still duplicate methods or declarations
 - before committing, verify `git status --short --branch` still points to the dedicated user-story branch
 
 6. Delivery

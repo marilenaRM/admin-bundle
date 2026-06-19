@@ -58,6 +58,9 @@ modal_action.submit: 'Submit'
 
 modal.confirm_deletion: 'Confirm deletion'
 modal.delete_warning: 'This action is irreversible. The entry will be permanently deleted.'
+modal.confirm_action: 'Confirm action'
+modal.action_warning: 'This action will be applied to the selected records. Continue?'
+modal.record_action_warning: 'Check the form values before confirming this action.'
 
 status.loading: 'Loading…'
 

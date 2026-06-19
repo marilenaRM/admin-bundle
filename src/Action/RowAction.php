@@ -6,8 +6,10 @@ namespace Sensiolabs\LumineAdminBundle\Action;
 
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
-final class RowAction
+final class RowAction implements ConditionalActionInterface
 {
+    use ConditionalActionTrait;
+
     private string $label = '';
     private string $icon = 'arrow-right';
     private ?string $requiredRole = null;

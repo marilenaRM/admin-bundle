@@ -7,8 +7,10 @@ namespace Sensiolabs\LumineAdminBundle\Action;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
 
-final class ModalAction
+final class ModalAction implements ConditionalActionInterface
 {
+    use ConditionalActionTrait;
+
     private string $label = '';
     private string $icon = 'bolt';
     private ?string $requiredRole = null;
@@ -50,6 +52,11 @@ final class ModalAction
     }
 
     public function action(callable $handler): static
+    {
+        return $this->handle($handler);
+    }
+
+    public function handle(callable $handler): static
     {
         $this->handler = $handler(...);
 

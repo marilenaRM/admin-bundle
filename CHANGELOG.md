@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Shared conditional action API (`visibleWhen()`, `disabledWhen()`, `requiresConfirmation()`, `handle()`) with server enforcement for CRUD, modal and bulk workflows and record actions on detail pages
 - Opt-in `QueryBuilderFilter` with whitelisted text, boolean, number, date and single-relation rules combined through `AND`/`OR`
 - Toggleable resource-list columns with accessible controls and per-resource browser persistence
 - Filter-aware resource list `StatsCard` widgets through `AbstractResource::configureListWidgets()` and `ResourceListState`

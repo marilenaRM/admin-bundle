@@ -1,7 +1,7 @@
 import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
-    static targets = ['dialog'];
+    static targets = ['dialog', 'title', 'message', 'confirmLabel'];
     static values  = { transition: { type: Number, default: 200 } };
     static classes = ['enter', 'enterFrom', 'enterTo', 'leave', 'leaveFrom', 'leaveTo'];
 
@@ -11,8 +11,10 @@ export default class extends Controller {
     #handler       = null;
     #cancelHandler = null;
     #leaving       = false;
+    #defaultText   = null;
 
     connect() {
+        this.#defaultText = { title: this.titleTarget.textContent, message: this.messageTarget.textContent, confirmLabel: this.confirmLabelTarget.textContent };
         this.#handler = (e) => this.open({ params: { formId: e.detail?.formId ?? null } });
         window.addEventListener('lumine-confirm-modal:open', this.#handler);
         window.addEventListener('admin:confirm-delete', this.#handler);
@@ -28,8 +30,11 @@ export default class extends Controller {
         this.#cancelHandler = null;
     }
 
-    open({ params: { formId } }) {
+    open({ params: { formId, title = null, message = null, confirmLabel = null } }) {
         if (!formId) return;
+        this.titleTarget.textContent = title || this.#defaultText.title;
+        this.messageTarget.textContent = message || this.#defaultText.message;
+        this.confirmLabelTarget.textContent = confirmLabel || this.#defaultText.confirmLabel;
         this.#formId  = formId;
         this.#opener  = document.activeElement;
         if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && this.hasEnterClass) {
@@ -56,7 +61,7 @@ export default class extends Controller {
 
     onDialogClose() {
         if (this.#confirmed && this.#formId) {
-            document.getElementById(this.#formId)?.submit();
+            document.getElementById(this.#formId)?.requestSubmit();
         }
         this.#formId    = null;
         this.#confirmed = false;

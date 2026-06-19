@@ -1798,6 +1798,21 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseStatusCodeSame(403);
     }
 
+    public function testRowActionRequiredRoleControlsListRendering(): void
+    {
+        $this->createProduct('Restricted row action product');
+        $this->client->loginUser($this->createAdminUser('Regular Row Admin', 'regular-row@test.com', ['ROLE_ADMIN']));
+
+        $this->client->request('GET', '/admin/product-modal');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextNotContains('body', 'Restricted row link');
+
+        $this->client->loginUser($this->createAdminUser('Super Row Admin', 'super-row@test.com'));
+        $this->client->request('GET', '/admin/product-modal');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'Restricted row link');
+    }
+
     public function testModalActionInvalidValidationReturns422(): void
     {
         $product = $this->createProduct('Validation modal product', '100.00');
@@ -1863,6 +1878,39 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorExists('form');
     }
 
+    public function testRecordActionIsAvailableOnShowPageWhenTransitionIsValid(): void
+    {
+        $user = $this->createAdminUser('Action Customer', 'action-customer@test.com');
+        $order = $this->createOrder($user, OrderStatus::Pending);
+        $this->client->loginUser($this->createAdminUser('Action Admin', 'action-admin@test.com'));
+
+        $this->client->request('GET', "/admin/order/{$order->getId()}");
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists(sprintf(
+            'button[data-lumine-modal-action-url-param="/admin/order/%d/modal/cancelOrder"]',
+            $order->getId(),
+        ));
+    }
+
+    public function testDisabledRecordTransitionIsEnforcedByModalEndpoints(): void
+    {
+        $user = $this->createAdminUser('Shipped Customer', 'shipped-customer@test.com');
+        $order = $this->createOrder($user, OrderStatus::Shipped);
+        $this->client->loginUser($this->createAdminUser('Transition Admin', 'transition-admin@test.com'));
+
+        $this->client->request('GET', "/admin/order/{$order->getId()}/modal/cancelOrder");
+        $this->assertResponseStatusCodeSame(403);
+
+        $this->client->request('POST', "/admin/order/{$order->getId()}/modal/cancelOrder", [
+            'form' => ['reason' => 'Invalid transition'],
+        ]);
+        $this->assertResponseStatusCodeSame(403);
+
+        $this->em->clear();
+        self::assertSame(OrderStatus::Shipped, $this->em->find(Order::class, $order->getId())->getStatus());
+    }
+
     public function testOrderModalActionCancelsOrder(): void
     {
         $user = $this->createAdminUser('Order User2', 'order.user2@test.com');
@@ -1881,7 +1929,7 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSame('Client request', $updated->getCancelledReason());
     }
 
-    public function testOrderModalActionAlreadyCancelledReturns422(): void
+    public function testOrderModalActionAlreadyCancelledIsRejectedBeforeFormHandling(): void
     {
         $user = $this->createAdminUser('Order User3', 'order.user3@test.com');
         $order = $this->createOrder($user);
@@ -1889,12 +1937,13 @@ final class AdminControllerTest extends WebTestCase
         $this->em->flush();
 
         $this->client->loginUser($this->createAdminUser('Admin4', 'admin4@test.com'));
-        $crawler = $this->client->request('GET', "/admin/order/{$order->getId()}/modal/cancelOrder");
-        $this->assertResponseIsSuccessful();
+        $this->client->request('GET', "/admin/order/{$order->getId()}/modal/cancelOrder");
+        $this->assertResponseStatusCodeSame(403);
 
-        $form = $crawler->selectButton('Submit')->form(['form[reason]' => 'Deuxième tentative']);
-        $this->client->submit($form);
-        $this->assertResponseStatusCodeSame(422);
+        $this->client->request('POST', "/admin/order/{$order->getId()}/modal/cancelOrder", [
+            'form' => ['reason' => 'Deuxième tentative'],
+        ]);
+        $this->assertResponseStatusCodeSame(403);
     }
 
     // --- B5-03/D4-04: ImportAction ---

@@ -10,6 +10,8 @@ use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\EditAction;
 use Sensiolabs\LumineAdminBundle\Action\ModalAction;
 use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\RowAction;
+use Sensiolabs\LumineAdminBundle\Action\RowActionCollection;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\NumberField;
@@ -93,6 +95,19 @@ final class ModalActionProductResource extends AbstractResource
                     $record->setName($data['name']);
                 })
                 ->skipRecordPermissionCheck(),
+        ]);
+    }
+
+    public function configureRowActions(): RowActionCollection
+    {
+        return RowActionCollection::make([
+            RowAction::make('restrictedLink')
+                ->setLabel('Restricted row link')
+                ->setRoute('admin_resource_show', fn (object $record): array => [
+                    'resourceSlug' => $this->getSlug(),
+                    'id' => $this->getEntityIdentifier($record),
+                ])
+                ->requireRole('ROLE_SUPER_ADMIN'),
         ]);
     }
 

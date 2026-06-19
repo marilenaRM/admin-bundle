@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Action;
 
-abstract class AbstractAction implements ActionInterface
+abstract class AbstractAction implements ActionInterface, ConditionalActionInterface
 {
+    use ConditionalActionTrait;
+
     private ?string $requiredRole = null;
 
     final public function __construct() {}

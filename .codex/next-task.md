@@ -55,20 +55,23 @@ Last checked: 2026-06-18
 - `BKL-087-debt - Messages d'erreur d'import CSV non traduits` is done.
 - `BKL-088 - Ajouter des pages admin custom` is implemented on branch `feat/bkl-088-custom-admin-pages`.
 - `BKL-089 - Ajouter des filtres de dashboard partages par les widgets` is done.
-- `BKL-090` to `BKL-128` are product backlog items derived from the Filament demo analysis files.
+- `BKL-090` to `BKL-095` are done.
+- `BKL-096 - Unifier et enrichir les actions record/page/bulk` is implemented on branch `feat/bkl-096-unified-actions`.
+- `BKL-097 - Ajouter les groupes d'actions` is done.
+- `BKL-098` to `BKL-128` are product backlog items derived from the Filament demo analysis files.
 
 ## Next User Story
 
-`BKL-090 - [feature/P1] Ajouter des widgets de resource au-dessus des listes`
+`BKL-098 - [feature/P1] Enrichir les modales d'action et ajouter le mode slide-over`
 
-Goal: display list-level indicators such as total products, inventory, average price, orders and open orders.
+Goal: support richer modal workflows and slide-over presentation.
 
 Expected outcome:
 
-- add a `configureListWidgets()` API or equivalent on resources;
-- reuse `StatsCard` where practical;
-- pass the active search/filter/tab state to widgets where relevant;
-- prove the behavior on an existing demo resource and document its relationship to dashboard widgets.
+- extend `ModalAction` with `slideOver()`;
+- add modal icon, color, heading and description configuration;
+- support secondary footer actions such as `Ship & notify`;
+- define handler/form semantics and test focus, closing, CSRF and validation errors.
 
 ## Operational Notes
 

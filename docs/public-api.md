@@ -106,8 +106,8 @@ The action classes in `Sensiolabs\LumineAdminBundle\Action` are stable value obj
 
 - CRUD actions: `CreateAction`, `ShowAction`, `EditAction`, `DeleteAction`
 - data actions: `ExportAction`, `ImportAction`
-- custom actions: `RowAction`, `BulkAction`, `BulkDeleteAction`, `ModalAction`
-- collections/interfaces: `ActionCollection`, `RowActionCollection`, `BulkActionCollection`, `ModalActionCollection`, `ActionInterface`, `BulkActionInterface`
+- custom actions: `RowAction`, `BulkAction`, `BulkDeleteAction`, `ModalAction`, `ActionGroup`
+- collections/interfaces: `ActionCollection`, `RowActionCollection`, `BulkActionCollection`, `ModalActionCollection`, `ActionGroupCollection`, `ActionInterface`, `BulkActionInterface`, `ConditionalActionInterface`
 
 Applications may use the documented `make()` factory and fluent configuration methods. Subclassing concrete action classes is not supported because the base constructor is final. Custom actions should use the dedicated custom action classes or implement the relevant interface.
 

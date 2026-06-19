@@ -76,7 +76,10 @@ final class OrderResource extends AbstractResource
                 ->form([
                     TextareaField::new('reason')->setLabel('order.field.cancel_reason'),
                 ])
-                ->action(fn (object $record, array $data, EntityManagerInterface $em) => $record->cancel($data['reason']))
+                ->visibleWhen(fn (Order $record): bool => OrderStatus::Cancelled !== $record->getStatus())
+                ->disabledWhen(fn (Order $record): bool => \in_array($record->getStatus(), [OrderStatus::Shipped, OrderStatus::Delivered], true))
+                ->requiresConfirmation()
+                ->handle(fn (object $record, array $data, EntityManagerInterface $em) => $record->cancel($data['reason']))
                 ->requireRole('ROLE_SUPER_ADMIN'),
         ]);
     }

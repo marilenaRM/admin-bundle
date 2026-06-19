@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Tests\Functional;
 
 use App\Entity\Article;
+use App\Entity\ArticleStatus;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
@@ -83,6 +84,20 @@ final class ActionGroupTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
         $this->assertNotNull($crawler->filter('ul[role="menu"][hidden]')->first()->getNode(0));
+    }
+
+    public function testGroupedItemsHonorRecordConditions(): void
+    {
+        $article = $this->createArticle('Archived grouped actions');
+        $article->setStatus(ArticleStatus::Archived);
+        $this->em->flush();
+        $this->client->loginUser($this->createAdminUser());
+
+        $crawler = $this->client->request('GET', '/admin/article');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('Duplicate', trim($crawler->filter('button[role="menuitem"][disabled]')->text()));
+        $this->assertStringNotContainsString('Preview', (string) $this->client->getResponse()->getContent());
     }
 
     private function createAdminUser(

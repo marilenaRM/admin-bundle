@@ -9,17 +9,19 @@ use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
 final class BulkAction implements BulkActionInterface
 {
+    use ConditionalActionTrait;
+
     private string $label = '';
     private string $icon = 'check';
     private ?string $requiredRole = null;
     private \Closure $handler;
 
-    private function __construct(private readonly string $name, callable $handler)
+    private function __construct(private readonly string $name, ?callable $handler)
     {
-        $this->handler = $handler(...);
+        $this->handler = null !== $handler ? $handler(...) : static function (): void {};
     }
 
-    public static function make(string $name, callable $handler): static
+    public static function make(string $name, ?callable $handler = null): static
     {
         return new static($name, $handler);
     }
@@ -46,6 +48,13 @@ final class BulkAction implements BulkActionInterface
     public function getLabel(): string { return $this->label; }
     public function getIcon(): string { return $this->icon; }
     public function getRequiredRole(): ?string { return $this->requiredRole; }
+
+    public function handle(callable $handler): static
+    {
+        $this->handler = $handler(...);
+
+        return $this;
+    }
 
     public function execute(array $ids, EntityManagerInterface $em, AbstractResource $resource): void
     {
