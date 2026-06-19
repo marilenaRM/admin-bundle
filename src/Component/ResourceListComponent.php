@@ -20,6 +20,7 @@ use Sensiolabs\LumineAdminBundle\Filter\NumberRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use Sensiolabs\LumineAdminBundle\TableTab\TableTabCollection;
 use Sensiolabs\LumineAdminBundle\Resource\ResourceListState;
 use Sensiolabs\LumineAdminBundle\Security\AdminAuthorizationSubject;
 use Sensiolabs\LumineAdminBundle\Security\AdminPermission;
@@ -62,6 +63,9 @@ final class ResourceListComponent
 
     #[LiveProp(writable: true, url: true)]
     public bool $showDeleted = false;
+
+    #[LiveProp(writable: true, url: true)]
+    public string $tab = '';
 
     private ?int $total = null;
 
@@ -113,6 +117,35 @@ final class ResourceListComponent
     public function getResource(): AbstractResource
     {
         return $this->registry->getBySlug($this->resourceSlug);
+    }
+
+    public function getTableTabs(): TableTabCollection
+    {
+        return $this->getResource()->configureTableTabs();
+    }
+
+    /** @return array<string, int> */
+    public function getTabBadgeCounts(): array
+    {
+        $counts = [];
+        $resource = $this->getResource();
+        foreach ($resource->configureTableTabs()->all() as $tableTab) {
+            if (!$tableTab->showBadge()) {
+                continue;
+            }
+            $qb = $resource->buildFilteredQueryBuilder($this->em, $resource->configureFields(), [
+                'showDeleted' => $this->showDeleted,
+                'tab' => $tableTab->getName(),
+            ]);
+            $alias = $qb->getRootAliases()[0];
+            $counts[$tableTab->getName()] = (int) (clone $qb)
+                ->select(sprintf('COUNT(%s)', $alias))
+                ->resetDQLPart('orderBy')
+                ->getQuery()
+                ->getSingleScalarResult();
+        }
+
+        return $counts;
     }
 
     /** @return FieldInterface[] */
@@ -410,6 +443,15 @@ final class ResourceListComponent
         $this->filters = [];
         $this->page = 1;
         $this->showDeleted = false;
+        $this->tab = '';
+        $this->total = null;
+    }
+
+    #[LiveAction]
+    public function switchTab(string $tab): void
+    {
+        $this->tab = $tab;
+        $this->page = 1;
         $this->total = null;
     }
 
@@ -423,6 +465,7 @@ final class ResourceListComponent
             'dir' => $this->dir,
             'filters' => $this->filters,
             'showDeleted' => $this->showDeleted,
+            'tab' => $this->tab,
         ]);
     }
 

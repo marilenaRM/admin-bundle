@@ -7,6 +7,7 @@ namespace App\Admin;
 use App\Entity\Article;
 use App\Entity\ArticleStatus;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\QueryBuilder;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\BulkAction;
 use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
@@ -36,6 +37,8 @@ use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
 use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
 use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use Sensiolabs\LumineAdminBundle\TableTab\TableTab;
+use Sensiolabs\LumineAdminBundle\TableTab\TableTabCollection;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 
 #[AsAdminResource(label: 'resource.article.label', icon: 'document-text', order: 10)]
@@ -140,6 +143,34 @@ final class ArticleResource extends AbstractResource
             EditAction::make(),
             DeleteAction::make(),
             ExportAction::make(),
+        ]);
+    }
+
+    public function configureTableTabs(): TableTabCollection
+    {
+        return TableTabCollection::make([
+            TableTab::make('all', 'table_tab.all')
+                ->withOrder(0),
+            TableTab::make('draft', 'article.tab_scope.draft')
+                ->withQuery(static function (QueryBuilder $qb): void {
+                    $qb->andWhere($qb->getRootAliases()[0].'.status = :tab_status')
+                       ->setParameter('tab_status', ArticleStatus::Draft);
+                })
+                ->withOrder(1)
+                ->withBadge(),
+            TableTab::make('published', 'article.tab_scope.published')
+                ->withQuery(static function (QueryBuilder $qb): void {
+                    $qb->andWhere($qb->getRootAliases()[0].'.status = :tab_status')
+                       ->setParameter('tab_status', ArticleStatus::Published);
+                })
+                ->withOrder(2)
+                ->withBadge(),
+            TableTab::make('archived', 'article.tab_scope.archived')
+                ->withQuery(static function (QueryBuilder $qb): void {
+                    $qb->andWhere($qb->getRootAliases()[0].'.status = :tab_status')
+                       ->setParameter('tab_status', ArticleStatus::Archived);
+                })
+                ->withOrder(3),
         ]);
     }
 

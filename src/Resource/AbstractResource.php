@@ -17,6 +17,7 @@ use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Filter\AbstractFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
 use Sensiolabs\LumineAdminBundle\SoftDelete\SoftDeletableInterface;
+use Sensiolabs\LumineAdminBundle\TableTab\TableTabCollection;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Contracts\Service\Attribute\Required;
 
@@ -82,6 +83,11 @@ abstract class AbstractResource
     public function configureListWidgets(): array
     {
         return [];
+    }
+
+    public function configureTableTabs(): TableTabCollection
+    {
+        return TableTabCollection::make();
     }
 
     public function configureBulkActions(): BulkActionCollection
@@ -200,7 +206,7 @@ abstract class AbstractResource
     }
 
     /**
-     * @param array{q?: string, sort?: string, dir?: string, filters?: array<string, mixed>, showDeleted?: bool} $criteria
+     * @param array{q?: string, sort?: string, dir?: string, filters?: array<string, mixed>, showDeleted?: bool, tab?: string} $criteria
      */
     public function buildFilteredQueryBuilder(
         EntityManagerInterface $em,
@@ -213,6 +219,17 @@ abstract class AbstractResource
 
         if ($this->isSoftDeletable() && !($criteria['showDeleted'] ?? false)) {
             $qb->andWhere($alias . '.deletedAt IS NULL');
+        }
+
+        $activeTabName = (string) ($criteria['tab'] ?? '');
+        if ($activeTabName !== '') {
+            $tabs = $this->configureTableTabs();
+            if ($tabs->has($activeTabName)) {
+                $callback = $tabs->get($activeTabName)->getQueryCallback();
+                if ($callback !== null) {
+                    $callback($qb);
+                }
+            }
         }
 
         $q = trim($criteria['q'] ?? '');

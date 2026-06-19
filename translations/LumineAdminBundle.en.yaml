@@ -134,3 +134,4 @@ relation.empty: 'No related entries yet'
 global_search.placeholder: 'Global search…'
 global_search.no_results: 'No results for "%term%"'
 global_search.max_per_resource: 'Showing up to 5 results per resource'
+table_tab.all: All

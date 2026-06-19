@@ -85,6 +85,10 @@ article.filter.featured: Featured
 article.filter.status: Status
 article.filter.published_between: Published between
 article.action.publish: Publish
+article.tab_scope.draft: Draft
+article.tab_scope.published: Published
+article.tab_scope.archived: Archived
+table_tab.all: All
 
 # Comment
 comment.field.author: Author
