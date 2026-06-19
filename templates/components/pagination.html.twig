@@ -7,20 +7,20 @@
         </p>
         <div class="flex items-center gap-1">
             {% if page > 1 %}
-                <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, page: page - 1, sort: sort, dir: dir, q: q, filters: filters, showDeleted: showDeleted}) }}"
+                <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, page: page - 1, sort: sort, dir: dir, q: q, filters: filters, showDeleted: showDeleted, tab: tab}) }}"
                    class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-1.5 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
                     {{ 'pagination.previous'|trans({}, 'LumineAdminBundle') }}
                 </a>
             {% endif %}
             {% for p in max(1, page - 2)..min(lastPage, page + 2) %}
-                <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, page: p, sort: sort, dir: dir, q: q, filters: filters, showDeleted: showDeleted}) }}"
+                <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, page: p, sort: sort, dir: dir, q: q, filters: filters, showDeleted: showDeleted, tab: tab}) }}"
                    class="rounded-md px-3 py-1.5 text-sm font-medium transition
                           {{ p == page ? 'bg-primary-600 text-white' : 'border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700' }}">
                     {{ p }}
                 </a>
             {% endfor %}
             {% if page < lastPage %}
-                <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, page: page + 1, sort: sort, dir: dir, q: q, filters: filters, showDeleted: showDeleted}) }}"
+                <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, page: page + 1, sort: sort, dir: dir, q: q, filters: filters, showDeleted: showDeleted, tab: tab}) }}"
                    class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-1.5 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
                     {{ 'pagination.next'|trans({}, 'LumineAdminBundle') }}
                 </a>

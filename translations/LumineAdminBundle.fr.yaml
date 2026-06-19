@@ -132,3 +132,4 @@ relation.empty: 'Aucun élément lié pour le moment'
 global_search.placeholder: 'Recherche globale…'
 global_search.no_results: 'Aucun résultat pour « %term% »'
 global_search.max_per_resource: "Jusqu'à 5 résultats par ressource"
+table_tab.all: Tous
