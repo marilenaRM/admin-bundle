@@ -97,6 +97,24 @@ final class ResourceListComponentTest extends KernelTestCase
         $this->assertSame('1', trim($filtered->filter('[data-lumine-list-widget] [data-lumine-stats-card-value]')->first()->text()));
     }
 
+    public function testToggleableColumnsRenderAnAccessibleResourceScopedMenu(): void
+    {
+        $this->createProduct('Laptop');
+
+        $crawler = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product'],
+        )->actingAs($this->createAdminUser())->render()->crawler();
+
+        self::assertStringContainsString('Columns', $crawler->filter('[data-lumine-table-columns-target="trigger"]')->text());
+        self::assertCount(1, $crawler->filter('[data-lumine-table-columns-storage-key-value="lumine_admin.columns.product"]'));
+        self::assertCount(1, $crawler->filter('#columns-menu-product[hidden] fieldset legend'));
+        self::assertCount(3, $crawler->filter('[data-lumine-table-columns-target="checkbox"]'));
+        self::assertCount(1, $crawler->filter('[data-lumine-table-columns-target="checkbox"][value="category"]'));
+        self::assertCount(2, $crawler->filter('[data-lumine-table-columns-target="column"][data-column-name="category"]'));
+        self::assertCount(0, $crawler->filter('[data-lumine-table-columns-target="checkbox"][value="name"]'));
+    }
+
     public function testLiveSearchTreatsLikeWildcardsAsLiterals(): void
     {
         $this->createProduct('100% Match');

@@ -35,10 +35,23 @@ TextField::new('name')
     ->setLabel('Full name')      // override auto-generated label
     ->setSortable()               // enable column sorting on index
     ->setSearchable()             // include in full-text search
+    ->toggleable()                // let the user hide/show this index column
     ->hideOnIndex()               // show on form/detail only
     ->hideOnForm()                // show on index/detail only
     ->onlyOnDetail()              // show on detail view only, hidden on index and form
 ```
+
+### Toggleable index columns (`->toggleable()`)
+
+Calling `toggleable()` on a field shown on the index adds it to the accessible **Columns** menu:
+
+```php
+TextField::new('internalReference')
+    ->setSearchable()
+    ->toggleable();
+```
+
+Column preferences are stored in browser `localStorage` under a resource-specific key. The server always renders every authorized list field, so all columns remain visible when JavaScript or client storage is unavailable. Hiding a column is presentation-only: searchable hidden columns still participate in search, and CSV/XLSX exports still contain every configured list field. Use `hideWhen()` and authorization rules for sensitive data.
 
 ### Badge modifier (`->badge()`)
 

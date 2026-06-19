@@ -52,6 +52,17 @@ final class AbstractFieldTest extends TestCase
         self::assertTrue(TextField::new('name')->setSearchable()->isSearchable());
     }
 
+    public function testToggleableDefaultsFalse(): void
+    {
+        self::assertFalse(TextField::new('name')->isToggleable());
+    }
+
+    public function testToggleableCanBeEnabledAndDisabled(): void
+    {
+        self::assertTrue(TextField::new('name')->toggleable()->isToggleable());
+        self::assertFalse(TextField::new('name')->toggleable(false)->isToggleable());
+    }
+
     public function testIsShownOnIndexByDefault(): void
     {
         $field = TextField::new('name');
