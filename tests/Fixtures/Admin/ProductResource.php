@@ -19,6 +19,7 @@ use Sensiolabs\LumineAdminBundle\Field\NumberField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
+use Sensiolabs\LumineAdminBundle\Filter\QueryBuilderFilter;
 use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Sensiolabs\LumineAdminBundle\Resource\ResourceListState;
@@ -59,6 +60,12 @@ final class ProductResource extends AbstractResource
         return FilterCollection::make([
             TextFilter::new('name')->setLabel('Name'),
             BooleanFilter::new('inStock')->setLabel('In Stock'),
+            QueryBuilderFilter::new('advanced')
+                ->setLabel('Advanced filters')
+                ->addTextField('name', 'Name')
+                ->addBooleanField('inStock', 'In stock')
+                ->addNumberField('price', 'Price')
+                ->addDateField('createdAt', 'Created at'),
         ]);
     }
 

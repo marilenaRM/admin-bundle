@@ -38,6 +38,7 @@ use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
 use Sensiolabs\LumineAdminBundle\Filter\NumberRangeFilter;
+use Sensiolabs\LumineAdminBundle\Filter\QueryBuilderFilter;
 use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
 use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
@@ -67,6 +68,7 @@ final class ProductResource extends AbstractResource
                 ->setSearchable(),
             ImageField::new('coverImage')
                 ->setLabel('product.field.image')
+                ->toggleable()
                 ->setUploadDir('uploads/images/products')
                 ->setDeleteOrphans()
                 ->setThumbnailWidth(56)
@@ -97,6 +99,7 @@ final class ProductResource extends AbstractResource
                 ->fields([
                     RelationField::forEntity('category', Category::class, 'name')
                         ->setLabel('product.field.category')
+                        ->toggleable()
                         ->setQueryBuilder(fn ($repo) => $repo->createQueryBuilder('c')->orderBy('c.name', 'ASC')),
                     RelationField::forEntity('tags', Tag::class, 'name')
                         ->setLabel('product.field.tags')
@@ -107,6 +110,7 @@ final class ProductResource extends AbstractResource
                 ]),
             DateTimeField::new('createdAt')
                 ->setLabel('product.field.created_at')
+                ->toggleable()
                 ->setFormat('Y-m-d H:i')
                 ->setSortable()
                 ->hideOnForm(),
@@ -127,6 +131,13 @@ final class ProductResource extends AbstractResource
                 ->options(fn (\Doctrine\ORM\EntityManagerInterface $em) => $em->getRepository(Tag::class)->findAll())
                 ->multiple()
                 ->asCollectionRelation(),
+            QueryBuilderFilter::new('advanced')
+                ->setLabel('product.filter.advanced')
+                ->addTextField('name', 'product.field.name')
+                ->addBooleanField('inStock', 'product.field.in_stock')
+                ->addNumberField('price', 'product.field.price')
+                ->addDateField('createdAt', 'product.field.created_at')
+                ->addRelationField('category', 'product.field.category', 'name'),
         ]);
     }
 

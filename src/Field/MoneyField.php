@@ -8,6 +8,8 @@ use Symfony\Component\Form\Extension\Core\Type\MoneyType;
 
 final class MoneyField extends AbstractField
 {
+    use SummarizableFieldTrait;
+
     private const array SYMBOLS = ['EUR' => '€', 'USD' => '$', 'GBP' => '£', 'CHF' => 'CHF'];
 
     private string $currency = 'EUR';

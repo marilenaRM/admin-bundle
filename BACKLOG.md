@@ -1043,7 +1043,9 @@ Livre : TableTab/TableTabCollection value objects, configureTableTabs() sur Abst
 
 ### BKL-092 - [feature/P1] Ajouter des colonnes toggleables
 
-Statut : ouvert
+Statut : terminé
+
+Note : `AbstractField::toggleable()` alimente un menu de colonnes accessible sur les listes ; les préférences de colonnes masquées sont conservées par resource dans `localStorage`, avec rendu serveur complet en fallback. Recherche et exports restent indépendants de cette préférence de présentation.
 
 Objectif : afficher un menu `Columns` permettant a l'utilisateur d'afficher/masquer des colonnes.
 
@@ -1057,7 +1059,9 @@ Attendu :
 
 ### BKL-093 - [feature/P1] Ajouter des summaries de colonnes
 
-Statut : ouvert
+Statut : terminé
+
+Note : `NumberField::summarize()` et `MoneyField::summarize()` exposent `sum`, `avg`, `min`, `max` et `count` via `TableSummary`. Le footer distingue la page courante de toute la requête filtrée, regroupe les agrégats globaux dans une requête SQL et réutilise le formatage du field source. La démo Article expose la somme des vues ; les exports restent composés uniquement des lignes de données.
 
 Objectif : afficher des agregats de table comme sommes page/globale sur `Days requested`, `Total price`, `Shipping cost`.
 
@@ -1085,7 +1089,9 @@ Attendu :
 
 ### BKL-095 - [feature/P1] Ajouter un filtre Query Builder
 
-Statut : ouvert
+Statut : terminé
+
+Note : `QueryBuilderFilter` fournit une liste plate de règles `AND`/`OR` sur des champs explicitement autorisés (texte, booléen, nombre, date et relation simple). Les champs/opérateurs issus du navigateur sont validés et toutes les valeurs sont paramétrées dans Doctrine ; la resource Product démontre l'API et les limites sont documentées.
 
 Objectif : permettre des filtres avances type Filament Products : ajout de regles, champs configurables et conditions AND/OR.
 

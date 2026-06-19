@@ -44,6 +44,10 @@ placeholder.search: 'Rechercher…'
 table.empty: 'Aucune entrée pour le moment'
 table.no_results: 'Aucun résultat pour "%query%"'
 table.actions_header: Actions
+table.summary_page: 'Cette page'
+table.summary_total: 'Total filtré'
+table.columns: Colonnes
+table.columns_legend: Choisir les colonnes visibles
 
 pagination.page: Page
 pagination.of: sur
@@ -73,6 +77,31 @@ filter.no: 'Non'
 filter.reset: 'Réinitialiser les filtres'
 filter.min: 'Min'
 filter.max: 'Max'
+filter.query_builder.match: Correspond à
+filter.query_builder.combinator: Combinaison des règles
+filter.query_builder.all: toutes
+filter.query_builder.any: au moins une
+filter.query_builder.rules: 'des règles suivantes'
+filter.query_builder.field: Champ
+filter.query_builder.operator: Opérateur
+filter.query_builder.value: Valeur
+filter.query_builder.add_rule: 'Ajouter une règle'
+filter.query_builder.remove: Retirer
+filter.query_builder.remove_rule: 'Retirer la règle'
+filter.query_builder.operator.equals: 'est égal à'
+filter.query_builder.operator.not_equals: "n'est pas égal à"
+filter.query_builder.operator.contains: contient
+filter.query_builder.operator.not_contains: 'ne contient pas'
+filter.query_builder.operator.starts_with: 'commence par'
+filter.query_builder.operator.ends_with: 'se termine par'
+filter.query_builder.operator.greater_than: 'est supérieur à'
+filter.query_builder.operator.greater_than_or_equal: 'est supérieur ou égal à'
+filter.query_builder.operator.less_than: 'est inférieur à'
+filter.query_builder.operator.less_than_or_equal: 'est inférieur ou égal à'
+filter.query_builder.operator.is_null: 'est vide'
+filter.query_builder.operator.is_not_null: "n'est pas vide"
+filter.query_builder.operator.is_true: 'est vrai'
+filter.query_builder.operator.is_false: 'est faux'
 
 soft_delete.show_deleted: 'Afficher les supprimés'
 

@@ -12,10 +12,14 @@ use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
+use Sensiolabs\LumineAdminBundle\Field\MoneyField;
+use Sensiolabs\LumineAdminBundle\Field\NumberField;
+use Sensiolabs\LumineAdminBundle\Field\ToggleableFieldInterface;
 use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterInterface;
 use Sensiolabs\LumineAdminBundle\Filter\NumberRangeFilter;
+use Sensiolabs\LumineAdminBundle\Filter\QueryBuilderFilter;
 use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
@@ -31,6 +35,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
+use Symfony\UX\LiveComponent\Attribute\LiveArg;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\Attribute\PreDehydrate;
 use Symfony\UX\LiveComponent\Attribute\PreReRender;
@@ -68,6 +73,15 @@ final class ResourceListComponent
 
     private ?int $total = null;
 
+    /** @var list<array<string, mixed>>|null */
+    private ?array $rows = null;
+
+    /** @var list<object>|null */
+    private ?array $pageEntities = null;
+
+    /** @var array<string, array{page: string, total: string}>|null */
+    private ?array $summaries = null;
+
     public function __construct(
         private readonly ResourceRegistry $registry,
         private readonly EntityManagerInterface $em,
@@ -95,11 +109,42 @@ final class ResourceListComponent
         }
     }
 
+    #[PreReRender]
+    public function normalizeQueryBuilderRules(): void
+    {
+        foreach ($this->getResource()->configureFilters()->all() as $filter) {
+            if (!$filter instanceof QueryBuilderFilter || !\is_array($this->filters[$filter->getName()] ?? null)) {
+                continue;
+            }
+            $state = $this->filters[$filter->getName()];
+            $rules = \is_array($state['rules'] ?? null) ? array_values($state['rules']) : [];
+            foreach ($rules as $index => $rule) {
+                if (!\is_array($rule)) {
+                    continue;
+                }
+                $field = \is_scalar($rule['field'] ?? null) ? (string) $rule['field'] : '';
+                $operators = $filter->getOperatorsFor($field);
+                if ($operators === []) {
+                    continue;
+                }
+                if (!\in_array($rule['operator'] ?? null, $operators, true)) {
+                    $rules[$index]['operator'] = $operators[0];
+                    $rules[$index]['value'] = '';
+                }
+            }
+            $state['rules'] = $rules;
+            $state['combinator'] = ($state['combinator'] ?? 'and') === 'or' ? 'or' : 'and';
+            $this->filters[$filter->getName()] = $state;
+        }
+    }
+
     #[PreDehydrate]
     public function initFilterDefaults(): void
     {
         foreach ($this->getResource()->configureFilters()->all() as $filter) {
-            if ($filter instanceof DateRangeFilter) {
+            if ($filter instanceof QueryBuilderFilter) {
+                $this->filters[$filter->getName()] ??= $filter->getDefaultValue();
+            } elseif ($filter instanceof DateRangeFilter) {
                 $this->filters[$filter->getName() . '_from'] ??= '';
                 $this->filters[$filter->getName() . '_to'] ??= '';
             } elseif ($filter instanceof NumberRangeFilter) {
@@ -152,6 +197,24 @@ final class ResourceListComponent
     public function getFields(): array
     {
         return $this->getResource()->configureFields()->getListFields($this->security);
+    }
+
+    /** @return FieldInterface[] */
+    public function getToggleableFields(): array
+    {
+        return array_values(array_filter(
+            $this->getFields(),
+            static fn (FieldInterface $field): bool => $field instanceof ToggleableFieldInterface && $field->isToggleable(),
+        ));
+    }
+
+    /** @return list<string> */
+    public function getToggleableFieldNames(): array
+    {
+        return array_map(
+            static fn (FieldInterface $field): string => $field->getName(),
+            $this->getToggleableFields(),
+        );
     }
 
     public function getActions(): ActionCollection
@@ -221,16 +284,14 @@ final class ResourceListComponent
 
     public function getRows(): array
     {
+        if (null !== $this->rows) {
+            return $this->rows;
+        }
+
         $this->normalizePage();
 
         $resource = $this->getResource();
-        $perPage = $this->getPerPage();
-        $idField = $this->getIdField();
-        $entities = $this->buildQueryBuilder()
-            ->setMaxResults($perPage)
-            ->setFirstResult(($this->page - 1) * $perPage)
-            ->getQuery()
-            ->getResult();
+        $entities = $this->getPageEntities();
 
         $fields = $this->getFields();
         foreach ($fields as $field) {
@@ -271,7 +332,66 @@ final class ResourceListComponent
             ];
         }
 
-        return $rows;
+        return $this->rows = $rows;
+    }
+
+    /** @return array<string, array{page: string, total: string}> */
+    public function getSummaries(): array
+    {
+        if (null !== $this->summaries) {
+            return $this->summaries;
+        }
+
+        $fields = array_values(array_filter(
+            $this->getFields(),
+            static fn (FieldInterface $field): bool => ($field instanceof NumberField || $field instanceof MoneyField)
+                && null !== $field->getSummary(),
+        ));
+        if ([] === $fields) {
+            return $this->summaries = [];
+        }
+
+        $pageValues = array_fill_keys(array_map(static fn (FieldInterface $field): string => $field->getName(), $fields), []);
+        foreach ($this->getPageEntities() as $entity) {
+            foreach ($fields as $field) {
+                try {
+                    $pageValues[$field->getName()][] = $this->accessor->getValue($entity, $field->getName());
+                } catch (\Throwable) {
+                    $pageValues[$field->getName()][] = null;
+                }
+            }
+        }
+
+        $aggregateQb = clone $this->buildQueryBuilder();
+        $alias = $aggregateQb->getRootAliases()[0];
+        $selects = [];
+        foreach ($fields as $index => $field) {
+            $selects[] = sprintf(
+                '%s(%s.%s) AS summary_%d',
+                $field->getSummary()?->getDoctrineFunction(),
+                $alias,
+                $field->getName(),
+                $index,
+            );
+        }
+        $totals = $aggregateQb
+            ->select(implode(', ', $selects))
+            ->resetDQLPart('orderBy')
+            ->setFirstResult(null)
+            ->setMaxResults(null)
+            ->getQuery()
+            ->getSingleResult();
+
+        $summaries = [];
+        foreach ($fields as $index => $field) {
+            $summary = $field->getSummary();
+            $summaries[$field->getName()] = [
+                'page' => $field->renderValue($summary?->summarize($pageValues[$field->getName()])),
+                'total' => $field->renderValue($totals['summary_' . $index] ?? null),
+            ];
+        }
+
+        return $this->summaries = $summaries;
     }
 
     public function getPerPage(): int
@@ -367,6 +487,62 @@ final class ResourceListComponent
         return $result;
     }
 
+    /** @return array<string, array<string, list<string>>> */
+    public function getQueryBuilderOperatorsMap(): array
+    {
+        $result = [];
+        foreach ($this->getResource()->configureFilters()->all() as $filter) {
+            if (!$filter instanceof QueryBuilderFilter) {
+                continue;
+            }
+            foreach ($filter->getFields() as $field) {
+                $result[$filter->getName()][$field['name']] = $filter->getOperatorsFor($field['name']);
+            }
+        }
+
+        return $result;
+    }
+
+    /** @return array<string, array<string, array{choices: object[], idField: string, choiceLabel: string}>> */
+    public function getQueryBuilderRelationChoicesMap(): array
+    {
+        $result = [];
+        $meta = $this->em->getClassMetadata($this->getResource()->getEntityClass());
+
+        foreach ($this->getResource()->configureFilters()->all() as $filter) {
+            if (!$filter instanceof QueryBuilderFilter) {
+                continue;
+            }
+            foreach ($filter->getFields() as $field) {
+                if ($field['type'] !== 'relation') {
+                    continue;
+                }
+                try {
+                    $targetClass = $meta->getAssociationTargetClass($field['name']);
+                    $targetMeta = $this->em->getClassMetadata($targetClass);
+                    $idField = $targetMeta->getSingleIdentifierFieldName();
+                    $choices = $this->em->getRepository($targetClass)
+                        ->createQueryBuilder('choice')
+                        ->orderBy('choice.' . $idField, 'ASC')
+                        ->setMaxResults($field['maxResults'])
+                        ->getQuery()
+                        ->getResult();
+                } catch (\Throwable) {
+                    $idField = 'id';
+                    $choices = [];
+                }
+
+                $result[$filter->getName()][$field['name']] = [
+                    'choices' => $choices,
+                    'idField' => $idField,
+                    'choiceLabel' => $field['choiceLabel'],
+                ];
+            }
+        }
+
+        return $result;
+    }
+
     /** @return array<int|string, string> */
     private function resolveSelectChoices(SelectFilter $filter): array
     {
@@ -437,6 +613,60 @@ final class ResourceListComponent
         $this->total = null;
     }
 
+    #[LiveAction]
+    public function switchTab(string $tab): void
+    {
+        $this->tab = $tab;
+        $this->page = 1;
+        $this->total = null;
+    }
+
+    #[LiveAction]
+    public function addQueryBuilderRule(#[LiveArg] string $filter): void
+    {
+        $definition = $this->getQueryBuilderFilter($filter);
+        $state = $this->filters[$filter] ?? $definition->getDefaultValue();
+        if (!\is_array($state)) {
+            $state = $definition->getDefaultValue();
+        }
+        $default = $definition->getDefaultValue();
+        $state['combinator'] = ($state['combinator'] ?? 'and') === 'or' ? 'or' : 'and';
+        $state['rules'] = \is_array($state['rules'] ?? null) ? array_values($state['rules']) : [];
+        if ($default['rules'] !== []) {
+            $state['rules'][] = $default['rules'][0];
+        }
+        $this->filters[$filter] = $state;
+        $this->page = 1;
+        $this->total = null;
+    }
+
+    #[LiveAction]
+    public function removeQueryBuilderRule(#[LiveArg] string $filter, #[LiveArg] int $index): void
+    {
+        $this->getQueryBuilderFilter($filter);
+        $state = $this->filters[$filter] ?? null;
+        if (!\is_array($state) || !\is_array($state['rules'] ?? null)) {
+            return;
+        }
+
+        unset($state['rules'][$index]);
+        $state['rules'] = array_values($state['rules']);
+        $this->filters[$filter] = $state;
+        $this->page = 1;
+        $this->total = null;
+    }
+
+    private function getQueryBuilderFilter(string $name): QueryBuilderFilter
+    {
+        $filters = $this->getResource()->configureFilters();
+        $filter = $filters->has($name) ? $filters->get($name) : null;
+        if (!$filter instanceof QueryBuilderFilter) {
+            throw new \InvalidArgumentException(sprintf('Query builder filter "%s" is not configured.', $name));
+        }
+
+        return $filter;
+    }
+
     private function buildQueryBuilder(): \Doctrine\ORM\QueryBuilder
     {
         $resource = $this->getResource();
@@ -449,6 +679,22 @@ final class ResourceListComponent
             'showDeleted' => $this->showDeleted,
             'tab' => $this->tab,
         ]);
+    }
+
+    /** @return list<object> */
+    private function getPageEntities(): array
+    {
+        if (null !== $this->pageEntities) {
+            return $this->pageEntities;
+        }
+
+        $this->normalizePage();
+
+        return $this->pageEntities = $this->buildQueryBuilder()
+            ->setMaxResults($this->getPerPage())
+            ->setFirstResult(($this->page - 1) * $this->getPerPage())
+            ->getQuery()
+            ->getResult();
     }
 
     private function normalizePage(): void

@@ -74,9 +74,11 @@ The field classes in `Sensiolabs\LumineAdminBundle\Field` are stable value objec
 - `FileField`, `ImageField`
 - `RichTextField`, `ColorField`, `PasswordField`, `TagsField`, `SlugField`, `KeyValueField`
 - layout objects: `Section`, `Tabs`, `Tab`, `Wizard`, `Step`
-- collections/interfaces used by resources: `FieldCollection`, `FieldInterface`, `FieldOrSectionInterface`
+- collections/interfaces used by resources: `FieldCollection`, `FieldInterface`, `FieldOrSectionInterface`, `ToggleableFieldInterface`
 
-Applications may use the documented `new()` factory and fluent configuration methods. Subclassing concrete field classes is not supported because the base constructor is final. New field types should implement `FieldInterface` or extend `AbstractField` only when they can follow the existing field contract.
+Applications may use the documented `new()` factory and fluent configuration methods, including `toggleable()` for opt-in index column visibility preferences. Subclassing concrete field classes is not supported because the base constructor is final. New field types should implement `FieldInterface` or extend `AbstractField` only when they can follow the existing field contract.
+
+`NumberField::summarize()` and `MoneyField::summarize()` are stable fluent APIs. They accept a lowercase operation name or the stable `Table\TableSummary` value object. `TableSummary::sum()`, `avg()`, `min()`, `max()` and `count()` configure the aggregate rendered for the current page and complete filtered query.
 
 Field visibility and read-only callbacks are UI behavior. They must not be treated as a security boundary.
 
@@ -90,10 +92,13 @@ The filter classes in `Sensiolabs\LumineAdminBundle\Filter` are stable value obj
 - `NumberRangeFilter`
 - `EntityFilter`
 - `SelectFilter`
+- `QueryBuilderFilter`
 - `FilterCollection`
 - `FilterInterface`
 
 Applications may use `new()`, `setLabel()`, `setAlias()`, and `withField()` as documented. The default filter alias is `e`; when a filter keeps that default the bundle automatically rewrites it to the resource's detected root alias before applying it. Calling `setAlias()` explicitly overrides this rewrite and the provided alias is used as-is. Custom filters may implement `FilterInterface` or extend `AbstractFilter`.
+
+`QueryBuilderFilter` additionally exposes the documented `addTextField()`, `addBooleanField()`, `addNumberField()`, `addDateField()` and `addRelationField()` configuration methods. Its field/operator whitelist, parameterized-value behavior and flat `AND`/`OR` semantics are part of the public contract. Its internal rule rendering and LiveComponent orchestration remain internal.
 
 ### Actions
 

@@ -35,10 +35,23 @@ TextField::new('name')
     ->setLabel('Full name')      // override auto-generated label
     ->setSortable()               // enable column sorting on index
     ->setSearchable()             // include in full-text search
+    ->toggleable()                // let the user hide/show this index column
     ->hideOnIndex()               // show on form/detail only
     ->hideOnForm()                // show on index/detail only
     ->onlyOnDetail()              // show on detail view only, hidden on index and form
 ```
+
+### Toggleable index columns (`->toggleable()`)
+
+Calling `toggleable()` on a field shown on the index adds it to the accessible **Columns** menu:
+
+```php
+TextField::new('internalReference')
+    ->setSearchable()
+    ->toggleable();
+```
+
+Column preferences are stored in browser `localStorage` under a resource-specific key. The server always renders every authorized list field, so all columns remain visible when JavaScript or client storage is unavailable. Hiding a column is presentation-only: searchable hidden columns still participate in search, and CSV/XLSX exports still contain every configured list field. Use `hideWhen()` and authorization rules for sensitive data.
 
 ### Badge modifier (`->badge()`)
 
@@ -110,6 +123,7 @@ TextareaField::new('description')
 NumberField::new('quantity')
     ->setLabel('Quantity')
     ->setSortable()
+    ->summarize()
 ```
 
 Renders `null` as `—`, integers and floats as-is.
@@ -122,6 +136,22 @@ MoneyField::new('price')
     ->setCurrency('EUR')   // default; also: USD, GBP, CHF
     ->setSortable()
 ```
+
+### Column summaries
+
+`NumberField` and `MoneyField` can render aggregates in the table footer:
+
+```php
+use Sensiolabs\LumineAdminBundle\Table\TableSummary;
+
+NumberField::new('daysRequested')->summarize(); // sum by default
+MoneyField::new('totalPrice')->summarize(TableSummary::avg());
+MoneyField::new('shippingCost')->summarize('max');
+```
+
+Supported operations are `sum`, `avg`, `min`, `max` and `count`. Each summarized column displays two independently calculated values: the current page and the complete filtered query. Search, filters and soft-delete visibility therefore affect the filtered total; pagination affects only the page value. Both values use the source field's `renderValue()` method, including the configured currency for `MoneyField`.
+
+All filtered-query summaries are selected in one aggregate query per component render. Page summaries reuse the entities already loaded for the visible table page. Summary rows are UI metadata and are not appended to CSV or XLSX exports; exports continue to contain one row per record.
 
 Renders as `1 299,00 €` (French format, non-breaking thousands separator). Uses `input=string` internally to preserve decimal precision on Doctrine `decimal` columns.
 

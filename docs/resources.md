@@ -158,6 +158,8 @@ public function configureFields(): FieldCollection
 
 Fields drive the list, detail and form views. Field visibility methods such as `hideOnIndex()`, `hideOnForm()`, `onlyOnDetail()` and role-based visibility affect UI rendering only. They are not a security boundary; use resource or action permissions for authorization.
 
+Index fields marked with `toggleable()` appear in the list's **Columns** menu. The browser stores hidden field names per resource; this client preference does not change server-side search, sorting, filtering or exports. Without JavaScript or usable client storage, the server-rendered fallback shows all authorized list fields.
+
 Searchable fields use a case-insensitive `LIKE` query. User-entered `%` and `_` characters are escaped and matched literally instead of acting as SQL wildcards.
 
 For the complete field list, see the [Field reference](fields.md).
@@ -194,6 +196,7 @@ Override `configureFilters()` to add the filter bar on the list page:
 use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
 use Sensiolabs\LumineAdminBundle\Filter\NumberRangeFilter;
+use Sensiolabs\LumineAdminBundle\Filter\QueryBuilderFilter;
 use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
 
 public function configureFilters(): FilterCollection
@@ -202,11 +205,17 @@ public function configureFilters(): FilterCollection
         TextFilter::new('name'),
         BooleanFilter::new('inStock'),
         NumberRangeFilter::new('price')->setLabel('Price'),
+        QueryBuilderFilter::new('advanced')
+            ->addTextField('name')
+            ->addBooleanField('inStock')
+            ->addNumberField('price'),
     ]);
 }
 ```
 
 Filters are applied to the query returned by `findDataCollection()`. The default filter alias is `e`; filters keeping that default are automatically rewritten to the detected root alias of the resource query before being applied. Call `setAlias()` explicitly on a filter to use a specific alias and bypass the rewrite.
+
+`QueryBuilderFilter` is opt-in and exposes only resource-whitelisted fields and built-in operators. Browser state is validated against that configuration and values are parameterized before Doctrine executes the query. See the [Filter reference](filters.md#querybuilderfilter) for its supported types and limits.
 
 ### List Widgets
 
@@ -237,6 +246,20 @@ public function configureListWidgets(): array
 Dynamic values receive `EntityManagerInterface` and the current `ResourceListState`. Its search, filters and soft-delete flag follow LiveComponent rerenders, so cards stay aligned with the visible rows. `toCriteria()` can be passed directly to `buildFilteredQueryBuilder()`; sorting and pagination are intentionally excluded because aggregate cards describe the complete filtered result set. `getActiveTab()` is reserved for table scopes and currently returns `null` until a tab API is configured.
 
 List widgets reuse the visual `StatsCard` builder, but they are configured on one resource and react to that list. Dashboard widgets are configured on `AbstractDashboard`, may combine unrelated resources and receive `DashboardFilters` instead.
+
+### Column Summaries
+
+Call `summarize()` on an index-visible `NumberField` or `MoneyField` to add page and filtered-total aggregates to the table footer:
+
+```php
+use Sensiolabs\LumineAdminBundle\Table\TableSummary;
+
+MoneyField::new('totalPrice')
+    ->setCurrency('EUR')
+    ->summarize(TableSummary::sum());
+```
+
+The default operation is `sum`; `avg`, `min`, `max` and `count` are also available through `TableSummary` factories or their lowercase string names. A summary follows the resource query, search, filters and soft-delete state. Hidden/non-index fields do not produce a footer value. Summary rows are not included in exports.
 
 ### Bulk Actions
 

@@ -22,7 +22,9 @@
                             </th>
                         {% endif %}
                         {% for field in fields %}
-                            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <th scope="col"
+                                {% if field.name in toggleableFieldNames %}data-lumine-table-columns-target="column" data-column-name="{{ field.name }}"{% endif %}
+                                class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 {% if field.sortable %}
                                     {% set nextDir = (sort == field.name and dir == 'ASC') ? 'DESC' : 'ASC' %}
                                     <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, sort: field.name, dir: nextDir, q: q, filters: filters, showDeleted: showDeleted}) }}"
@@ -54,7 +56,8 @@
                                 </td>
                             {% endif %}
                             {% for field in fields %}
-                                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300 whitespace-nowrap">
+                                <td {% if field.name in toggleableFieldNames %}data-lumine-table-columns-target="column" data-column-name="{{ field.name }}"{% endif %}
+                                    class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300 whitespace-nowrap">
                                     {{ row.values[field.name]|raw }}
                                 </td>
                             {% endfor %}
@@ -125,6 +128,30 @@
                         </tr>
                     {% endfor %}
                 </tbody>
+                {% if summaries is defined and summaries is not empty %}
+                    <tfoot data-lumine-table-summaries class="divide-y divide-gray-200 dark:divide-gray-700 border-t-2 border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/40">
+                        {% for scope, label in {page: 'table.summary_page', total: 'table.summary_total'} %}
+                            <tr data-lumine-table-summary="{{ scope }}">
+                                {% if bulkActions is defined and not bulkActions.isEmpty %}
+                                    <td class="px-4 py-2"></td>
+                                {% endif %}
+                                {% for field in fields %}
+                                    <td class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 whitespace-nowrap">
+                                        {% if loop.first %}
+                                            <span class="mr-2 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">{{ label|trans({}, 'LumineAdminBundle') }}</span>
+                                        {% endif %}
+                                        {% if summaries[field.name] is defined %}
+                                            <span data-lumine-table-summary-value="{{ field.name }}">{{ attribute(summaries[field.name], scope)|raw }}</span>
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
+                                {% if actions.has('show') or actions.has('edit') or actions.has('delete') or (rowActions is defined and rowActions is not empty) or (modalActions is defined and not modalActions.isEmpty) %}
+                                    <td class="px-4 py-2"></td>
+                                {% endif %}
+                            </tr>
+                        {% endfor %}
+                    </tfoot>
+                {% endif %}
             </table>
         </div>
 

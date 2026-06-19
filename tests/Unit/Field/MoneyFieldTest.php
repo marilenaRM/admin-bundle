@@ -69,4 +69,11 @@ final class MoneyFieldTest extends TestCase
         self::assertStringContainsString('49,90', $html);
         self::assertStringContainsString('€', $html);
     }
+
+    public function testSumSummaryIsTheDefault(): void
+    {
+        $field = MoneyField::new('total')->summarize();
+
+        self::assertSame('sum', $field->getSummary()?->getOperation());
+    }
 }

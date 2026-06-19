@@ -157,14 +157,14 @@ Open **`/admin`** — done.
 |---|---|
 | CRUD | Auto-generated list, create, edit, delete, show |
 | Live search | Debounced AJAX via Symfony UX LiveComponent |
-| Sorting & pagination | Column sort, per-resource page size |
+| Sorting, columns & pagination | Column sort, per-resource page size, resource-scoped toggleable column preferences |
 | Fields | TextField, EmailField, TextareaField, NumberField, MoneyField, BooleanField, DateTimeField, ChoiceField, EnumField, RelationField, OneToManyField, CollectionField, FileField, ImageField, RichTextField, ColorField, PasswordField, TagsField, RangeField, SlugField, KeyValueField |
 | Form layout | `Section`, `Tabs`, `Wizard` — grouped forms with validation-aware navigation and URL-hash persistence |
 | Actions | CreateAction, EditAction, DeleteAction, ShowAction, ExportAction, ImportAction + per-action role |
 | Bulk actions | BulkDeleteAction + custom BulkAction(callable) — checkboxes, select-all, bar with CSRF protection |
 | Row actions | RowAction(route + params callable) — custom buttons per row linking to any route |
 | Modal actions | ModalAction(form + callable) — row-level modal forms with CSRF protection |
-| Column filters | TextFilter, BooleanFilter, DateRangeFilter, NumberRangeFilter, EntityFilter, SelectFilter — filter bar UI with active count badge, reset button, URL-persisted via LiveComponent |
+| Column filters | TextFilter, BooleanFilter, DateRangeFilter, NumberRangeFilter, EntityFilter, SelectFilter and an opt-in QueryBuilderFilter with whitelisted AND/OR rules — URL-persisted via LiveComponent |
 | Global search | Cross-resource LiveComponent search via `isGloballySearchable()` and `configureGlobalSearchFields()` |
 | Dashboard and list metrics | StatsCard, PieChart, LineChart, BarChart, shared dashboard filters, table widgets, and filter-aware resource list cards |
 | Relations | RelationField and relation managers for related-record CRUD from a detail page |

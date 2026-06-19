@@ -2895,8 +2895,6 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
     }
 
-    // --- Table tabs (BKL-091) ---
-
     public function testTabBarRendersWhenTabsConfigured(): void
     {
         $this->client->loginUser($this->createAdminUser());
