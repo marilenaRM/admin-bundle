@@ -386,6 +386,74 @@ final class ResourceListComponentTest extends KernelTestCase
         $this->assertStringNotContainsString('InStockProduct', $html);
     }
 
+    public function testQueryBuilderFilterCombinesConfiguredRulesWithAndAndOr(): void
+    {
+        $this->createProduct('Laptop available', '999.00', true);
+        $this->createProduct('Laptop unavailable', '899.00', false);
+        $this->createProduct('Mouse unavailable', '25.00', false);
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product'],
+        )->actingAs($this->createAdminUser());
+
+        $rules = [
+            ['field' => 'name', 'operator' => 'contains', 'value' => 'Laptop'],
+            ['field' => 'inStock', 'operator' => 'is_false', 'value' => ''],
+        ];
+        $component->set('filters', ['advanced' => ['combinator' => 'and', 'rules' => $rules]]);
+        $andHtml = $component->render()->toString();
+
+        self::assertStringNotContainsString('Laptop available', $andHtml);
+        self::assertStringContainsString('Laptop unavailable', $andHtml);
+        self::assertStringNotContainsString('Mouse unavailable', $andHtml);
+
+        $component->set('filters', ['advanced' => ['combinator' => 'or', 'rules' => $rules]]);
+        $orHtml = $component->render()->toString();
+
+        self::assertStringContainsString('Laptop available', $orHtml);
+        self::assertStringContainsString('Laptop unavailable', $orHtml);
+        self::assertStringContainsString('Mouse unavailable', $orHtml);
+    }
+
+    public function testQueryBuilderUiCanAddAndRemoveRules(): void
+    {
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product'],
+        )->actingAs($this->createAdminUser());
+
+        $initial = $component->render()->crawler();
+        self::assertCount(1, $initial->filter('[data-lumine-query-builder="advanced"]'));
+        self::assertCount(1, $initial->filter('[data-lumine-query-builder-rule]'));
+
+        $component->call('addQueryBuilderRule', ['filter' => 'advanced']);
+        self::assertCount(2, $component->render()->crawler()->filter('[data-lumine-query-builder-rule]'));
+
+        $component->call('removeQueryBuilderRule', ['filter' => 'advanced', 'index' => 0]);
+        self::assertCount(1, $component->render()->crawler()->filter('[data-lumine-query-builder-rule]'));
+    }
+
+    public function testQueryBuilderIgnoresBrowserSuppliedFieldsAndOperators(): void
+    {
+        $this->createProduct('Safe product');
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product'],
+        )->actingAs($this->createAdminUser());
+
+        $component->set('filters', ['advanced' => [
+            'combinator' => 'or) OR 1 = 1',
+            'rules' => [
+                ['field' => 'name) = 1 OR (1', 'operator' => 'equals', 'value' => 'attack'],
+                ['field' => 'name', 'operator' => 'arbitrary_dql', 'value' => 'attack'],
+            ],
+        ]]);
+
+        self::assertStringContainsString('Safe product', $component->render()->toString());
+    }
+
     public function testResetFiltersAction(): void
     {
         $this->createProduct('Laptop');

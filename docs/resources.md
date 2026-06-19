@@ -196,6 +196,7 @@ Override `configureFilters()` to add the filter bar on the list page:
 use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
 use Sensiolabs\LumineAdminBundle\Filter\NumberRangeFilter;
+use Sensiolabs\LumineAdminBundle\Filter\QueryBuilderFilter;
 use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
 
 public function configureFilters(): FilterCollection
@@ -204,11 +205,17 @@ public function configureFilters(): FilterCollection
         TextFilter::new('name'),
         BooleanFilter::new('inStock'),
         NumberRangeFilter::new('price')->setLabel('Price'),
+        QueryBuilderFilter::new('advanced')
+            ->addTextField('name')
+            ->addBooleanField('inStock')
+            ->addNumberField('price'),
     ]);
 }
 ```
 
 Filters are applied to the query returned by `findDataCollection()`. The default filter alias is `e`; filters keeping that default are automatically rewritten to the detected root alias of the resource query before being applied. Call `setAlias()` explicitly on a filter to use a specific alias and bypass the rewrite.
+
+`QueryBuilderFilter` is opt-in and exposes only resource-whitelisted fields and built-in operators. Browser state is validated against that configuration and values are parameterized before Doctrine executes the query. See the [Filter reference](filters.md#querybuilderfilter) for its supported types and limits.
 
 ### List Widgets
 

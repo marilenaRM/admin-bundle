@@ -19,6 +19,7 @@ use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterInterface;
 use Sensiolabs\LumineAdminBundle\Filter\NumberRangeFilter;
+use Sensiolabs\LumineAdminBundle\Filter\QueryBuilderFilter;
 use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
@@ -34,6 +35,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
+use Symfony\UX\LiveComponent\Attribute\LiveArg;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\Attribute\PreDehydrate;
 use Symfony\UX\LiveComponent\Attribute\PreReRender;
@@ -107,11 +109,42 @@ final class ResourceListComponent
         }
     }
 
+    #[PreReRender]
+    public function normalizeQueryBuilderRules(): void
+    {
+        foreach ($this->getResource()->configureFilters()->all() as $filter) {
+            if (!$filter instanceof QueryBuilderFilter || !\is_array($this->filters[$filter->getName()] ?? null)) {
+                continue;
+            }
+            $state = $this->filters[$filter->getName()];
+            $rules = \is_array($state['rules'] ?? null) ? array_values($state['rules']) : [];
+            foreach ($rules as $index => $rule) {
+                if (!\is_array($rule)) {
+                    continue;
+                }
+                $field = \is_scalar($rule['field'] ?? null) ? (string) $rule['field'] : '';
+                $operators = $filter->getOperatorsFor($field);
+                if ($operators === []) {
+                    continue;
+                }
+                if (!\in_array($rule['operator'] ?? null, $operators, true)) {
+                    $rules[$index]['operator'] = $operators[0];
+                    $rules[$index]['value'] = '';
+                }
+            }
+            $state['rules'] = $rules;
+            $state['combinator'] = ($state['combinator'] ?? 'and') === 'or' ? 'or' : 'and';
+            $this->filters[$filter->getName()] = $state;
+        }
+    }
+
     #[PreDehydrate]
     public function initFilterDefaults(): void
     {
         foreach ($this->getResource()->configureFilters()->all() as $filter) {
-            if ($filter instanceof DateRangeFilter) {
+            if ($filter instanceof QueryBuilderFilter) {
+                $this->filters[$filter->getName()] ??= $filter->getDefaultValue();
+            } elseif ($filter instanceof DateRangeFilter) {
                 $this->filters[$filter->getName() . '_from'] ??= '';
                 $this->filters[$filter->getName() . '_to'] ??= '';
             } elseif ($filter instanceof NumberRangeFilter) {
@@ -453,6 +486,62 @@ final class ResourceListComponent
         return $result;
     }
 
+    /** @return array<string, array<string, list<string>>> */
+    public function getQueryBuilderOperatorsMap(): array
+    {
+        $result = [];
+        foreach ($this->getResource()->configureFilters()->all() as $filter) {
+            if (!$filter instanceof QueryBuilderFilter) {
+                continue;
+            }
+            foreach ($filter->getFields() as $field) {
+                $result[$filter->getName()][$field['name']] = $filter->getOperatorsFor($field['name']);
+            }
+        }
+
+        return $result;
+    }
+
+    /** @return array<string, array<string, array{choices: object[], idField: string, choiceLabel: string}>> */
+    public function getQueryBuilderRelationChoicesMap(): array
+    {
+        $result = [];
+        $meta = $this->em->getClassMetadata($this->getResource()->getEntityClass());
+
+        foreach ($this->getResource()->configureFilters()->all() as $filter) {
+            if (!$filter instanceof QueryBuilderFilter) {
+                continue;
+            }
+            foreach ($filter->getFields() as $field) {
+                if ($field['type'] !== 'relation') {
+                    continue;
+                }
+                try {
+                    $targetClass = $meta->getAssociationTargetClass($field['name']);
+                    $targetMeta = $this->em->getClassMetadata($targetClass);
+                    $idField = $targetMeta->getSingleIdentifierFieldName();
+                    $choices = $this->em->getRepository($targetClass)
+                        ->createQueryBuilder('choice')
+                        ->orderBy('choice.' . $idField, 'ASC')
+                        ->setMaxResults($field['maxResults'])
+                        ->getQuery()
+                        ->getResult();
+                } catch (\Throwable) {
+                    $idField = 'id';
+                    $choices = [];
+                }
+
+                $result[$filter->getName()][$field['name']] = [
+                    'choices' => $choices,
+                    'idField' => $idField,
+                    'choiceLabel' => $field['choiceLabel'],
+                ];
+            }
+        }
+
+        return $result;
+    }
+
     /** @return array<int|string, string> */
     private function resolveSelectChoices(SelectFilter $filter): array
     {
@@ -521,6 +610,52 @@ final class ResourceListComponent
         $this->tab = $tab;
         $this->page = 1;
         $this->total = null;
+    }
+
+    #[LiveAction]
+    public function addQueryBuilderRule(#[LiveArg] string $filter): void
+    {
+        $definition = $this->getQueryBuilderFilter($filter);
+        $state = $this->filters[$filter] ?? $definition->getDefaultValue();
+        if (!\is_array($state)) {
+            $state = $definition->getDefaultValue();
+        }
+        $default = $definition->getDefaultValue();
+        $state['combinator'] = ($state['combinator'] ?? 'and') === 'or' ? 'or' : 'and';
+        $state['rules'] = \is_array($state['rules'] ?? null) ? array_values($state['rules']) : [];
+        if ($default['rules'] !== []) {
+            $state['rules'][] = $default['rules'][0];
+        }
+        $this->filters[$filter] = $state;
+        $this->page = 1;
+        $this->total = null;
+    }
+
+    #[LiveAction]
+    public function removeQueryBuilderRule(#[LiveArg] string $filter, #[LiveArg] int $index): void
+    {
+        $this->getQueryBuilderFilter($filter);
+        $state = $this->filters[$filter] ?? null;
+        if (!\is_array($state) || !\is_array($state['rules'] ?? null)) {
+            return;
+        }
+
+        unset($state['rules'][$index]);
+        $state['rules'] = array_values($state['rules']);
+        $this->filters[$filter] = $state;
+        $this->page = 1;
+        $this->total = null;
+    }
+
+    private function getQueryBuilderFilter(string $name): QueryBuilderFilter
+    {
+        $filters = $this->getResource()->configureFilters();
+        $filter = $filters->has($name) ? $filters->get($name) : null;
+        if (!$filter instanceof QueryBuilderFilter) {
+            throw new \InvalidArgumentException(sprintf('Query builder filter "%s" is not configured.', $name));
+        }
+
+        return $filter;
     }
 
     private function buildQueryBuilder(): \Doctrine\ORM\QueryBuilder

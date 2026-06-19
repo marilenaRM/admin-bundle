@@ -92,10 +92,13 @@ The filter classes in `Sensiolabs\LumineAdminBundle\Filter` are stable value obj
 - `NumberRangeFilter`
 - `EntityFilter`
 - `SelectFilter`
+- `QueryBuilderFilter`
 - `FilterCollection`
 - `FilterInterface`
 
 Applications may use `new()`, `setLabel()`, `setAlias()`, and `withField()` as documented. The default filter alias is `e`; when a filter keeps that default the bundle automatically rewrites it to the resource's detected root alias before applying it. Calling `setAlias()` explicitly overrides this rewrite and the provided alias is used as-is. Custom filters may implement `FilterInterface` or extend `AbstractFilter`.
+
+`QueryBuilderFilter` additionally exposes the documented `addTextField()`, `addBooleanField()`, `addNumberField()`, `addDateField()` and `addRelationField()` configuration methods. Its field/operator whitelist, parameterized-value behavior and flat `AND`/`OR` semantics are part of the public contract. Its internal rule rendering and LiveComponent orchestration remain internal.
 
 ### Actions
 

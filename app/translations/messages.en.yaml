@@ -35,6 +35,7 @@ product.filter.price: 'Price (€)'
 product.filter.created_at: Created between
 product.filter.category: 'Category (entity)'
 product.filter.tags: Tags
+product.filter.advanced: Advanced filters
 product.action.show_product: View
 product.action.apply_discount: Apply discount
 

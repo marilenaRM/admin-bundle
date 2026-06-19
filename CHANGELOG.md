@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Opt-in `QueryBuilderFilter` with whitelisted text, boolean, number, date and single-relation rules combined through `AND`/`OR`
 - Toggleable resource-list columns with accessible controls and per-resource browser persistence
 - Filter-aware resource list `StatsCard` widgets through `AbstractResource::configureListWidgets()` and `ResourceListState`
 - Prioritized Symfony voter authorization through `AdminPermission` and `AdminAuthorizationSubject`
