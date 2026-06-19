@@ -14,6 +14,10 @@ final class RelationField extends AbstractField
     private ?\Closure $queryBuilder = null;
     private bool $multiple = false;
     private bool $expanded = false;
+    private bool $autocomplete = false;
+    private int $autocompleteLimit = 10;
+    private string $autocompleteResourceSlug = '';
+    private string $autocompleteSearchField = 'name';
 
     public static function forEntity(string $name, string $entityClass, string|\Closure $choiceLabel = '__toString'): static
     {
@@ -48,6 +52,25 @@ final class RelationField extends AbstractField
         return $this;
     }
 
+    public function searchable(string $resourceSlug, string $searchField = 'name', int $limit = 10): static
+    {
+        $this->autocomplete = true;
+        $this->autocompleteResourceSlug = $resourceSlug;
+        $this->autocompleteSearchField = $searchField;
+        $this->autocompleteLimit = $limit;
+        return $this;
+    }
+
+    public function isAutocomplete(): bool
+    {
+        return $this->autocomplete;
+    }
+
+    public function getAutocompleteLimit(): int
+    {
+        return $this->autocompleteLimit;
+    }
+
     public function getFormType(): string
     {
         return EntityType::class;
@@ -71,6 +94,16 @@ final class RelationField extends AbstractField
         if ($this->multiple) {
             $options['multiple'] = true;
             $options['expanded'] = $this->expanded;
+        }
+
+        if ($this->autocomplete) {
+            $options['attr'] = array_merge($options['attr'] ?? [], [
+                'data-lumine-autocomplete' => '1',
+                'data-lumine-autocomplete-multiple' => $this->multiple ? '1' : '0',
+                'data-lumine-autocomplete-limit' => (string) $this->autocompleteLimit,
+                'data-lumine-autocomplete-resource-slug' => $this->autocompleteResourceSlug,
+                'data-lumine-autocomplete-field' => $this->autocompleteSearchField,
+            ]);
         }
 
         return $options;

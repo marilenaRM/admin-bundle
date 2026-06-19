@@ -111,6 +111,50 @@
                 </div>
                 {{ form_errors(formField) }}
             </div>
+        {% elseif formField.vars.attr['data-lumine-autocomplete'] is defined %}
+            {% set _acMultiple = formField.vars.attr['data-lumine-autocomplete-multiple'] ?? '0' %}
+            {% set _acData = formField.vars.data %}
+            {% set _acInitial = [] %}
+            {% if _acMultiple == '1' %}
+                {% for _acEntity in _acData ?? [] %}
+                    {% set _acInitial = _acInitial|merge([{'id': attribute(_acEntity, 'id'), 'label': _acEntity.__toString()}]) %}
+                {% endfor %}
+            {% elseif _acData is not null and _acData is not iterable %}
+                {% set _acInitial = [{'id': attribute(_acData, 'id'), 'label': _acData.__toString()}] %}
+            {% endif %}
+            <div
+                data-controller="lumine-autocomplete"
+                data-lumine-autocomplete-url-value="{{ path('admin_autocomplete', {resourceSlug: formField.vars.attr['data-lumine-autocomplete-resource-slug'], field: formField.vars.attr['data-lumine-autocomplete-field']}) }}"
+                data-lumine-autocomplete-multiple-value="{{ _acMultiple == '1' ? 'true' : 'false' }}"
+                data-lumine-autocomplete-initial-value="{{ _acInitial|json_encode }}"
+                data-lumine-autocomplete-no-results-label="{{ 'autocomplete.no_results'|trans({}, 'LumineAdminBundle') }}"
+                data-lumine-autocomplete-remove-label="{{ 'autocomplete.remove_label'|trans({}, 'LumineAdminBundle') }}"
+                data-action="input->lumine-autocomplete#onInput focusout->lumine-autocomplete#onFocusOut keydown->lumine-autocomplete#onKeydown"
+                class="relative"
+            >
+                {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5'}}) }}
+                {{ form_widget(formField, {attr: {class: 'sr-only', 'data-lumine-autocomplete-target': 'hidden'}}) }}
+                <input
+                    type="text"
+                    data-lumine-autocomplete-target="input"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded="false"
+                    placeholder="{{ 'autocomplete.placeholder'|trans({}, 'LumineAdminBundle') }}"
+                    class="block w-full rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm text-gray-900 dark:text-white placeholder-gray-400 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition"
+                />
+                <ul
+                    data-lumine-autocomplete-target="dropdown"
+                    aria-live="polite"
+                    aria-atomic="false"
+                    role="listbox"
+                    class="hidden absolute z-50 mt-1 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg max-h-60 overflow-y-auto"
+                ></ul>
+                {% if _acMultiple == '1' %}
+                    <div data-lumine-autocomplete-target="pills" class="flex flex-wrap gap-1 mt-1.5"></div>
+                {% endif %}
+                {{ form_errors(formField) }}
+            </div>
         {% else %}
             <div>
                 {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5'}}) }}

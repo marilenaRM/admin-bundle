@@ -220,6 +220,7 @@ Routes are generated automatically from `route_prefix`:
 |---|---|---|---|
 | `admin_dashboard` | `/admin` | ANY | Dashboard |
 | `admin_locale_switch` | `/admin/_locale` | POST | Persist the selected admin locale in the session |
+| `admin_autocomplete` | `/admin/autocomplete/{resourceSlug}/{field}` | GET | AJAX autocomplete for RelationField |
 | `admin_resource_list` | `/admin/{resourceSlug}` | ANY | List (LiveComponent) |
 | `admin_resource_new` | `/admin/{resourceSlug}/new` | ANY | Create |
 | `admin_resource_export` | `/admin/{resourceSlug}/export` | GET | CSV export (`?format=xlsx` for Excel if `phpoffice/phpspreadsheet` is installed) |

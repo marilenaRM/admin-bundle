@@ -162,3 +162,6 @@ global_search.placeholder: 'Recherche globale…'
 global_search.no_results: 'Aucun résultat pour « %term% »'
 global_search.max_per_resource: "Jusqu'à 5 résultats par ressource"
 table_tab.all: Tous
+autocomplete.placeholder: 'Tapez pour rechercher…'
+autocomplete.no_results: 'Aucun résultat'
+autocomplete.remove_label: 'Supprimer __item__'

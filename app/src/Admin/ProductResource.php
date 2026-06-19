@@ -105,7 +105,7 @@ final class ProductResource extends AbstractResource
                         ->setLabel('product.field.tags')
                         ->setChoiceLabel(fn (Tag $tag): string => sprintf('%s #%d', $tag->getName(), $tag->getId()))
                         ->multiple()
-                        ->expanded()
+                        ->searchable('tag', 'name', 15)
                         ->setQueryBuilder(fn ($repo) => $repo->createQueryBuilder('t')->orderBy('t.name', 'ASC')),
                 ]),
             DateTimeField::new('createdAt')

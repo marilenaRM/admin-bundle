@@ -844,6 +844,8 @@ Implementation : les liens CSV/XLSX propagent `showDeleted`, l'endpoint d'export
 Statut : terminé
 Livré : setMaxResults(int, défaut 100) sur EntityFilter + getEntityFilterChoicesMap() utilise createQueryBuilder avec ORDER BY e.id ASC + guard InvalidArgumentException si max < 1.
 
+Résolu partiellement via BKL-100 (autocomplete endpoint remplace findAll() dans EntityFilter pour les selects relationnels).
+
 `EntityFilter` charge la table cible entiere (`findAll()`) a chaque rendu du composant. Sur une table volumineuse, la page liste devient inutilisable.
 
 Ajouter un `setMaxResults` configurable (defaut 100) + documentation ; a terme, autocomplete AJAX (cf. B6-02 BACKLOG-BUNDLE.md).
@@ -1163,7 +1165,9 @@ Attendu :
 
 ### BKL-100 - [feature/P1] Ajouter l'autocomplete AJAX pour relations
 
-Statut : ouvert
+Statut : [x] done
+
+Implémenté : RelationField::searchable(string $resourceSlug, string $searchField = 'name', int $limit = 10) · endpoint GET /autocomplete/{resourceSlug}/{field} sécurisé (guard_role + AdminPermission::List, field validé contre métadonnées Doctrine) · Stimulus controller lumine-autocomplete (debounce, pills DOM-safe, ARIA live) · résout BKL-076.
 
 Objectif : remplacer les selects relationnels volumineux par un mode searchable/autocomplete.
 

@@ -39,6 +39,11 @@ final class AdminRouteLoader
                 methods: ['GET'],
             ));
         }
+        $routes->add('admin_autocomplete', new Route(
+            $prefix . '/autocomplete/{resourceSlug}/{field}',
+            ['_controller' => 'Sensiolabs\LumineAdminBundle\Controller\AutocompleteController::autocomplete'],
+            methods: ['GET'],
+        ));
         $routes->add('admin_resource_list', new Route(
             $prefix . '/{resourceSlug}',
             ['_controller' => $ctrl . '::list'],
