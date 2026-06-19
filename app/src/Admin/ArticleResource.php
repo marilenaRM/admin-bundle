@@ -9,7 +9,10 @@ use App\Entity\ArticleStatus;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\ActionGroup;
+use Sensiolabs\LumineAdminBundle\Action\ActionGroupCollection;
 use Sensiolabs\LumineAdminBundle\Action\BulkAction;
+use Sensiolabs\LumineAdminBundle\Action\RowAction;
 use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
@@ -198,6 +201,19 @@ final class ArticleResource extends AbstractResource
     public function configureRelationManagers(): array
     {
         return [ArticleCommentsRelationManager::class];
+    }
+
+    public function configureActionGroups(): ActionGroupCollection
+    {
+        return ActionGroupCollection::make([
+            ActionGroup::make('more')
+                ->setLabel('More')
+                ->setIcon('ellipsis-horizontal')
+                ->setColor('gray')
+                ->setOrder(10)
+                ->add(RowAction::make('duplicate')->setLabel('Duplicate')->setIcon('document-duplicate')->setRoute('admin_resource_list', fn ($e) => ['resourceSlug' => 'article']))
+                ->add(RowAction::make('preview')->setLabel('Preview')->setIcon('eye')->setRoute('admin_resource_show', fn ($e) => ['resourceSlug' => 'article', 'id' => $e->getId()])),
+        ]);
     }
 
     public function configureBulkActions(): BulkActionCollection

@@ -7,6 +7,7 @@ namespace Sensiolabs\LumineAdminBundle\Resource;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\ActionGroupCollection;
 use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\RowActionCollection;
@@ -103,6 +104,11 @@ abstract class AbstractResource
     public function configureModalActions(): ModalActionCollection
     {
         return ModalActionCollection::make();
+    }
+
+    public function configureActionGroups(): ActionGroupCollection
+    {
+        return ActionGroupCollection::make();
     }
 
     /** @return list<class-string<\Sensiolabs\LumineAdminBundle\Relation\AbstractRelationManager>> */

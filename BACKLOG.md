@@ -1119,7 +1119,7 @@ Attendu :
 
 ### BKL-097 - [feature/P1] Ajouter les groupes d'actions
 
-Statut : ouvert
+Statut : done
 
 Objectif : reproduire les menus `...` de Products regroupant `Hide`, `Adjust price`, `Adjust stock`, `Delete`.
 
@@ -1130,6 +1130,8 @@ Attendu :
 - rendre le dropdown accessible clavier/screen reader ;
 - le rendre utilisable pour record actions, bulk actions et page actions si possible ;
 - ajouter une preuve demo.
+
+Implémenté : ActionGroup/ActionGroupCollection (src/Action/), configureActionGroups() sur AbstractResource, lumine-dropdown Stimulus controller (keyboard/ARIA), rendu dans table.html.twig, demo ArticleResource (group "more" avec Duplicate+Preview). 37 nouveaux tests (850 total).
 
 ### BKL-098 - [feature/P1] Enrichir les modales d'action et ajouter le mode slide-over
 
