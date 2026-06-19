@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\Action\ActionInterruptedException;
 use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\ConditionalActionInterface;
 use Sensiolabs\LumineAdminBundle\Action\ExportAction;
+use Sensiolabs\LumineAdminBundle\Action\LifecycleActionInterface;
 use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
 use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
 use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
@@ -46,6 +48,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatableInterface;
@@ -685,8 +688,23 @@ final class AdminController extends AbstractController
                 return $record !== null && $this->isResourceGranted(AdminPermission::Delete, $resource, $record);
             }));
         }
-        $bulkAction->execute($ids, $this->em, $resource);
-        $this->em->flush();
+        try {
+            $this->executeInTransaction(fn () => $bulkAction->execute($ids, $this->em, $resource));
+        } catch (ActionInterruptedException $e) {
+            $this->addFlash('error', $this->translateActionInterruption($e));
+
+            return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
+        } catch (HttpExceptionInterface $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            if (!$bulkAction instanceof LifecycleActionInterface) {
+                throw $e;
+            }
+
+            $this->addFlash('error', $this->translator->trans('flash.bulk_action_error', [], 'LumineAdminBundle'));
+
+            return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
+        }
 
         $this->addFlash('success', $this->translator->trans('flash.bulk_done', [], 'LumineAdminBundle'));
 
@@ -1361,10 +1379,18 @@ final class AdminController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $modalAction->execute($entity, $form->getData(), $this->em);
-                $this->em->flush();
+                $this->executeInTransaction(fn () => $modalAction->execute($entity, $form->getData(), $this->em));
+            } catch (ActionInterruptedException $e) {
+                $this->addFlash('error', $this->translateActionInterruption($e));
+
+                return $this->render('@LumineAdmin/resource/modal_action_form.html.twig', [
+                    'form' => $form,
+                    'modalAction' => $modalAction,
+                    'resourceSlug' => $resourceSlug,
+                    'id' => $id,
+                    'action' => $action,
+                ], new Response(status: 422));
             } catch (\LogicException|\InvalidArgumentException $e) {
-                $this->em->clear();
                 $this->addFlash('error', $e->getMessage());
 
                 return $this->render('@LumineAdmin/resource/modal_action_form.html.twig', [
@@ -1374,8 +1400,7 @@ final class AdminController extends AbstractController
                     'id' => $id,
                     'action' => $action,
                 ], new Response(status: 422));
-            } catch (\Exception $e) {
-                $this->em->clear();
+            } catch (\Throwable) {
                 $this->addFlash('error', $this->translator->trans('flash.modal_action_error', [], 'LumineAdminBundle'));
 
                 return $this->render('@LumineAdmin/resource/modal_action_form.html.twig', [
@@ -1399,6 +1424,27 @@ final class AdminController extends AbstractController
             'id' => $id,
             'action' => $action,
         ], new Response(status: 422));
+    }
+
+    private function executeInTransaction(callable $action): void
+    {
+        try {
+            $this->em->getConnection()->transactional(function () use ($action): void {
+                $action();
+                $this->em->flush();
+            });
+        } catch (\Throwable $e) {
+            $this->em->clear();
+
+            throw $e;
+        }
+    }
+
+    private function translateActionInterruption(ActionInterruptedException $exception): string
+    {
+        $reason = $exception->getReason();
+
+        return $reason instanceof TranslatableInterface ? $reason->trans($this->translator) : $reason;
     }
 
     private function buildModalActionForm(array $fields, string $resourceSlug, string $action, int|string $id): \Symfony\Component\Form\FormInterface

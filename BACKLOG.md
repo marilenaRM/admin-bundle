@@ -1151,7 +1151,7 @@ Attendu :
 
 ### BKL-099 - [feature/P1] Ajouter des hooks de cycle de vie sur les actions metier
 
-Statut : ouvert
+Statut : terminé
 
 Objectif : permettre a une action de valider ou interrompre son execution avant traitement, comme une depense dont le total doit etre positif.
 
@@ -1162,6 +1162,8 @@ Attendu :
 - clarifier la transaction Doctrine et le rollback ;
 - ne pas dupliquer les events CRUD de `BKL-081` ;
 - ajouter tests sur success, interruption et exception.
+
+Livré : contrat opt-in `LifecycleActionInterface` sur `ModalAction` et `BulkAction`, hooks `validateUsing()`, `before()` et `after()`, interruption sûre via `ActionInterruptedException`, transaction Doctrine avec rollback des flush internes, preuve démo et tests unitaires/fonctionnels de succès, interruption et exception. Les actions CRUD et `BulkDeleteAction` restent hors de ce contrat pour ne pas dupliquer les événements BKL-081.
 
 ### BKL-100 - [feature/P1] Ajouter l'autocomplete AJAX pour relations
 

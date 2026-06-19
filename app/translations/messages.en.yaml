@@ -38,6 +38,7 @@ product.filter.tags: Tags
 product.filter.advanced: Advanced filters
 product.action.show_product: View
 product.action.apply_discount: Apply discount
+product.action.discount_requires_positive_price: A discount requires a positive product price.
 
 # Category
 category.field.name: Name

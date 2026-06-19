@@ -7,9 +7,10 @@ namespace Sensiolabs\LumineAdminBundle\Action;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
 
-final class ModalAction implements ConditionalActionInterface
+final class ModalAction implements ConditionalActionInterface, LifecycleActionInterface
 {
     use ConditionalActionTrait;
+    use LifecycleActionTrait;
 
     private string $label = '';
     private string $icon = 'bolt';
@@ -110,6 +111,11 @@ final class ModalAction implements ConditionalActionInterface
 
     public function execute(object $record, array $data, EntityManagerInterface $em): void
     {
-        ($this->handler)($record, $data, $em);
+        $this->executeWithLifecycle(
+            fn () => ($this->handler)($record, $data, $em),
+            $record,
+            $data,
+            $em,
+        );
     }
 }

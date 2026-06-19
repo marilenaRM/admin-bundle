@@ -7,6 +7,9 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\ModalActions;
 use App\Entity\Product;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\ActionInterruptedException;
+use Sensiolabs\LumineAdminBundle\Action\BulkAction;
+use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\EditAction;
 use Sensiolabs\LumineAdminBundle\Action\ModalAction;
 use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
@@ -17,6 +20,7 @@ use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\NumberField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use Symfony\Component\Translation\TranslatableMessage;
 
 #[AsAdminResource(label: 'Modal Action Products', slug: 'product-modal', order: 1006)]
 final class ModalActionProductResource extends AbstractResource
@@ -95,6 +99,108 @@ final class ModalActionProductResource extends AbstractResource
                     $record->setName($data['name']);
                 })
                 ->skipRecordPermissionCheck(),
+            ModalAction::make('lifecycleSuccess')
+                ->setLabel('Lifecycle success')
+                ->handle(static function (object $record): void {
+                    if ($record instanceof Product) {
+                        $record->setName($record->getName() . ':handle');
+                    }
+                })
+                ->validateUsing(static fn (): null => null)
+                ->before(static function (object $record): void {
+                    if ($record instanceof Product) {
+                        $record->setName($record->getName() . ':before');
+                    }
+                })
+                ->after(static function (object $record): void {
+                    if ($record instanceof Product) {
+                        $record->setName($record->getName() . ':after');
+                    }
+                })
+                ->skipRecordPermissionCheck(),
+            ModalAction::make('lifecycleInterrupted')
+                ->setLabel('Lifecycle interrupted')
+                ->validateUsing(static fn (): string => 'The total must be positive.')
+                ->handle(static function (object $record): void {
+                    if ($record instanceof Product) {
+                        $record->setName('This must not be persisted');
+                    }
+                })
+                ->skipRecordPermissionCheck(),
+            ModalAction::make('lifecycleTranslatedInterruption')
+                ->setLabel('Lifecycle translated interruption')
+                ->validateUsing(static fn (): TranslatableMessage => new TranslatableMessage('product.action.discount_requires_positive_price'))
+                ->skipRecordPermissionCheck(),
+            ModalAction::make('lifecycleBeforeInterrupted')
+                ->setLabel('Lifecycle before interrupted')
+                ->before(static function (object $record, array $data, EntityManagerInterface $em): void {
+                    if ($record instanceof Product) {
+                        $record->setName('This before flush must be rolled back');
+                        $em->flush();
+                    }
+
+                    throw new ActionInterruptedException('Approval is closed.');
+                })
+                ->handle(static function (object $record): void {
+                    if ($record instanceof Product) {
+                        $record->setName('This handler must not run');
+                    }
+                })
+                ->skipRecordPermissionCheck(),
+            ModalAction::make('lifecycleException')
+                ->setLabel('Lifecycle exception')
+                ->handle(static function (object $record, array $data, EntityManagerInterface $em): void {
+                    if ($record instanceof Product) {
+                        $record->setName('This must be rolled back');
+                        $em->flush();
+                    }
+
+                    throw new \RuntimeException('Unsafe internal detail');
+                })
+                ->skipRecordPermissionCheck(),
+            ModalAction::make('lifecycleAfterException')
+                ->setLabel('Lifecycle after exception')
+                ->handle(static function (object $record, array $data, EntityManagerInterface $em): void {
+                    if ($record instanceof Product) {
+                        $record->setName('This flush must be rolled back');
+                        $em->flush();
+                    }
+                })
+                ->after(static fn () => throw new \RuntimeException('After failed'))
+                ->skipRecordPermissionCheck(),
+        ]);
+    }
+
+    public function configureBulkActions(): BulkActionCollection
+    {
+        return BulkActionCollection::make([
+            BulkAction::make('lifecycleSuccess')
+                ->handle(static function (array $ids, EntityManagerInterface $em): void {
+                    foreach ($em->getRepository(Product::class)->findBy(['id' => $ids]) as $product) {
+                        $product->setName($product->getName() . ':handle');
+                    }
+                })
+                ->after(static function (array $ids, EntityManagerInterface $em): void {
+                    foreach ($em->getRepository(Product::class)->findBy(['id' => $ids]) as $product) {
+                        $product->setName($product->getName() . ':after');
+                    }
+                }),
+            BulkAction::make('lifecycleInterrupted')
+                ->validateUsing(static fn (): string => 'Bulk processing is closed.')
+                ->handle(static function (array $ids, EntityManagerInterface $em): void {
+                    foreach ($em->getRepository(Product::class)->findBy(['id' => $ids]) as $product) {
+                        $product->setName('This must not be persisted');
+                    }
+                }),
+            BulkAction::make('lifecycleException')
+                ->handle(static function (array $ids, EntityManagerInterface $em): void {
+                    foreach ($em->getRepository(Product::class)->findBy(['id' => $ids]) as $product) {
+                        $product->setName('This flush must be rolled back');
+                    }
+                    $em->flush();
+
+                    throw new \RuntimeException('Unsafe internal detail');
+                }),
         ]);
     }
 

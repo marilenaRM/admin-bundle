@@ -46,25 +46,29 @@ public function findDataItem(EntityManagerInterface $em, int|string $id): ?objec
 Add business-logic bulk actions via `configureBulkActions()`:
 
 ```php
-use Sensiolabs\LumineAdminBundle\Action\Bulk\BulkAction;
-use Sensiolabs\LumineAdminBundle\Action\Bulk\BulkActionCollection;
-use Sensiolabs\LumineAdminBundle\Action\Bulk\BulkDeleteAction;
+use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\Action\BulkAction;
+use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
 
 public function configureBulkActions(): BulkActionCollection
 {
     return BulkActionCollection::make([
         BulkDeleteAction::make()->requireRole('ROLE_ADMIN'),
-        BulkAction::make('publish', function (array $ids, EntityManagerInterface $em): void {
-            foreach ($em->getRepository(Article::class)->findBy(['id' => $ids]) as $article) {
-                $article->setPublished(true);
-            }
-            $em->flush();
-        })
+        BulkAction::make('publish')
+            ->validateUsing(fn (array $ids): ?string => $ids === [] ? 'Select at least one article.' : null)
+            ->handle(function (array $ids, EntityManagerInterface $em): void {
+                foreach ($em->getRepository(Article::class)->findBy(['id' => $ids]) as $article) {
+                    $article->setPublished(true);
+                }
+            })
             ->setLabel('Publish selection')
             ->setIcon('check'),
     ]);
 }
 ```
+
+`validateUsing()`, `before()`, the handler and `after()` run in one Doctrine transaction. Return a string or translatable message from the validator to interrupt safely; thrown exceptions roll back database writes.
 
 ---
 

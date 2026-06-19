@@ -107,11 +107,16 @@ The action classes in `Sensiolabs\LumineAdminBundle\Action` are stable value obj
 - CRUD actions: `CreateAction`, `ShowAction`, `EditAction`, `DeleteAction`
 - data actions: `ExportAction`, `ImportAction`
 - custom actions: `RowAction`, `BulkAction`, `BulkDeleteAction`, `ModalAction`, `ActionGroup`
-- collections/interfaces: `ActionCollection`, `RowActionCollection`, `BulkActionCollection`, `ModalActionCollection`, `ActionGroupCollection`, `ActionInterface`, `BulkActionInterface`, `ConditionalActionInterface`
+- collections/interfaces: `ActionCollection`, `RowActionCollection`, `BulkActionCollection`, `ModalActionCollection`, `ActionGroupCollection`, `ActionInterface`, `BulkActionInterface`, `ConditionalActionInterface`, `LifecycleActionInterface`
+- business interruption: `ActionInterruptedException`
 
 Applications may use the documented `make()` factory and fluent configuration methods. Subclassing concrete action classes is not supported because the base constructor is final. Custom actions should use the dedicated custom action classes or implement the relevant interface.
 
 Action roles configured with `requireRole()` are stable. The exact controller orchestration remains internal.
+
+`BulkAction` and `ModalAction` expose stable `validateUsing()`, `before()` and `after()` builders. Validators return `null` to continue or a string/`TranslatableInterface` to interrupt. Their validation, hooks, handler and final flush are atomic on the Doctrine connection used by the bundle. `ActionInterruptedException` is the stable explicit interruption mechanism for hooks. These APIs are intentionally not added to `ActionInterface` or `BulkActionInterface`, preserving existing custom implementations.
+
+`LifecycleActionInterface` describes the fluent configuration contract; it does not make a third-party action executable by itself. Implementations remain responsible for invoking their configured lifecycle around `execute()`, while the bundle controller supplies the transaction boundary to bulk action implementations.
 
 ### Dashboards and widgets
 

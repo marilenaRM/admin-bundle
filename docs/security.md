@@ -266,6 +266,8 @@ The bulk endpoint checks:
 3. the bulk action role from `->requireRole()`
 4. a valid CSRF token
 
+Only after those checks does it run `validateUsing()`, `before()`, the handler and `after()` inside the action transaction. Lifecycle validators are business invariants, not authorization replacements.
+
 `BulkDeleteAction` applies `LUMINE_ADMIN_DELETE` to every selected record and skips denied records. Custom bulk handlers remain responsible for their own record-level voter checks because their business intent is application-defined.
 
 ## Row Actions
@@ -309,6 +311,8 @@ The modal form and submit routes check:
 3. the modal action role from `->requireRole()`
 4. `LUMINE_ADMIN_EDIT` for the record unless the action opts out
 5. form validity on submit
+
+Only after those checks does a submit run `validateUsing()`, `before()`, the handler and `after()` inside the action transaction. Lifecycle validators are business invariants, not authorization replacements.
 
 Modal actions apply `LUMINE_ADMIN_EDIT` to their record by default. `skipRecordPermissionCheck()` remains an explicit opt-out for workflows whose authorization is entirely handled by the modal action role or handler.
 

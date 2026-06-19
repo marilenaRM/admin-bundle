@@ -277,7 +277,7 @@ public function configureBulkActions(): BulkActionCollection
 }
 ```
 
-Bulk actions are submitted through `admin_resource_bulk`, require a valid CSRF token, and may define a role with `->requireRole()`.
+Bulk actions are submitted through `admin_resource_bulk`, require a valid CSRF token, and may define a role with `->requireRole()`. Custom `BulkAction` handlers may use `validateUsing()`, `before()` and `after()`; see the [action lifecycle contract](actions.md#business-action-lifecycle).
 
 ### Row Actions
 
@@ -320,14 +320,17 @@ public function configureModalActions(): ModalActionCollection
             ->form([
                 NumberField::new('percent')->setMin(1)->setMax(100),
             ])
-            ->action(static function (object $record, array $data, EntityManagerInterface $em): void {
+            ->validateUsing(static fn (object $record): ?string => $record->getPrice() <= 0
+                ? 'A discount requires a positive price.'
+                : null)
+            ->handle(static function (object $record, array $data, EntityManagerInterface $em): void {
                 $record->applyDiscount((int) $data['percent']);
             }),
     ]);
 }
 ```
 
-Modal actions may define `->requireRole()`. The controller checks the configured action and its role, loads the record, applies `LUMINE_ADMIN_EDIT` unless explicitly skipped, then executes the callback on valid submission.
+Modal actions may define `->requireRole()`. The controller checks the configured action and its role, loads the record, applies `LUMINE_ADMIN_EDIT` unless explicitly skipped, then executes lifecycle validation, hooks and the callback transactionally on valid submission. See the [action lifecycle contract](actions.md#business-action-lifecycle).
 
 ### Relation Managers
 
