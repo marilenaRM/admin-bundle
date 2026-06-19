@@ -44,6 +44,8 @@ placeholder.search: 'Rechercher…'
 table.empty: 'Aucune entrée pour le moment'
 table.no_results: 'Aucun résultat pour "%query%"'
 table.actions_header: Actions
+table.summary_page: 'Cette page'
+table.summary_total: 'Total filtré'
 
 pagination.page: Page
 pagination.of: sur

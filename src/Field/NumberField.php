@@ -8,6 +8,8 @@ use Symfony\Component\Form\Extension\Core\Type\NumberType;
 
 final class NumberField extends AbstractField
 {
+    use SummarizableFieldTrait;
+
     private ?float $min = null;
     private ?float $max = null;
 

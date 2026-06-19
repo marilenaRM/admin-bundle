@@ -97,6 +97,33 @@ final class ResourceListComponentTest extends KernelTestCase
         $this->assertSame('1', trim($filtered->filter('[data-lumine-list-widget] [data-lumine-stats-card-value]')->first()->text()));
     }
 
+    public function testColumnSummarySeparatesCurrentPageAndFilteredTotal(): void
+    {
+        foreach (range(1, 16) as $number) {
+            $this->createProduct(sprintf('Product %02d', $number), (string) $number);
+        }
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product-summary'],
+        )->actingAs($this->createAdminUser());
+
+        $firstPage = $component->render()->crawler();
+        $this->assertStringContainsString('135,00', $firstPage->filter('[data-lumine-table-summary="page"] [data-lumine-table-summary-value="price"]')->text());
+        $this->assertStringContainsString('136,00', $firstPage->filter('[data-lumine-table-summary="total"] [data-lumine-table-summary-value="price"]')->text());
+        $this->assertStringContainsString('15.00', $firstPage->filter('[data-lumine-table-summary="page"] [data-lumine-table-summary-value="id"]')->text());
+        $this->assertStringContainsString('16.00', $firstPage->filter('[data-lumine-table-summary="total"] [data-lumine-table-summary-value="id"]')->text());
+
+        $component->set('page', 2);
+        $secondPage = $component->render()->crawler();
+        $this->assertStringContainsString('1,00', $secondPage->filter('[data-lumine-table-summary="page"] [data-lumine-table-summary-value="price"]')->text());
+        $this->assertStringContainsString('136,00', $secondPage->filter('[data-lumine-table-summary="total"] [data-lumine-table-summary-value="price"]')->text());
+
+        $component->set('q', 'Product 01');
+        $filtered = $component->render()->crawler();
+        $this->assertStringContainsString('1,00', $filtered->filter('[data-lumine-table-summary="total"] [data-lumine-table-summary-value="price"]')->text());
+    }
+
     public function testLiveSearchTreatsLikeWildcardsAsLiterals(): void
     {
         $this->createProduct('100% Match');

@@ -33,6 +33,11 @@ services:
         autowire: true
         autoconfigure: true
 
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\Summaries\:
+        resource: '../../tests/Fixtures/Admin/Summaries/'
+        autowire: true
+        autoconfigure: true
+
     Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\CodeNamedRecordResource:
         autowire: true
         autoconfigure: true

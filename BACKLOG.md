@@ -1066,7 +1066,9 @@ Attendu :
 
 ### BKL-093 - [feature/P1] Ajouter des summaries de colonnes
 
-Statut : ouvert
+Statut : terminé
+
+Note : `NumberField::summarize()` et `MoneyField::summarize()` exposent `sum`, `avg`, `min`, `max` et `count` via `TableSummary`. Le footer distingue la page courante de toute la requête filtrée, regroupe les agrégats globaux dans une requête SQL et réutilise le formatage du field source. La démo Article expose la somme des vues ; les exports restent composés uniquement des lignes de données.
 
 Objectif : afficher des agregats de table comme sommes page/globale sur `Days requested`, `Total price`, `Shipping cost`.
 

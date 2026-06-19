@@ -12,6 +12,8 @@ use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
+use Sensiolabs\LumineAdminBundle\Field\MoneyField;
+use Sensiolabs\LumineAdminBundle\Field\NumberField;
 use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterInterface;
@@ -63,6 +65,15 @@ final class ResourceListComponent
     public bool $showDeleted = false;
 
     private ?int $total = null;
+
+    /** @var list<array<string, mixed>>|null */
+    private ?array $rows = null;
+
+    /** @var list<object>|null */
+    private ?array $pageEntities = null;
+
+    /** @var array<string, array{page: string, total: string}>|null */
+    private ?array $summaries = null;
 
     public function __construct(
         private readonly ResourceRegistry $registry,
@@ -187,16 +198,14 @@ final class ResourceListComponent
 
     public function getRows(): array
     {
+        if (null !== $this->rows) {
+            return $this->rows;
+        }
+
         $this->normalizePage();
 
         $resource = $this->getResource();
-        $perPage = $this->getPerPage();
-        $idField = $this->getIdField();
-        $entities = $this->buildQueryBuilder()
-            ->setMaxResults($perPage)
-            ->setFirstResult(($this->page - 1) * $perPage)
-            ->getQuery()
-            ->getResult();
+        $entities = $this->getPageEntities();
 
         $fields = $this->getFields();
         foreach ($fields as $field) {
@@ -237,7 +246,66 @@ final class ResourceListComponent
             ];
         }
 
-        return $rows;
+        return $this->rows = $rows;
+    }
+
+    /** @return array<string, array{page: string, total: string}> */
+    public function getSummaries(): array
+    {
+        if (null !== $this->summaries) {
+            return $this->summaries;
+        }
+
+        $fields = array_values(array_filter(
+            $this->getFields(),
+            static fn (FieldInterface $field): bool => ($field instanceof NumberField || $field instanceof MoneyField)
+                && null !== $field->getSummary(),
+        ));
+        if ([] === $fields) {
+            return $this->summaries = [];
+        }
+
+        $pageValues = array_fill_keys(array_map(static fn (FieldInterface $field): string => $field->getName(), $fields), []);
+        foreach ($this->getPageEntities() as $entity) {
+            foreach ($fields as $field) {
+                try {
+                    $pageValues[$field->getName()][] = $this->accessor->getValue($entity, $field->getName());
+                } catch (\Throwable) {
+                    $pageValues[$field->getName()][] = null;
+                }
+            }
+        }
+
+        $aggregateQb = clone $this->buildQueryBuilder();
+        $alias = $aggregateQb->getRootAliases()[0];
+        $selects = [];
+        foreach ($fields as $index => $field) {
+            $selects[] = sprintf(
+                '%s(%s.%s) AS summary_%d',
+                $field->getSummary()?->getDoctrineFunction(),
+                $alias,
+                $field->getName(),
+                $index,
+            );
+        }
+        $totals = $aggregateQb
+            ->select(implode(', ', $selects))
+            ->resetDQLPart('orderBy')
+            ->setFirstResult(null)
+            ->setMaxResults(null)
+            ->getQuery()
+            ->getSingleResult();
+
+        $summaries = [];
+        foreach ($fields as $index => $field) {
+            $summary = $field->getSummary();
+            $summaries[$field->getName()] = [
+                'page' => $field->renderValue($summary?->summarize($pageValues[$field->getName()])),
+                'total' => $field->renderValue($totals['summary_' . $index] ?? null),
+            ];
+        }
+
+        return $this->summaries = $summaries;
     }
 
     public function getPerPage(): int
@@ -405,6 +473,22 @@ final class ResourceListComponent
             'filters' => $this->filters,
             'showDeleted' => $this->showDeleted,
         ]);
+    }
+
+    /** @return list<object> */
+    private function getPageEntities(): array
+    {
+        if (null !== $this->pageEntities) {
+            return $this->pageEntities;
+        }
+
+        $this->normalizePage();
+
+        return $this->pageEntities = $this->buildQueryBuilder()
+            ->setMaxResults($this->getPerPage())
+            ->setFirstResult(($this->page - 1) * $this->getPerPage())
+            ->getQuery()
+            ->getResult();
     }
 
     private function normalizePage(): void
