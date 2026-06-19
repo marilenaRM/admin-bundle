@@ -244,7 +244,7 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorCount(1, '[data-controller="lumine-collapsible"]');
     }
 
-    public function testProductFormRendersSectionDescriptionsAndExpandedRelationChoices(): void
+    public function testProductFormRendersSectionDescriptionsAndRelationAutocomplete(): void
     {
         $this->createTag('Promo');
         $this->client->loginUser($this->createAdminUser());
@@ -253,8 +253,8 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextContains('body', 'Catalog price and availability used by sales teams.');
         $this->assertSelectorTextContains('body', 'Catalog organization and tags visible in filters.');
-        $this->assertSelectorExists('input[type="checkbox"][name^="form[tags]"]');
-        $this->assertSelectorNotExists('select[name="form[tags][]"]');
+        $this->assertSelectorExists('[data-controller="lumine-autocomplete"]');
+        $this->assertSelectorNotExists('input[type="checkbox"][name^="form[tags]"]');
     }
 
     // --- Product edit ---
@@ -782,13 +782,14 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorTextContains('body', 'Gaming');
     }
 
-    public function testProductFormContainsExpandedTagsChoices(): void
+    public function testProductFormContainsTagsAutocomplete(): void
     {
         $this->createTag('Promo');
         $this->client->loginUser($this->createAdminUser());
         $this->client->request('GET', '/admin/product/new');
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorExists('input[type="checkbox"][name^="form[tags]"]');
+        $this->assertSelectorExists('[data-controller="lumine-autocomplete"]');
+        $this->assertSelectorNotExists('input[type="checkbox"][name^="form[tags]"]');
     }
 
     public function testProductCreateWithTags(): void
