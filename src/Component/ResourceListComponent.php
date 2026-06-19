@@ -128,7 +128,8 @@ final class ResourceListComponent
     {
         $counts = [];
         $resource = $this->getResource();
-        foreach ($resource->configureTableTabs()->all() as $tableTab) {
+        $tabs = $resource->configureTableTabs();
+        foreach ($tabs->all() as $tableTab) {
             if (!$tableTab->showBadge()) {
                 continue;
             }

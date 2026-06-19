@@ -29,7 +29,7 @@
             {% if actions.has('export') %}
                 {% set exportAction = actions.get('export') %}
                 {% if exportAction.hasFormat('csv') %}
-                    <a href="{{ path('admin_resource_export', {resourceSlug: resourceSlug, q: q, sort: sort, dir: dir, filters: filters, showDeleted: showDeleted, tab: tab}) }}"
+                    <a href="{{ path('admin_resource_export', {resourceSlug: resourceSlug, q: q, sort: sort, dir: dir, filters: filters, showDeleted: showDeleted, tab: tab ?: null}) }}"
                        class="inline-flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-200 transition">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
@@ -90,6 +90,7 @@
                 <button type="button"
                         id="tab-{{ tableTab.name }}"
                         role="tab"
+                        aria-controls="lumine-tab-panel"
                         aria-selected="{{ isActive ? 'true' : 'false' }}"
                         data-action="live#action"
                         data-live-action-param="switchTab"
@@ -255,7 +256,7 @@
         </div>
     {% endif %}
 
-    <div data-controller="lumine-bulk">
+    <div id="lumine-tab-panel" role="tabpanel" data-controller="lumine-bulk">
         {% include '@LumineAdmin/components/table.html.twig' %}
 
         {% if not bulkActions.isEmpty %}
