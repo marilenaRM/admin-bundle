@@ -12,6 +12,7 @@ use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
 use Sensiolabs\LumineAdminBundle\Filter\NumberRangeFilter;
+use Sensiolabs\LumineAdminBundle\Filter\QueryBuilderFilter;
 use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
 use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
 
@@ -27,6 +28,13 @@ public function configureFilters(): FilterCollection
             ->setLabel('Status')
             ->options(ProductStatus::class)
             ->multiple(),
+        QueryBuilderFilter::new('advanced')
+            ->setLabel('Advanced filters')
+            ->addTextField('name', 'Name')
+            ->addBooleanField('inStock', 'In stock')
+            ->addNumberField('price', 'Price')
+            ->addDateField('createdAt', 'Created at')
+            ->addRelationField('category', 'Category', 'name'),
     ]);
 }
 ```
@@ -253,6 +261,56 @@ Without `asRelation()`, the filter compares the field directly:
 e.status IN (:filter_status)
 ```
 
+## `QueryBuilderFilter`
+
+`QueryBuilderFilter` is an opt-in advanced filter. It lets users add rules and choose whether all rules (`AND`) or any rule (`OR`) must match. A resource must explicitly whitelist every available Doctrine field:
+
+```php
+QueryBuilderFilter::new('advanced')
+    ->setLabel('Advanced filters')
+    ->addTextField('name', 'Name')
+    ->addBooleanField('inStock', 'In stock')
+    ->addNumberField('price', 'Price')
+    ->addDateField('createdAt', 'Created at')
+    ->addRelationField('category', 'Category', 'name', 50)
+```
+
+The configuration API deliberately exposes only five field kinds:
+
+| Method | Operators |
+|---|---|
+| `addTextField()` | equals, not equals, contains, does not contain, starts with, ends with, is empty, is not empty |
+| `addBooleanField()` | is true, is false |
+| `addNumberField()` | equals, not equals, greater/less than (or equal), is empty, is not empty |
+| `addDateField()` | equals, not equals, before/after comparisons, is empty, is not empty |
+| `addRelationField()` | equals, not equals, is empty, is not empty |
+
+`addRelationField()` supports single-valued Doctrine associations. Its optional third argument is the scalar property used as the choice label; `__toString` is the default. The fourth argument limits loaded choices and defaults to `100`.
+
+The complete query builder value is stored under the normal filter URL key:
+
+```text
+filters[advanced][combinator]=and
+filters[advanced][rules][0][field]=name
+filters[advanced][rules][0][operator]=contains
+filters[advanced][rules][0][value]=pro
+```
+
+### Query safety
+
+Field names and operators sent by the browser are never inserted directly into DQL. Each rule is matched against the resource's configured field/operator whitelist, values are normalized for their declared type, and all non-null values are bound as Doctrine parameters. Unknown fields, unknown operators, malformed dates and non-numeric number values are ignored. Invalid combinators fall back to `AND`.
+
+Configured field and relation label names must be plain Doctrine identifiers; arbitrary DQL fragments are rejected during resource configuration. As with every resource API, application code controls the configuration and must point each declared field kind at compatible Doctrine metadata.
+
+Limitations:
+
+- rule groups are flat: one global `AND` or `OR` combinator is supported, without nested groups;
+- dates use ISO `YYYY-MM-DD` values;
+- relations are single-valued associations and load at most the configured number of choices;
+- collection relations, custom operators and application-provided DQL are intentionally unsupported;
+- the advanced filter combines with search, soft-delete and other configured filters using `AND`;
+- export receives the same serialized `filters` state and therefore applies the same rules.
+
 ## LiveComponent URL State
 
 The resource list is rendered by the `Admin:ResourceList` LiveComponent. Its search, pagination, sort, filters and soft-delete toggle are writable LiveProps synchronized to the URL:
@@ -273,6 +331,7 @@ Examples:
 /admin/article?filters[status][]=draft&filters[status][]=published
 /admin/product?filters[price_min]=10&filters[price_max]=50
 /admin/product?filters[createdAt_from]=2026-01-01&filters[createdAt_to]=2026-01-31
+/admin/product?filters[advanced][combinator]=or&filters[advanced][rules][0][field]=inStock&filters[advanced][rules][0][operator]=is_false
 ```
 
 Changing a filter re-renders the list through LiveComponent without a full page load and keeps the URL bookmarkable. Export links include the current `q`, `sort`, `dir`, `filters` and `showDeleted` values, so CSV/XLSX exports use the same filtered query and soft-delete visibility mode as the list.
@@ -308,6 +367,7 @@ Current limitations:
 - `DateRangeFilter` should target date or datetime columns.
 - `NumberRangeFilter` should target numeric columns.
 - `EntityFilter` and `SelectFilter::asRelation()` support single-valued associations through `IDENTITY()`.
+- `QueryBuilderFilter` supports only explicitly configured text, boolean, number, date and single-valued relation fields, with a flat `AND`/`OR` rule list.
 - `SelectFilter::asCollectionRelation()` supports collection-valued associations by adding an inner join on the collection field.
 - `EntityFilter` loads all related entities with `findAll()`; avoid it for very large lookup tables until pagination or async choices are supported.
 - The default query alias is `e`; custom aliases require a matching `findDataCollection()` query and still coexist with current list internals that assume `e`.

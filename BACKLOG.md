@@ -1089,7 +1089,9 @@ Attendu :
 
 ### BKL-095 - [feature/P1] Ajouter un filtre Query Builder
 
-Statut : ouvert
+Statut : terminé
+
+Note : `QueryBuilderFilter` fournit une liste plate de règles `AND`/`OR` sur des champs explicitement autorisés (texte, booléen, nombre, date et relation simple). Les champs/opérateurs issus du navigateur sont validés et toutes les valeurs sont paramétrées dans Doctrine ; la resource Product démontre l'API et les limites sont documentées.
 
 Objectif : permettre des filtres avances type Filament Products : ajout de regles, champs configurables et conditions AND/OR.
 

@@ -38,6 +38,7 @@ use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
 use Sensiolabs\LumineAdminBundle\Filter\NumberRangeFilter;
+use Sensiolabs\LumineAdminBundle\Filter\QueryBuilderFilter;
 use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
 use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
@@ -130,6 +131,13 @@ final class ProductResource extends AbstractResource
                 ->options(fn (\Doctrine\ORM\EntityManagerInterface $em) => $em->getRepository(Tag::class)->findAll())
                 ->multiple()
                 ->asCollectionRelation(),
+            QueryBuilderFilter::new('advanced')
+                ->setLabel('product.filter.advanced')
+                ->addTextField('name', 'product.field.name')
+                ->addBooleanField('inStock', 'product.field.in_stock')
+                ->addNumberField('price', 'product.field.price')
+                ->addDateField('createdAt', 'product.field.created_at')
+                ->addRelationField('category', 'product.field.category', 'name'),
         ]);
     }
 

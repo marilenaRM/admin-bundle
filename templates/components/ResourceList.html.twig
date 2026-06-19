@@ -186,6 +186,8 @@
     {% if filterDefs|length > 0 %}
         {% set entityChoices = this.entityFilterChoicesMap %}
         {% set selectChoices = this.selectFilterChoicesMap %}
+        {% set queryBuilderOperators = this.queryBuilderOperatorsMap %}
+        {% set queryBuilderRelationChoices = this.queryBuilderRelationChoicesMap %}
         {% set activeCount = this.activeFiltersCount %}
         <div data-lumine-filter-bar class="mb-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
             <div class="flex flex-wrap items-end gap-3">
@@ -201,10 +203,88 @@
                 </div>
 
                 {% for filter in filterDefs %}
-                    <div class="flex flex-col gap-1">
+                    <div class="flex flex-col gap-1 {{ filter.type == 'query_builder' ? 'w-full' : '' }}">
                         <label class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ filter.label|trans }}</label>
 
-                        {% if filter.type == 'boolean' %}
+                        {% if filter.type == 'query_builder' %}
+                            {% set queryState = filters[filter.name] ?? filter.defaultValue %}
+                            <div data-lumine-query-builder="{{ filter.name }}" class="space-y-3 rounded-md border border-gray-200 dark:border-gray-600 p-3">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-sm text-gray-600 dark:text-gray-300">{{ 'filter.query_builder.match'|trans({}, 'LumineAdminBundle') }}</span>
+                                    <select data-model="on(change)|filters.{{ filter.name }}.combinator"
+                                            aria-label="{{ 'filter.query_builder.combinator'|trans({}, 'LumineAdminBundle') }}"
+                                            class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 pl-3 pr-8 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                                        <option value="and" {% if (queryState.combinator ?? 'and') == 'and' %}selected{% endif %}>{{ 'filter.query_builder.all'|trans({}, 'LumineAdminBundle') }}</option>
+                                        <option value="or" {% if (queryState.combinator ?? 'and') == 'or' %}selected{% endif %}>{{ 'filter.query_builder.any'|trans({}, 'LumineAdminBundle') }}</option>
+                                    </select>
+                                    <span class="text-sm text-gray-600 dark:text-gray-300">{{ 'filter.query_builder.rules'|trans({}, 'LumineAdminBundle') }}</span>
+                                </div>
+
+                                {% for rule in queryState.rules ?? [] %}
+                                    {% set fieldDefinition = filter.fields|filter(candidate => candidate.name == rule.field)|first %}
+                                    {% set operators = queryBuilderOperators[filter.name][rule.field] ?? [] %}
+                                    <div data-lumine-query-builder-rule class="grid gap-2 md:grid-cols-[minmax(10rem,1fr)_minmax(12rem,1fr)_minmax(10rem,1fr)_auto]">
+                                        <select data-model="on(change)|filters.{{ filter.name }}.rules.{{ loop.index0 }}.field"
+                                                aria-label="{{ 'filter.query_builder.field'|trans({}, 'LumineAdminBundle') }}"
+                                                class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 pl-3 pr-8 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                                            {% for field in filter.fields %}
+                                                <option value="{{ field.name }}" {% if field.name == rule.field %}selected{% endif %}>{{ field.label|trans }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <select data-model="on(change)|filters.{{ filter.name }}.rules.{{ loop.index0 }}.operator"
+                                                aria-label="{{ 'filter.query_builder.operator'|trans({}, 'LumineAdminBundle') }}"
+                                                class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 pl-3 pr-8 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                                            {% for operator in operators %}
+                                                <option value="{{ operator }}" {% if operator == rule.operator %}selected{% endif %}>{{ ('filter.query_builder.operator.' ~ operator)|trans({}, 'LumineAdminBundle') }}</option>
+                                            {% endfor %}
+                                        </select>
+
+                                        {% if rule.operator in ['is_null', 'is_not_null', 'is_true', 'is_false'] %}
+                                            <span class="rounded-md bg-gray-50 dark:bg-gray-700 px-3 py-1.5 text-sm text-gray-400">—</span>
+                                        {% elseif fieldDefinition and fieldDefinition.type == 'relation' %}
+                                            {% set relationData = queryBuilderRelationChoices[filter.name][fieldDefinition.name] ?? {choices: [], idField: 'id', choiceLabel: '__toString'} %}
+                                            <select data-model="on(change)|filters.{{ filter.name }}.rules.{{ loop.index0 }}.value"
+                                                    aria-label="{{ 'filter.query_builder.value'|trans({}, 'LumineAdminBundle') }}"
+                                                    class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 pl-3 pr-8 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                                                <option value="">{{ 'filter.any'|trans({}, 'LumineAdminBundle') }}</option>
+                                                {% for entity in relationData.choices %}
+                                                    {% set entityId = attribute(entity, relationData.idField) %}
+                                                    <option value="{{ entityId }}" {% if (rule.value ?? '') == entityId %}selected{% endif %}>
+                                                        {% if relationData.choiceLabel == '__toString' %}{{ entity }}{% else %}{{ attribute(entity, relationData.choiceLabel) }}{% endif %}
+                                                    </option>
+                                                {% endfor %}
+                                            </select>
+                                        {% elseif fieldDefinition and fieldDefinition.type == 'boolean' %}
+                                            <span class="rounded-md bg-gray-50 dark:bg-gray-700 px-3 py-1.5 text-sm text-gray-400">—</span>
+                                        {% else %}
+                                            <input type="{{ fieldDefinition and fieldDefinition.type == 'number' ? 'number' : (fieldDefinition and fieldDefinition.type == 'date' ? 'date' : 'text') }}"
+                                                   data-model="{{ fieldDefinition and fieldDefinition.type == 'text' ? 'on(input)|debounce(300)|' : 'on(change)|' }}filters.{{ filter.name }}.rules.{{ loop.index0 }}.value"
+                                                   value="{{ rule.value ?? '' }}"
+                                                   aria-label="{{ 'filter.query_builder.value'|trans({}, 'LumineAdminBundle') }}"
+                                                   class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 px-3 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                                        {% endif %}
+                                        <button type="button"
+                                                data-action="live#action"
+                                                data-live-action-param="removeQueryBuilderRule"
+                                                data-live-filter-param="{{ filter.name }}"
+                                                data-live-index-param="{{ loop.index0 }}"
+                                                aria-label="{{ 'filter.query_builder.remove_rule'|trans({}, 'LumineAdminBundle') }}"
+                                                class="rounded-md px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/30">
+                                            {{ 'filter.query_builder.remove'|trans({}, 'LumineAdminBundle') }}
+                                        </button>
+                                    </div>
+                                {% endfor %}
+
+                                <button type="button"
+                                        data-action="live#action"
+                                        data-live-action-param="addQueryBuilderRule"
+                                        data-live-filter-param="{{ filter.name }}"
+                                        class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-1.5 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700">
+                                    {{ 'filter.query_builder.add_rule'|trans({}, 'LumineAdminBundle') }}
+                                </button>
+                            </div>
+
+                        {% elseif filter.type == 'boolean' %}
                             <select data-model="on(change)|filters.{{ filter.name }}"
                                     class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 pl-3 pr-8 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
                                 <option value="">{{ 'filter.any'|trans({}, 'LumineAdminBundle') }}</option>
