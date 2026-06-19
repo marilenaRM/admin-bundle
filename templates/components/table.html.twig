@@ -22,7 +22,9 @@
                             </th>
                         {% endif %}
                         {% for field in fields %}
-                            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <th scope="col"
+                                {% if field.name in toggleableFieldNames %}data-lumine-table-columns-target="column" data-column-name="{{ field.name }}"{% endif %}
+                                class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 {% if field.sortable %}
                                     {% set nextDir = (sort == field.name and dir == 'ASC') ? 'DESC' : 'ASC' %}
                                     <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, sort: field.name, dir: nextDir, q: q, filters: filters, showDeleted: showDeleted}) }}"
@@ -54,7 +56,8 @@
                                 </td>
                             {% endif %}
                             {% for field in fields %}
-                                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300 whitespace-nowrap">
+                                <td {% if field.name in toggleableFieldNames %}data-lumine-table-columns-target="column" data-column-name="{{ field.name }}"{% endif %}
+                                    class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300 whitespace-nowrap">
                                     {{ row.values[field.name]|raw }}
                                 </td>
                             {% endfor %}

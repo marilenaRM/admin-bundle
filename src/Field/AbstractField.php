@@ -6,12 +6,13 @@ namespace Sensiolabs\LumineAdminBundle\Field;
 
 use Symfony\Bundle\SecurityBundle\Security;
 
-abstract class AbstractField implements FieldInterface
+abstract class AbstractField implements FieldInterface, ToggleableFieldInterface
 {
     private const array BADGE_COLORS = ['gray', 'green', 'red', 'yellow', 'blue', 'indigo', 'purple', 'pink'];
     protected ?string $label = null;
     protected bool $sortable = false;
     protected bool $searchable = false;
+    private bool $toggleable = false;
     /** @var LayoutTag[] */
     private array $layoutTags = [];
     private ?\Closure $hideWhenCondition = null;
@@ -44,6 +45,18 @@ abstract class AbstractField implements FieldInterface
     {
         $this->searchable = $searchable;
         return $this;
+    }
+
+    public function toggleable(bool $toggleable = true): static
+    {
+        $this->toggleable = $toggleable;
+
+        return $this;
+    }
+
+    public function isToggleable(): bool
+    {
+        return $this->toggleable;
     }
 
     public function hideOnIndex(): static

@@ -1038,21 +1038,14 @@ Attendu :
 
 ### BKL-091 - [feature/P1] Ajouter des tabs/scopes de table
 
-Statut : ouvert
-
-Objectif : fournir des tabs de liste comme `All`, `Active`, `Inactive`, `Pending`, `Approved`, `Rejected`, `Taken`.
-
-Attendu :
-
-- ajouter `configureTableTabs()` ou equivalent sur `AbstractResource` ;
-- chaque tab expose label, query callback, badge/count optionnel et ordre ;
-- persister le tab actif dans l'URL ;
-- garantir la compatibilite avec recherche, tri, filtres, pagination, export et soft delete ;
-- ajouter tests composant et demo.
+Statut : fait
+Livre : TableTab/TableTabCollection value objects, configureTableTabs() sur AbstractResource (defaut vide), LiveProp url-persiste tab sur ResourceListComponent, tab bar ARIA (role=tablist/tab/aria-selected), propagation export+pagination, demo ArticleResource (all/draft/published/archived). 36 nouveaux tests. 813 tests total.
 
 ### BKL-092 - [feature/P1] Ajouter des colonnes toggleables
 
-Statut : ouvert
+Statut : terminé
+
+Note : `AbstractField::toggleable()` alimente un menu de colonnes accessible sur les listes ; les préférences de colonnes masquées sont conservées par resource dans `localStorage`, avec rendu serveur complet en fallback. Recherche et exports restent indépendants de cette préférence de présentation.
 
 Objectif : afficher un menu `Columns` permettant a l'utilisateur d'afficher/masquer des colonnes.
 

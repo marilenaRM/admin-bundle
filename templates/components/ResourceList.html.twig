@@ -1,5 +1,7 @@
 {% set resource    = this.resource %}
 {% set fields      = this.fields %}
+{% set toggleableFields = this.toggleableFields %}
+{% set toggleableFieldNames = this.toggleableFieldNames %}
 {% set actions     = this.actions %}
 {% set rows        = this.rows %}
 {% set total       = this.total %}
@@ -11,6 +13,11 @@
 {% set listWidgets    = this.listWidgets %}
 {% set summaries      = this.summaries %}
 <div {{ attributes }}>
+<div {% if toggleableFields is not empty %}
+         data-controller="lumine-table-columns"
+         data-action="click@document->lumine-table-columns#closeOnClickOutside keydown.esc@window->lumine-table-columns#close"
+         data-lumine-table-columns-storage-key-value="lumine_admin.columns.{{ resourceSlug }}"
+     {% endif %}>
     <div data-loading class="hidden fixed top-4 right-4 z-50 flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-2 shadow-lg text-sm text-gray-600 dark:text-gray-300">
         <svg class="h-4 w-4 animate-spin text-primary-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -30,7 +37,7 @@
             {% if actions.has('export') %}
                 {% set exportAction = actions.get('export') %}
                 {% if exportAction.hasFormat('csv') %}
-                    <a href="{{ path('admin_resource_export', {resourceSlug: resourceSlug, q: q, sort: sort, dir: dir, filters: filters, showDeleted: showDeleted}) }}"
+                    <a href="{{ path('admin_resource_export', {resourceSlug: resourceSlug, q: q, sort: sort, dir: dir, filters: filters, showDeleted: showDeleted, tab: tab}) }}"
                        class="inline-flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-200 transition">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
@@ -39,7 +46,7 @@
                     </a>
                 {% endif %}
                 {% if lumine_xlsx_available and exportAction.hasFormat('xlsx') %}
-                    <a href="{{ path('admin_resource_export', {resourceSlug: resourceSlug, q: q, sort: sort, dir: dir, filters: filters, showDeleted: showDeleted, format: 'xlsx'}) }}"
+                    <a href="{{ path('admin_resource_export', {resourceSlug: resourceSlug, q: q, sort: sort, dir: dir, filters: filters, showDeleted: showDeleted, format: 'xlsx', tab: tab}) }}"
                        class="inline-flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-200 transition">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
@@ -79,6 +86,40 @@
         </div>
     {% endif %}
 
+    {% set tableTabs = this.tableTabs %}
+    {% if not tableTabs.isEmpty %}
+        {% set tabBadgeCounts = this.tabBadgeCounts %}
+        <div data-lumine-tab-bar
+             role="tablist"
+             aria-label="{{ resource.label|trans }}"
+             class="mb-4 flex gap-1 border-b border-gray-200 dark:border-gray-700">
+            {% for tableTab in tableTabs %}
+                {% set isActive = tab == tableTab.name %}
+                <button type="button"
+                        id="tab-{{ tableTab.name }}"
+                        role="tab"
+                        aria-selected="{{ isActive ? 'true' : 'false' }}"
+                        data-action="live#action"
+                        data-live-action-param="switchTab"
+                        data-live-tab-param="{{ tableTab.name }}"
+                        class="px-4 py-2 text-sm font-medium motion-safe:transition-colors border-b-2 -mb-px focus:outline-none
+                               {{ isActive
+                                   ? 'border-primary-600 text-primary-600 dark:text-primary-400 dark:border-primary-400'
+                                   : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:border-gray-300' }}">
+                    {{ tableTab.label|trans }}
+                    {% if tableTab.showBadge and tabBadgeCounts[tableTab.name] is defined %}
+                        <span class="ml-1.5 inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-semibold
+                                     {{ isActive
+                                         ? 'bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300'
+                                         : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300' }}">
+                            {{ tabBadgeCounts[tableTab.name] }}
+                        </span>
+                    {% endif %}
+                </button>
+            {% endfor %}
+        </div>
+    {% endif %}
+
     <div class="mb-4 flex gap-2 items-center">
         <div class="relative flex-1 max-w-sm">
             <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -95,6 +136,40 @@
                class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
                 {{ 'action.reset'|trans({}, 'LumineAdminBundle') }}
             </a>
+        {% endif %}
+        {% if toggleableFields is not empty %}
+            <div class="relative {{ not this.isSoftDeletable ? 'ml-auto' : '' }}">
+                <button type="button"
+                        aria-expanded="false"
+                        aria-controls="columns-menu-{{ resourceSlug }}"
+                        data-lumine-table-columns-target="trigger"
+                        data-action="click->lumine-table-columns#toggleMenu"
+                        class="inline-flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500 transition">
+                    {{ 'table.columns'|trans({}, 'LumineAdminBundle') }}
+                    <span aria-hidden="true">▾</span>
+                </button>
+                <div id="columns-menu-{{ resourceSlug }}"
+                     hidden
+                     data-lumine-table-columns-target="menu"
+                     class="absolute right-0 z-20 mt-2 min-w-52 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-3 shadow-lg">
+                    <fieldset>
+                        <legend class="sr-only">{{ 'table.columns_legend'|trans({}, 'LumineAdminBundle') }}</legend>
+                        <div class="space-y-2">
+                            {% for field in toggleableFields %}
+                                <label class="flex cursor-pointer items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+                                    <input type="checkbox"
+                                           checked
+                                           value="{{ field.name }}"
+                                           data-lumine-table-columns-target="checkbox"
+                                           data-action="change->lumine-table-columns#toggleColumn"
+                                           class="h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500">
+                                    <span>{{ field.label|trans }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+                </div>
+            </div>
         {% endif %}
         {% if this.isSoftDeletable %}
             <label data-lumine-show-deleted class="ml-auto flex items-center gap-2 cursor-pointer text-sm text-gray-600 dark:text-gray-400 select-none">
@@ -250,4 +325,5 @@
             </div>
         {% endif %}
     </div>
+</div>
 </div>

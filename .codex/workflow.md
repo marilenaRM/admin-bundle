@@ -48,6 +48,8 @@ For each user story:
 - after changing the demo importmap or frontend entrypoint, run:
   `docker compose exec php php /srv/app/bin/console asset-map:compile --env=test`
   before functional tests that assert rendered importmap or compiled asset URLs
+- run a targeted Stimulus test with `npm run test:js -- tests/js/<controller>.test.js`; this project does not define an `npm test` script
+- on a fresh worktree where `node_modules` is absent, run `npm ci` or reuse a compatible existing checkout's ignored `node_modules` directory before invoking Vitest
 - on a freshly created Git worktree, install the demo application dependencies in the container before targeted PHPUnit runs if `app/vendor` is absent:
   `docker compose exec php composer install`
 - on a fresh worktree, build the demo Tailwind CSS before functional tests if `app/public/styles/app.css` is absent:

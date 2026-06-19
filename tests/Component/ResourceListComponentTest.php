@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Tests\Component;
 
 use App\Entity\Article;
+use App\Entity\ArticleStatus;
 use App\Entity\Product;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
@@ -122,6 +123,24 @@ final class ResourceListComponentTest extends KernelTestCase
         $component->set('q', 'Product 01');
         $filtered = $component->render()->crawler();
         $this->assertStringContainsString('1,00', $filtered->filter('[data-lumine-table-summary="total"] [data-lumine-table-summary-value="price"]')->text());
+    }
+  
+    public function testToggleableColumnsRenderAnAccessibleResourceScopedMenu(): void
+    {
+        $this->createProduct('Laptop');
+
+        $crawler = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product'],
+        )->actingAs($this->createAdminUser())->render()->crawler();
+
+        self::assertStringContainsString('Columns', $crawler->filter('[data-lumine-table-columns-target="trigger"]')->text());
+        self::assertCount(1, $crawler->filter('[data-lumine-table-columns-storage-key-value="lumine_admin.columns.product"]'));
+        self::assertCount(1, $crawler->filter('#columns-menu-product[hidden] fieldset legend'));
+        self::assertCount(3, $crawler->filter('[data-lumine-table-columns-target="checkbox"]'));
+        self::assertCount(1, $crawler->filter('[data-lumine-table-columns-target="checkbox"][value="category"]'));
+        self::assertCount(2, $crawler->filter('[data-lumine-table-columns-target="column"][data-column-name="category"]'));
+        self::assertCount(0, $crawler->filter('[data-lumine-table-columns-target="checkbox"][value="name"]'));
     }
 
     public function testLiveSearchTreatsLikeWildcardsAsLiterals(): void
@@ -582,5 +601,103 @@ final class ResourceListComponentTest extends KernelTestCase
         $this->expectException(AccessDeniedException::class);
 
         $component->checkGuardRole();
+    }
+
+    public function testTabBarRenderedWhenTabsConfigured(): void
+    {
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'article-tabbed'],
+        )->actingAs($this->createAdminUser());
+
+        $html = $component->render()->toString();
+
+        $this->assertStringContainsString('role="tablist"', $html);
+        $this->assertStringContainsString('role="tab"', $html);
+    }
+
+    public function testTabBarHiddenWhenNoTabsConfigured(): void
+    {
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'product'],
+        )->actingAs($this->createAdminUser());
+
+        $html = $component->render()->toString();
+
+        $this->assertStringNotContainsString('role="tablist"', $html);
+    }
+
+    public function testTabScopeFiltersByActiveTab(): void
+    {
+        $this->createArticleWithStatus('DraftArticleXYZ', ArticleStatus::Draft);
+        $this->createArticleWithStatus('PublishedArticleXYZ', ArticleStatus::Published);
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'article-tabbed', 'tab' => 'published'],
+        )->actingAs($this->createAdminUser());
+
+        $html = $component->render()->toString();
+
+        $this->assertStringContainsString('PublishedArticleXYZ', $html);
+        $this->assertStringNotContainsString('DraftArticleXYZ', $html);
+    }
+
+    public function testTabScopeAllTabShowsAllArticles(): void
+    {
+        $this->createArticleWithStatus('DraftArticleABC', ArticleStatus::Draft);
+        $this->createArticleWithStatus('PublishedArticleABC', ArticleStatus::Published);
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'article-tabbed', 'tab' => 'all'],
+        )->actingAs($this->createAdminUser());
+
+        $html = $component->render()->toString();
+
+        $this->assertStringContainsString('DraftArticleABC', $html);
+        $this->assertStringContainsString('PublishedArticleABC', $html);
+    }
+
+    public function testActiveTabHasAriaSelectedTrue(): void
+    {
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'article-tabbed', 'tab' => 'published'],
+        )->actingAs($this->createAdminUser());
+
+        $rendered = $component->render();
+        $crawler = $rendered->crawler();
+
+        $this->assertCount(1, $crawler->filter('[role="tab"][aria-selected="true"]'));
+        $this->assertCount(1, $crawler->filter('#tab-published[aria-selected="true"]'));
+    }
+
+    public function testTabScopeResetFiltersClearsTab(): void
+    {
+        $this->createArticleWithStatus('DraftTabReset', ArticleStatus::Draft);
+        $this->createArticleWithStatus('PublishedTabReset', ArticleStatus::Published);
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'article-tabbed', 'tab' => 'published'],
+        )->actingAs($this->createAdminUser());
+
+        $component->call('resetFilters');
+        $html = $component->render()->toString();
+
+        $this->assertStringContainsString('DraftTabReset', $html);
+        $this->assertStringContainsString('PublishedTabReset', $html);
+        $this->assertStringNotContainsString('aria-selected="true"', $html);
+    }
+
+    private function createArticleWithStatus(string $title, ArticleStatus $status): Article
+    {
+        $article = (new Article())->setTitle($title)->setStatus($status);
+        $this->em->persist($article);
+        $this->em->flush();
+
+        return $article;
     }
 }

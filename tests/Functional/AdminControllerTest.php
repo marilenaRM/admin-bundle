@@ -13,6 +13,7 @@ use App\Entity\Note;
 use App\Entity\Order;
 use App\Entity\OrderItem;
 use App\Entity\OrderStatus;
+use App\Entity\ArticleStatus;
 use App\Entity\Product;
 use App\Entity\Tag;
 use App\Entity\User;
@@ -2892,6 +2893,46 @@ final class AdminControllerTest extends WebTestCase
         $this->client->loginUser($this->createAdminUser());
         $this->client->request('GET', '/admin');
         $this->assertResponseIsSuccessful();
+    }
+
+    // --- Table tabs (BKL-094) ---
+
+    public function testTabBarRendersWhenTabsConfigured(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/article?tab=published');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('[data-lumine-tab-bar]');
+        $this->assertSelectorExists('[data-live-tab-param="published"]');
+    }
+
+    public function testTabBarNotRenderedWhenNoTabsConfigured(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorNotExists('[data-lumine-tab-bar]');
+    }
+
+    public function testSwitchTabFiltersRows(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $a = $this->createArticle('Tab Published Article');
+        $a->setStatus(ArticleStatus::Published);
+        $this->em->flush();
+        $this->createArticle('Tab Draft Article');
+        $this->client->request('GET', '/admin/article?tab=published');
+        $this->assertResponseIsSuccessful();
+        self::assertStringContainsString('Tab Published Article', (string) $this->client->getResponse()->getContent());
+        self::assertStringNotContainsString('Tab Draft Article', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testTabPersistsInUrl(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/article?tab=published');
+        $this->assertResponseIsSuccessful();
+        self::assertStringContainsString('tab=published', (string) $this->client->getResponse()->getContent());
     }
 
 }

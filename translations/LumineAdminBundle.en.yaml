@@ -46,6 +46,8 @@ table.no_results: 'No results for "%query%"'
 table.actions_header: Actions
 table.summary_page: 'This page'
 table.summary_total: 'Filtered total'
+table.columns: Columns
+table.columns_legend: Choose visible columns
 
 pagination.page: Page
 pagination.of: of
@@ -134,3 +136,4 @@ relation.empty: 'No related entries yet'
 global_search.placeholder: 'Global search…'
 global_search.no_results: 'No results for "%term%"'
 global_search.max_per_resource: 'Showing up to 5 results per resource'
+table_tab.all: All

@@ -67,6 +67,7 @@ final class ProductResource extends AbstractResource
                 ->setSearchable(),
             ImageField::new('coverImage')
                 ->setLabel('product.field.image')
+                ->toggleable()
                 ->setUploadDir('uploads/images/products')
                 ->setDeleteOrphans()
                 ->setThumbnailWidth(56)
@@ -97,6 +98,7 @@ final class ProductResource extends AbstractResource
                 ->fields([
                     RelationField::forEntity('category', Category::class, 'name')
                         ->setLabel('product.field.category')
+                        ->toggleable()
                         ->setQueryBuilder(fn ($repo) => $repo->createQueryBuilder('c')->orderBy('c.name', 'ASC')),
                     RelationField::forEntity('tags', Tag::class, 'name')
                         ->setLabel('product.field.tags')
@@ -107,6 +109,7 @@ final class ProductResource extends AbstractResource
                 ]),
             DateTimeField::new('createdAt')
                 ->setLabel('product.field.created_at')
+                ->toggleable()
                 ->setFormat('Y-m-d H:i')
                 ->setSortable()
                 ->hideOnForm(),
