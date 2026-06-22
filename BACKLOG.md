@@ -1419,7 +1419,7 @@ Livré : TooltipActionInterface + TooltipActionTrait sur AbstractAction et RowAc
 
 ### BKL-116 - [feature/P2] Ajouter badges dynamiques et raccourcis clavier sur actions
 
-Statut : ouvert
+Statut : [x] livré — BadgeCapableInterface/Trait + ShortcutCapableInterface/Trait sur AbstractAction/RowAction/ModalAction ; lumine_shortcuts_controller.js Stimulus ; rendu badges server-side sur show/edit ; table conflits clavier dans docs/actions.md.
 
 Objectif : couvrir les badges d'action et shortcuts type `Cmd+Shift+P`.
 
@@ -1433,7 +1433,7 @@ Attendu :
 
 ### BKL-117 - [feature/P2] Ajouter modes d'affichage des filtres
 
-Statut : ouvert
+Statut : terminé
 
 Objectif : supporter filtres inline, panneau collapsible et filtres au-dessus du contenu.
 
@@ -1443,6 +1443,8 @@ Attendu :
 - conserver etat URL et badge de nombre actif ;
 - verifier responsive et accessibilite ;
 - couvrir le cas Products "filters above content".
+
+Implémenté : FilterLayout enum (Inline/CollapsiblePanel/AboveContent), withFilterLayout() sur AbstractResource, template conditionnel dans ResourceList.html.twig, lumine-collapsible réutilisé pour le panneau collapsible.
 
 ### BKL-118 - [feature/P2] Ajouter un TernaryFilter explicite
 

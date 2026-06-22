@@ -6,6 +6,7 @@ namespace Sensiolabs\LumineAdminBundle\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionInterruptedException;
+use Sensiolabs\LumineAdminBundle\Action\BadgeCapableInterface;
 use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\BulkForceDeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\ConditionalActionInterface;
@@ -335,6 +336,13 @@ final class AdminController extends AbstractController
             && $this->isConditionalActionAvailable($actions->get('replicate'), $entity)
             && $this->isResourceGranted(AdminPermission::Replicate, $resource, $entity);
 
+        $actionBadges = [];
+        foreach ($resource->configureActions()->all() as $action) {
+            if ($action instanceof BadgeCapableInterface && $action->hasBadge()) {
+                $actionBadges[$action->getName()] = $action->resolveBadge($this->em);
+            }
+        }
+
         return $this->render('@LumineAdmin/resource/show.html.twig', [
             'resource' => $resource,
             'resources' => $this->registry->all(),
@@ -350,6 +358,7 @@ final class AdminController extends AbstractController
             'canReplicate' => $canReplicate,
             'modalActions' => $modalActions,
             'modalActionDisabled' => $modalActionDisabled,
+            'actionBadges' => $actionBadges,
         ]);
     }
 
@@ -391,6 +400,13 @@ final class AdminController extends AbstractController
             ];
         }
 
+        $actionBadges = [];
+        foreach ($resource->configureActions()->all() as $action) {
+            if ($action instanceof BadgeCapableInterface && $action->hasBadge()) {
+                $actionBadges[$action->getName()] = $action->resolveBadge($this->em);
+            }
+        }
+
         if ($form->isSubmitted() && $form->isValid()) {
             $this->finalizeFileUploads($form, $fieldCollection, $entity, $oldUploadFilenames);
             $dispatchUpdate = $this->shouldDispatch('update');
@@ -410,6 +426,7 @@ final class AdminController extends AbstractController
                         'hasShowAction' => $hasShowAction,
                         'relationManagers' => $relationManagers,
                         'canReplicate' => $canReplicate,
+                        'actionBadges' => $actionBadges,
                     ]);
                 }
             }
@@ -439,6 +456,7 @@ final class AdminController extends AbstractController
             'hasShowAction' => $hasShowAction,
             'relationManagers' => $relationManagers,
             'canReplicate' => $canReplicate,
+            'actionBadges' => $actionBadges,
         ]);
     }
 

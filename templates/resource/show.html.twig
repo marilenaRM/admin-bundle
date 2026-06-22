@@ -31,7 +31,17 @@
             </h1>
         </div>
 
-        <div class="inline-flex items-center gap-2">
+        {% set badgeClasses = {
+            'gray': 'bg-gray-100 text-gray-700',
+            'green': 'bg-green-100 text-green-700',
+            'red': 'bg-red-100 text-red-700',
+            'yellow': 'bg-yellow-100 text-yellow-700',
+            'blue': 'bg-blue-100 text-blue-700',
+            'indigo': 'bg-indigo-100 text-indigo-700',
+            'purple': 'bg-purple-100 text-purple-700',
+            'pink': 'bg-pink-100 text-pink-700'
+        } %}
+        <div class="inline-flex items-center gap-2" data-controller="lumine-shortcuts">
             {% for modalAction in modalActions %}
                 {% if not modalAction.checksRecordPermission or canEdit %}
                     {% set modalActionTooltip = (modalAction is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\TooltipActionInterface')) ? modalAction.tooltip : null %}
@@ -41,34 +51,59 @@
                             data-lumine-modal-action-url-param="{{ path('admin_modal_action_form', {resourceSlug: resource.slug, id: entityId, action: modalAction.name}) }}"
                             data-lumine-modal-action-label-param="{{ modalAction.label|trans|e }}"
                             {% if modalActionTooltip %}title="{{ modalActionTooltip|e('html_attr') }}" aria-label="{{ modalActionTooltip|e('html_attr') }}"{% endif %}
+                            {% if modalAction.shortcut is not null %}
+                            data-lumine-shortcuts-target="trigger"
+                            data-lumine-shortcuts-key="{{ modalAction.shortcut }}"
+                            {% endif %}
                             class="inline-flex items-center gap-2 rounded-lg border border-primary-200 px-3 py-2 text-sm font-medium text-primary-700 hover:bg-primary-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-primary-800 dark:text-primary-300 dark:hover:bg-primary-900/30">
                         {{ modalAction.label|trans }}
+                        {% if actionBadges[modalAction.name] is defined and actionBadges[modalAction.name] > 0 %}
+                            <span class="ml-1 inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-medium {{ badgeClasses[modalAction.resolveBadgeColor()] ?? badgeClasses['gray'] }}">{{ actionBadges[modalAction.name] }}</span>
+                        {% endif %}
                     </button>
                 {% endif %}
             {% endfor %}
+            {% set pageActions = resource.configureActions() %}
             {% if canReplicate is defined and canReplicate %}
+                {% set replicateAction = pageActions.get('replicate') %}
                 <form method="post"
                       action="{{ path('admin_resource_replicate', {resourceSlug: resource.slug, id: entityId}) }}">
                     <input type="hidden" name="_token" value="{{ csrf_token('replicate.' ~ resource.slug ~ '.' ~ entityId) }}">
                     <button type="submit"
+                            {% if replicateAction.shortcut is not null %}
+                            data-lumine-shortcuts-target="trigger"
+                            data-lumine-shortcuts-key="{{ replicateAction.shortcut }}"
+                            {% endif %}
                             class="inline-flex items-center gap-2 rounded-lg border border-primary-200 dark:border-primary-800 bg-white dark:bg-gray-800 px-3 py-2 text-sm font-medium text-primary-700 dark:text-primary-300 hover:bg-primary-50 dark:hover:bg-primary-900/30 transition">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" />
                         </svg>
                         {{ 'action.replicate'|trans({}, 'LumineAdminBundle') }}
+                        {% if actionBadges['replicate'] is defined and actionBadges['replicate'] > 0 %}
+                            <span class="ml-1 inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-medium {{ badgeClasses[replicateAction.resolveBadgeColor()] ?? badgeClasses['gray'] }}">{{ actionBadges['replicate'] }}</span>
+                        {% endif %}
                     </button>
                 </form>
             {% endif %}
-            {% if resource.configureActions().has('edit') and canEdit %}
+            {% if pageActions.has('edit') and canEdit %}
+                {% set editAction = pageActions.get('edit') %}
                 <a href="{{ path('admin_resource_edit', {resourceSlug: resource.slug, id: entityId, _redirect: app.request.requestUri}) }}"
+                   {% if editAction.shortcut is not null %}
+                   data-lumine-shortcuts-target="trigger"
+                   data-lumine-shortcuts-key="{{ editAction.shortcut }}"
+                   {% endif %}
                    class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-3 py-2 text-sm font-medium text-white hover:bg-primary-700 transition">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Z" />
                     </svg>
                     {{ 'action.edit'|trans({}, 'LumineAdminBundle') }}
+                    {% if actionBadges['edit'] is defined and actionBadges['edit'] > 0 %}
+                        <span class="ml-1 inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-medium {{ badgeClasses[editAction.resolveBadgeColor()] ?? badgeClasses['gray'] }}">{{ actionBadges['edit'] }}</span>
+                    {% endif %}
                 </a>
             {% endif %}
-            {% if resource.configureActions().has('delete') and canDelete %}
+            {% if pageActions.has('delete') and canDelete %}
+                {% set deleteAction = pageActions.get('delete') %}
                 <form method="post"
                       action="{{ path('admin_resource_delete', {resourceSlug: resource.slug, id: entityId}) }}"
                       id="delete-form-show">
@@ -76,11 +111,18 @@
                     <button type="button"
                             data-action="click->lumine-confirm-modal#open"
                             data-lumine-confirm-modal-form-id-param="delete-form-show"
+                            {% if deleteAction.shortcut is not null %}
+                            data-lumine-shortcuts-target="trigger"
+                            data-lumine-shortcuts-key="{{ deleteAction.shortcut }}"
+                            {% endif %}
                             class="inline-flex items-center gap-2 rounded-lg border border-red-200 dark:border-red-800 bg-white dark:bg-gray-800 px-3 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
                         </svg>
                         {{ 'action.delete'|trans({}, 'LumineAdminBundle') }}
+                        {% if actionBadges['delete'] is defined and actionBadges['delete'] > 0 %}
+                            <span class="ml-1 inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-medium {{ badgeClasses[deleteAction.resolveBadgeColor()] ?? badgeClasses['gray'] }}">{{ actionBadges['delete'] }}</span>
+                        {% endif %}
                     </button>
                 </form>
             {% endif %}
