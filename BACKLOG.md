@@ -1361,7 +1361,7 @@ Attendu :
 
 ### BKL-112 - [feature/P2] Ajouter ForceDeleteAction et BulkForceDeleteAction
 
-Statut : ouvert
+Statut : ✅ livré — ForceDeleteAction + BulkForceDeleteAction avec guard isSoftDeletable, canForceDelete()/canForceDeleteRecord(), route POST force-delete, CSRF (separator `.`), 13 tests (7 fonctionnels + 5 unitaires + 1 route doc).
 
 Objectif : completer le workflow soft delete avec suppression definitive.
 
@@ -1375,7 +1375,7 @@ Attendu :
 
 ### BKL-113 - [feature/P2] Ajouter le drag-and-drop reordering de records
 
-Statut : ouvert
+Statut : ✅ livré — `reorderable(field)` sur AbstractResource, endpoint POST `/{slug}/reorder` CSRF+canEditRecord, auto-sort position, désactivation pagination/filtres, Stimulus `lumine-reorder` avec DragEvent natif + prefers-reduced-motion, 9 tests PHP + 3 JS.
 
 Objectif : reproduire le reordering Brands.
 
