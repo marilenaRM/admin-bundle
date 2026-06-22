@@ -91,6 +91,31 @@ BooleanFilter::new('enabled')->setLabel('Enabled')
 
 It applies an equality condition on the configured field. Values `'1'`, `1` and `true` are treated as `true`; value `'0'` is treated as `false`.
 
+When the "Yes" / "No" labels do not fit the field's domain language, use `TernaryFilter` instead.
+
+## `TernaryFilter`
+
+`TernaryFilter` renders the same three-option select as `BooleanFilter` — "any", "yes" and "no" — but lets each filter instance supply its own option labels:
+
+```php
+TernaryFilter::new('featured')
+    ->setLabel('Featured')
+    ->withTrueLabel('article.filter.featured_yes')
+    ->withFalseLabel('article.filter.featured_no')
+```
+
+Use `TernaryFilter` instead of `BooleanFilter` when the default "Yes" / "No" labels do not match the domain language of the field (e.g. "Featured" / "Standard", "Published" / "Draft").
+
+The null option label can also be customised:
+
+```php
+->withNullLabel('article.filter.featured_any')
+```
+
+Label values are passed through `|trans` without a forced translation domain. Pass a translation key to resolve it in your application's default domain, or a plain string to display it as-is.
+
+`apply()` behaviour is identical to `BooleanFilter`: values `'1'`, `1` and `true` resolve to `true`; any other non-empty value resolves to `false`.
+
 ## `DateRangeFilter`
 
 `DateRangeFilter` renders two date inputs:
