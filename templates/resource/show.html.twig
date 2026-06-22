@@ -34,11 +34,13 @@
         <div class="inline-flex items-center gap-2">
             {% for modalAction in modalActions %}
                 {% if not modalAction.checksRecordPermission or canEdit %}
+                    {% set modalActionTooltip = (modalAction is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\TooltipActionInterface')) ? modalAction.tooltip : null %}
                     <button type="button"
                             {{ modalActionDisabled[modalAction.name] ? 'disabled aria-disabled="true"' : '' }}
                             data-action="click->lumine-modal-action#open"
                             data-lumine-modal-action-url-param="{{ path('admin_modal_action_form', {resourceSlug: resource.slug, id: entityId, action: modalAction.name}) }}"
                             data-lumine-modal-action-label-param="{{ modalAction.label|trans|e }}"
+                            {% if modalActionTooltip %}title="{{ modalActionTooltip|e('html_attr') }}" aria-label="{{ modalActionTooltip|e('html_attr') }}"{% endif %}
                             class="inline-flex items-center gap-2 rounded-lg border border-primary-200 px-3 py-2 text-sm font-medium text-primary-700 hover:bg-primary-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-primary-800 dark:text-primary-300 dark:hover:bg-primary-900/30">
                         {{ modalAction.label|trans }}
                     </button>
