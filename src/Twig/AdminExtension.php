@@ -8,6 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Routing\RouterInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\Extension\GlobalsInterface;
+use Twig\TwigTest;
 
 final class AdminExtension extends AbstractExtension implements GlobalsInterface
 {
@@ -24,6 +25,15 @@ final class AdminExtension extends AbstractExtension implements GlobalsInterface
         private readonly array $security,
         private readonly RouterInterface $router,
     ) {}
+
+    public function getTests(): array
+    {
+        return [
+            new TwigTest('instanceof', static function (mixed $value, string $class): bool {
+                return $value instanceof $class;
+            }),
+        ];
+    }
 
     public function getGlobals(): array
     {

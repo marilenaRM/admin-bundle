@@ -110,7 +110,7 @@
                                                 {% set rowActionState = row.rowActionStates[rowAction.name] ?? {visible: true, disabled: false} %}
                                                 {% set rowActionTooltip = (rowAction is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\TooltipActionInterface')) ? rowAction.tooltip : null %}
                                                 {% if rowActionState.visible %}
-                                                    {% if rowAction is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\LinkAction') %}
+                                                    {% if rowAction is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\ExternalUrlActionInterface') %}
                                                         <a href="{{ rowAction.url|e('html_attr') }}"
                                                            target="{{ rowAction.target|e('html_attr') }}"
                                                            rel="noopener noreferrer"

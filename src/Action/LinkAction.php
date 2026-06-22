@@ -4,12 +4,21 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Action;
 
-final class LinkAction extends AbstractAction
+final class LinkAction extends AbstractAction implements ExternalUrlActionInterface
 {
+    private string $name = 'link';
     private string $label = '';
     private string $icon = 'external-link';
     private string $url = '';
     private string $target = '_blank';
+
+    public static function make(string $name = 'link'): static
+    {
+        $action = new static();
+        $action->name = $name;
+
+        return $action;
+    }
 
     public function withLabel(string $label): static
     {
@@ -55,7 +64,7 @@ final class LinkAction extends AbstractAction
 
     public function getName(): string
     {
-        return 'link';
+        return $this->name;
     }
 
     public function getLabel(): string
@@ -70,6 +79,10 @@ final class LinkAction extends AbstractAction
 
     public function getUrl(): string
     {
+        if ('' === $this->url) {
+            throw new \LogicException('LinkAction requires a URL. Call ->withUrl() before rendering.');
+        }
+
         return $this->url;
     }
 

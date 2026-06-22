@@ -73,6 +73,18 @@ final class LinkActionTest extends TestCase
         LinkAction::make()->withTarget('evil');
     }
 
+    public function testMakeWithCustomName(): void
+    {
+        $action = LinkAction::make('visit_website');
+        $this->assertSame('visit_website', $action->getName());
+    }
+
+    public function testGetUrlThrowsWhenNotSet(): void
+    {
+        $this->expectException(\LogicException::class);
+        LinkAction::make()->getUrl();
+    }
+
     public function testFluentChaining(): void
     {
         $action = LinkAction::make()
