@@ -17,6 +17,7 @@ use Sensiolabs\LumineAdminBundle\Doctrine\LikePattern;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Filter\AbstractFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
+use Sensiolabs\LumineAdminBundle\Infolist\Infolist;
 use Sensiolabs\LumineAdminBundle\SoftDelete\SoftDeletableInterface;
 use Sensiolabs\LumineAdminBundle\TableTab\TableTabCollection;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -39,6 +40,11 @@ abstract class AbstractResource
     abstract public function getEntityClass(): string;
     abstract public function configureFields(): FieldCollection;
     abstract public function configureActions(): ActionCollection;
+
+    public function configureInfolist(): ?Infolist
+    {
+        return null;
+    }
 
     public function canCreate(): bool|string
     {

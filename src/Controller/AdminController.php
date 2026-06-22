@@ -22,6 +22,17 @@ use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
 use Sensiolabs\LumineAdminBundle\Field\Section;
 use Sensiolabs\LumineAdminBundle\Field\Tabs;
 use Sensiolabs\LumineAdminBundle\Field\Wizard;
+use Sensiolabs\LumineAdminBundle\Infolist\BadgeEntry;
+use Sensiolabs\LumineAdminBundle\Infolist\EntryInterface;
+use Sensiolabs\LumineAdminBundle\Infolist\IconEntry;
+use Sensiolabs\LumineAdminBundle\Infolist\ImageEntry;
+use Sensiolabs\LumineAdminBundle\Infolist\Infolist;
+use Sensiolabs\LumineAdminBundle\Infolist\KeyValueEntry;
+use Sensiolabs\LumineAdminBundle\Infolist\MediaEntry;
+use Sensiolabs\LumineAdminBundle\Infolist\RepeatableEntry;
+use Sensiolabs\LumineAdminBundle\Infolist\RichTextEntry;
+use Sensiolabs\LumineAdminBundle\Infolist\Section as InfolistSection;
+use Sensiolabs\LumineAdminBundle\Infolist\TableEntry;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationLink;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
@@ -210,20 +221,28 @@ final class AdminController extends AbstractController
         $this->denyConditionalAction($resource->configureActions()->get('show'), $entity);
         $this->denyResourcePermission(AdminPermission::View, $resource, $entity);
 
-        $fieldCollection = $resource->configureFields();
-        $detailFields = $fieldCollection->getDetailFields($this->sfSecurity);
-        $this->wireFieldTranslator($detailFields);
-
+        $fieldSections = [];
         $values = [];
-        foreach ($detailFields as $field) {
-            try {
-                $raw = $this->accessor->getValue($entity, $field->getName());
-            } catch (\Throwable) {
-                $raw = null;
+        $infolistSections = null;
+        $infolist = $resource->configureInfolist();
+        if (null === $infolist) {
+            $fieldCollection = $resource->configureFields();
+            $detailFields = $fieldCollection->getDetailFields($this->sfSecurity);
+            $this->wireFieldTranslator($detailFields);
+            $fieldSections = $this->buildDetailSections($fieldCollection);
+
+            foreach ($detailFields as $field) {
+                try {
+                    $raw = $this->accessor->getValue($entity, $field->getName());
+                } catch (\Throwable) {
+                    $raw = null;
+                }
+                $values[$field->getName()] = method_exists($field, 'renderDetailValue')
+                    ? $field->renderDetailValue($raw)
+                    : $field->renderValue($raw);
             }
-            $values[$field->getName()] = method_exists($field, 'renderDetailValue')
-                ? $field->renderDetailValue($raw)
-                : $field->renderValue($raw);
+        } else {
+            $infolistSections = $this->buildInfolistSections($infolist, $entity);
         }
 
         $relationManagers = [];
@@ -265,7 +284,8 @@ final class AdminController extends AbstractController
             'resources' => $this->registry->all(),
             'entity' => $entity,
             'entityId' => $entityId,
-            'fieldSections' => $this->buildDetailSections($fieldCollection),
+            'fieldSections' => $fieldSections,
+            'infolistSections' => $infolistSections,
             'values' => $values,
             'navigationGroups' => $this->resolveNavigation(),
             'relationManagers' => $relationManagers,
@@ -1266,6 +1286,113 @@ final class AdminController extends AbstractController
             $collection,
             fn (FieldInterface $f) => $f->isShownOnDetail() && !$f->isHidden($this->sfSecurity),
         );
+    }
+
+    /**
+     * @return list<array{type: 'section'|'entry', section?: InfolistSection, entries?: list<array<string, mixed>>, entry?: array<string, mixed>}>
+     */
+    private function buildInfolistSections(Infolist $infolist, object $record): array
+    {
+        $sections = [];
+        foreach ($infolist as $item) {
+            if ($item instanceof InfolistSection) {
+                $sections[] = [
+                    'type' => 'section',
+                    'section' => $item,
+                    'entries' => array_map(
+                        fn (EntryInterface $entry): array => $this->buildInfolistEntry($entry, $record),
+                        $item->getEntries(),
+                    ),
+                ];
+            } elseif ($item instanceof EntryInterface) {
+                $sections[] = ['type' => 'entry', 'entry' => $this->buildInfolistEntry($item, $record)];
+            }
+        }
+
+        return $sections;
+    }
+
+    /** @return array<string, mixed> */
+    private function buildInfolistEntry(EntryInterface $entry, object $record): array
+    {
+        $state = $entry->resolveState($record, $this->accessor);
+        $data = [
+            'entry' => $entry,
+            'state' => $this->normalizeInfolistState($state),
+            'empty' => null === $state || '' === $state || [] === $state,
+            'type' => 'text',
+        ];
+
+        if ($entry instanceof BadgeEntry) {
+            $data['type'] = 'badge';
+            $data['color'] = $entry->resolveColor($state);
+        } elseif ($entry instanceof IconEntry) {
+            $data['type'] = 'icon';
+            $data['icon'] = $entry->resolveIcon($state);
+            $data['color'] = $entry->resolveColor($state);
+        } elseif ($entry instanceof ImageEntry) {
+            $data['type'] = 'image';
+            $data['url'] = $entry->resolveUrl($state, $record);
+            $data['alt'] = $entry->resolveAlt($state, $record);
+            $data['width'] = $entry->getWidth();
+            $data['height'] = $entry->getHeight();
+            $data['empty'] = null === $data['url'];
+        } elseif ($entry instanceof MediaEntry) {
+            $data['type'] = 'media';
+            $data['url'] = $entry->resolveUrl($state, $record);
+            $data['mediaType'] = $entry->getType();
+            $data['empty'] = null === $data['url'];
+        } elseif ($entry instanceof RichTextEntry) {
+            $data['type'] = 'rich_text';
+        } elseif ($entry instanceof KeyValueEntry) {
+            $data['type'] = 'key_value';
+            $data['pairs'] = $entry->pairs($state);
+            $data['empty'] = [] === $data['pairs'];
+        } elseif ($entry instanceof RepeatableEntry) {
+            $data['type'] = 'repeatable';
+            $data['rows'] = $this->buildInfolistRows($entry->items($state), $entry->getSchema());
+            $data['empty'] = [] === $data['rows'];
+        } elseif ($entry instanceof TableEntry) {
+            $data['type'] = 'table';
+            $data['columns'] = $entry->getColumns();
+            $data['rows'] = $this->buildInfolistRows($entry->rows($state), $entry->getColumns());
+            $data['empty'] = [] === $data['rows'];
+        }
+
+        return $data;
+    }
+
+    private function normalizeInfolistState(mixed $state): mixed
+    {
+        return match (true) {
+            $state instanceof \BackedEnum => $state->value,
+            $state instanceof \UnitEnum => $state->name,
+            $state instanceof \DateTimeInterface => $state->format('Y-m-d H:i'),
+            $state instanceof \Stringable => (string) $state,
+            \is_bool($state) => $state ? 'true' : 'false',
+            default => $state,
+        };
+    }
+
+    /**
+     * @param list<mixed> $rows
+     * @param list<EntryInterface> $entries
+     * @return list<list<array<string, mixed>>>
+     */
+    private function buildInfolistRows(array $rows, array $entries): array
+    {
+        return array_map(function (mixed $row) use ($entries): array {
+            $record = match (true) {
+                \is_object($row) => $row,
+                \is_array($row) => (object) $row,
+                default => (object) ['value' => $row],
+            };
+
+            return array_map(
+                fn (EntryInterface $entry): array => $this->buildInfolistEntry($entry, $record),
+                $entries,
+            );
+        }, $rows);
     }
 
     /**

@@ -1191,7 +1191,9 @@ Attendu :
 
 ### BKL-102 - [feature/P1] Ajouter une API detail/infolist dediee
 
-Statut : ouvert
+Statut : [x] done
+
+Livré : API `configureInfolist(): ?Infolist` distincte des champs de formulaire, sections descriptives multi-colonnes, entries texte, badge, icône, image, média, rich text, key-value, repeatable et table, résolution de valeurs par PropertyAccess ou callbacks, placeholders, preuve démo, tests et documentation. Les resources existantes conservent sans modification leur détail basé sur `configureFields()` lorsque le hook retourne `null`.
 
 Objectif : separer les pages `View` des formulaires et permettre des infolists avec sections, badges, placeholders, rich text, media et repeatable entries.
 

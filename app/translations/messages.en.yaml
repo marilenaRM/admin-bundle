@@ -64,6 +64,14 @@ order_item.field.image: Image
 article.tab.content: Content
 article.tab.publication: Publication
 article.tab.metadata: Metadata
+article.detail.overview: Article overview
+article.detail.overview_description: Read-only content configured independently from the article form.
+article.detail.structured_data: Structured data
+article.detail.no_cover: No cover image
+article.detail.no_content: No content
+article.detail.cover_download: Cover download
+article.detail.item: Item
+article.detail.comments: Comments
 article.field.title: Title
 article.field.content: Content
 article.field.key_points: Key points

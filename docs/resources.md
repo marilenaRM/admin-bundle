@@ -158,6 +158,8 @@ public function configureFields(): FieldCollection
 
 Fields drive the list, detail and form views. Field visibility methods such as `hideOnIndex()`, `hideOnForm()`, `onlyOnDetail()` and role-based visibility affect UI rendering only. They are not a security boundary; use resource or action permissions for authorization.
 
+By default, fields also drive the detail page. Override `configureInfolist()` to define a dedicated read-only detail layout while keeping `configureFields()` for lists and forms. See the [Infolist reference](infolists.md).
+
 Index fields marked with `toggleable()` appear in the list's **Columns** menu. The browser stores hidden field names per resource; this client preference does not change server-side search, sorting, filtering or exports. Without JavaScript or usable client storage, the server-rendered fallback shows all authorized list fields.
 
 Searchable fields use a case-insensitive `LIKE` query. User-entered `%` and `_` characters are escaped and matched literally instead of acting as SQL wildcards.
@@ -187,6 +189,34 @@ An action must be configured before its route can be used. For example, `admin_r
 Action-level roles can be added with `->requireRole('ROLE_NAME')`. Symfony voters receive the resource and optional record for CRUD, import/export and restore as described below.
 
 ## Optional Hooks
+
+### Detail infolist
+
+Override `configureInfolist()` to separate the read-only detail page from form fields:
+
+```php
+use Sensiolabs\LumineAdminBundle\Infolist\BadgeEntry;
+use Sensiolabs\LumineAdminBundle\Infolist\TextEntry;
+use Sensiolabs\LumineAdminBundle\Infolist\Infolist;
+use Sensiolabs\LumineAdminBundle\Infolist\Section;
+
+public function configureInfolist(): ?Infolist
+{
+    return Infolist::make([
+        Section::make('Product', [
+            TextEntry::new('name'),
+            BadgeEntry::new('status')->colors([
+                'published' => 'green',
+                'draft' => 'gray',
+            ]),
+        ])->columns(2),
+    ]);
+}
+```
+
+The default implementation returns `null`. In that case, the show page preserves the existing `configureFields()` rendering. Returning an `Infolist` opts the resource into the dedicated entry renderer. Entries resolve PropertyAccess paths against the record and may use state or formatting callbacks for computed presentation.
+
+See [Infolists](infolists.md) for sections, entry types, placeholders, repeated data, security and migration guidance.
 
 ### Filters
 

@@ -73,6 +73,9 @@
     </div>
 
     <div class="mx-auto max-w-2xl space-y-4">
+        {% if infolistSections is not null %}
+            {% include '@LumineAdmin/infolist/_infolist.html.twig' with {infolistSections: infolistSections} only %}
+        {% else %}
         {% for item in fieldSections %}
             {% if item.type == 'section' %}
                 <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
@@ -169,6 +172,7 @@
                 </div>
             {% endif %}
         {% endfor %}
+        {% endif %}
     </div>
 
     {% for rm in relationManagers %}
