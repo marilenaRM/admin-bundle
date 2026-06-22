@@ -86,6 +86,34 @@ public function getPerPage(): int
 
 The resolved value must be greater than zero.
 
+## Live polling
+
+Call `poll()` in the resource constructor to enable automatic list refresh:
+
+```php
+public function __construct()
+{
+    parent::__construct();
+    $this->poll(30_000); // refresh every 30 seconds
+}
+```
+
+The interval is specified in milliseconds and must be **at least 5000 ms** (5 seconds). Passing a lower value throws `\InvalidArgumentException`.
+
+When polling is active, a pause/resume button appears automatically in the list toolbar. The button shows the refresh interval when polling is running, and a resume icon when paused. The `pollPaused` state is not persisted in the URL.
+
+### What is preserved across poll re-renders
+
+- **Pagination, filters, sort, tab, search query** — stored as `#[LiveProp(url: true)]`, fully preserved.
+- **Bulk selection** — table rows have stable `id="row-{id}"` attributes so idiomorph matches them by entity ID (not position); the `lumine-bulk` controller re-applies selections via `checkboxTargetConnected`.
+- **Open modals** — the `<dialog>` element has `data-skip-morph` while open, so idiomorph skips morphing it. The attribute is removed when the modal closes.
+
+### Performance guards
+
+- Minimum interval: 5000 ms.
+- Polling stops automatically when the component is disconnected from the DOM (browser tab hidden, navigated away).
+- Do not enable polling on resources with expensive queries or very large data sets without measuring the impact.
+
 Autodiscovery depends on normal Symfony service registration. A typical application uses:
 
 ```yaml

@@ -59,6 +59,7 @@ export default class extends Controller {
         }
 
         this.dialogTarget.showModal();
+        this.dialogTarget.setAttribute('data-skip-morph', '');
         this.#enterTransition();
 
         this.frameTarget.src = params.url;
@@ -185,6 +186,7 @@ export default class extends Controller {
             this.leaveFromClasses.forEach(c => this.dialogTarget.classList.remove(c));
         }
         this.dialogTarget.close();
+        this.dialogTarget.removeAttribute('data-skip-morph');
         this.#leaving = false;
     }
 }

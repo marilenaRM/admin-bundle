@@ -1560,7 +1560,7 @@ Attendu :
 
 ### BKL-126 - [feature/P3] Ajouter le live polling des listes
 
-Statut : ouvert
+Statut : terminé
 
 Objectif : rafraichir automatiquement une table, comme Expenses toutes les 30 secondes.
 

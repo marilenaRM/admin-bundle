@@ -66,6 +66,9 @@ modal.action_warning: 'This action will be applied to the selected records. Cont
 modal.record_action_warning: 'Check the form values before confirming this action.'
 
 status.loading: 'Loading…'
+list.poll.pause: 'Pause auto-refresh'
+list.poll.resume: 'Resume auto-refresh'
+list.poll.interval: 'Auto-refresh: %s%s'
 
 page.detail: Detail
 
@@ -198,6 +201,12 @@ boolean.switch_off: 'Disabled'
 field.copy.button: 'Copy value'
 field.copy.success: 'Copied!'
 field.copy.error: 'Copy failed'
+builder.add_block: 'Add block'
+builder.choose_type: 'Choose block type'
+builder.remove_block: 'Remove block'
+builder.move_up: 'Move up'
+builder.move_down: 'Move down'
+builder.no_blocks: 'No blocks yet'
 notifications.title: 'Notifications'
 notifications.toggle: 'View notifications'
 notifications.empty: 'No notifications'

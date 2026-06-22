@@ -66,6 +66,9 @@ modal.action_warning: 'Cette action sera appliquée aux enregistrements sélecti
 modal.record_action_warning: "Vérifiez les valeurs du formulaire avant de confirmer cette action."
 
 status.loading: 'Chargement…'
+list.poll.pause: 'Suspendre le rafraîchissement'
+list.poll.resume: 'Reprendre le rafraîchissement'
+list.poll.interval: 'Actualisation : %s%s'
 
 page.detail: Détail
 
@@ -198,6 +201,12 @@ boolean.switch_off: 'Désactivé'
 field.copy.button: 'Copier la valeur'
 field.copy.success: 'Copié !'
 field.copy.error: 'Échec de la copie'
+builder.add_block: 'Ajouter un bloc'
+builder.choose_type: 'Choisir le type de bloc'
+builder.remove_block: 'Supprimer le bloc'
+builder.move_up: 'Déplacer vers le haut'
+builder.move_down: 'Déplacer vers le bas'
+builder.no_blocks: 'Aucun bloc pour le moment'
 notifications.title: 'Notifications'
 notifications.toggle: 'Voir les notifications'
 notifications.empty: 'Aucune notification'
