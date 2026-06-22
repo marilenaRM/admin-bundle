@@ -1345,7 +1345,9 @@ Attendu :
 
 ### BKL-111 - [feature/P2] Ajouter une action Replicate
 
-Statut : ouvert
+Statut : livré
+
+Note : ReplicateAction (clone PHP, reset ID, associations inverses vidées par défaut), BeforeReplicate/AfterReplicate events, configureReplicateFields(), route admin_resource_replicate POST, bouton Duplicate dans show/edit templates.
 
 Objectif : dupliquer un record depuis une page edit/detail, comme `Replicate` sur Order.
 
