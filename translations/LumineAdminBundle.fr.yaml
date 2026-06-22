@@ -169,3 +169,8 @@ table_tab.all: Tous
 autocomplete.placeholder: 'Tapez pour rechercher…'
 autocomplete.no_results: 'Aucun résultat'
 autocomplete.remove_label: 'Supprimer __item__'
+inline_create.submit: 'Créer'
+inline_create.add_new: 'Créer nouveau'
+inline_create.title: 'Nouveau %label%'
+inline_create.cancel: 'Annuler'
+inline_create.error: 'Une erreur est survenue. Veuillez réessayer.'

@@ -44,6 +44,16 @@ final class AdminRouteLoader
             ['_controller' => 'Sensiolabs\LumineAdminBundle\Controller\AutocompleteController::autocomplete'],
             methods: ['GET'],
         ));
+        $routes->add('admin_inline_create_form', new Route(
+            $prefix . '/inline-create/{resourceSlug}',
+            ['_controller' => 'Sensiolabs\LumineAdminBundle\Controller\InlineCreateController::inlineCreateForm'],
+            methods: ['GET'],
+        ));
+        $routes->add('admin_inline_create_submit', new Route(
+            $prefix . '/inline-create/{resourceSlug}',
+            ['_controller' => 'Sensiolabs\LumineAdminBundle\Controller\InlineCreateController::inlineCreateSubmit'],
+            methods: ['POST'],
+        ));
         $routes->add('admin_resource_list', new Route(
             $prefix . '/{resourceSlug}',
             ['_controller' => $ctrl . '::list'],

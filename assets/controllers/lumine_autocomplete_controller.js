@@ -161,4 +161,21 @@ export default class extends Controller {
             this.pillsTarget.appendChild(span);
         });
     }
+
+    selectFromInlineCreate({ id, label }) {
+        const sid = String(id);
+        if (this.multipleValue) {
+            if (!this.#selected.find(s => s.id === sid)) {
+                this.#selected.push({ id: sid, label });
+                this.#renderPills();
+            }
+        } else {
+            this.#selected = [{ id: sid, label }];
+            this.inputTarget.value = label;
+        }
+        this.#sync();
+        if (this.hasDropdownTarget) {
+            this.dropdownTarget.hidden = true;
+        }
+    }
 }

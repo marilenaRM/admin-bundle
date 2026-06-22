@@ -1,0 +1,21 @@
+{% from '@LumineAdmin/components/_section.html.twig' import field_row %}
+
+<turbo-frame id="inline-create-frame">
+    {{ form_start(form, {attr: {class: 'p-6 space-y-4'}}) }}
+        {{ form_errors(form) }}
+        {% for field in formFields %}
+            {{ field_row(form[field.name]) }}
+        {% endfor %}
+        <div class="pt-2 flex justify-end gap-3">
+            <button type="button"
+                    data-action="lumine-inline-create#close"
+                    class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">
+                {{ 'action.cancel'|trans({}, 'LumineAdminBundle') }}
+            </button>
+            <button type="submit"
+                    class="rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 transition-colors">
+                {{ 'inline_create.submit'|trans({}, 'LumineAdminBundle') }}
+            </button>
+        </div>
+    {{ form_end(form) }}
+</turbo-frame>

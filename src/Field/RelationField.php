@@ -18,6 +18,8 @@ final class RelationField extends AbstractField
     private int $autocompleteLimit = 10;
     private string $autocompleteResourceSlug = '';
     private string $autocompleteSearchField = 'name';
+    private bool $inlineCreate = false;
+    private string $inlineCreateResourceSlug = '';
 
     public static function forEntity(string $name, string $entityClass, string|\Closure $choiceLabel = '__toString'): static
     {
@@ -59,6 +61,23 @@ final class RelationField extends AbstractField
         $this->autocompleteSearchField = $searchField;
         $this->autocompleteLimit = $limit;
         return $this;
+    }
+
+    public function withAllowCreate(string $targetResourceSlug): static
+    {
+        $this->inlineCreate = true;
+        $this->inlineCreateResourceSlug = $targetResourceSlug;
+        return $this;
+    }
+
+    public function isInlineCreate(): bool
+    {
+        return $this->inlineCreate;
+    }
+
+    public function getInlineCreateResourceSlug(): string
+    {
+        return $this->inlineCreateResourceSlug;
     }
 
     public function isAutocomplete(): bool
@@ -103,6 +122,13 @@ final class RelationField extends AbstractField
                 'data-lumine-autocomplete-limit' => (string) $this->autocompleteLimit,
                 'data-lumine-autocomplete-resource-slug' => $this->autocompleteResourceSlug,
                 'data-lumine-autocomplete-field' => $this->autocompleteSearchField,
+            ]);
+        }
+
+        if ($this->inlineCreate) {
+            $options['attr'] = array_merge($options['attr'] ?? [], [
+                'data-lumine-inline-create' => '1',
+                'data-lumine-inline-create-resource-slug' => $this->inlineCreateResourceSlug,
             ]);
         }
 
