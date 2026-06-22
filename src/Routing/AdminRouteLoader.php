@@ -117,6 +117,12 @@ final class AdminRouteLoader
             requirements: ['id' => '[^/]+'],
             methods: ['POST'],
         ));
+        $routes->add('admin_resource_replicate', new Route(
+            $prefix . '/{resourceSlug}/{id}/replicate',
+            ['_controller' => $ctrl . '::replicate'],
+            requirements: ['id' => '[^/]+'],
+            methods: ['POST'],
+        ));
         $routes->add('admin_resource_bulk', new Route(
             $prefix . '/{resourceSlug}/bulk/{action}',
             ['_controller' => $ctrl . '::bulkAction'],

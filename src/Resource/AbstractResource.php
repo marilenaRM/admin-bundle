@@ -117,6 +117,17 @@ abstract class AbstractResource
         return ActionGroupCollection::make();
     }
 
+    /**
+     * Returns the names of association fields to copy during replication.
+     * By default no associations are copied (only scalar fields).
+     *
+     * @return list<string>
+     */
+    public function configureReplicateFields(): array
+    {
+        return [];
+    }
+
     /** @return list<class-string<\Sensiolabs\LumineAdminBundle\Relation\AbstractRelationManager>> */
     public function configureRelationManagers(): array
     {

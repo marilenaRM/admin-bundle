@@ -65,6 +65,7 @@ class LumineAdminBundle extends AbstractBundle
                         ->booleanNode('create')->defaultTrue()->end()
                         ->booleanNode('update')->defaultTrue()->end()
                         ->booleanNode('delete')->defaultTrue()->end()
+                        ->booleanNode('replicate')->defaultTrue()->end()
                     ->end()
                 ->end()
             ->end()

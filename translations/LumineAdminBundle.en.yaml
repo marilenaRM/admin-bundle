@@ -4,6 +4,7 @@ action.edit: Edit
 action.save: Save
 action.delete: Delete
 action.restore: Restore
+action.replicate: Duplicate
 action.cancel: Cancel
 action.reset: Reset
 action.back: Back
@@ -71,6 +72,7 @@ flash.updated: '"%label%" updated successfully.'
 flash.deleted: 'Entry deleted successfully.'
 flash.soft_deleted: 'Entry moved to trash.'
 flash.restored: 'Entry restored successfully.'
+flash.replicated: '"%label%" duplicated successfully.'
 flash.dismiss: 'Dismiss'
 
 filter.label: Filters

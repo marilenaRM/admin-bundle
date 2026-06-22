@@ -41,6 +41,7 @@ final class LumineAdminBundleTest extends TestCase
             'create' => true,
             'update' => true,
             'delete' => true,
+            'replicate' => true,
         ], $container->getParameter('lumine_admin.events'));
     }
 

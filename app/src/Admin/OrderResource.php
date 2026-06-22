@@ -14,11 +14,12 @@ use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\EditAction;
 use Sensiolabs\LumineAdminBundle\Action\ExportAction;
 use Sensiolabs\LumineAdminBundle\Action\ModalAction;
+use Sensiolabs\LumineAdminBundle\Action\ReplicateAction;
 use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\ShowAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use App\Form\OrderItemType;
-use Sensiolabs\LumineAdminBundle\Field\DateField;
+use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
 use Sensiolabs\LumineAdminBundle\Field\EnumField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\RelationField;
@@ -51,7 +52,7 @@ final class OrderResource extends AbstractResource
                         ]),
                 ])
                 ->step('order.step.information', [
-                    DateField::new('createdAt')
+                    DateTimeField::new('createdAt')
                         ->setLabel('order.field.date')
                         ->readOnlyWhen(fn() => true),
                 ])
@@ -76,6 +77,7 @@ final class OrderResource extends AbstractResource
             CreateAction::make(),
             ShowAction::make(),
             EditAction::make(),
+            ReplicateAction::make(),
             DeleteAction::make(),
             ExportAction::make(),
         ]);
@@ -101,5 +103,10 @@ final class OrderResource extends AbstractResource
     public function configureRelationManagers(): array
     {
         return [OrderItemRelationManager::class];
+    }
+
+    public function configureReplicateFields(): array
+    {
+        return ['items'];
     }
 }
