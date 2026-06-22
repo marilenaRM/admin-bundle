@@ -85,6 +85,15 @@
         </div>
     </div>
 
+    {% include '@LumineAdmin/resource/_resource_nav.html.twig' with {
+        resource: resource,
+        entityId: entityId,
+        relationManagers: relationManagers,
+        activeTab: 'show',
+        showTab: true,
+        editTab: resource.configureActions().has('edit') and canEdit,
+    } only %}
+
     <div class="mx-auto max-w-2xl space-y-4">
         {% if infolistSections is not null %}
             {% include '@LumineAdmin/infolist/_infolist.html.twig' with {infolistSections: infolistSections} only %}
