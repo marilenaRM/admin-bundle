@@ -92,6 +92,8 @@ article.channel.newsletter: Newsletter
 article.channel.social_media: Réseaux sociaux
 article.filter.title: Titre
 article.filter.featured: À la une
+article.filter.featured_yes: En vedette
+article.filter.featured_no: Standard
 article.filter.status: Statut
 article.filter.published_between: Publié entre
 article.action.publish: Publier

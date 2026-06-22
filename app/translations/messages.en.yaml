@@ -92,6 +92,8 @@ article.channel.newsletter: Newsletter
 article.channel.social_media: Social media
 article.filter.title: Title
 article.filter.featured: Featured
+article.filter.featured_yes: Featured
+article.filter.featured_no: Standard
 article.filter.status: Status
 article.filter.published_between: Published between
 article.action.publish: Publish

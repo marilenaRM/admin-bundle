@@ -36,10 +36,10 @@ use Sensiolabs\LumineAdminBundle\Field\SlugField;
 use Sensiolabs\LumineAdminBundle\Field\Tabs;
 use Sensiolabs\LumineAdminBundle\Field\RichTextField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
-use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
 use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
 use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
+use Sensiolabs\LumineAdminBundle\Filter\TernaryFilter;
 use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
 use Sensiolabs\LumineAdminBundle\Infolist\BadgeEntry;
 use Sensiolabs\LumineAdminBundle\Infolist\IconEntry;
@@ -194,7 +194,10 @@ final class ArticleResource extends AbstractResource
     {
         return FilterCollection::make([
             TextFilter::new('title')->setLabel('article.filter.title'),
-            BooleanFilter::new('featured')->setLabel('article.filter.featured'),
+            TernaryFilter::new('featured')
+                ->setLabel('article.filter.featured')
+                ->withTrueLabel('article.filter.featured_yes')
+                ->withFalseLabel('article.filter.featured_no'),
             SelectFilter::new('status')
                 ->setLabel('article.filter.status')
                 ->options(ArticleStatus::class)
