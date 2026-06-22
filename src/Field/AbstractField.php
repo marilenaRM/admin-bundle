@@ -23,6 +23,7 @@ abstract class AbstractField implements FieldInterface, ToggleableFieldInterface
     /** @var array<string, string> */
     private array $badgeColorMap = [];
     private ?\Closure $badgeColorCallback = null;
+    private ?string $help = null;
 
     final public function __construct(protected readonly string $name) {}
 
@@ -144,6 +145,17 @@ abstract class AbstractField implements FieldInterface, ToggleableFieldInterface
         return !in_array(LayoutTag::HIDE_ON_DETAIL, $this->layoutTags, true);
     }
 
+    public function withHelp(string $text): static
+    {
+        $this->help = $text;
+        return $this;
+    }
+
+    public function getHelp(): ?string
+    {
+        return $this->help;
+    }
+
     public function getFormOptions(): array
     {
         $opts = ['label' => $this->getLabel(), 'required' => false];
@@ -155,6 +167,10 @@ abstract class AbstractField implements FieldInterface, ToggleableFieldInterface
 
         if ($this->isComputed()) {
             $opts['disabled'] = true;
+        }
+
+        if ($this->help !== null) {
+            $opts['help'] = $this->help;
         }
 
         return $opts;

@@ -253,4 +253,31 @@ final class AbstractFieldTest extends TestCase
         $this->expectException(\LogicException::class);
         TextField::new('name')->colors(['a' => 'green'])->color(fn ($v) => 'red');
     }
+
+    public function testGetHelpDefaultsNull(): void
+    {
+        self::assertNull(TextField::new('name')->getHelp());
+    }
+
+    public function testWithHelpSetsText(): void
+    {
+        self::assertSame('Some hint', TextField::new('name')->withHelp('Some hint')->getHelp());
+    }
+
+    public function testWithHelpReturnsSelf(): void
+    {
+        $field = TextField::new('name');
+        self::assertSame($field, $field->withHelp('x'));
+    }
+
+    public function testWithHelpIncludedInFormOptions(): void
+    {
+        $opts = TextField::new('name')->withHelp('Hint text')->getFormOptions();
+        self::assertSame('Hint text', $opts['help']);
+    }
+
+    public function testWithoutHelpFormOptionsHasNoHelpKey(): void
+    {
+        self::assertArrayNotHasKey('help', TextField::new('name')->getFormOptions());
+    }
 }

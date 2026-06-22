@@ -89,6 +89,19 @@ ChoiceField::new('type')
 `null` values always render as `—` regardless of badge mode. Unknown/invalid color strings fall back to `gray`.
 Calling both `->colors()` and `->color()` on the same field throws a `LogicException`.
 
+### Field help text (`->withHelp()`)
+
+Attaches a short explanatory text displayed below the field widget on new/edit forms.
+
+```php
+NumberField::new('securityStock')
+    ->withHelp('Orders below this threshold trigger a low-stock alert.')
+```
+
+Help text only appears in **form context** (new/edit pages). It has no effect on index columns or detail view entries.
+
+> **Distinction from `Section::description()`:** `Section::description()` sets a subtitle under the section card title — it is always visible on the form and applies to the whole section. `withHelp()` is per-field and only appears directly below that specific field's widget.
+
 ---
 
 ## Field Details

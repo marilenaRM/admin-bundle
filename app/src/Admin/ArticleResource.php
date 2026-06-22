@@ -104,6 +104,7 @@ final class ArticleResource extends AbstractResource
                         ->hideOnIndex(),
                     BooleanField::new('featured')
                         ->setLabel('article.field.featured')
+                        ->withHelp('Pinned articles appear at the top of the listing page.')
                         ->hideOnIndex(),
                     ChoiceField::new('priority')
                         ->setLabel('article.field.priority')
@@ -122,6 +123,7 @@ final class ArticleResource extends AbstractResource
                     SlugField::make('slug')
                         ->setLabel('article.field.slug')
                         ->generatedFrom('title')
+                        ->withHelp('Auto-generated from the title. Edit only if you need a custom URL.')
                         ->hideOnIndex(),
                     NumberField::new('viewCount')
                         ->setLabel('article.field.views')

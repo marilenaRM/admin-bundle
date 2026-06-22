@@ -17,6 +17,7 @@ interface FieldInterface extends FieldOrSectionInterface
     public function isShownOnDetail(): bool;
     public function isHidden(Security $security): bool;
     public function isReadOnly(Security $security): bool;
+    public function getHelp(): ?string;
     public function getFormType(): string;
     public function getFormOptions(): array;
     public function renderValue(mixed $value): string;
