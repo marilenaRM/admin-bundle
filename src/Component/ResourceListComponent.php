@@ -344,14 +344,18 @@ final class ResourceListComponent
         $actionGroups = $this->getResource()->configureActionGroups()->all();
         $rows = [];
         foreach ($entities as $entity) {
-            $values = [];
+            $renderedValues = [];
+            $copyValues = [];
             foreach ($fields as $field) {
                 try {
                     $value = $this->accessor->getValue($entity, $field->getName());
                 } catch (\Throwable) {
                     $value = null;
                 }
-                $values[$field->getName()] = $field->renderValue($value);
+                $renderedValues[$field->getName()] = $field->renderValue($value);
+                $copyValues[$field->getName()] = method_exists($field, 'isCopyable') && $field->isCopyable()
+                    ? $field->getCopyValue($value)
+                    : null;
             }
             $rowActionUrls = [];
             $rowActionStates = [];
@@ -402,7 +406,8 @@ final class ResourceListComponent
             }
             $rows[] = [
                 'id' => $resource->getEntityIdentifier($entity),
-                'values' => $values,
+                'values' => $renderedValues,
+                'copyValues' => $copyValues,
                 'rowActionUrls' => $rowActionUrls,
                 'groupItemUrls' => $groupItemUrls,
                 'groupItemStates' => $groupItemStates,
