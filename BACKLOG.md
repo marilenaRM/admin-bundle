@@ -1519,7 +1519,7 @@ Attendu :
 
 ### BKL-123 - [feature/P3] Ajouter un centre de notifications
 
-Statut : ouvert
+Statut : [x] done
 
 Objectif : distinguer flash/toasts ephemeres et panneau de notifications persistant.
 
@@ -1529,6 +1529,8 @@ Attendu :
 - fournir une abstraction minimale compatible Symfony ;
 - rendre le panneau et l'etat vide ;
 - documenter l'integration.
+
+Implémenté : NotificationInterface + SessionNotificationStorage (session key: lumine_admin.notifications) + NotificationService facade + 2 routes POST CSRF-protégées + panneau dropdown Stimulus header + état vide + traductions EN/FR.
 
 ### BKL-124 - [feature/P3] Ajouter un BuilderField
 
