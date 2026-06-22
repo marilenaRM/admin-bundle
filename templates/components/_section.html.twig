@@ -6,7 +6,7 @@
         {% if 'hidden' in formField.vars.block_prefixes %}
             {{- form_widget(formField) -}}
         {% elseif 'checkbox' in formField.vars.block_prefixes %}
-            <div class="flex items-start gap-3">
+            <div data-reactive-wrapper class="flex items-start gap-3">
                 {{ form_widget(formField, {attr: {class: 'mt-0.5 h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500 cursor-pointer'}}) }}
                 <div>
                     {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer'}}) }}
@@ -14,7 +14,7 @@
                 </div>
             </div>
         {% elseif 'lumine_file_upload' in formField.vars.block_prefixes or 'lumine_image_upload' in formField.vars.block_prefixes %}
-            <div>
+            <div data-reactive-wrapper>
                 {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5'}}) }}
                 {% set currentFilename = formField['current_filename'].vars.value %}
                 {% if currentFilename %}
@@ -37,7 +37,7 @@
                 {{ form_errors(formField) }}
             </div>
         {% elseif 'lumine_rich_text' in formField.vars.block_prefixes %}
-            <div>
+            <div data-reactive-wrapper>
                 {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5'}}) }}
                 <div data-controller="lumine-rich-text"
                      data-lumine-rich-text-toolbar-value="{{ formField.vars.toolbar|json_encode }}"
@@ -58,7 +58,7 @@
                 {{ form_errors(formField) }}
             </div>
         {% elseif 'collection' in formField.vars.block_prefixes %}
-            <div>
+            <div data-reactive-wrapper>
                 {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2'}}) }}
                 <div data-controller="lumine-collection"
                      data-lumine-collection-index-value="{{ formField.children|length }}"
@@ -124,6 +124,7 @@
             {% endif %}
             {% set _ic = formField.vars.attr['data-lumine-inline-create'] is defined %}
             {% set _icSlug = formField.vars.attr['data-lumine-inline-create-resource-slug'] ?? '' %}
+            <div data-reactive-wrapper>
             {% if _ic %}
             <div class="flex items-end gap-2">
             {% endif %}
@@ -171,10 +172,11 @@
                 </button>
             </div>
             {% endif %}
+            </div>
         {% else %}
             {% set _ic = formField.vars.attr['data-lumine-inline-create'] is defined %}
             {% set _icSlug = formField.vars.attr['data-lumine-inline-create-resource-slug'] ?? '' %}
-            <div>
+            <div data-reactive-wrapper>
                 {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5'}}) }}
                 {% if _ic %}
                 <div class="flex items-center gap-2">

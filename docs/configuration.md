@@ -223,6 +223,7 @@ Routes are generated automatically from `route_prefix`:
 | `admin_autocomplete` | `/admin/autocomplete/{resourceSlug}/{field}` | GET | AJAX autocomplete for RelationField |
 | `admin_inline_create_form` | `/admin/inline-create/{resourceSlug}` | GET | Inline create form |
 | `admin_inline_create_submit` | `/admin/inline-create/{resourceSlug}` | POST | Inline create submit |
+| `admin_reactive_compute` | `/admin/reactive/compute` | POST | Computes server-side values for reactive computed fields. |
 | `admin_resource_list` | `/admin/{resourceSlug}` | ANY | List (LiveComponent) |
 | `admin_resource_new` | `/admin/{resourceSlug}/new` | ANY | Create |
 | `admin_resource_export` | `/admin/{resourceSlug}/export` | GET | CSV export (`?format=xlsx` for Excel if `phpoffice/phpspreadsheet` is installed) |
