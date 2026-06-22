@@ -91,6 +91,15 @@
         </div>
     </div>
 
+{% include '@LumineAdmin/resource/_resource_nav.html.twig' with {
+    resource: resource,
+    entityId: entityId,
+    relationManagers: relationManagers is defined ? relationManagers : [],
+    activeTab: 'edit',
+    showTab: hasShowAction,
+    editTab: true,
+} only %}
+
     <div class="mx-auto max-w-2xl">
         <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
             {{ form_start(form, {attr: {class: 'divide-y divide-gray-100 dark:divide-gray-700', 'data-controller': 'lumine-reactive-form', 'data-lumine-reactive-form-compute-url-value': path('admin_reactive_compute'), 'data-lumine-reactive-form-resource-slug-value': resource.slug}}) }}
@@ -130,17 +139,6 @@
             {{ form_end(form) }}
         </div>
     </div>
-
-{% if relationManagers is defined and relationManagers|length > 1 %}
-    <nav class="mx-auto max-w-4xl mt-6 flex gap-4 border-b border-gray-200 dark:border-gray-700">
-        {% for rm in relationManagers %}
-            <a href="#relation-{{ rm.relationship }}"
-               class="pb-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 border-b-2 border-transparent hover:border-primary-600 transition">
-                {{ rm.label|trans }}
-            </a>
-        {% endfor %}
-    </nav>
-{% endif %}
 
 {% if relationManagers is defined %}
     {% for rm in relationManagers %}
