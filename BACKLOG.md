@@ -1444,7 +1444,7 @@ Attendu :
 
 ### BKL-118 - [feature/P2] Ajouter un TernaryFilter explicite
 
-Statut : ouvert
+Statut : [x] done
 
 Objectif : fournir un filtre boolean trois etats avec libelles configurables.
 
@@ -1454,6 +1454,8 @@ Attendu :
 - sinon ajouter `TernaryFilter` ;
 - documenter difference entre `BooleanFilter` et `TernaryFilter` ;
 - ajouter tests composant.
+
+Implémenté : `TernaryFilter` extends `AbstractFilter`, type `'ternary'`, fluent `withTrueLabel/withFalseLabel/withNullLabel` (immutable clones), apply() identique à `BooleanFilter`. Twig branch `filter.type == 'ternary'` dans `ResourceList.html.twig`. Demo : `ArticleResource.featured` remplacé. 19 tests unitaires.
 
 ### BKL-119 - [feature/P2] Permettre le placement header/page des actions import/export
 
