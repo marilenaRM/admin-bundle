@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Action;
 
-final class ImportAction extends AbstractAction
+final class ImportAction extends AbstractAction implements LabelableActionInterface
 {
     private array $columns = [];
     private ?\Closure $handler = null;
     private int $chunkSize = 100;
+    private ?string $labelOverride = null;
+    private ?string $iconOverride = null;
 
     public function withColumns(array $columns): static
     {
@@ -28,6 +30,18 @@ final class ImportAction extends AbstractAction
         return $this;
     }
 
+    public function withLabel(string $label): static
+    {
+        $this->labelOverride = $label;
+        return $this;
+    }
+
+    public function withIcon(string $icon): static
+    {
+        $this->iconOverride = $icon;
+        return $this;
+    }
+
     public function getColumns(): array
     {
         return $this->columns;
@@ -44,6 +58,6 @@ final class ImportAction extends AbstractAction
     }
 
     public function getName(): string { return 'import'; }
-    public function getLabel(): string { return 'action.import'; }
-    public function getIcon(): string { return 'arrow-up-tray'; }
+    public function getLabel(): string { return $this->labelOverride ?? 'action.import'; }
+    public function getIcon(): string { return $this->iconOverride ?? 'arrow-up-tray'; }
 }

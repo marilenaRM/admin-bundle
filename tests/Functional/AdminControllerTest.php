@@ -3485,4 +3485,32 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorCount(1, '[data-controller="lumine-clipboard"][data-lumine-clipboard-text-value="clipboard@test.com"]');
     }
 
+    // --- BKL-119: Header placement actions ---
+
+    public function testHeaderImportButtonVisibleWithHeaderPlacement(): void
+    {
+        $superAdmin = $this->createAdminUser('Super', 'super-header-import@test.com', ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN']);
+        $this->client->loginUser($superAdmin);
+        $this->client->request('GET', '/admin/user');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('header a[href*="/user/import"]');
+    }
+
+    public function testListImportButtonHiddenWithHeaderPlacement(): void
+    {
+        $superAdmin = $this->createAdminUser('Super', 'super-list-import@test.com', ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN']);
+        $this->client->loginUser($superAdmin);
+        $this->client->request('GET', '/admin/user');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorNotExists('main a[href*="/user/import"]');
+    }
+
+    public function testHeaderExportButtonVisibleWithHeaderPlacement(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/tag');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('header a[href*="/tag/export"]');
+    }
+
 }
