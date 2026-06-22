@@ -1,0 +1,28 @@
+ux_icons:
+    default_icon_attributes:
+        height: '1.25em'
+        width: '1.25em'
+        'aria-hidden': 'true'
+
+    ignore_not_found: false
+
+    aliases:
+        check-circle: 'heroicons:check-circle'
+        clock: 'heroicons:clock'
+        cog: 'heroicons:cog-6-tooth'
+        currency-euro: 'heroicons:currency-euro'
+        document-duplicate: 'heroicons:document-duplicate'
+        document-text: 'heroicons:document-text'
+        lock-closed: 'heroicons:lock-closed'
+        photo: 'heroicons:photo'
+        shopping-bag: 'heroicons:shopping-bag'
+        shopping-cart: 'heroicons:shopping-cart'
+        sparkles: 'heroicons:sparkles'
+        tag: 'heroicons:tag'
+        user: 'heroicons:user'
+        users: 'heroicons:users'
+        ellipsis-horizontal: 'heroicons:ellipsis-horizontal'
+
+when@prod:
+    ux_icons:
+        ignore_not_found: true
