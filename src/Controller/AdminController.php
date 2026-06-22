@@ -200,6 +200,9 @@ final class AdminController extends AbstractController
             if (null === $entity) {
                 continue;
             }
+            if (!$this->isResourceGranted(AdminPermission::Edit, $resource, $entity)) {
+                continue;
+            }
             $this->accessor->setValue($entity, $field, $position + 1);
         }
 

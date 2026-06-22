@@ -1375,7 +1375,7 @@ Attendu :
 
 ### BKL-113 - [feature/P2] Ajouter le drag-and-drop reordering de records
 
-Statut : ouvert
+Statut : ✅ livré — `reorderable(field)` sur AbstractResource, endpoint POST `/{slug}/reorder` CSRF+canEditRecord, auto-sort position, désactivation pagination/filtres, Stimulus `lumine-reorder` avec DragEvent natif + prefers-reduced-motion, 9 tests PHP + 3 JS.
 
 Objectif : reproduire le reordering Brands.
 
