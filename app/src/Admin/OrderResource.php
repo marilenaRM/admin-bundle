@@ -18,7 +18,7 @@ use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\ShowAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use App\Form\OrderItemType;
-use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
+use Sensiolabs\LumineAdminBundle\Field\DateField;
 use Sensiolabs\LumineAdminBundle\Field\EnumField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\RelationField;
@@ -51,7 +51,7 @@ final class OrderResource extends AbstractResource
                         ]),
                 ])
                 ->step('order.step.information', [
-                    DateTimeField::new('createdAt')
+                    DateField::new('createdAt')
                         ->setLabel('order.field.date')
                         ->readOnlyWhen(fn() => true),
                 ])

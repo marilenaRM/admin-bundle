@@ -11,6 +11,8 @@
 | `MoneyField` | `MoneyType` | `1 299,00 €` (monospace) | `->setCurrency('EUR')` |
 | `BooleanField` | `CheckboxType` | `Oui` / `Non` badge | Handles null as `—` |
 | `DateTimeField` | `DateTimeType` | `dd/mm/yyyy HH:mm` | Configurable format |
+| `DateField` | `DateType` | `dd/mm/yyyy` | `->withFormat(string)` — default `d/m/Y` |
+| `TimeField` | `TimeType` | `HH:mm` | `->withFormat(string)` — default `H:i` |
 | `ChoiceField` | `ChoiceType` | Label of selected value | `->setChoices()`, `->expanded()`, `->multiple()` |
 | `EnumField` | `EnumType` | `->label()` or `->value` | `forEnum(name, FQN)` — PHP 8.1+ BackedEnum |
 | `RelationField` | `EntityType` | `__toString()` of related entity | ManyToOne, ManyToMany, OneToMany |
@@ -211,6 +213,28 @@ DateTimeField::new('createdAt')
 ```
 
 Default format: `d/m/Y H:i`. Pass a custom format to `renderValue()` if needed.
+
+### DateField
+
+```php
+DateField::new('birthDate')
+    ->setLabel('Date of birth')
+    ->setSortable()
+    ->withFormat('d M Y')   // default: d/m/Y
+```
+
+Renders `null` as `—`. Accepts any `\DateTimeInterface` and formats it with PHP's `date()` format string.
+Uses Symfony's `DateType` with `widget: single_text` → renders `<input type="date">` in forms.
+
+### TimeField
+
+```php
+TimeField::new('openingTime')
+    ->setLabel('Opening time')
+    ->withFormat('H:i:s')   // default: H:i
+```
+
+Renders `null` as `—`. Accepts any `\DateTimeInterface`. Uses Symfony's `TimeType` with `widget: single_text` → renders `<input type="time">` in forms.
 
 ### RelationField
 
