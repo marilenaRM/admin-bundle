@@ -3474,4 +3474,15 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseStatusCodeSame(403);
     }
 
+    // --- Copyable columns (BKL-114) ---
+
+    public function testCopyableEmailColumnRendersClipboardController(): void
+    {
+        $this->createAdminUser('Clipboard User', 'clipboard@test.com');
+        $this->client->loginUser($this->createAdminUser('Admin', 'admin-clipboard@test.com'));
+        $this->client->request('GET', '/admin/user');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorCount(1, '[data-controller="lumine-clipboard"][data-lumine-clipboard-text-value="clipboard@test.com"]');
+    }
+
 }
