@@ -159,4 +159,41 @@ final class RelationFieldTest extends TestCase
 
         self::assertStringContainsString('stdClass', $result);
     }
+
+    // --- withAllowCreate() ---
+
+    public function testInlineCreateNotSetByDefault(): void
+    {
+        self::assertFalse($this->field->isInlineCreate());
+        self::assertSame('', $this->field->getInlineCreateResourceSlug());
+    }
+
+    public function testWithAllowCreateStoresSlug(): void
+    {
+        $this->field->withAllowCreate('tag');
+
+        self::assertTrue($this->field->isInlineCreate());
+        self::assertSame('tag', $this->field->getInlineCreateResourceSlug());
+    }
+
+    public function testWithAllowCreateAddsDataAttributes(): void
+    {
+        $this->field->withAllowCreate('tag');
+        $attr = $this->field->getFormOptions()['attr'] ?? [];
+
+        self::assertSame('1', $attr['data-lumine-inline-create']);
+        self::assertSame('tag', $attr['data-lumine-inline-create-resource-slug']);
+    }
+
+    public function testWithAllowCreateCombinesWithSearchable(): void
+    {
+        $this->field->searchable('tag', 'name')->withAllowCreate('tag');
+        $attr = $this->field->getFormOptions()['attr'] ?? [];
+
+        self::assertArrayHasKey('data-lumine-autocomplete', $attr);
+        self::assertArrayHasKey('data-lumine-inline-create', $attr);
+        self::assertSame('1', $attr['data-lumine-autocomplete']);
+        self::assertSame('1', $attr['data-lumine-inline-create']);
+        self::assertSame('tag', $attr['data-lumine-inline-create-resource-slug']);
+    }
 }

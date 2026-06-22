@@ -122,6 +122,11 @@
             {% elseif _acData is not null and _acData is not iterable %}
                 {% set _acInitial = [{'id': attribute(_acData, 'id'), 'label': _acData.__toString()}] %}
             {% endif %}
+            {% set _ic = formField.vars.attr['data-lumine-inline-create'] is defined %}
+            {% set _icSlug = formField.vars.attr['data-lumine-inline-create-resource-slug'] ?? '' %}
+            {% if _ic %}
+            <div class="flex items-end gap-2">
+            {% endif %}
             <div
                 data-controller="lumine-autocomplete"
                 data-lumine-autocomplete-url-value="{{ path('admin_autocomplete', {resourceSlug: formField.vars.attr['data-lumine-autocomplete-resource-slug'], field: formField.vars.attr['data-lumine-autocomplete-field']}) }}"
@@ -130,7 +135,7 @@
                 data-lumine-autocomplete-no-results-label="{{ 'autocomplete.no_results'|trans({}, 'LumineAdminBundle') }}"
                 data-lumine-autocomplete-remove-label="{{ 'autocomplete.remove_label'|trans({}, 'LumineAdminBundle') }}"
                 data-action="input->lumine-autocomplete#onInput focusout->lumine-autocomplete#onFocusOut keydown->lumine-autocomplete#onKeydown"
-                class="relative"
+                class="relative{% if _ic %} flex-1{% endif %}"
             >
                 {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5'}}) }}
                 {{ form_widget(formField, {attr: {class: 'sr-only', 'data-lumine-autocomplete-target': 'hidden'}}) }}
@@ -155,10 +160,37 @@
                 {% endif %}
                 {{ form_errors(formField) }}
             </div>
+            {% if _ic %}
+                <button type="button"
+                        data-action="click->lumine-inline-create#open"
+                        data-lumine-inline-create-resource-slug-param="{{ _icSlug }}"
+                        data-lumine-inline-create-label-param="{{ formField.vars.label|trans }}"
+                        aria-label="{{ 'inline_create.add_new'|trans({}, 'LumineAdminBundle') }}"
+                        class="inline-flex items-center justify-center size-9 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 text-gray-400 hover:text-indigo-600 hover:border-indigo-400 transition-colors flex-shrink-0 mb-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5" aria-hidden="true"><path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z"/></svg>
+                </button>
+            </div>
+            {% endif %}
         {% else %}
+            {% set _ic = formField.vars.attr['data-lumine-inline-create'] is defined %}
+            {% set _icSlug = formField.vars.attr['data-lumine-inline-create-resource-slug'] ?? '' %}
             <div>
                 {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5'}}) }}
+                {% if _ic %}
+                <div class="flex items-center gap-2">
+                {% endif %}
                 {{ form_widget(formField, {attr: {class: 'block w-full rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm text-gray-900 dark:text-white placeholder-gray-400 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition'}}) }}
+                {% if _ic %}
+                    <button type="button"
+                            data-action="click->lumine-inline-create#open"
+                            data-lumine-inline-create-resource-slug-param="{{ _icSlug }}"
+                            data-lumine-inline-create-label-param="{{ formField.vars.label|trans }}"
+                            aria-label="{{ 'inline_create.add_new'|trans({}, 'LumineAdminBundle') }}"
+                            class="inline-flex items-center justify-center size-9 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 text-gray-400 hover:text-indigo-600 hover:border-indigo-400 transition-colors flex-shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5" aria-hidden="true"><path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z"/></svg>
+                    </button>
+                </div>
+                {% endif %}
                 {{ form_errors(formField) }}
             </div>
         {% endif %}

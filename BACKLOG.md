@@ -1177,7 +1177,7 @@ Attendu :
 
 ### BKL-101 - [feature/P1] Ajouter la creation inline pour relations
 
-Statut : ouvert
+Statut : [x] done
 
 Objectif : creer une entite liee depuis un select relationnel, comme le `Customer` dans Order create.
 
@@ -1188,6 +1188,8 @@ Attendu :
 - selectionner automatiquement l'entite creee ;
 - appliquer `canCreate()` et les roles de la resource cible ;
 - ajouter tests fonctionnels.
+
+> Impl: RelationField::withAllowCreate(slug), InlineCreateController GET/POST 201 JSON, lumine_inline_create_controller.js Stimulus + dialog ARIA, 6 functional + 4 unit tests.
 
 ### BKL-102 - [feature/P1] Ajouter une API detail/infolist dediee
 

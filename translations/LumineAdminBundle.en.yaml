@@ -169,3 +169,8 @@ table_tab.all: All
 autocomplete.placeholder: 'Type to search…'
 autocomplete.no_results: 'No results'
 autocomplete.remove_label: 'Remove __item__'
+inline_create.submit: 'Create'
+inline_create.add_new: 'Create new'
+inline_create.title: 'New %label%'
+inline_create.cancel: 'Cancel'
+inline_create.error: 'An error occurred. Please try again.'
