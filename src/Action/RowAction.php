@@ -6,9 +6,10 @@ namespace Sensiolabs\LumineAdminBundle\Action;
 
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
-final class RowAction implements ConditionalActionInterface
+final class RowAction implements ConditionalActionInterface, TooltipActionInterface
 {
     use ConditionalActionTrait;
+    use TooltipActionTrait;
 
     private string $label = '';
     private string $icon = 'arrow-right';

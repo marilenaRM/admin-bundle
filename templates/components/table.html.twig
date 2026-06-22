@@ -108,11 +108,22 @@
                                         {% if rowActions is defined %}
                                             {% for rowAction in rowActions %}
                                                 {% set rowActionState = row.rowActionStates[rowAction.name] ?? {visible: true, disabled: false} %}
+                                                {% set rowActionTooltip = (rowAction is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\TooltipActionInterface')) ? rowAction.tooltip : null %}
                                                 {% if rowActionState.visible %}
-                                                    {% if rowActionState.disabled %}
-                                                        <button type="button" disabled aria-disabled="true" class="cursor-not-allowed rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-400 opacity-60">{{ rowAction.label|trans }}</button>
+                                                    {% if rowAction is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\ExternalUrlActionInterface') %}
+                                                        <a href="{{ rowAction.url|e('html_attr') }}"
+                                                           target="{{ rowAction.target|e('html_attr') }}"
+                                                           rel="noopener noreferrer"
+                                                           {% if rowActionTooltip %}title="{{ rowActionTooltip|e('html_attr') }}" aria-label="{{ rowActionTooltip|e('html_attr') }}"{% endif %}
+                                                           class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">{{ rowAction.label|trans }}</a>
+                                                    {% elseif rowActionState.disabled %}
+                                                        <button type="button" disabled aria-disabled="true"
+                                                                {% if rowActionTooltip %}title="{{ rowActionTooltip|e('html_attr') }}" aria-label="{{ rowActionTooltip|e('html_attr') }}"{% endif %}
+                                                                class="cursor-not-allowed rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-400 opacity-60">{{ rowAction.label|trans }}</button>
                                                     {% else %}
-                                                        <a href="{{ row.rowActionUrls[rowAction.name] ?? '#' }}" class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">{{ rowAction.label|trans }}</a>
+                                                        <a href="{{ row.rowActionUrls[rowAction.name] ?? '#' }}"
+                                                           {% if rowActionTooltip %}title="{{ rowActionTooltip|e('html_attr') }}" aria-label="{{ rowActionTooltip|e('html_attr') }}"{% endif %}
+                                                           class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">{{ rowAction.label|trans }}</a>
                                                     {% endif %}
                                                 {% endif %}
                                             {% endfor %}
@@ -120,6 +131,7 @@
                                         {% if modalActions is defined %}
                                             {% for modalAction in modalActions %}
                                                 {% set modalActionState = row.modalActionStates[modalAction.name] ?? {visible: true, disabled: false} %}
+                                                {% set modalActionTooltip = (modalAction is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\TooltipActionInterface')) ? modalAction.tooltip : null %}
                                                 {% if modalActionState.visible and (not modalAction.checksRecordPermission or row.canEdit) %}
                                                     <button type="button"
                                                             {{ modalActionState.disabled ? 'disabled aria-disabled="true"' : '' }}
@@ -131,6 +143,7 @@
                                                             data-lumine-modal-action-color-param="{{ modalAction.modalColor }}"
                                                             data-lumine-modal-action-heading-param="{{ modalAction.modalHeading }}"
                                                             data-lumine-modal-action-description-param="{{ modalAction.modalDescription }}"
+                                                            {% if modalActionTooltip %}title="{{ modalActionTooltip|e('html_attr') }}" aria-label="{{ modalActionTooltip|e('html_attr') }}"{% endif %}
                                                             class="rounded-md px-2.5 py-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 hover:text-indigo-700 dark:hover:text-indigo-300 transition disabled:cursor-not-allowed disabled:opacity-50">
                                                         {{ modalAction.label|trans }}
                                                     </button>
@@ -160,12 +173,17 @@
                                                         {% set rowActionNames = group.rowActions|map(a => a.name) %}
                                                         {% for item in visibleGroupItems %}
                                                             {% set groupItemState = row.groupItemStates[group.name][item.name] %}
+                                                            {% set groupItemTooltip = (item is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\TooltipActionInterface')) ? item.tooltip : null %}
                                                                 {% if item.name in rowActionNames %}
                                                                     <li role="none">
                                                                         {% if groupItemState.disabled %}
-                                                                            <button type="button" role="menuitem" tabindex="-1" disabled aria-disabled="true" class="block w-full cursor-not-allowed px-4 py-2 text-left text-xs text-gray-400 opacity-60">{{ item.label|trans }}</button>
+                                                                            <button type="button" role="menuitem" tabindex="-1" disabled aria-disabled="true"
+                                                                                    {% if groupItemTooltip %}title="{{ groupItemTooltip|e('html_attr') }}" aria-label="{{ groupItemTooltip|e('html_attr') }}"{% endif %}
+                                                                                    class="block w-full cursor-not-allowed px-4 py-2 text-left text-xs text-gray-400 opacity-60">{{ item.label|trans }}</button>
                                                                         {% else %}
-                                                                            <a role="menuitem" tabindex="-1" href="{{ row.groupItemUrls[group.name][item.name] ?? '#' }}" class="block px-4 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">{{ item.label|trans }}</a>
+                                                                            <a role="menuitem" tabindex="-1" href="{{ row.groupItemUrls[group.name][item.name] ?? '#' }}"
+                                                                               {% if groupItemTooltip %}title="{{ groupItemTooltip|e('html_attr') }}" aria-label="{{ groupItemTooltip|e('html_attr') }}"{% endif %}
+                                                                               class="block px-4 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">{{ item.label|trans }}</a>
                                                                         {% endif %}
                                                                     </li>
                                                                 {% else %}
@@ -183,6 +201,7 @@
                                                                                     data-lumine-modal-action-color-param="{{ item.modalColor }}"
                                                                                     data-lumine-modal-action-heading-param="{{ item.modalHeading }}"
                                                                                     data-lumine-modal-action-description-param="{{ item.modalDescription }}"
+                                                                                    {% if groupItemTooltip %}title="{{ groupItemTooltip|e('html_attr') }}" aria-label="{{ groupItemTooltip|e('html_attr') }}"{% endif %}
                                                                                     class="block w-full text-left px-4 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-50">{{ item.label|trans }}</button>
                                                                         </li>
                                                                     {% endif %}
