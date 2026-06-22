@@ -10,6 +10,46 @@
     <span class="text-gray-700 dark:text-gray-200 font-medium">{{ resource.label|trans }}</span>
 {% endblock %}
 
+{% block header_actions %}
+    {% set colorClasses = {
+        default: 'border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 focus:ring-gray-200',
+        primary: 'bg-primary-600 text-white shadow-sm hover:bg-primary-700 focus:ring-primary-500',
+        danger: 'bg-red-600 text-white shadow-sm hover:bg-red-700 focus:ring-red-500',
+        success: 'bg-green-600 text-white shadow-sm hover:bg-green-700 focus:ring-green-500',
+        warning: 'bg-yellow-500 text-white shadow-sm hover:bg-yellow-600 focus:ring-yellow-400',
+    } %}
+    {% for action in resource.configureActions().all() %}
+        {% if action.placement.value == 'header' %}
+            {% if action.requiredRole is null or is_granted(action.requiredRole) %}
+                {% if action.name == 'export' %}
+                    {% set cls = colorClasses[action.color] ?? colorClasses.default %}
+                    {% if action.hasFormat('csv') %}
+                        <a href="{{ path('admin_resource_export', {resourceSlug: resource.slug, q: app.request.query.get('q', ''), sort: app.request.query.get('sort', ''), dir: app.request.query.get('dir', 'ASC'), filters: app.request.query.all('filters'), showDeleted: app.request.query.get('showDeleted', ''), tab: app.request.query.get('tab') ?: null}) }}"
+                           class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition {{ cls }}">
+                            {{ ux_icon(action.icon, {class: 'h-4 w-4'}) }}
+                            {{ action.label|trans({}, 'LumineAdminBundle') }}
+                        </a>
+                    {% endif %}
+                    {% if lumine_xlsx_available and action.hasFormat('xlsx') %}
+                        <a href="{{ path('admin_resource_export', {resourceSlug: resource.slug, q: app.request.query.get('q', ''), sort: app.request.query.get('sort', ''), dir: app.request.query.get('dir', 'ASC'), filters: app.request.query.all('filters'), showDeleted: app.request.query.get('showDeleted', ''), format: 'xlsx', tab: app.request.query.get('tab') ?: null}) }}"
+                           class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition {{ cls }}">
+                            {{ ux_icon(action.icon, {class: 'h-4 w-4'}) }}
+                            {{ 'action.export_xlsx'|trans({}, 'LumineAdminBundle') }}
+                        </a>
+                    {% endif %}
+                {% elseif action.name == 'import' %}
+                    {% set cls = colorClasses[action.color] ?? colorClasses.default %}
+                    <a href="{{ path('admin_resource_import', {resourceSlug: resource.slug}) }}"
+                       class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition {{ cls }}">
+                        {{ ux_icon(action.icon, {class: 'h-4 w-4'}) }}
+                        {{ action.label|trans({}, 'LumineAdminBundle') }}
+                    </a>
+                {% endif %}
+            {% endif %}
+        {% endif %}
+    {% endfor %}
+{% endblock %}
+
 {% block content %}
     {{ component('Admin:ResourceList', {
         resourceSlug: resource.slug,

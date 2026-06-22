@@ -44,12 +44,19 @@
             </p>
         </div>
         <div class="flex items-center gap-2">
-            {% set exportState = pageActionStates.export ?? {visible: true, disabled: false} %}
+            {% set colorClasses = {
+                default: 'border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 focus:ring-gray-200',
+                primary: 'bg-primary-600 text-white shadow-sm hover:bg-primary-700 focus:ring-primary-500',
+                danger: 'bg-red-600 text-white shadow-sm hover:bg-red-700 focus:ring-red-500',
+                success: 'bg-green-600 text-white shadow-sm hover:bg-green-700 focus:ring-green-500',
+                warning: 'bg-yellow-500 text-white shadow-sm hover:bg-yellow-600 focus:ring-yellow-400',
+            } %}
+            {% set exportState = pageActionStates.export ?? {visible: false, disabled: false} %}
             {% if actions.has('export') and exportState.visible %}
                 {% set exportAction = actions.get('export') %}
                 {% if exportAction.hasFormat('csv') %}
                     <a {% if exportState.disabled %}aria-disabled="true" tabindex="-1"{% else %}href="{{ path('admin_resource_export', {resourceSlug: resourceSlug, q: q, sort: sort, dir: dir, filters: filters, showDeleted: showDeleted, tab: tab ?: null}) }}"{% endif %}
-                       class="inline-flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-200 transition {{ exportState.disabled ? 'cursor-not-allowed opacity-50' : '' }}">
+                       class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition {{ colorClasses[exportAction.color] ?? colorClasses.default }} {{ exportState.disabled ? 'cursor-not-allowed opacity-50' : '' }}">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
                         </svg>
@@ -58,7 +65,7 @@
                 {% endif %}
                 {% if lumine_xlsx_available and exportAction.hasFormat('xlsx') %}
                     <a {% if exportState.disabled %}aria-disabled="true" tabindex="-1"{% else %}href="{{ path('admin_resource_export', {resourceSlug: resourceSlug, q: q, sort: sort, dir: dir, filters: filters, showDeleted: showDeleted, format: 'xlsx', tab: tab ?: null}) }}"{% endif %}
-                       class="inline-flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-200 transition {{ exportState.disabled ? 'cursor-not-allowed opacity-50' : '' }}">
+                       class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition {{ colorClasses[exportAction.color] ?? colorClasses.default }} {{ exportState.disabled ? 'cursor-not-allowed opacity-50' : '' }}">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
                         </svg>
@@ -66,14 +73,15 @@
                     </a>
                 {% endif %}
             {% endif %}
-            {% set importState = pageActionStates.import ?? {visible: true, disabled: false} %}
+            {% set importState = pageActionStates.import ?? {visible: false, disabled: false} %}
             {% if actions.has('import') and importState.visible %}
+                {% set importAction = actions.get('import') %}
                 <a {% if importState.disabled %}aria-disabled="true" tabindex="-1"{% else %}href="{{ path('admin_resource_import', {resourceSlug: resourceSlug}) }}"{% endif %}
-                   class="inline-flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-200 transition {{ importState.disabled ? 'cursor-not-allowed opacity-50' : '' }}">
+                   class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition {{ colorClasses[importAction.color] ?? colorClasses.default }} {{ importState.disabled ? 'cursor-not-allowed opacity-50' : '' }}">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
                     </svg>
-                    {{ 'action.import'|trans({}, 'LumineAdminBundle') }}
+                    {{ importAction.label|trans({}, 'LumineAdminBundle') }}
                 </a>
             {% endif %}
             {% set createState = pageActionStates.create ?? {visible: true, disabled: false} %}

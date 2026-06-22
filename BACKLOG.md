@@ -1463,7 +1463,7 @@ Implémenté : `TernaryFilter` extends `AbstractFilter`, type `'ternary'`, fluen
 
 ### BKL-119 - [feature/P2] Permettre le placement header/page des actions import/export
 
-Statut : ouvert
+Statut : terminé
 
 Objectif : reproduire `Import product categories` et `Export brands` en header actions.
 
@@ -1473,6 +1473,10 @@ Attendu :
 - garder les endpoints actuels pour BC ;
 - verifier roles, CSRF et formats ;
 - ajouter demo.
+
+Implémentation : ActionPlacement enum + PlaceableActionInterface/ColorableActionInterface/LabelableActionInterface · withLabel/withIcon/withColor/withPlacement sur ImportAction/ExportAction · header_actions block dans layout.html.twig · list.html.twig override · ux_icon() pour les SVGs.
+
+- BKL-119-debt-01 [review-debt] : `configureActions()` appelé deux fois par requête sur la page liste — une fois dans `header_actions` (list.html.twig), une fois dans ResourceListComponent. Risque N+1 si configureActions() devient non-trivial. Passer `headerActions` précalculé depuis le contrôleur.
 
 ### BKL-120 - [feature/P2] Ajouter une sous-navigation de resource
 

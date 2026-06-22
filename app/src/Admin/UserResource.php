@@ -7,6 +7,7 @@ namespace App\Admin;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\ActionPlacement;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
 use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\EditAction;
@@ -72,6 +73,8 @@ final class UserResource extends AbstractResource
             EditAction::make(),
             DeleteAction::make()->requireRole('ROLE_SUPER_ADMIN'),
             ImportAction::make()
+                ->withPlacement(ActionPlacement::Header)
+                ->withLabel('Import users (CSV)')
                 ->withColumns(['name', 'email', 'roles'])
                 ->withHandler(function (array $row, EntityManagerInterface $em): string|TranslatableMessage|null {
                     if (empty($row['name']) || empty($row['email'])) {

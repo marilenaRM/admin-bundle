@@ -6,9 +6,11 @@ namespace App\Admin;
 
 use App\Entity\Tag;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\ActionPlacement;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
 use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\EditAction;
+use Sensiolabs\LumineAdminBundle\Action\ExportAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
@@ -42,6 +44,10 @@ final class TagResource extends AbstractResource
     {
         return ActionCollection::make([
             CreateAction::make(),
+            ExportAction::make()
+                ->withPlacement(ActionPlacement::Header)
+                ->withLabel('Export tags')
+                ->withColor('primary'),
             EditAction::make(),
             DeleteAction::make(),
         ]);

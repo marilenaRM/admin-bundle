@@ -7,8 +7,10 @@ namespace Sensiolabs\LumineAdminBundle\Component;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\ActionGroupCollection;
+use Sensiolabs\LumineAdminBundle\Action\ActionPlacement;
 use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\ConditionalActionInterface;
+use Sensiolabs\LumineAdminBundle\Action\PlaceableActionInterface;
 use Sensiolabs\LumineAdminBundle\Action\RowAction;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
@@ -239,6 +241,9 @@ final class ResourceListComponent
                 continue;
             }
             $action = $actions->get($name);
+            if ($action instanceof PlaceableActionInterface && $action->getPlacement() === ActionPlacement::Header) {
+                continue;
+            }
             $states[$name] = [
                 'visible' => !$action instanceof ConditionalActionInterface || $action->isVisible(),
                 'disabled' => $action instanceof ConditionalActionInterface && $action->isDisabled(),

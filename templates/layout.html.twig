@@ -84,6 +84,8 @@
                 {% endblock %}
             </nav>
 
+            {% block header_actions %}{% endblock %}
+
             {{ component('Admin:GlobalSearch') }}
 
             {% if admin.locales|length > 1 %}
