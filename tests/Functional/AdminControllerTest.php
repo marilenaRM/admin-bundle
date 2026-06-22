@@ -3342,4 +3342,136 @@ final class AdminControllerTest extends WebTestCase
         self::assertStringContainsString('tab=published', (string) $this->client->getResponse()->getContent());
     }
 
+    // --- Force delete (BKL-112) ---
+
+    public function testForceDeletePermanentlyRemovesEntity(): void
+    {
+        $article = $this->createArticle('Force Delete Me');
+        $article->setDeletedAt(new \DateTimeImmutable('-1 day'));
+        $this->em->flush();
+        $id = $article->getId();
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/article');
+
+        $session = $this->client->getRequest()->getSession();
+        $token = 'test_force_delete_csrf_token';
+        $session->set('_csrf/force_delete.article.' . $id, $token);
+        $session->save();
+
+        $this->client->request('POST', "/admin/article/{$id}/force-delete", [
+            '_token' => $token,
+        ]);
+        $this->assertResponseRedirects('/admin/article');
+
+        $this->em->clear();
+        $this->assertNull($this->em->getRepository(Article::class)->find($id));
+    }
+
+    public function testForceDeleteOnNonDeletedEntityReturns404(): void
+    {
+        $article = $this->createArticle('Not Soft Deleted Article');
+        $id = $article->getId();
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/article');
+
+        $session = $this->client->getRequest()->getSession();
+        $token = 'test_force_delete_non_deleted_token';
+        $session->set('_csrf/force_delete.article.' . $id, $token);
+        $session->save();
+
+        $this->client->request('POST', "/admin/article/{$id}/force-delete", [
+            '_token' => $token,
+        ]);
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    public function testForceDeleteOnNonSoftDeletableResourceReturns404(): void
+    {
+        $product = $this->createProduct('Non Soft Deletable Product');
+        $id = $product->getId();
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin/product');
+
+        $session = $this->client->getRequest()->getSession();
+        $token = 'test_force_delete_product_token';
+        $session->set('_csrf/force_delete.product.' . $id, $token);
+        $session->save();
+
+        $this->client->request('POST', "/admin/product/{$id}/force-delete", [
+            '_token' => $token,
+        ]);
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    public function testForceDeleteWithInvalidCsrfReturns403(): void
+    {
+        $article = $this->createArticle('Force Delete Invalid CSRF');
+        $article->setDeletedAt(new \DateTimeImmutable('-1 day'));
+        $this->em->flush();
+        $id = $article->getId();
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('POST', "/admin/article/{$id}/force-delete", [
+            '_token' => 'invalid-token',
+        ]);
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testForceDeleteRequiresLogin(): void
+    {
+        $article = $this->createArticle('Force Delete Unauthenticated');
+        $article->setDeletedAt(new \DateTimeImmutable('-1 day'));
+        $this->em->flush();
+        $id = $article->getId();
+
+        $this->client->request('POST', "/admin/article/{$id}/force-delete", [
+            '_token' => 'any',
+        ]);
+        $this->assertResponseRedirects();
+    }
+
+    public function testBulkForceDeleteRemovesEntities(): void
+    {
+        $a1 = $this->createArticle('Bulk Force Delete 1');
+        $a1->setDeletedAt(new \DateTimeImmutable('-1 day'));
+        $a2 = $this->createArticle('Bulk Force Delete 2');
+        $a2->setDeletedAt(new \DateTimeImmutable('-2 days'));
+        $this->em->flush();
+        $id1 = $a1->getId();
+        $id2 = $a2->getId();
+
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/article?showDeleted=1');
+        $this->assertResponseIsSuccessful();
+
+        $token = $crawler->filter('form[action*="/bulk/bulk_force_delete"] input[name="_token"]')->attr('value');
+
+        $this->client->request('POST', '/admin/article/bulk/bulk_force_delete', [
+            '_token' => $token,
+            'ids' => [(string) $id1, (string) $id2],
+        ]);
+        $this->assertResponseRedirects('/admin/article');
+
+        $this->em->clear();
+        $this->assertNull($this->em->getRepository(Article::class)->find($id1));
+        $this->assertNull($this->em->getRepository(Article::class)->find($id2));
+    }
+
+    public function testBulkForceDeleteWithInvalidCsrfReturns403(): void
+    {
+        $article = $this->createArticle('Bulk Force Delete Bad CSRF');
+        $article->setDeletedAt(new \DateTimeImmutable('-1 day'));
+        $this->em->flush();
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('POST', '/admin/article/bulk/bulk_force_delete', [
+            '_token' => 'bad_token',
+            'ids' => [(string) $article->getId()],
+        ]);
+        $this->assertResponseStatusCodeSame(403);
+    }
+
 }

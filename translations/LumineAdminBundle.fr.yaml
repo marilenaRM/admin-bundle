@@ -4,6 +4,8 @@ action.edit: Modifier
 action.save: Enregistrer
 action.delete: Supprimer
 action.restore: Restaurer
+action.force_delete: 'Suppression définitive'
+action.force_delete_confirm: "Cette action est irréversible. L'entrée sera supprimée définitivement de la base de données et ne pourra pas être récupérée."
 action.replicate: Dupliquer
 action.cancel: Annuler
 action.reset: Réinitialiser
@@ -72,6 +74,7 @@ flash.updated: '"%label%" modifié avec succès.'
 flash.deleted: 'Entrée supprimée avec succès.'
 flash.soft_deleted: 'Entrée déplacée dans la corbeille.'
 flash.restored: 'Entrée restaurée avec succès.'
+flash.force_deleted: 'Entrée supprimée définitivement.'
 flash.replicated: '"%label%" dupliqué avec succès.'
 flash.dismiss: 'Fermer'
 
@@ -139,6 +142,7 @@ rich_text.strike: 'Barré'
 rich_text.ordered_list: 'Liste numérotée'
 rich_text.unordered_list: 'Liste à puces'
 bulk.delete_selection: 'Supprimer la sélection'
+bulk.force_delete_selection: 'Suppression définitive de la sélection'
 flash.modal_action_done: '"%label%" effectuée avec succès.'
 flash.modal_action_error: 'Une erreur inattendue est survenue. Veuillez réessayer.'
 flash.import_done: '%count% ligne(s) importée(s) avec succès.'

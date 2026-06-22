@@ -15,9 +15,11 @@ use Sensiolabs\LumineAdminBundle\Action\BulkAction;
 use Sensiolabs\LumineAdminBundle\Action\RowAction;
 use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
+use Sensiolabs\LumineAdminBundle\Action\BulkForceDeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
 use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\EditAction;
+use Sensiolabs\LumineAdminBundle\Action\ForceDeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\ExportAction;
 use Sensiolabs\LumineAdminBundle\Action\ShowAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
@@ -208,6 +210,7 @@ final class ArticleResource extends AbstractResource
             ShowAction::make(),
             EditAction::make(),
             DeleteAction::make(),
+            ForceDeleteAction::make(),
             ExportAction::make(),
         ]);
     }
@@ -283,6 +286,7 @@ final class ArticleResource extends AbstractResource
     {
         return BulkActionCollection::make([
             BulkDeleteAction::make(),
+            BulkForceDeleteAction::make(),
             BulkAction::make(
                 'publish',
                 function (array $ids, EntityManagerInterface $em): void {

@@ -12,6 +12,7 @@ enum AdminPermission: string
     case Edit = 'LUMINE_ADMIN_EDIT';
     case Delete = 'LUMINE_ADMIN_DELETE';
     case Restore = 'LUMINE_ADMIN_RESTORE';
+    case ForceDelete = 'LUMINE_ADMIN_FORCE_DELETE';
     case Export = 'LUMINE_ADMIN_EXPORT';
     case Import = 'LUMINE_ADMIN_IMPORT';
     case Replicate = 'LUMINE_ADMIN_REPLICATE';

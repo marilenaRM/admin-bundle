@@ -76,6 +76,16 @@ abstract class AbstractResource
         return true;
     }
 
+    public function canForceDelete(): bool|string
+    {
+        return true;
+    }
+
+    public function canForceDeleteRecord(object $record): bool
+    {
+        return true;
+    }
+
     public function canShowRecord(object $record): bool
     {
         return true;
