@@ -1,0 +1,126 @@
+{% extends '@LumineAdmin/layout.html.twig' %}
+
+{% block title %}{{ label|trans }} — {{ admin.title }}{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{{ path('admin_dashboard') }}" class="hover:text-gray-700 dark:hover:text-gray-200">{{ admin.title }}</a>
+    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+    </svg>
+    <a href="{{ path('admin_resource_list', {resourceSlug: resource.slug}) }}" class="hover:text-gray-700 dark:hover:text-gray-200">
+        {{ resource.label|trans }}
+    </a>
+    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+    </svg>
+    <a href="{{ path('admin_resource_show', {resourceSlug: resource.slug, id: entityId}) }}" class="hover:text-gray-700 dark:hover:text-gray-200">
+        #{{ entityId }}
+    </a>
+    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+    </svg>
+    <span class="text-gray-700 dark:text-gray-200 font-medium">{{ label|trans }}</span>
+{% endblock %}
+
+{% block content %}
+    <div class="mb-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <a href="{{ path('admin_resource_show', {resourceSlug: resource.slug, id: entityId}) }}"
+               class="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+                </svg>
+                {{ 'action.back'|trans({}, 'LumineAdminBundle') }}
+            </a>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                {{ label|trans }}
+            </h1>
+        </div>
+
+        {% if actions.has('create') %}
+            <a href="{{ path('admin_relation_new', {resourceSlug: resource.slug, id: entityId, relationship: relationship}) }}"
+               class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                {{ 'relation.add'|trans({}, 'LumineAdminBundle') }}
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="mx-auto max-w-4xl">
+        <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700 text-sm">
+                <thead><tr>
+                    {% for field in fields %}<th scope="col" class="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400">{{ field.label|trans }}</th>{% endfor %}
+                    <th scope="col" class="px-4 py-3"><span class="sr-only">{{ 'table.actions_header'|trans({}, 'LumineAdminBundle') }}</span></th>
+                </tr></thead>
+                <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                    {% for row in rows %}
+                        <tr>
+                            {% for field in fields %}
+                                <td class="px-4 py-3 text-gray-900 dark:text-white">{{ field.renderValue(attribute(row, field.name) is defined ? attribute(row, field.name) : null)|raw }}</td>
+                            {% endfor %}
+                            <td class="px-4 py-3 text-right whitespace-nowrap">
+                                {% if actions.has('edit') %}
+                                    <a href="{{ path('admin_relation_edit', {resourceSlug: resource.slug, id: entityId, relationship: relationship, relId: row.id}) }}" class="text-primary-600 hover:underline text-sm">{{ 'action.edit'|trans({}, 'LumineAdminBundle') }}</a>
+                                {% endif %}
+                                {% if actions.has('delete') %}
+                                    <form method="post" action="{{ path('admin_relation_delete', {resourceSlug: resource.slug, id: entityId, relationship: relationship, relId: row.id}) }}" id="rel-del-{{ relationship }}-{{ row.id }}" class="inline">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('relation_delete.' ~ resource.slug ~ '.' ~ relationship ~ '.' ~ row.id) }}">
+                                        <button type="button"
+                                                data-action="click->lumine-confirm-modal#open"
+                                                data-lumine-confirm-modal-form-id-param="rel-del-{{ relationship }}-{{ row.id }}"
+                                                class="ml-3 text-red-600 hover:underline text-sm">{{ 'action.delete'|trans({}, 'LumineAdminBundle') }}</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="{{ fields|length + 1 }}" class="px-4 py-6 text-center text-gray-400">{{ 'relation.empty'|trans({}, 'LumineAdminBundle') }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if pageCount > 1 %}
+            <div class="mt-4 flex items-center justify-between gap-4">
+                {% if page <= 1 %}
+                    <span class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-300 dark:text-gray-600 cursor-not-allowed select-none">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+                        </svg>
+                        {{ 'pagination.previous'|trans({}, 'LumineAdminBundle') }}
+                    </span>
+                {% else %}
+                    <a href="{{ path('admin_relation_list', {resourceSlug: resource.slug, id: entityId, relationship: relationship, page: page - 1}) }}"
+                       class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+                        </svg>
+                        {{ 'pagination.previous'|trans({}, 'LumineAdminBundle') }}
+                    </a>
+                {% endif %}
+
+                <span class="text-sm text-gray-500 dark:text-gray-400">{{ page }} / {{ pageCount }}</span>
+
+                {% if page >= pageCount %}
+                    <span class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-300 dark:text-gray-600 cursor-not-allowed select-none">
+                        {{ 'pagination.next'|trans({}, 'LumineAdminBundle') }}
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                        </svg>
+                    </span>
+                {% else %}
+                    <a href="{{ path('admin_relation_list', {resourceSlug: resource.slug, id: entityId, relationship: relationship, page: page + 1}) }}"
+                       class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                        {{ 'pagination.next'|trans({}, 'LumineAdminBundle') }}
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                        </svg>
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

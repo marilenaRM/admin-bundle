@@ -2447,6 +2447,37 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorTextContains('body', $comment->getAuthor());
     }
 
+    public function testRelationListPageRendersWhenDedicatedPageEnabled(): void
+    {
+        $article = $this->createArticle('Article With Dedicated Comments');
+        $this->createComment($article, 'ListAuthor', 'Listed comment');
+        $this->client->loginUser($this->createAdminUser('RelListAdmin', 'rel-list-admin@test.com'));
+
+        $this->client->request('GET', "/admin/article/{$article->getId()}/relation/comments");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('h1', 'Comments');
+        $this->assertSelectorExists('a[href*="/relation/comments/new"]');
+    }
+
+    public function testRelationListReturns404WhenDedicatedPageDisabled(): void
+    {
+        $article = $this->createArticle('Article For Restricted Parent Relation');
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('GET', "/admin/article-restricted-parent/{$article->getId()}/relation/comments");
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    public function testRelationListWithoutPermissionIsForbidden(): void
+    {
+        $article = $this->createArticle('Forbidden Relation List Article');
+        $unprivileged = $this->createAdminUser('Unprivileged', 'unprivileged-rel-list@test.com', ['ROLE_USER']);
+
+        $this->client->loginUser($unprivileged);
+        $this->client->request('GET', "/admin/article/{$article->getId()}/relation/comments");
+        $this->assertResponseStatusCodeSame(403);
+    }
+
     public function testRelationNewFormRenders(): void
     {
         $article = $this->createArticle('Article For Relation');

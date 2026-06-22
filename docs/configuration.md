@@ -229,6 +229,7 @@ Routes are generated automatically from `route_prefix`:
 | `admin_resource_new` | `/admin/{resourceSlug}/new` | ANY | Create |
 | `admin_resource_export` | `/admin/{resourceSlug}/export` | GET | CSV export (`?format=xlsx` for Excel if `phpoffice/phpspreadsheet` is installed) |
 | `admin_resource_import` | `/admin/{resourceSlug}/import` | GET/POST | CSV import |
+| `admin_relation_list` | `/admin/{resourceSlug}/{id}/relation/{relationship}` | GET | List related records on a dedicated page |
 | `admin_relation_new` | `/admin/{resourceSlug}/{id}/relation/{relationship}/new` | GET/POST | Create related record |
 | `admin_relation_edit` | `/admin/{resourceSlug}/{id}/relation/{relationship}/{relId}/edit` | GET/POST | Edit related record |
 | `admin_relation_delete` | `/admin/{resourceSlug}/{id}/relation/{relationship}/{relId}/delete` | POST | Delete related record |

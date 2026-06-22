@@ -27,6 +27,7 @@ final class AdminRouteLoaderTest extends TestCase
         yield 'resource new' => ['admin_resource_new', '/back-office/{resourceSlug}/new', [], []];
         yield 'resource export' => ['admin_resource_export', '/back-office/{resourceSlug}/export', ['GET'], []];
         yield 'resource import' => ['admin_resource_import', '/back-office/{resourceSlug}/import', ['GET', 'POST'], []];
+        yield 'relation list' => ['admin_relation_list', '/back-office/{resourceSlug}/{id}/relation/{relationship}', ['GET'], ['id' => '[^/]+']];
         yield 'relation new' => ['admin_relation_new', '/back-office/{resourceSlug}/{id}/relation/{relationship}/new', ['GET', 'POST'], ['id' => '[^/]+']];
         yield 'relation edit' => ['admin_relation_edit', '/back-office/{resourceSlug}/{id}/relation/{relationship}/{relId}/edit', ['GET', 'POST'], ['id' => '[^/]+', 'relId' => '[^/]+']];
         yield 'relation delete' => ['admin_relation_delete', '/back-office/{resourceSlug}/{id}/relation/{relationship}/{relId}/delete', ['POST'], ['id' => '[^/]+', 'relId' => '[^/]+']];
