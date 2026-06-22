@@ -43,7 +43,7 @@
                                 {% endif %}
                             </th>
                         {% endfor %}
-                        {% if actions.has('show') or actions.has('edit') or actions.has('delete') or (rowActions is defined and rowActions is not empty) or (modalActions is defined and not modalActions.isEmpty) or (actionGroups is defined and actionGroups is not empty) %}
+                        {% if actions.has('show') or actions.has('edit') or actions.has('delete') or actions.has('force_delete') or (rowActions is defined and rowActions is not empty) or (modalActions is defined and not modalActions.isEmpty) or (actionGroups is defined and actionGroups is not empty) %}
                             <th scope="col" class="relative px-4 py-3"><span class="sr-only">{{ 'table.actions_header'|trans({}, 'LumineAdminBundle') }}</span></th>
                         {% endif %}
                     </tr>
@@ -74,10 +74,35 @@
                             {% for field in fields %}
                                 <td {% if field.name in toggleableFieldNames %}data-lumine-table-columns-target="column" data-column-name="{{ field.name }}"{% endif %}
                                     class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300 whitespace-nowrap">
-                                    {{ row.values[field.name]|raw }}
+                                    {% set copyText = row.copyValues[field.name] ?? null %}
+                                    {% if copyText is not null %}
+                                        <span
+                                            data-controller="lumine-clipboard"
+                                            data-lumine-clipboard-text-value="{{ copyText|e('html_attr') }}"
+                                            data-lumine-clipboard-success-label-value="{{ 'field.copy.success'|trans({}, 'LumineAdminBundle')|e('html_attr') }}"
+                                            data-lumine-clipboard-error-label-value="{{ 'field.copy.error'|trans({}, 'LumineAdminBundle')|e('html_attr') }}"
+                                            data-lumine-clipboard-lumine-toast-outlet="[data-controller~='lumine-toast']"
+                                            class="inline-flex items-center gap-1 group/copy"
+                                        >
+                                            {{ row.values[field.name]|raw }}
+                                            <button
+                                                type="button"
+                                                data-action="click->lumine-clipboard#copy"
+                                                data-lumine-clipboard-target="button"
+                                                aria-label="{{ 'field.copy.button'|trans({}, 'LumineAdminBundle')|e('html_attr') }}"
+                                                class="ml-1 opacity-0 group-hover/copy:opacity-60 hover:!opacity-100 transition-opacity focus:opacity-60 rounded p-0.5"
+                                            >
+                                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2m-6 12h8a2 2 0 0 1 2-2v-8a2 2 0 0 1-2-2h-8a2 2 0 0 1-2 2v8a2 2 0 0 1 2 2Z" />
+                                                </svg>
+                                            </button>
+                                        </span>
+                                    {% else %}
+                                        {{ row.values[field.name]|raw }}
+                                    {% endif %}
                                 </td>
                             {% endfor %}
-                            {% if actions.has('show') or actions.has('edit') or actions.has('delete') or (rowActions is defined and rowActions is not empty) or (modalActions is defined and not modalActions.isEmpty) or (actionGroups is defined and actionGroups is not empty) %}
+                            {% if actions.has('show') or actions.has('edit') or actions.has('delete') or actions.has('force_delete') or (rowActions is defined and rowActions is not empty) or (modalActions is defined and not modalActions.isEmpty) or (actionGroups is defined and actionGroups is not empty) %}
                                 <td class="px-4 py-3 text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1">
                                         {% if rowActions is defined %}
@@ -183,8 +208,8 @@
                                             </a>
                                         {% endif %}
                                         {% set deleteState = row.actionStates.delete ?? {visible: true, disabled: false} %}
-                                        {% if actions.has('delete') and deleteState.visible and not deleteState.disabled %}
-                                            {% if row.isDeleted is defined and row.isDeleted and row.canRestore %}
+                                        {% if row.isDeleted is defined and row.isDeleted %}
+                                            {% if actions.has('delete') and deleteState.visible and not deleteState.disabled and row.canRestore %}
                                                 <form method="post"
                                                       action="{{ path('admin_resource_restore', {resourceSlug: resourceSlug, id: row.id}) }}"
                                                       id="restore-form-{{ row.id }}">
@@ -194,19 +219,33 @@
                                                         {{ 'action.restore'|trans({}, 'LumineAdminBundle') }}
                                                     </button>
                                                 </form>
-                                            {% elseif row.canDelete %}
+                                            {% endif %}
+                                            {% if actions.has('force_delete') and row.canForceDelete is defined and row.canForceDelete %}
                                                 <form method="post"
-                                                      action="{{ path('admin_resource_delete', {resourceSlug: resourceSlug, id: row.id}) }}"
-                                                      id="delete-form-{{ row.id }}">
-                                                    <input type="hidden" name="_token" value="{{ csrf_token('delete.' ~ resourceSlug ~ '.' ~ row.id) }}">
+                                                      action="{{ path('admin_resource_force_delete', {resourceSlug: resourceSlug, id: row.id}) }}"
+                                                      id="force-delete-form-{{ row.id }}">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token('force_delete.' ~ resourceSlug ~ '.' ~ row.id) }}">
                                                     <button type="button"
                                                             data-action="click->lumine-confirm-modal#open"
-                                                            data-lumine-confirm-modal-form-id-param="delete-form-{{ row.id }}"
-                                                            class="rounded-md px-2.5 py-1.5 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-700 dark:hover:text-red-300 transition">
-                                                        {{ 'action.delete'|trans({}, 'LumineAdminBundle') }}
+                                                            data-lumine-confirm-modal-form-id-param="force-delete-form-{{ row.id }}"
+                                                            data-lumine-confirm-modal-message-param="{{ 'action.force_delete_confirm'|trans({}, 'LumineAdminBundle') }}"
+                                                            class="rounded-md px-2.5 py-1.5 text-xs font-medium text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/40 hover:text-red-800 dark:hover:text-red-200 transition font-semibold">
+                                                        {{ 'action.force_delete'|trans({}, 'LumineAdminBundle') }}
                                                     </button>
                                                 </form>
                                             {% endif %}
+                                        {% elseif actions.has('delete') and deleteState.visible and not deleteState.disabled and row.canDelete %}
+                                            <form method="post"
+                                                  action="{{ path('admin_resource_delete', {resourceSlug: resourceSlug, id: row.id}) }}"
+                                                  id="delete-form-{{ row.id }}">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('delete.' ~ resourceSlug ~ '.' ~ row.id) }}">
+                                                <button type="button"
+                                                        data-action="click->lumine-confirm-modal#open"
+                                                        data-lumine-confirm-modal-form-id-param="delete-form-{{ row.id }}"
+                                                        class="rounded-md px-2.5 py-1.5 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-700 dark:hover:text-red-300 transition">
+                                                    {{ 'action.delete'|trans({}, 'LumineAdminBundle') }}
+                                                </button>
+                                            </form>
                                         {% endif %}
                                     </div>
                                 </td>

@@ -122,6 +122,12 @@ final class AdminRouteLoader
             requirements: ['id' => '[^/]+'],
             methods: ['POST'],
         ));
+        $routes->add('admin_resource_force_delete', new Route(
+            $prefix . '/{resourceSlug}/{id}/force-delete',
+            ['_controller' => $ctrl . '::forceDelete'],
+            requirements: ['id' => '[^/]+'],
+            methods: ['POST'],
+        ));
         $routes->add('admin_resource_replicate', new Route(
             $prefix . '/{resourceSlug}/{id}/replicate',
             ['_controller' => $ctrl . '::replicate'],

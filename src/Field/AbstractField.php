@@ -6,8 +6,9 @@ namespace Sensiolabs\LumineAdminBundle\Field;
 
 use Symfony\Bundle\SecurityBundle\Security;
 
-abstract class AbstractField implements FieldInterface, ToggleableFieldInterface
+abstract class AbstractField implements FieldInterface, ToggleableFieldInterface, CopyableFieldInterface
 {
+    use CopyableFieldTrait;
     use ReactiveFieldTrait;
 
     private const array BADGE_COLORS = ['gray', 'green', 'red', 'yellow', 'blue', 'indigo', 'purple', 'pink'];

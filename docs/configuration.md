@@ -236,6 +236,7 @@ Routes are generated automatically from `route_prefix`:
 | `admin_resource_edit` | `/admin/{resourceSlug}/{id}/edit` | ANY | Edit |
 | `admin_resource_delete` | `/admin/{resourceSlug}/{id}/delete` | POST | Delete |
 | `admin_resource_restore` | `/admin/{resourceSlug}/{id}/restore` | POST | Restore a soft-deleted record |
+| `admin_resource_force_delete` | `/admin/{resourceSlug}/{id}/force-delete` | POST | Permanently delete a soft-deleted record |
 | `admin_resource_replicate` | `/admin/{resourceSlug}/{id}/replicate` | POST | Duplicate a record |
 | `admin_resource_bulk` | `/admin/{resourceSlug}/bulk/{action}` | POST | Bulk action |
 | `admin_modal_action_form` | `/admin/{resourceSlug}/{id}/modal/{action}` | GET | Modal action form |
