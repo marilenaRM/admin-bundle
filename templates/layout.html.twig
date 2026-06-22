@@ -30,7 +30,7 @@
     {{ importmap('app') }}
 </head>
 <body class="bg-gray-50 dark:bg-gray-900 font-sans"
-      data-controller="lumine-modal-action lumine-confirm-modal lumine-layout"
+      data-controller="lumine-modal-action lumine-confirm-modal lumine-layout lumine-modal-crud"
       data-lumine-layout-transition-value="200"
       data-lumine-layout-hidden-class="hidden"
       data-lumine-layout-overlay-enter-class="transition ease-linear duration-200"
@@ -49,7 +49,13 @@
       data-lumine-modal-action-enter-to-class="opacity-100 translate-y-0"
       data-lumine-modal-action-leave-class="transition"
       data-lumine-modal-action-leave-from-class="opacity-100 translate-y-0"
-      data-lumine-modal-action-leave-to-class="opacity-0 translate-y-4">
+      data-lumine-modal-action-leave-to-class="opacity-0 translate-y-4"
+      data-lumine-modal-crud-enter-class="transition"
+      data-lumine-modal-crud-enter-from-class="opacity-0 translate-y-4"
+      data-lumine-modal-crud-enter-to-class="opacity-100 translate-y-0"
+      data-lumine-modal-crud-leave-class="transition"
+      data-lumine-modal-crud-leave-from-class="opacity-100 translate-y-0"
+      data-lumine-modal-crud-leave-to-class="opacity-0 translate-y-4">
 
     <div data-lumine-layout-target="overlay"
          data-action="click->lumine-layout#closeSidebar"
@@ -137,6 +143,7 @@
 
     {% include '@LumineAdmin/components/confirm_delete_modal.html.twig' %}
     {% include '@LumineAdmin/components/modal_action_modal.html.twig' %}
+    {% include '@LumineAdmin/components/modal_crud_modal.html.twig' %}
     {% include '@LumineAdmin/components/inline_create_modal.html.twig' %}
     {% include '@LumineAdmin/components/flash_messages.html.twig' %}
 

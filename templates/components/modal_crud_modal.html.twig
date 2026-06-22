@@ -1,0 +1,19 @@
+<dialog data-lumine-modal-crud-target="dialog"
+        data-action="close->lumine-modal-crud#onDialogClose click->lumine-modal-crud#backdropClick"
+        aria-modal="true"
+        aria-labelledby="modal-crud-title"
+        class="rounded-xl shadow-xl bg-white dark:bg-gray-800 p-0 max-w-lg w-full border-0 backdrop:bg-gray-900/60 backdrop:backdrop-blur-sm m-auto">
+    <div class="px-6 pt-6 pb-2 border-b border-gray-100 dark:border-gray-700">
+        <h2 id="modal-crud-title" class="text-lg font-semibold text-gray-900 dark:text-white">
+            {{ 'modal_crud.title'|trans({}, 'LumineAdminBundle') }}
+        </h2>
+    </div>
+    <turbo-frame id="lumine-modal-crud-frame" data-lumine-modal-crud-target="frame" class="block">
+        <div class="flex items-center justify-center p-12 text-gray-400">
+            <svg class="h-6 w-6 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+        </div>
+    </turbo-frame>
+</dialog>

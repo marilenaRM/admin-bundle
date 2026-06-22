@@ -212,3 +212,7 @@ notifications.toggle: 'View notifications'
 notifications.empty: 'No notifications'
 notifications.mark_all_read: 'Mark all as read'
 notifications.clear_all: 'Clear all'
+
+modal_crud.title: 'Record'
+modal_crud.create_title: 'Create'
+modal_crud.edit_title: 'Edit'

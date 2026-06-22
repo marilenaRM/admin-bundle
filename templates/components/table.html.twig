@@ -222,10 +222,19 @@
                                         {% endif %}
                                         {% set editState = row.actionStates.edit ?? {visible: true, disabled: false} %}
                                         {% if actions.has('edit') and row.canEdit and editState.visible and not editState.disabled %}
-                                            <a href="{{ path('admin_resource_edit', {resourceSlug: resourceSlug, id: row.id, _redirect: app.request.requestUri}) }}"
-                                               class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
-                                                {{ 'action.edit'|trans({}, 'LumineAdminBundle') }}
-                                            </a>
+                                            {% if isInlineModal is defined and isInlineModal %}
+                                                <button type="button"
+                                                        data-action="click->lumine-modal-crud#open"
+                                                        data-lumine-modal-crud-url-param="{{ path('admin_resource_modal_form', {resourceSlug: resourceSlug, action: 'edit', id: row.id}) }}"
+                                                        class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
+                                                    {{ 'action.edit'|trans({}, 'LumineAdminBundle') }}
+                                                </button>
+                                            {% else %}
+                                                <a href="{{ path('admin_resource_edit', {resourceSlug: resourceSlug, id: row.id, _redirect: app.request.requestUri}) }}"
+                                                   class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
+                                                    {{ 'action.edit'|trans({}, 'LumineAdminBundle') }}
+                                                </a>
+                                            {% endif %}
                                         {% endif %}
                                         {% set deleteState = row.actionStates.delete ?? {visible: true, disabled: false} %}
                                         {% if row.isDeleted is defined and row.isDeleted %}
