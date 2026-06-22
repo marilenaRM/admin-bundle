@@ -17,6 +17,7 @@ use Sensiolabs\LumineAdminBundle\Doctrine\LikePattern;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Filter\AbstractFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
+use Sensiolabs\LumineAdminBundle\Filter\FilterLayout;
 use Sensiolabs\LumineAdminBundle\Infolist\Infolist;
 use Sensiolabs\LumineAdminBundle\SoftDelete\SoftDeletableInterface;
 use Sensiolabs\LumineAdminBundle\TableTab\TableTabCollection;
@@ -96,6 +97,11 @@ abstract class AbstractResource
     public function configureFilters(): FilterCollection
     {
         return FilterCollection::make();
+    }
+
+    public function getFilterLayout(): FilterLayout
+    {
+        return FilterLayout::Inline;
     }
 
     /** @return list<StatsCard> */

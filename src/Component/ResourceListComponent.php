@@ -21,6 +21,7 @@ use Sensiolabs\LumineAdminBundle\Field\ToggleableFieldInterface;
 use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterInterface;
+use Sensiolabs\LumineAdminBundle\Filter\FilterLayout;
 use Sensiolabs\LumineAdminBundle\Filter\NumberRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\QueryBuilderFilter;
 use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
@@ -530,6 +531,11 @@ final class ResourceListComponent
     public function getFilterDefinitions(): array
     {
         return $this->getResource()->configureFilters()->all();
+    }
+
+    public function getFilterLayout(): FilterLayout
+    {
+        return $this->getResource()->getFilterLayout();
     }
 
     public function getActiveFiltersCount(): int
