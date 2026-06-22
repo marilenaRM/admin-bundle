@@ -118,6 +118,8 @@
                         </div>
                     </div>
                 {% endfor %}
+            {% elseif item.type == 'callout' %}
+                {% include '@LumineAdmin/components/_callout.html.twig' with {callout: item.callout} %}
             {% elseif item.type == 'tabs' %}
                 {% set tabsId = 'detail-tabs-' ~ loop.index %}
                 <div data-controller="lumine-tabs"

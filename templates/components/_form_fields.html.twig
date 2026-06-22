@@ -6,6 +6,8 @@
         {% include '@LumineAdmin/components/_tabs.html.twig' with {tabsData: item.tabsData, form: form, tabsKey: loop.index} %}
     {% elseif item.type == 'wizard' %}
         {% include '@LumineAdmin/components/_wizard.html.twig' with {stepsData: item.stepsData, form: form, wizardKey: loop.index} %}
+    {% elseif item.type == 'callout' %}
+        {% include '@LumineAdmin/components/_callout.html.twig' with {callout: item.callout} %}
     {% else %}
         {{ field_row(form[item.field.name]) }}
     {% endif %}

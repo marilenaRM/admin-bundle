@@ -2,7 +2,7 @@
 
 For the public API and backward compatibility contract, see the [Public API and BC policy](public-api.md).
 
-Layouts group fields declared by `configureFields()` without changing the underlying Symfony form or Doctrine entity mapping. They are available through `Section`, `Tabs` and `Wizard`.
+Layouts group fields declared by `configureFields()` without changing the underlying Symfony form or Doctrine entity mapping. They are available through `Section`, `Tabs`, `Wizard` and `Callout`.
 
 ```php
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
@@ -143,6 +143,29 @@ Users can move forward with the Next button and move back with Previous or by cl
 Like tabs, the wizard writes a URL hash with the layout key and the zero-based step index, for example `#lumine-wizard-1-1`. On initial page load, a valid wizard hash opens the matching step. After the controller has connected, hash changes can only move back to the current or a previous step. On a form with validation errors, the wizard opens the first step containing an error.
 
 On the detail page, wizard steps are expanded into separate read-only blocks instead of an interactive stepper.
+
+## Callout
+
+Display a non-interactive styled notice in a form or detail view:
+
+```php
+use Sensiolabs\LumineAdminBundle\Field\Callout;
+
+Callout::make('Please read the terms before proceeding.')
+    ->withVariant('warning')
+    ->withTitle('Policy notice')
+```
+
+| Method | Description |
+|---|---|
+| `Callout::make(string $message)` | Creates a notice with the given message text or translation key. Default variant: `info`. |
+| `withVariant(string $variant)` | Sets the visual style. Accepted: `info`, `warning`, `danger`, `success`. Throws `\InvalidArgumentException` on invalid input. |
+| `withTitle(string $title)` | Optional bold heading above the message. Passed through `\|trans`. |
+| `withIcon(bool $icon = true)` | Whether to show the variant icon. Default: `true`. |
+
+Callout is layout-only: no field name, no form type, no effect on search/sort/export. Always visible in both form and detail views.
+
+Both `message` and `title` pass through Twig's `\|trans` filter — use your application's translation keys.
 
 ## Validation Errors
 

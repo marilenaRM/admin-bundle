@@ -15,6 +15,7 @@ use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
 use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\AbstractTableWidget;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
+use Sensiolabs\LumineAdminBundle\Field\Callout;
 use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
 use Sensiolabs\LumineAdminBundle\Field\FileField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
@@ -1469,6 +1470,8 @@ final class AdminController extends AbstractController
                 if ($stepsData !== []) {
                     $sections[] = ['type' => 'wizard', 'wizard' => $item, 'stepsData' => $stepsData];
                 }
+            } elseif ($item instanceof Callout) {
+                $sections[] = ['type' => 'callout', 'callout' => $item];
             } elseif ($item instanceof FieldInterface && $fieldFilter($item)) {
                 $sections[] = ['type' => 'field', 'field' => $item];
             }

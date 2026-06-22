@@ -47,8 +47,7 @@ final class FieldCollection implements \IteratorAggregate, \Countable
                     $this->registerField($field);
                 }
             }
-        } else {
-            /** @var FieldInterface $item */
+        } elseif ($item instanceof FieldInterface) {
             $this->registerField($item);
         }
 

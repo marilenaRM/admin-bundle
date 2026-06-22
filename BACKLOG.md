@@ -1358,7 +1358,7 @@ Découvert lors de la review BKL-109.
 
 ### BKL-110 - [feature/P2] Ajouter un composant Callout/Notice
 
-Statut : ouvert
+Statut : [x] fait
 
 Objectif : afficher des notices de formulaire/detail comme `Policy notice`.
 
@@ -1368,6 +1368,8 @@ Attendu :
 - supporter variantes info, warning, danger, success ;
 - l'utiliser en formulaire et detail ;
 - documenter l'API.
+
+`Callout::make(message)->withVariant('info'|'warning'|'danger'|'success')->withTitle()->withIcon()` — FieldOrSectionInterface layout, renders styled notice in form+detail views. `FieldCollection.add()` uses `elseif ($item instanceof FieldInterface)` to handle all non-field layout types implicitly. 18 tests.
 
 ### BKL-111 - [feature/P2] Ajouter une action Replicate
 
