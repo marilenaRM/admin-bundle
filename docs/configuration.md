@@ -220,6 +220,8 @@ Routes are generated automatically from `route_prefix`:
 |---|---|---|---|
 | `admin_dashboard` | `/admin` | ANY | Dashboard |
 | `admin_locale_switch` | `/admin/_locale` | POST | Persist the selected admin locale in the session |
+| `admin_notifications_mark_read` | `/admin/_notifications/mark-read` | POST | Mark one or all notifications as read |
+| `admin_notifications_clear` | `/admin/_notifications/clear` | POST | Clear all notifications |
 | `admin_autocomplete` | `/admin/autocomplete/{resourceSlug}/{field}` | GET | AJAX autocomplete for RelationField |
 | `admin_inline_create_form` | `/admin/inline-create/{resourceSlug}` | GET | Inline create form |
 | `admin_inline_create_submit` | `/admin/inline-create/{resourceSlug}` | POST | Inline create submit |
@@ -412,3 +414,72 @@ Alternatively, a plain `deletedAt` property (without the interface) is also dete
 ### Gedmo SoftDeleteable compatibility
 
 If `gedmo/doctrine-extensions` is installed and the entity uses `@SoftDeleteable`, Gedmo's Doctrine filter adds `WHERE deletedAt IS NULL` at SQL level. The bundle adds its own DQL condition on top, which is harmless (both filters agree). When "Show deleted" is toggled on, the bundle's DQL condition is removed but Gedmo's SQL filter may still hide deleted rows — disable Gedmo's filter in your event subscriber if full visibility is required.
+
+---
+
+## Notification Center
+
+The notification center is a persistent dropdown panel in the admin header, separate from ephemeral flash messages. It stores notifications in the user's session and provides CSRF-protected routes to manage them.
+
+### Injecting and using notifications
+
+Inject `NotificationService` into any application controller or event listener to push notifications:
+
+```php
+use Sensiolabs\LumineAdminBundle\Notification\NotificationService;
+
+final class OrderController
+{
+    public function __construct(private readonly NotificationService $notificationService) {}
+
+    public function shipOrder(Request $request): Response
+    {
+        // ...do work...
+        $this->notificationService->push('Order shipped successfully', 'success');
+        // ...redirect...
+    }
+}
+```
+
+Notification types are: `success`, `error`, `warning`, `info`.
+
+### Storage abstraction
+
+The bundle uses `NotificationStorageInterface` to persist notifications. The default implementation is `SessionNotificationStorage`, which stores notifications in the session under the key `lumine_admin.notifications`.
+
+To use a custom storage (database, Redis, etc.), bind your implementation in the DIC:
+
+```yaml
+# config/services.yaml
+Sensiolabs\LumineAdminBundle\Notification\NotificationStorageInterface:
+    alias: App\Notification\MyCustomStorage
+```
+
+Your implementation must satisfy the interface:
+
+```php
+namespace App\Notification;
+
+use Sensiolabs\LumineAdminBundle\Notification\NotificationInterface;
+use Sensiolabs\LumineAdminBundle\Notification\NotificationStorageInterface;
+
+final class MyCustomStorage implements NotificationStorageInterface
+{
+    public function all(): iterable { /* ... */ }
+    public function push(NotificationInterface $notification): void { /* ... */ }
+    public function markRead(string $id): void { /* ... */ }
+    public function markAllRead(): void { /* ... */ }
+    public function clear(): void { /* ... */ }
+}
+```
+
+### Routes
+
+Two CSRF-protected POST routes are available:
+
+| Route | Purpose |
+|---|---|
+| `admin_notifications_mark_read` | Mark one notification as read (or all if `?all=1`) |
+| `admin_notifications_clear` | Clear all notifications from storage |
+
+These are wired automatically in the notification panel Stimulus controller (`lumine-notifications`) and do not require manual routing.

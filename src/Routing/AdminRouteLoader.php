@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Routing;
 
+use Sensiolabs\LumineAdminBundle\Controller\NotificationController;
 use Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Routing\Route;
@@ -30,6 +31,16 @@ final class AdminRouteLoader
         $routes->add('admin_locale_switch', new Route(
             $prefix . '/_locale',
             ['_controller' => 'Sensiolabs\LumineAdminBundle\Controller\LocaleController::switch'],
+            methods: ['POST'],
+        ));
+        $routes->add('admin_notifications_mark_read', new Route(
+            $prefix . '/_notifications/mark-read',
+            ['_controller' => NotificationController::class . '::markRead'],
+            methods: ['POST'],
+        ));
+        $routes->add('admin_notifications_clear', new Route(
+            $prefix . '/_notifications/clear',
+            ['_controller' => NotificationController::class . '::clear'],
             methods: ['POST'],
         ));
         foreach ($this->pageRegistry?->all() ?? [] as $page) {
