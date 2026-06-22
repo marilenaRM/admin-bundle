@@ -54,4 +54,46 @@ final class BooleanFieldTest extends TestCase
         self::assertSame('<span class="badge badge-green">Oui</span>', $field->renderValue(true));
         self::assertSame('<span class="badge badge-red">Non</span>', $field->renderValue(false));
     }
+
+    public function testWithSwitchDefaultsFalse(): void
+    {
+        self::assertFalse(BooleanField::new('active')->isSwitch());
+    }
+
+    public function testWithSwitchEnablesMode(): void
+    {
+        self::assertTrue(BooleanField::new('active')->withSwitch()->isSwitch());
+    }
+
+    public function testWithSwitchRenderValueTrue(): void
+    {
+        $html = BooleanField::new('active')->withSwitch()->renderValue(true);
+        self::assertStringContainsString('role="switch"', $html);
+        self::assertStringContainsString('aria-checked="true"', $html);
+    }
+
+    public function testWithSwitchRenderValueFalse(): void
+    {
+        $html = BooleanField::new('active')->withSwitch()->renderValue(false);
+        self::assertStringContainsString('aria-checked="false"', $html);
+    }
+
+    public function testWithSwitchRenderValueNull(): void
+    {
+        $html = BooleanField::new('active')->withSwitch()->renderValue(null);
+        self::assertStringContainsString('text-gray-400', $html);
+    }
+
+    public function testWithSwitchReturnsSelf(): void
+    {
+        $field = BooleanField::new('active');
+        self::assertInstanceOf(BooleanField::class, $field->withSwitch());
+    }
+
+    public function testGetFormOptionsInSwitchModeAddsAttr(): void
+    {
+        $options = BooleanField::new('active')->withSwitch()->getFormOptions();
+        self::assertArrayHasKey('attr', $options);
+        self::assertArrayHasKey('data-lumine-switch', $options['attr']);
+    }
 }
