@@ -79,8 +79,8 @@
                                         <span
                                             data-controller="lumine-clipboard"
                                             data-lumine-clipboard-text-value="{{ copyText|e('html_attr') }}"
-                                            data-lumine-clipboard-success-label-value="{{ 'field.copy.success'|trans({}, 'LumineAdminBundle') }}"
-                                            data-lumine-clipboard-error-label-value="{{ 'field.copy.error'|trans({}, 'LumineAdminBundle') }}"
+                                            data-lumine-clipboard-success-label-value="{{ 'field.copy.success'|trans({}, 'LumineAdminBundle')|e('html_attr') }}"
+                                            data-lumine-clipboard-error-label-value="{{ 'field.copy.error'|trans({}, 'LumineAdminBundle')|e('html_attr') }}"
                                             data-lumine-clipboard-lumine-toast-outlet="[data-controller~='lumine-toast']"
                                             class="inline-flex items-center gap-1 group/copy"
                                         >
@@ -89,7 +89,7 @@
                                                 type="button"
                                                 data-action="click->lumine-clipboard#copy"
                                                 data-lumine-clipboard-target="button"
-                                                aria-label="{{ 'field.copy.button'|trans({}, 'LumineAdminBundle') }}"
+                                                aria-label="{{ 'field.copy.button'|trans({}, 'LumineAdminBundle')|e('html_attr') }}"
                                                 class="ml-1 opacity-0 group-hover/copy:opacity-60 hover:!opacity-100 transition-opacity focus:opacity-60 rounded p-0.5"
                                             >
                                                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">

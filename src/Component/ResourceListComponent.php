@@ -16,6 +16,7 @@ use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
 use Sensiolabs\LumineAdminBundle\Field\MoneyField;
 use Sensiolabs\LumineAdminBundle\Field\NumberField;
+use Sensiolabs\LumineAdminBundle\Field\CopyableFieldInterface;
 use Sensiolabs\LumineAdminBundle\Field\ToggleableFieldInterface;
 use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
@@ -353,7 +354,7 @@ final class ResourceListComponent
                     $value = null;
                 }
                 $renderedValues[$field->getName()] = $field->renderValue($value);
-                $copyValues[$field->getName()] = method_exists($field, 'isCopyable') && $field->isCopyable()
+                $copyValues[$field->getName()] = $field instanceof CopyableFieldInterface && $field->isCopyable()
                     ? $field->getCopyValue($value)
                     : null;
             }

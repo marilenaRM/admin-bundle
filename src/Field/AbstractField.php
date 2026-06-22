@@ -6,7 +6,7 @@ namespace Sensiolabs\LumineAdminBundle\Field;
 
 use Symfony\Bundle\SecurityBundle\Security;
 
-abstract class AbstractField implements FieldInterface, ToggleableFieldInterface
+abstract class AbstractField implements FieldInterface, ToggleableFieldInterface, CopyableFieldInterface
 {
     use CopyableFieldTrait;
     use ReactiveFieldTrait;
