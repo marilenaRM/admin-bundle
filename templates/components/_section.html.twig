@@ -5,6 +5,29 @@
     {% if not formField.rendered %}
         {% if 'hidden' in formField.vars.block_prefixes %}
             {{- form_widget(formField) -}}
+        {% elseif 'checkbox' in formField.vars.block_prefixes and formField.vars.attr['data-lumine-switch'] is defined %}
+            {% set _switchChecked = formField.vars.checked ?? false %}
+            {% set _switchOnLabel = 'boolean.switch_on'|trans({}, 'LumineAdminBundle') %}
+            {% set _switchOffLabel = 'boolean.switch_off'|trans({}, 'LumineAdminBundle') %}
+            <div data-reactive-wrapper class="flex items-center gap-3">
+                <div data-controller="lumine-toggle"
+                     data-lumine-toggle-on-class-value="bg-indigo-600"
+                     data-lumine-toggle-off-class-value="bg-gray-200 dark:bg-gray-600"
+                     data-lumine-toggle-on-label-value="{{ _switchOnLabel }}"
+                     data-lumine-toggle-off-label-value="{{ _switchOffLabel }}"
+                     data-action="click->lumine-toggle#toggle keydown->lumine-toggle#onKeydown"
+                     aria-checked="{{ _switchChecked ? 'true' : 'false' }}"
+                     aria-label="{{ _switchChecked ? _switchOnLabel : _switchOffLabel }}"
+                     role="switch"
+                     tabindex="0"
+                     class="relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900 cursor-pointer {{ _switchChecked ? 'bg-indigo-600' : 'bg-gray-200 dark:bg-gray-600' }}">
+                    {{ form_widget(formField, {attr: {class: 'sr-only', 'data-lumine-toggle-target': 'input'}}) }}
+                    <span aria-hidden="true"
+                          class="pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow ring-0 transition-transform [[aria-checked=true]_&]:translate-x-5 [[aria-checked=false]_&]:translate-x-0 {{ _switchChecked ? 'translate-x-5' : 'translate-x-0' }}"></span>
+                </div>
+                {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer'}}) }}
+                {{ form_errors(formField) }}
+            </div>
         {% elseif 'checkbox' in formField.vars.block_prefixes %}
             <div data-reactive-wrapper class="flex items-start gap-3">
                 {{ form_widget(formField, {attr: {class: 'mt-0.5 h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500 cursor-pointer'}}) }}
