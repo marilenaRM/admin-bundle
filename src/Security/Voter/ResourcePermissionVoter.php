@@ -49,7 +49,7 @@ final class ResourcePermissionVoter extends Voter
 
         return match ($permission) {
             AdminPermission::View => $resource->canShowRecord($record),
-            AdminPermission::Edit => $resource->canEditRecord($record),
+            AdminPermission::Edit, AdminPermission::Replicate => $resource->canEditRecord($record),
             AdminPermission::Delete, AdminPermission::Restore => $resource->canDeleteRecord($record),
             default => true,
         };

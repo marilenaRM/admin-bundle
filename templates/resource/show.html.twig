@@ -44,7 +44,7 @@
                     </button>
                 {% endif %}
             {% endfor %}
-            {% if resource.configureActions().has('replicate') and canReplicate is defined and canReplicate %}
+            {% if canReplicate is defined and canReplicate %}
                 <form method="post"
                       action="{{ path('admin_resource_replicate', {resourceSlug: resource.slug, id: entityId}) }}">
                     <input type="hidden" name="_token" value="{{ csrf_token('replicate.' ~ resource.slug ~ '.' ~ entityId) }}">
