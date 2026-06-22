@@ -2,6 +2,22 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Application } from '@hotwired/stimulus';
 import ReorderController from '../../assets/controllers/lumine_reorder_controller.js';
 
+// JSDOM does not implement DragEvent or DataTransfer
+if (typeof globalThis.DataTransfer === 'undefined') {
+    globalThis.DataTransfer = class DataTransfer {
+        effectAllowed = 'none';
+        dropEffect = 'none';
+    };
+}
+if (typeof globalThis.DragEvent === 'undefined') {
+    globalThis.DragEvent = class DragEvent extends Event {
+        constructor(type, init = {}) {
+            super(type, init);
+            this.dataTransfer = init.dataTransfer ?? new globalThis.DataTransfer();
+        }
+    };
+}
+
 describe('lumine_reorder_controller', () => {
     afterEach(() => {
         document.body.innerHTML = '';
@@ -10,7 +26,7 @@ describe('lumine_reorder_controller', () => {
     });
 
     it('drop reorders DOM and calls fetch with correct ids', async () => {
-        vi.stubGlobal('fetch', vi.fn().resolves({ ok: true }));
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }));
         vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }));
 
         const app = Application.start();
@@ -81,7 +97,7 @@ describe('lumine_reorder_controller', () => {
 
     it('prefers-reduced-motion skips visual classes but still reorders and calls fetch', async () => {
         vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true }));
-        vi.stubGlobal('fetch', vi.fn().resolves({ ok: true }));
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }));
 
         const app = Application.start();
         app.register('lumine-reorder', ReorderController);

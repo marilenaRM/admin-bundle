@@ -22,6 +22,7 @@ ux_icons:
         user: 'heroicons:user'
         users: 'heroicons:users'
         ellipsis-horizontal: 'heroicons:ellipsis-horizontal'
+        squares-2x2: 'heroicons:squares-2x2'
 
 when@prod:
     ux_icons:

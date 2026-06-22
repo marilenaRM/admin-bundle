@@ -68,7 +68,12 @@ final class AdminControllerReorderTest extends WebTestCase
         $id2 = $tag2->getId();
         $id3 = $tag3->getId();
 
-        $csrfToken = $this->client->getContainer()->get('security.csrf.token_manager')->getToken('reorder.tag')->getValue();
+        // Establish session via GET request, then inject CSRF token
+        $this->client->request('GET', '/admin/tag');
+        $csrfToken = 'test_reorder_csrf_token';
+        $session = $this->client->getRequest()->getSession();
+        $session->set('_csrf/reorder.tag', $csrfToken);
+        $session->save();
 
         $this->client->request(
             'POST',
@@ -126,7 +131,12 @@ final class AdminControllerReorderTest extends WebTestCase
     {
         $this->client->loginUser($this->createAdminUser());
 
-        $csrfToken = $this->client->getContainer()->get('security.csrf.token_manager')->getToken('reorder.nonexistent_resource_xyz_abc')->getValue();
+        // Establish session, then inject CSRF token
+        $this->client->request('GET', '/admin/tag');
+        $csrfToken = 'test_404_csrf_token';
+        $session = $this->client->getRequest()->getSession();
+        $session->set('_csrf/reorder.nonexistent_resource_xyz_abc', $csrfToken);
+        $session->save();
 
         $this->client->request(
             'POST',
