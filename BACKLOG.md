@@ -1403,7 +1403,7 @@ Attendu :
 
 ### BKL-115 - [feature/P2] Ajouter tooltips et URL externes sur actions
 
-Statut : ouvert
+Statut : done
 
 Objectif : couvrir les actions Brands : `Visit website` et tooltips sur icones.
 
@@ -1414,6 +1414,8 @@ Attendu :
 - valider/sanitizer les URLs ;
 - assurer rendu accessible via `aria-label`/`title` ;
 - documenter route Symfony vs URL absolue.
+
+Livré : TooltipActionInterface + TooltipActionTrait sur AbstractAction et RowAction, LinkAction (http/https), instanceof Twig test, ExternalUrlActionInterface, title+aria-label dans les templates.
 
 ### BKL-116 - [feature/P2] Ajouter badges dynamiques et raccourcis clavier sur actions
 
