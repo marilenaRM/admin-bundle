@@ -1388,7 +1388,9 @@ Attendu :
 
 ### BKL-114 - [feature/P2] Ajouter des colonnes copyable
 
-Statut : ouvert
+Statut : [x] fait
+
+Implémenté via `CopyableFieldTrait` + `CopyableFieldInterface` sur `AbstractField`, `lumine_clipboard_controller.js` (Stimulus outlets → lumine-toast), wrapper Twig inline avec SVG, EN+FR translations.
 
 Objectif : permettre de copier une valeur de cellule, par exemple un email.
 
@@ -1570,6 +1572,17 @@ Attendu :
 - proposer filtres/relations de base ;
 - garder le fichier genere sobre et reviewable ;
 - tester la generation sur plusieurs entites fixtures.
+
+### BKL-114-debt-01 - [review-debt] transitionend listener in lumine_toast_controller missing e.target guard
+
+Statut : ouvert
+
+Découvert lors de la review BKL-114. Pre-existing in `assets/controllers/lumine_toast_controller.js`: `{ once: true }` handler fires on the first child `transitionend` that bubbles — not the item's own. Now exposed by the `addItem()` method path used by the clipboard controller.
+
+Attendu :
+- nommer le handler transitionend
+- ajouter un guard `e.target === item`
+- appeler `removeEventListener` manuellement (pas `{ once: true }`)
 
 ### BKL-128 - [demo/P3] Ajouter une demo metier HR/Shop inspiree Filament
 
