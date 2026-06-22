@@ -110,6 +110,9 @@ filter.query_builder.operator.is_null: 'is empty'
 filter.query_builder.operator.is_not_null: 'is not empty'
 filter.query_builder.operator.is_true: 'is true'
 filter.query_builder.operator.is_false: 'is false'
+filter.panel.collapse: 'Collapse filters'
+filter.panel.expand: 'Expand filters'
+filter.active_count: '%count% active filter(s)'
 
 soft_delete.show_deleted: 'Show deleted'
 

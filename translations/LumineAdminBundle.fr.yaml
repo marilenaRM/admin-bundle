@@ -110,6 +110,9 @@ filter.query_builder.operator.is_null: 'est vide'
 filter.query_builder.operator.is_not_null: "n'est pas vide"
 filter.query_builder.operator.is_true: 'est vrai'
 filter.query_builder.operator.is_false: 'est faux'
+filter.panel.collapse: 'Réduire les filtres'
+filter.panel.expand: 'Afficher les filtres'
+filter.active_count: '%count% filtre(s) actif(s)'
 
 soft_delete.show_deleted: 'Afficher les supprimés'
 
