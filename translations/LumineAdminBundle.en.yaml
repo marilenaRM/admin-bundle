@@ -4,6 +4,8 @@ action.edit: Edit
 action.save: Save
 action.delete: Delete
 action.restore: Restore
+action.force_delete: 'Force delete'
+action.force_delete_confirm: 'This action is irreversible. The entry will be permanently deleted from the database and cannot be recovered.'
 action.replicate: Duplicate
 action.cancel: Cancel
 action.reset: Reset
@@ -72,6 +74,7 @@ flash.updated: '"%label%" updated successfully.'
 flash.deleted: 'Entry deleted successfully.'
 flash.soft_deleted: 'Entry moved to trash.'
 flash.restored: 'Entry restored successfully.'
+flash.force_deleted: 'Entry permanently deleted.'
 flash.replicated: '"%label%" duplicated successfully.'
 flash.dismiss: 'Dismiss'
 
@@ -139,6 +142,7 @@ rich_text.strike: 'Strikethrough'
 rich_text.ordered_list: 'Numbered list'
 rich_text.unordered_list: 'Bulleted list'
 bulk.delete_selection: 'Delete selection'
+bulk.force_delete_selection: 'Force delete selection'
 flash.modal_action_done: '"%label%" completed successfully.'
 flash.modal_action_error: 'An unexpected error occurred. Please try again.'
 flash.import_done: '%count% row(s) imported successfully.'

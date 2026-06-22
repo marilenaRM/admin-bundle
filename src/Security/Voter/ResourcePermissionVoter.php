@@ -37,6 +37,7 @@ final class ResourcePermissionVoter extends Voter
             AdminPermission::Create, AdminPermission::Import => $resource->canCreate(),
             AdminPermission::Edit, AdminPermission::Replicate => $resource->canEdit(),
             AdminPermission::Delete, AdminPermission::Restore => $resource->canDelete(),
+            AdminPermission::ForceDelete => $resource->canForceDelete(),
         };
 
         if (!$this->isGranted($resourcePermission, $token)) {
@@ -51,6 +52,7 @@ final class ResourcePermissionVoter extends Voter
             AdminPermission::View => $resource->canShowRecord($record),
             AdminPermission::Edit, AdminPermission::Replicate => $resource->canEditRecord($record),
             AdminPermission::Delete, AdminPermission::Restore => $resource->canDeleteRecord($record),
+            AdminPermission::ForceDelete => $resource->canForceDeleteRecord($record),
             default => true,
         };
     }

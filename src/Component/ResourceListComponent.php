@@ -413,6 +413,7 @@ final class ResourceListComponent
                 'canEdit' => $this->isResourceGranted(AdminPermission::Edit, $resource, $entity),
                 'canDelete' => $this->isResourceGranted(AdminPermission::Delete, $resource, $entity),
                 'canRestore' => $this->isResourceGranted(AdminPermission::Restore, $resource, $entity),
+                'canForceDelete' => $this->isResourceGranted(AdminPermission::ForceDelete, $resource, $entity),
                 'canShow' => $this->isResourceGranted(AdminPermission::View, $resource, $entity),
             ];
         }
@@ -512,6 +513,11 @@ final class ResourceListComponent
     public function isSoftDeletable(): bool
     {
         return $this->getResource()->isSoftDeletable();
+    }
+
+    public function isReorderable(): bool
+    {
+        return $this->getResource()->isReorderable();
     }
 
     /** @return FilterInterface[] */
@@ -758,10 +764,17 @@ final class ResourceListComponent
     {
         $resource = $this->getResource();
 
+        $sort = $this->sort;
+        $dir = $this->dir;
+        if ($resource->isReorderable() && $sort === '') {
+            $sort = $resource->getReorderField();
+            $dir = 'ASC';
+        }
+
         return $resource->buildFilteredQueryBuilder($this->em, $resource->configureFields(), [
             'q' => $this->q,
-            'sort' => $this->sort,
-            'dir' => $this->dir,
+            'sort' => $sort,
+            'dir' => $dir,
             'filters' => $this->filters,
             'showDeleted' => $this->showDeleted,
             'tab' => $this->tab,

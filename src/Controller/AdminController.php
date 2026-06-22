@@ -7,6 +7,7 @@ namespace Sensiolabs\LumineAdminBundle\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionInterruptedException;
 use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
+use Sensiolabs\LumineAdminBundle\Action\BulkForceDeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\ConditionalActionInterface;
 use Sensiolabs\LumineAdminBundle\Action\ExportAction;
 use Sensiolabs\LumineAdminBundle\Action\LifecycleActionInterface;
@@ -57,6 +58,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\HeaderUtils;
@@ -160,6 +162,50 @@ final class AdminController extends AbstractController
             'resources' => $this->registry->all(),
             'navigationGroups' => $this->resolveNavigation(),
         ]);
+    }
+
+    public function reorder(string $resourceSlug, Request $request): JsonResponse
+    {
+        $this->denyAccessUnlessGranted($this->security['guard_role']);
+
+        $resource = $this->getResource($resourceSlug);
+
+        if (!$resource->isReorderable()) {
+            return new JsonResponse(['error' => 'Not reorderable.'], 422);
+        }
+
+        if (!$this->isResourceGranted(AdminPermission::Edit, $resource)) {
+            throw $this->createAccessDeniedException(sprintf(
+                'Access denied for admin permission "%s" on resource "%s".',
+                AdminPermission::Edit->value,
+                $resource->getSlug(),
+            ));
+        }
+
+        $token = $request->headers->get('X-CSRF-Token', '');
+        if (!$this->isCsrfTokenValid('reorder.' . $resourceSlug, $token)) {
+            return new JsonResponse(['error' => 'Invalid CSRF token.'], 422);
+        }
+
+        $data = json_decode((string) $request->getContent(), true);
+        $ids = $data['ids'] ?? null;
+        if (!\is_array($ids) || $ids === []) {
+            return new JsonResponse(['error' => 'Invalid payload.'], 422);
+        }
+
+        $field = $resource->getReorderField();
+
+        foreach (array_values($ids) as $position => $id) {
+            $entity = $resource->findDataItem($this->em, $id);
+            if (null === $entity) {
+                continue;
+            }
+            $this->accessor->setValue($entity, $field, $position + 1);
+        }
+
+        $this->em->flush();
+
+        return new JsonResponse([], 200);
     }
 
     public function new(string $resourceSlug, Request $request): Response
@@ -726,6 +772,20 @@ final class AdminController extends AbstractController
             }
         }
 
+        if ($bulkAction instanceof BulkForceDeleteAction) {
+            if (!$resource->isSoftDeletable()) {
+                throw $this->createNotFoundException('This resource does not support soft delete.');
+            }
+            $this->denyResourcePermission(AdminPermission::ForceDelete, $resource);
+            $actions = $resource->configureActions();
+            if ($actions->has('force_delete')) {
+                $forceDeleteRequiredRole = $actions->get('force_delete')->getRequiredRole();
+                if ($forceDeleteRequiredRole !== null) {
+                    $this->denyAccessUnlessGranted($forceDeleteRequiredRole);
+                }
+            }
+        }
+
         if (!$this->isCsrfTokenValid('bulk_' . $resourceSlug . '_' . $action, $request->request->getString('_token'))) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
@@ -741,6 +801,13 @@ final class AdminController extends AbstractController
                 $record = $resource->findDataItem($this->em, $id);
 
                 return $record !== null && $this->isResourceGranted(AdminPermission::Delete, $resource, $record);
+            }));
+        }
+        if ($bulkAction instanceof BulkForceDeleteAction) {
+            $ids = array_values(array_filter($ids, function (string $id) use ($resource): bool {
+                $record = $resource->findDataItem($this->em, $id);
+
+                return $record !== null && $this->isResourceGranted(AdminPermission::ForceDelete, $resource, $record);
             }));
         }
         try {
@@ -839,6 +906,48 @@ final class AdminController extends AbstractController
         $resource->restore($entity);
         $this->em->flush();
         $this->addFlash('success', $this->translator->trans('flash.restored', [], 'LumineAdminBundle'));
+
+        return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
+    }
+
+    public function forceDelete(string $resourceSlug, int|string $id, Request $request): Response
+    {
+        $this->denyAccessUnlessGranted($this->security['guard_role']);
+
+        $resource = $this->getResource($resourceSlug);
+        if (!$resource->isSoftDeletable()) {
+            throw $this->createNotFoundException('This resource does not support soft delete.');
+        }
+
+        $actions = $resource->configureActions();
+        if (!$actions->has('force_delete')) {
+            throw $this->createAccessDeniedException('Action "force_delete" is not configured for this resource.');
+        }
+
+        $requiredRole = $actions->get('force_delete')->getRequiredRole();
+        if ($requiredRole !== null) {
+            $this->denyAccessUnlessGranted($requiredRole);
+        }
+
+        $this->denyResourcePermission(AdminPermission::ForceDelete, $resource);
+
+        if (!$this->isCsrfTokenValid('force_delete.' . $resourceSlug . '.' . $id, $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
+        $entity = $this->findEntityOrThrow($resource, $id);
+
+        if (!$resource->isEntityDeleted($entity)) {
+            throw $this->createNotFoundException('This entity is not soft-deleted and cannot be force-deleted.');
+        }
+
+        $this->denyConditionalAction($actions->get('force_delete'), $entity);
+        $this->denyResourcePermission(AdminPermission::ForceDelete, $resource, $entity);
+
+        $this->em->remove($entity);
+        $this->em->flush();
+
+        $this->addFlash('success', $this->translator->trans('flash.force_deleted', [], 'LumineAdminBundle'));
 
         return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
     }
@@ -1078,10 +1187,11 @@ final class AdminController extends AbstractController
         }
 
         $permission = match($actionName) {
-            'create' => AdminPermission::Create,
-            'edit'   => AdminPermission::Edit,
-            'delete' => AdminPermission::Delete,
-            'show'   => AdminPermission::View,
+            'create'        => AdminPermission::Create,
+            'edit'          => AdminPermission::Edit,
+            'delete'        => AdminPermission::Delete,
+            'show'          => AdminPermission::View,
+            'force_delete'  => AdminPermission::ForceDelete,
         };
         $this->denyResourcePermission($permission, $resource);
 

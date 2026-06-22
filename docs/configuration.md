@@ -224,6 +224,7 @@ Routes are generated automatically from `route_prefix`:
 | `admin_inline_create_form` | `/admin/inline-create/{resourceSlug}` | GET | Inline create form |
 | `admin_inline_create_submit` | `/admin/inline-create/{resourceSlug}` | POST | Inline create submit |
 | `admin_reactive_compute` | `/admin/reactive/compute` | POST | Computes server-side values for reactive computed fields. |
+| `admin_resource_reorder` | `/admin/{resourceSlug}/reorder` | POST | Drag-and-drop reorder |
 | `admin_resource_list` | `/admin/{resourceSlug}` | ANY | List (LiveComponent) |
 | `admin_resource_new` | `/admin/{resourceSlug}/new` | ANY | Create |
 | `admin_resource_export` | `/admin/{resourceSlug}/export` | GET | CSV export (`?format=xlsx` for Excel if `phpoffice/phpspreadsheet` is installed) |
@@ -235,6 +236,7 @@ Routes are generated automatically from `route_prefix`:
 | `admin_resource_edit` | `/admin/{resourceSlug}/{id}/edit` | ANY | Edit |
 | `admin_resource_delete` | `/admin/{resourceSlug}/{id}/delete` | POST | Delete |
 | `admin_resource_restore` | `/admin/{resourceSlug}/{id}/restore` | POST | Restore a soft-deleted record |
+| `admin_resource_force_delete` | `/admin/{resourceSlug}/{id}/force-delete` | POST | Permanently delete a soft-deleted record |
 | `admin_resource_replicate` | `/admin/{resourceSlug}/{id}/replicate` | POST | Duplicate a record |
 | `admin_resource_bulk` | `/admin/{resourceSlug}/bulk/{action}` | POST | Bulk action |
 | `admin_modal_action_form` | `/admin/{resourceSlug}/{id}/modal/{action}` | GET | Modal action form |
