@@ -27,6 +27,8 @@ abstract class AbstractResource
 {
     private ?\Closure $badgeCallback = null;
     private string $badgeColor = 'primary';
+    private bool $reorderable = false;
+    private string $reorderField = 'position';
     protected ?Security $security = null;
 
     public function __construct() {}
@@ -72,6 +74,16 @@ abstract class AbstractResource
     }
 
     public function canDeleteRecord(object $record): bool
+    {
+        return true;
+    }
+
+    public function canForceDelete(): bool|string
+    {
+        return true;
+    }
+
+    public function canForceDeleteRecord(object $record): bool
     {
         return true;
     }
@@ -304,6 +316,24 @@ abstract class AbstractResource
         }
 
         return $alias;
+    }
+
+    public function reorderable(string $field = 'position'): static
+    {
+        $this->reorderable = true;
+        $this->reorderField = $field;
+
+        return $this;
+    }
+
+    public function isReorderable(): bool
+    {
+        return $this->reorderable;
+    }
+
+    public function getReorderField(): string
+    {
+        return $this->reorderField;
     }
 
     protected function setBadge(callable $callback): self
