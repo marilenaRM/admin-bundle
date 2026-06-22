@@ -1,7 +1,7 @@
 import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
-    static targets = ['handle', 'row'];
+    static targets = ['row'];
     static values = {
         reorderUrl: String,
         csrfToken: String,
@@ -69,7 +69,7 @@ export default class extends Controller {
         if (this.#pendingRequest) return;
         this.#pendingRequest = true;
 
-        const ids = this.rowTargets.map((row) => Number(row.dataset.id));
+        const ids = this.rowTargets.map((row) => row.dataset.id);
 
         try {
             const response = await fetch(this.reorderUrlValue, {
