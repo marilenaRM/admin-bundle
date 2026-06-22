@@ -7,10 +7,12 @@ namespace Sensiolabs\LumineAdminBundle\Action;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
 
-final class ModalAction implements ConditionalActionInterface, LifecycleActionInterface
+final class ModalAction implements BadgeCapableInterface, ConditionalActionInterface, LifecycleActionInterface, ShortcutCapableInterface
 {
+    use BadgeCapableTrait;
     use ConditionalActionTrait;
     use LifecycleActionTrait;
+    use ShortcutCapableTrait;
 
     private string $label = '';
     private string $icon = 'bolt';

@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Action;
 
-abstract class AbstractAction implements ActionInterface, ConditionalActionInterface, TooltipActionInterface
+abstract class AbstractAction implements ActionInterface, BadgeCapableInterface, ConditionalActionInterface, ShortcutCapableInterface, TooltipActionInterface
 {
+    use BadgeCapableTrait;
     use ConditionalActionTrait;
+    use ShortcutCapableTrait;
     use TooltipActionTrait;
 
     private ?string $requiredRole = null;

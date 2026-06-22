@@ -6,9 +6,11 @@ namespace Sensiolabs\LumineAdminBundle\Action;
 
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
-final class RowAction implements ConditionalActionInterface, TooltipActionInterface
+final class RowAction implements BadgeCapableInterface, ConditionalActionInterface, ShortcutCapableInterface, TooltipActionInterface
 {
+    use BadgeCapableTrait;
     use ConditionalActionTrait;
+    use ShortcutCapableTrait;
     use TooltipActionTrait;
 
     private string $label = '';
