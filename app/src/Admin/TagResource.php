@@ -17,6 +17,12 @@ use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 #[AsAdminResource(label: 'resource.tag.label', icon: 'tag', order: 5)]
 final class TagResource extends AbstractResource
 {
+    public function __construct()
+    {
+        parent::__construct();
+        $this->reorderable();
+    }
+
     public function getEntityClass(): string
     {
         return Tag::class;

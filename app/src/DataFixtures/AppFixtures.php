@@ -62,9 +62,11 @@ final class AppFixtures extends Fixture
         }
 
         $tags = [];
+        $tagPosition = 1;
         foreach (['Nouveau', 'Promo', 'Pro', 'Gaming', 'Bureautique'] as $name) {
             $tag = new Tag();
             $tag->setName($name);
+            $tag->setPosition($tagPosition++);
             $manager->persist($tag);
             $tags[$name] = $tag;
         }
