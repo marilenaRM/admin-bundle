@@ -1291,7 +1291,15 @@ Attendu :
 
 ### BKL-107 - [feature/P2] Ajouter DateField et TimeField publics
 
-Statut : ouvert
+Statut : livré
+
+Livraison :
+
+- `DateField` (wraps `DateType`, widget `single_text`, default format `d/m/Y`, `withFormat()`).
+- `TimeField` (wraps `TimeType`, widget `single_text`, default format `H:i`, `withFormat()`).
+- Tests unitaires : `DateFieldTest`, `TimeFieldTest` (8 cas chacun, 24 assertions).
+- Demo : `OrderResource` migré de `DateTimeField` vers `DateField` pour `createdAt`.
+- Documentation : table et sections `### DateField` / `### TimeField` dans `docs/fields.md`.
 
 Objectif : exposer des champs date et heure separes, plus naturels que `DateTimeField` pour plusieurs workflows HR/Shop.
 
