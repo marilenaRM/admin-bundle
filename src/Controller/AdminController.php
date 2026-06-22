@@ -41,9 +41,11 @@ use Sensiolabs\LumineAdminBundle\Page\AbstractAdminPage;
 use Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry;
 use Sensiolabs\LumineAdminBundle\Event\AfterCreate;
 use Sensiolabs\LumineAdminBundle\Event\AfterDelete;
+use Sensiolabs\LumineAdminBundle\Event\AfterReplicate;
 use Sensiolabs\LumineAdminBundle\Event\AfterUpdate;
 use Sensiolabs\LumineAdminBundle\Event\BeforeCreate;
 use Sensiolabs\LumineAdminBundle\Event\BeforeDelete;
+use Sensiolabs\LumineAdminBundle\Event\BeforeReplicate;
 use Sensiolabs\LumineAdminBundle\Event\BeforeUpdate;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Relation\AbstractRelationManager;
@@ -279,6 +281,10 @@ final class AdminController extends AbstractController
             && (null === $actions->get('delete')->getRequiredRole() || $this->isGranted($actions->get('delete')->getRequiredRole()))
             && $this->isConditionalActionAvailable($actions->get('delete'), $entity)
             && $this->isResourceGranted(AdminPermission::Delete, $resource, $entity);
+        $canReplicate = $actions->has('replicate')
+            && (null === $actions->get('replicate')->getRequiredRole() || $this->isGranted($actions->get('replicate')->getRequiredRole()))
+            && $this->isConditionalActionAvailable($actions->get('replicate'), $entity)
+            && $this->isResourceGranted(AdminPermission::Replicate, $resource, $entity);
 
         return $this->render('@LumineAdmin/resource/show.html.twig', [
             'resource' => $resource,
@@ -292,6 +298,7 @@ final class AdminController extends AbstractController
             'relationManagers' => $relationManagers,
             'canEdit' => $canEdit,
             'canDelete' => $canDelete,
+            'canReplicate' => $canReplicate,
             'modalActions' => $modalActions,
             'modalActionDisabled' => $modalActionDisabled,
         ]);
@@ -315,6 +322,11 @@ final class AdminController extends AbstractController
         $hasShowAction = $resource->configureActions()->has('show');
 
         $entityId = $resource->getEntityIdentifier($entity);
+        $editActions = $resource->configureActions();
+        $canReplicate = $editActions->has('replicate')
+            && (null === $editActions->get('replicate')->getRequiredRole() || $this->isGranted($editActions->get('replicate')->getRequiredRole()))
+            && $this->isConditionalActionAvailable($editActions->get('replicate'), $entity)
+            && $this->isResourceGranted(AdminPermission::Replicate, $resource, $entity);
         $relationManagers = [];
         foreach ($resource->configureRelationManagers() as $rmClass) {
             $rm = new $rmClass();
@@ -348,6 +360,7 @@ final class AdminController extends AbstractController
                         'redirectPath' => $this->getLocalRedirectPath($request),
                         'hasShowAction' => $hasShowAction,
                         'relationManagers' => $relationManagers,
+                        'canReplicate' => $canReplicate,
                     ]);
                 }
             }
@@ -376,6 +389,7 @@ final class AdminController extends AbstractController
             'redirectPath' => $this->getLocalRedirectPath($request),
             'hasShowAction' => $hasShowAction,
             'relationManagers' => $relationManagers,
+            'canReplicate' => $canReplicate,
         ]);
     }
 
@@ -827,6 +841,72 @@ final class AdminController extends AbstractController
         $this->addFlash('success', $this->translator->trans('flash.restored', [], 'LumineAdminBundle'));
 
         return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
+    }
+
+    public function replicate(string $resourceSlug, int|string $id, Request $request): Response
+    {
+        $this->denyAccessUnlessGranted($this->security['guard_role']);
+
+        $resource = $this->getResource($resourceSlug);
+
+        $actions = $resource->configureActions();
+        if (!$actions->has('replicate')) {
+            throw $this->createAccessDeniedException('Action "replicate" is not configured for this resource.');
+        }
+
+        $requiredRole = $actions->get('replicate')->getRequiredRole();
+        if ($requiredRole !== null) {
+            $this->denyAccessUnlessGranted($requiredRole);
+        }
+
+        if (!$this->isCsrfTokenValid('replicate.' . $resourceSlug . '.' . $id, $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
+        $entity = $this->findEntityOrThrow($resource, $id);
+        $this->denyConditionalAction($actions->get('replicate'), $entity);
+        $this->denyResourcePermission(AdminPermission::Replicate, $resource, $entity);
+
+        $clone = clone $entity;
+
+        $meta = $this->em->getClassMetadata($entity::class);
+        foreach ($meta->getIdentifierFieldNames() as $idField) {
+            $meta->setFieldValue($clone, $idField, null);
+        }
+
+        $allowedRelations = $resource->configureReplicateFields();
+        foreach ($meta->getAssociationMappings() as $fieldName => $mapping) {
+            $isOwning = is_array($mapping) ? ($mapping['isOwningSide'] ?? true) : (method_exists($mapping, 'isOwningSide') ? $mapping->isOwningSide() : true);
+            if (!$isOwning && !in_array($fieldName, $allowedRelations, true)) {
+                $meta->setFieldValue($clone, $fieldName, new \Doctrine\Common\Collections\ArrayCollection());
+            }
+        }
+
+        $dispatchReplicate = $this->shouldDispatch('replicate');
+        if ($dispatchReplicate) {
+            $beforeReplicate = new BeforeReplicate($entity, $clone, $resource);
+            $this->eventDispatcher->dispatch($beforeReplicate);
+            if ($beforeReplicate->isPropagationStopped()) {
+                return $this->redirectToRoute('admin_resource_edit', ['resourceSlug' => $resourceSlug, 'id' => $id]);
+            }
+        }
+
+        $this->em->persist($clone);
+        $this->em->flush();
+
+        if ($dispatchReplicate) {
+            $this->eventDispatcher->dispatch(new AfterReplicate($entity, $clone, $resource));
+        }
+
+        $this->addFlash('success', $this->translator->trans(
+            'flash.replicated',
+            ['%label%' => $this->translator->trans($resource->getLabel())],
+            'LumineAdminBundle'
+        ));
+
+        $cloneId = $resource->getEntityIdentifier($clone);
+
+        return $this->redirectToRoute('admin_resource_edit', ['resourceSlug' => $resourceSlug, 'id' => $cloneId]);
     }
 
     public function relationNew(string $resourceSlug, int|string $id, string $relationship, Request $request): Response

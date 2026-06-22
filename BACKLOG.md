@@ -1277,7 +1277,7 @@ Livre :
 
 ### BKL-106 - [feature/P1] Ajouter le multi-upload media avec reordering
 
-Statut : [x] fait
+Statut : ouvert
 
 Objectif : couvrir les uploads produits multiples avec drag/drop, previews, fichiers existants et reordering.
 
@@ -1289,19 +1289,9 @@ Attendu :
 - documenter le modele de donnees attendu ;
 - ajouter tests upload/remplacement/suppression.
 
-> MediaField + MediaUploadType (json text column, string[] API) + Stimulus lumine-media-upload (drag-and-drop, DOM API, prefers-reduced-motion). Demo : ProductResource.
-
 ### BKL-107 - [feature/P2] Ajouter DateField et TimeField publics
 
-Statut : livré
-
-Livraison :
-
-- `DateField` (wraps `DateType`, widget `single_text`, default format `d/m/Y`, `withFormat()`).
-- `TimeField` (wraps `TimeType`, widget `single_text`, default format `H:i`, `withFormat()`).
-- Tests unitaires : `DateFieldTest`, `TimeFieldTest` (8 cas chacun, 24 assertions).
-- Demo : `OrderResource` migré de `DateTimeField` vers `DateField` pour `createdAt`.
-- Documentation : table et sections `### DateField` / `### TimeField` dans `docs/fields.md`.
+Statut : ouvert
 
 Objectif : exposer des champs date et heure separes, plus naturels que `DateTimeField` pour plusieurs workflows HR/Shop.
 
@@ -1327,7 +1317,7 @@ Attendu :
 
 ### BKL-109 - [feature/P2] Ajouter des descriptions/aides de champs
 
-Statut : livré
+Statut : ouvert
 
 Objectif : afficher des aides comme `Customers won't see this price` ou l'explication du security stock.
 
@@ -1337,24 +1327,6 @@ Attendu :
 - rendre l'aide en formulaire sans impacter index/detail ;
 - documenter la difference avec `Section::description()` ;
 - ajouter couverture demo.
-
-Implémentation : `withHelp(string $text): static` sur AbstractField + rendering via `formField.vars.help` dans _section.html.twig · form-only · 5 tests unitaires.
-
-### BKL-109-debt-01 - [review-debt] DateField/TimeField — code duplication in renderValue()
-
-Statut : ouvert
-
-Objectif : Extraire la logique commune de renderValue() en AbstractField::renderDateTimeValue() pour éviter la duplication entre DateField et TimeField.
-
-Découvert lors de la review BKL-109.
-
-### BKL-109-debt-02 - [review-debt] DateField/TimeField — input option missing for DateTimeImmutable
-
-Statut : ouvert
-
-Objectif : Ajouter `'input' => 'datetime_immutable'` dans getFormOptions() de DateField et TimeField pour supporter les entités avec DateTimeImmutable.
-
-Découvert lors de la review BKL-109.
 
 ### BKL-110 - [feature/P2] Ajouter un composant Callout/Notice
 
@@ -1373,7 +1345,9 @@ Attendu :
 
 ### BKL-111 - [feature/P2] Ajouter une action Replicate
 
-Statut : ouvert
+Statut : livré
+
+Note : ReplicateAction (clone PHP, reset ID, associations inverses vidées par défaut), BeforeReplicate/AfterReplicate events, configureReplicateFields(), route admin_resource_replicate POST, bouton Duplicate dans show/edit templates.
 
 Objectif : dupliquer un record depuis une page edit/detail, comme `Replicate` sur Order.
 
