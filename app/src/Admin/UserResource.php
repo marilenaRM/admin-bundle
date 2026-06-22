@@ -42,8 +42,7 @@ final class UserResource extends AbstractResource
                         ->setSearchable(),
                     EmailField::new('email')
                         ->setSortable()
-                        ->setSearchable()
-                        ->copyable(),
+                        ->setSearchable(),
                 ])
                 ->tab('user.tab.status', [
                     BooleanField::new('isActive')
