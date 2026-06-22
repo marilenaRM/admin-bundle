@@ -1252,7 +1252,7 @@ Implémentation : `RepeaterField` + `RepeaterType` (extends CollectionType) + `l
 
 ### BKL-105 - [feature/P1] Ajouter des formulaires reactifs
 
-Statut : ouvert
+Statut : livre
 
 Objectif : recalculer ou adapter des champs selon l'etat du formulaire : `Days requested`, `Amount`, `Total amount`, salaire vs taux horaire.
 
@@ -1263,6 +1263,17 @@ Attendu :
 - gerer conditions `visibleWhen`, `disabledWhen`, `requiredWhen` ;
 - evaluer Symfony UX LiveComponent pour garder une implementation idiomatique ;
 - ajouter tests sur validation et rerender.
+
+Livre :
+
+- `ReactiveFieldTrait` sur `AbstractField` avec `withVisibleWhen()`, `withDisabledWhen()`, `withRequiredWhen()`, `withComputedFrom()` (setters fluents prefixe `with*`) ;
+- `FieldInterface` etendue avec les 5 getters reactifs + `computeValue()` ;
+- `ReactiveFormController` (POST `/admin/reactive/compute`) retourne les valeurs calculees en JSON (guarde par `guard_role`) ;
+- contrôleur Stimulus `lumine-reactive-form` : evaluation cote client (zero re-render), debounce AJAX pour les champs calcules, `input.value` (jamais innerHTML) ;
+- `data-reactive-wrapper` ajoute aux wrappers de champs dans `_section.html.twig` ;
+- `QuoteResource` (demo) avec `billingType` hourly/salary, `amount` et `totalAmount` calcules cote serveur ;
+- LiveComponent evalue et rejete (LiveProp par champ + re-render complet incompatible avec Symfony Form) ;
+- 23 nouveaux tests (19 unit ReactiveFieldTrait + 4 functional ReactiveFormController).
 
 ### BKL-106 - [feature/P1] Ajouter le multi-upload media avec reordering
 

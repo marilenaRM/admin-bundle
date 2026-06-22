@@ -54,6 +54,11 @@ final class AdminRouteLoader
             ['_controller' => 'Sensiolabs\LumineAdminBundle\Controller\InlineCreateController::inlineCreateSubmit'],
             methods: ['POST'],
         ));
+        $routes->add('admin_reactive_compute', new Route(
+            $prefix . '/reactive/compute',
+            ['_controller' => 'Sensiolabs\LumineAdminBundle\Controller\ReactiveFormController::compute'],
+            methods: ['POST'],
+        ));
         $routes->add('admin_resource_list', new Route(
             $prefix . '/{resourceSlug}',
             ['_controller' => $ctrl . '::list'],

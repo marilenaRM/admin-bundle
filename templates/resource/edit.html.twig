@@ -50,7 +50,7 @@
 
     <div class="mx-auto max-w-2xl">
         <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
-            {{ form_start(form, {attr: {class: 'divide-y divide-gray-100 dark:divide-gray-700'}}) }}
+            {{ form_start(form, {attr: {class: 'divide-y divide-gray-100 dark:divide-gray-700', 'data-controller': 'lumine-reactive-form', 'data-lumine-reactive-form-compute-url-value': path('admin_reactive_compute'), 'data-lumine-reactive-form-resource-slug-value': resource.slug}}) }}
 
             <div class="space-y-5 p-6">
                 {% include '@LumineAdmin/components/_form_fields.html.twig' %}

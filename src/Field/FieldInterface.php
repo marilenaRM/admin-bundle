@@ -20,4 +20,10 @@ interface FieldInterface extends FieldOrSectionInterface
     public function getFormType(): string;
     public function getFormOptions(): array;
     public function renderValue(mixed $value): string;
+    public function getVisibleWhenSpec(): ?array;
+    public function getDisabledWhenSpec(): ?array;
+    public function getRequiredWhenSpec(): ?array;
+    public function isComputed(): bool;
+    public function getComputedWatchFields(): array;
+    public function computeValue(array $formValues): mixed;
 }

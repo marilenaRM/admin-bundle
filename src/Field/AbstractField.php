@@ -8,6 +8,8 @@ use Symfony\Bundle\SecurityBundle\Security;
 
 abstract class AbstractField implements FieldInterface, ToggleableFieldInterface
 {
+    use ReactiveFieldTrait;
+
     private const array BADGE_COLORS = ['gray', 'green', 'red', 'yellow', 'blue', 'indigo', 'purple', 'pink'];
     protected ?string $label = null;
     protected bool $sortable = false;
@@ -144,7 +146,18 @@ abstract class AbstractField implements FieldInterface, ToggleableFieldInterface
 
     public function getFormOptions(): array
     {
-        return ['label' => $this->getLabel(), 'required' => false];
+        $opts = ['label' => $this->getLabel(), 'required' => false];
+
+        $reactiveAttr = $this->buildReactiveAttr();
+        if ($reactiveAttr !== []) {
+            $opts['attr'] = array_merge($opts['attr'] ?? [], $reactiveAttr);
+        }
+
+        if ($this->isComputed()) {
+            $opts['disabled'] = true;
+        }
+
+        return $opts;
     }
 
     public function badge(): static
