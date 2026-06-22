@@ -13,9 +13,24 @@ abstract class AbstractRelationManager
 {
     protected string $relationship = '';
 
+    protected bool $dedicatedPage = false;
+
     abstract public function configureFields(): FieldCollection;
 
     abstract public function configureActions(): ActionCollection;
+
+    public function withDedicatedPage(): static
+    {
+        $clone = clone $this;
+        $clone->dedicatedPage = true;
+
+        return $clone;
+    }
+
+    public function hasDedicatedPage(): bool
+    {
+        return $this->dedicatedPage;
+    }
 
     public function getRelationship(): string
     {

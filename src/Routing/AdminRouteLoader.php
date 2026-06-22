@@ -82,6 +82,12 @@ final class AdminRouteLoader
             ['_controller' => $ctrl . '::import'],
             methods: ['GET', 'POST'],
         ));
+        $routes->add('admin_relation_list', new Route(
+            $prefix . '/{resourceSlug}/{id}/relation/{relationship}',
+            ['_controller' => $ctrl . '::relationList'],
+            requirements: ['id' => '[^/]+'],
+            methods: ['GET'],
+        ));
         $routes->add('admin_relation_new', new Route(
             $prefix . '/{resourceSlug}/{id}/relation/{relationship}/new',
             ['_controller' => $ctrl . '::relationNew'],

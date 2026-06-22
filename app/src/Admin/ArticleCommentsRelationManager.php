@@ -21,6 +21,8 @@ final class ArticleCommentsRelationManager extends AbstractRelationManager
 {
     protected string $relationship = 'comments';
 
+    protected bool $dedicatedPage = true;
+
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
