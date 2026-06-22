@@ -39,6 +39,17 @@ use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
 use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
 use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
+use Sensiolabs\LumineAdminBundle\Infolist\BadgeEntry;
+use Sensiolabs\LumineAdminBundle\Infolist\IconEntry;
+use Sensiolabs\LumineAdminBundle\Infolist\ImageEntry;
+use Sensiolabs\LumineAdminBundle\Infolist\Infolist;
+use Sensiolabs\LumineAdminBundle\Infolist\KeyValueEntry;
+use Sensiolabs\LumineAdminBundle\Infolist\MediaEntry;
+use Sensiolabs\LumineAdminBundle\Infolist\RepeatableEntry;
+use Sensiolabs\LumineAdminBundle\Infolist\RichTextEntry;
+use Sensiolabs\LumineAdminBundle\Infolist\Section as InfolistSection;
+use Sensiolabs\LumineAdminBundle\Infolist\TableEntry;
+use Sensiolabs\LumineAdminBundle\Infolist\TextEntry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Sensiolabs\LumineAdminBundle\TableTab\TableTab;
 use Sensiolabs\LumineAdminBundle\TableTab\TableTabCollection;
@@ -122,6 +133,56 @@ final class ArticleResource extends AbstractResource
                         ->setLabel('article.field.keywords')
                         ->hideOnIndex(),
                 ]),
+        ]);
+    }
+
+    public function configureInfolist(): ?Infolist
+    {
+        return Infolist::make([
+            InfolistSection::make('article.detail.overview', [
+                TextEntry::new('title')->label('article.field.title')->columnSpan(2),
+                BadgeEntry::new('status')
+                    ->label('article.field.status')
+                    ->formatStateUsing(static fn (ArticleStatus $status): string => $status->value)
+                    ->colors(['draft' => 'gray', 'published' => 'green', 'archived' => 'red']),
+                IconEntry::new('featured')
+                    ->label('article.field.featured')
+                    ->formatStateUsing(static fn (bool $featured): string => $featured ? 'Featured' : 'Standard')
+                    ->icons(['Featured' => 'star', 'Standard' => 'document'])
+                    ->color(static fn (string $state): string => 'Featured' === $state ? 'yellow' : 'gray'),
+                ImageEntry::new('coverImage')
+                    ->label('article.field.cover_image')
+                    ->placeholder('article.detail.no_cover')
+                    ->urlUsing(static fn (?string $filename): ?string => null === $filename ? null : '/uploads/images/' . $filename)
+                    ->alt(static fn (?string $filename): string => $filename ?? '')
+                    ->width(160)
+                    ->height(96),
+                MediaEntry::new('coverImage')
+                    ->label('article.detail.cover_download')
+                    ->placeholder('article.detail.no_cover')
+                    ->type('download')
+                    ->urlUsing(static fn (?string $filename): ?string => null === $filename ? null : '/uploads/images/' . $filename),
+                RichTextEntry::new('content')
+                    ->label('article.field.content')
+                    ->placeholder('article.detail.no_content')
+                    ->columnSpan(2),
+            ])->description('article.detail.overview_description')->columns(2),
+            InfolistSection::make('article.detail.structured_data', [
+                KeyValueEntry::new('keywords')
+                    ->label('article.field.keywords')
+                    ->stateUsing(static fn (Article $article): array => array_combine($article->getKeywords(), $article->getKeywords()) ?: []),
+                RepeatableEntry::new('takeaways')
+                    ->label('article.field.key_points')
+                    ->schema([TextEntry::new('value')->label('article.detail.item')]),
+                TableEntry::new('comments')
+                    ->label('article.detail.comments')
+                    ->columns([
+                        TextEntry::new('author')->label('comment.field.author'),
+                        TextEntry::new('content')->label('comment.field.content'),
+                        TextEntry::new('createdAt')->label('comment.field.created_at'),
+                    ])
+                    ->columnSpan(2),
+            ])->columns(2),
         ]);
     }
 

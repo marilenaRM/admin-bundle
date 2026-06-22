@@ -27,6 +27,7 @@
         "symfony/flex": "^2",
         "symfony/form": "^6.4|^7.0",
         "symfony/framework-bundle": "^6.4|^7.0",
+        "symfony/html-sanitizer": "^6.4|^7.0",
         "symfony/property-access": "^6.4|^7.0",
         "symfony/runtime": "^6.4|^7.0",
         "symfony/security-bundle": "^6.4|^7.0",

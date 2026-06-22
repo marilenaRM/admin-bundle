@@ -25,6 +25,7 @@ Stable methods to implement or override:
 
 - `getEntityClass(): string`
 - `configureFields(): FieldCollection`
+- `configureInfolist(): ?Infolist`
 - `configureActions(): ActionCollection`
 - `configureFilters(): FilterCollection`
 - `configureListWidgets(): array`
@@ -81,6 +82,19 @@ Applications may use the documented `new()` factory and fluent configuration met
 `NumberField::summarize()` and `MoneyField::summarize()` are stable fluent APIs. They accept a lowercase operation name or the stable `Table\TableSummary` value object. `TableSummary::sum()`, `avg()`, `min()`, `max()` and `count()` configure the aggregate rendered for the current page and complete filtered query.
 
 Field visibility and read-only callbacks are UI behavior. They must not be treated as a security boundary.
+
+### Infolists
+
+The following classes are stable builders for dedicated resource detail pages:
+
+- `Infolist\Infolist`
+- `Infolist\Section`
+- entries: `TextEntry`, `BadgeEntry`, `IconEntry`, `ImageEntry`, `MediaEntry`, `RichTextEntry`, `KeyValueEntry`, `RepeatableEntry`, `TableEntry`
+- collection/item contracts: `InfolistItemInterface`, `EntryInterface`, `AbstractEntry`
+
+Applications may use the documented `Infolist::make()`, `Section::make()` and entry `new()` factories with their fluent configuration methods. Concrete built-in entries are stable value objects/builders; subclassing them is not supported unless explicitly documented. A custom `EntryInterface` implementation uses the plain-text fallback renderer; custom markup renderers are not currently a public extension point.
+
+`AbstractResource::configureInfolist()` returning `null` preserves the field-based detail page. Returning an `Infolist` opts that resource into the dedicated entry renderer. Entry visibility and formatting are presentation behavior and are not an authorization boundary.
 
 ### Filters
 

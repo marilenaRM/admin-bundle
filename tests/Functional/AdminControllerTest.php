@@ -1555,29 +1555,36 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorExists('table img[src="/uploads/images/article-cover.png"]');
     }
 
-    public function testArticleDetailRendersCollectionBadgeAndDynamicColor(): void
+    public function testArticleDetailRendersDedicatedInfolist(): void
     {
         $article = $this->createArticle('Demo field coverage');
         $article
-            ->setPriority('high')
-            ->setViewCount(1452)
+            ->setContent('<p>Safe <strong>article</strong><script>alert(1)</script></p>')
+            ->setStatus(ArticleStatus::Published)
+            ->setFeatured(true)
+            ->setKeywords(['symfony', 'ux'])
             ->setTakeaways(['Comparer les options', 'Publier la synthèse'])
-            ->setDistributionChannels(['web', 'newsletter']);
+            ->setCoverImage('article-cover.png');
+        $article->addComment((new Comment())->setAuthor('Review Bot')->setContent('Ready to publish'));
         $this->em->flush();
 
         $this->client->loginUser($this->createAdminUser());
         $this->client->request('GET', "/admin/article/{$article->getId()}");
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('body', 'Comparer les options, Publier la synthèse');
-        $this->assertSelectorTextContains('body', 'High');
-        $this->assertSelectorTextContains('body', 'Website, Newsletter');
+        $this->assertSelectorTextContains('body', 'Article overview');
+        $this->assertSelectorTextContains('body', 'Comparer les options');
+        $this->assertSelectorTextContains('body', 'published');
+        $this->assertSelectorTextContains('body', 'Safe article');
+        $this->assertSelectorTextContains('body', 'Review Bot');
+        $this->assertSelectorTextContains('body', 'Ready to publish');
+        $this->assertSelectorExists('img[src="/uploads/images/article-cover.png"]');
         $content = (string) $this->client->getResponse()->getContent();
-        $this->assertStringContainsString('badge badge-gray', $content);
-        $this->assertStringContainsString('badge badge-green', $content);
+        $this->assertStringContainsString('data-icon="star"', $content);
+        $this->assertStringNotContainsString('<script>alert(1)</script>', $content);
     }
 
-    public function testArticleViewCountIsHiddenForRegularAdmin(): void
+    public function testArticleInfolistUsesPlaceholdersAndOmitsFormOnlyValues(): void
     {
         $article = $this->createArticle('Hidden view count coverage');
         $article->setViewCount(1452);
@@ -1587,6 +1594,8 @@ final class AdminControllerTest extends WebTestCase
         $this->client->request('GET', "/admin/article/{$article->getId()}");
 
         $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'No cover image');
+        $this->assertSelectorTextContains('body', 'No content');
         $this->assertSelectorTextNotContains('body', 'Vues');
         $this->assertStringNotContainsString('1,452.00', (string) $this->client->getResponse()->getContent());
     }
