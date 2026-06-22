@@ -27,6 +27,7 @@ use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\ImageField;
+use Sensiolabs\LumineAdminBundle\Field\MediaField;
 use Sensiolabs\LumineAdminBundle\Field\MoneyField;
 use Sensiolabs\LumineAdminBundle\Field\RelationField;
 use Sensiolabs\LumineAdminBundle\Field\Section;
@@ -115,6 +116,13 @@ final class ProductResource extends AbstractResource
                 ->setFormat('Y-m-d H:i')
                 ->setSortable()
                 ->hideOnForm(),
+            MediaField::new('mediaFiles')
+                ->withUploadDir('uploads/products')
+                ->withAllowedMimeTypes(['image/jpeg', 'image/png', 'image/webp'])
+                ->withMaxFiles(5)
+                ->withMaxSize('5M')
+                ->withDeleteOrphans()
+                ->hideOnIndex(),
         ]);
     }
 

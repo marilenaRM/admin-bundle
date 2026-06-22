@@ -1277,7 +1277,7 @@ Livre :
 
 ### BKL-106 - [feature/P1] Ajouter le multi-upload media avec reordering
 
-Statut : ouvert
+Statut : [x] fait
 
 Objectif : couvrir les uploads produits multiples avec drag/drop, previews, fichiers existants et reordering.
 
@@ -1288,6 +1288,8 @@ Attendu :
 - decider si l'integration reste stockage simple ou supporte une bibliotheque externe ;
 - documenter le modele de donnees attendu ;
 - ajouter tests upload/remplacement/suppression.
+
+> MediaField + MediaUploadType (json text column, string[] API) + Stimulus lumine-media-upload (drag-and-drop, DOM API, prefers-reduced-motion). Demo : ProductResource.
 
 ### BKL-107 - [feature/P2] Ajouter DateField et TimeField publics
 
