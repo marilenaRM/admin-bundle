@@ -1209,7 +1209,7 @@ Attendu :
 
 ### BKL-103 - [feature/P1] Afficher les relation managers sur edit avec tabs
 
-Statut : ouvert
+Statut : fermé ✅
 
 Objectif : reproduire les tabs relationnels `Timesheets` et `Leave Requests` sous l'edition d'un record.
 
@@ -1219,6 +1219,20 @@ Attendu :
 - ajouter une sous-navigation/tabs des managers ;
 - conserver ownership check, mappedBy protection, pagination et actions ;
 - documenter le comportement par defaut.
+
+Implémenté : $relationManagers construit dans AdminController::edit() (même logique que show()), section HTML dans edit.html.twig avec sous-navigation multi-managers, paramètre GET returnPage=edit sur les actions relation new/edit/delete pour rediriger vers admin_resource_edit, backUrl conditionnel avec fragment dans relation/form.html.twig. 5 tests fonctionnels. Review-debt : BKL-103-debt-01 (entity.id vs entityId), BKL-103-debt-02 (N+1 queries).
+
+### BKL-103-debt-01 - [review-debt] edit.html.twig — entity.id vs entityId sur le bouton delete principal
+
+Statut : ouvert
+
+Dans `templates/resource/edit.html.twig`, le formulaire de suppression utilise encore `entity.id` au lieu de `entityId` (l'identifiant résolu par `AbstractResource::getEntityIdentifier()`). Pour les resources qui utilisent un slug comme identifiant, l'URL et le token CSRF du formulaire delete seraient incorrects. Pattern pré-existant identique dans show.html.twig avant BKL-103. À corriger en même temps que les autres références `entity.id` hardcodées.
+
+### BKL-103-debt-02 - [review-debt] RelationManager — N+1 query sur edit (et show)
+
+Statut : ouvert
+
+`AdminController::show()` et `AdminController::edit()` chargent chaque relation manager via une boucle `getRelatedEntities()`, déclenchant une requête lazy-load par manager. À remplacer par une stratégie de chargement eager (JOIN ou IN clause) quand plusieurs managers sont configurés.
 
 ### BKL-104 - [feature/P1] Ajouter un Repeater/TableRepeater pour relations editees
 

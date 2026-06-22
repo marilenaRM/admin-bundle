@@ -2593,6 +2593,85 @@ final class AdminControllerTest extends WebTestCase
         $this->client->request('GET', "/admin/article-broken-relation/{$article->getId()}");
     }
 
+    // --- BKL-103: Relation managers on edit page ---
+
+    public function testArticleEditRendersRelationManagers(): void
+    {
+        $article = $this->createArticle('Article Edit With Comments');
+        $comment = $this->createComment($article, 'EditAuthor', 'Edit page comment');
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('GET', "/admin/article/{$article->getId()}/edit");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('#relation-comments');
+        $this->assertSelectorTextContains('body', $comment->getAuthor());
+    }
+
+    public function testArticleEditRendersNoRelationManagersWhenNoneConfigured(): void
+    {
+        $product = $this->createProduct('Product Without Relations');
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('GET', "/admin/product/{$product->getId()}/edit");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorCount(0, '[id^="relation-"]');
+    }
+
+    public function testRelationNewFromEditPageRedirectsToEdit(): void
+    {
+        $article = $this->createArticle('Article Relation New From Edit');
+        $this->client->loginUser($this->createAdminUser('New Edit Admin'));
+
+        $crawler = $this->client->request(
+            'GET',
+            "/admin/article/{$article->getId()}/relation/comments/new?returnPage=edit"
+        );
+        $form = $crawler->selectButton('Create')->form([
+            'form[content]' => 'Created from edit page',
+        ]);
+        $this->client->submit($form);
+        $this->assertResponseRedirects("/admin/article/{$article->getId()}/edit#relation-comments");
+    }
+
+    public function testRelationEditFromEditPageRedirectsToEdit(): void
+    {
+        $article = $this->createArticle('Article Relation Edit From Edit');
+        $comment = $this->createComment($article, 'Charlie', 'Original');
+        $commentId = $comment->getId();
+        $this->client->loginUser($this->createAdminUser());
+
+        $crawler = $this->client->request(
+            'GET',
+            "/admin/article/{$article->getId()}/relation/comments/{$commentId}/edit?returnPage=edit"
+        );
+        $form = $crawler->selectButton('Save')->form([
+            'form[content]' => 'Updated from edit page',
+        ]);
+        $this->client->submit($form);
+        $this->assertResponseRedirects("/admin/article/{$article->getId()}/edit#relation-comments");
+    }
+
+    public function testRelationDeleteFromEditPageRedirectsToEdit(): void
+    {
+        $article = $this->createArticle('Article Relation Delete From Edit');
+        $comment = $this->createComment($article, 'Dave', 'To be deleted from edit');
+        $commentId = $comment->getId();
+        $this->client->loginUser($this->createAdminUser());
+
+        $crawler = $this->client->request('GET', "/admin/article/{$article->getId()}/edit");
+        $token = $crawler->filter('form[id="rel-del-comments-' . $commentId . '"] input[name="_token"]')->attr('value');
+
+        $this->client->request(
+            'POST',
+            "/admin/article/{$article->getId()}/relation/comments/{$commentId}/delete?returnPage=edit",
+            ['_token' => $token]
+        );
+        $this->assertResponseRedirects("/admin/article/{$article->getId()}/edit");
+
+        $this->em->clear();
+        $this->assertNull($this->em->getRepository(Comment::class)->find($commentId));
+    }
+
     // --- BKL-056: i18n, dark mode, Stimulus ---
 
     public function testDashboardRendersEnglishTranslationsByDefault(): void

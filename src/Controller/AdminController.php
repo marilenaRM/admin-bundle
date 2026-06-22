@@ -313,6 +313,22 @@ final class AdminController extends AbstractController
         $form->handleRequest($request);
         $hasShowAction = $resource->configureActions()->has('show');
 
+        $entityId = $resource->getEntityIdentifier($entity);
+        $relationManagers = [];
+        foreach ($resource->configureRelationManagers() as $rmClass) {
+            $rm = new $rmClass();
+            $this->getRelationAssociationMapping($resource, $rm);
+            $rows = $this->getRelatedEntities($entity, $rm->getRelationship());
+            $relationManagers[] = [
+                'manager'      => $rm,
+                'relationship' => $rm->getRelationship(),
+                'label'        => $rm->getLabel(),
+                'fields'       => $rm->configureFields()->getListFields($this->sfSecurity),
+                'actions'      => $rm->configureActions(),
+                'rows'         => $rows,
+            ];
+        }
+
         if ($form->isSubmitted() && $form->isValid()) {
             $this->finalizeFileUploads($form, $fieldCollection, $entity, $oldUploadFilenames);
             $dispatchUpdate = $this->shouldDispatch('update');
@@ -325,10 +341,12 @@ final class AdminController extends AbstractController
                         'resources' => $this->registry->all(),
                         'form' => $form,
                         'entity' => $entity,
+                        'entityId' => $entityId,
                         'fieldSections' => $this->buildFormSections($fieldCollection),
                         'navigationGroups' => $this->resolveNavigation(),
                         'redirectPath' => $this->getLocalRedirectPath($request),
                         'hasShowAction' => $hasShowAction,
+                        'relationManagers' => $relationManagers,
                     ]);
                 }
             }
@@ -351,10 +369,12 @@ final class AdminController extends AbstractController
             'resources' => $this->registry->all(),
             'form' => $form,
             'entity' => $entity,
+            'entityId' => $entityId,
             'fieldSections' => $this->buildFormSections($fieldCollection),
             'navigationGroups' => $this->resolveNavigation(),
             'redirectPath' => $this->getLocalRedirectPath($request),
             'hasShowAction' => $hasShowAction,
+            'relationManagers' => $relationManagers,
         ]);
     }
 
@@ -846,10 +866,16 @@ final class AdminController extends AbstractController
         $form = $this->buildEntityForm($rmFields, $child);
         $form->handleRequest($request);
 
+        $returnPage = $request->query->getString('returnPage', 'show');
+
         if ($form->isSubmitted() && $form->isValid()) {
             $this->em->persist($child);
             $this->em->flush();
             $this->addFlash('success', $this->translator->trans('flash.relation_created', [], 'LumineAdminBundle'));
+
+            if ($returnPage === 'edit') {
+                return $this->redirectToRoute('admin_resource_edit', ['resourceSlug' => $resourceSlug, 'id' => $id, '_fragment' => 'relation-' . $relationship]);
+            }
 
             return $this->redirectToRoute('admin_resource_show', ['resourceSlug' => $resourceSlug, 'id' => $id, '_fragment' => 'relation-' . $relationship]);
         }
@@ -864,6 +890,7 @@ final class AdminController extends AbstractController
             'form'            => $form,
             'fieldSections'   => $this->buildFormSections($rmFields),
             'mode'            => 'new',
+            'returnPage'      => $returnPage,
         ]);
     }
 
@@ -886,9 +913,15 @@ final class AdminController extends AbstractController
         $form = $this->buildEntityForm($rmFields, $child);
         $form->handleRequest($request);
 
+        $returnPage = $request->query->getString('returnPage', 'show');
+
         if ($form->isSubmitted() && $form->isValid()) {
             $this->em->flush();
             $this->addFlash('success', $this->translator->trans('flash.relation_updated', [], 'LumineAdminBundle'));
+
+            if ($returnPage === 'edit') {
+                return $this->redirectToRoute('admin_resource_edit', ['resourceSlug' => $resourceSlug, 'id' => $id, '_fragment' => 'relation-' . $relationship]);
+            }
 
             return $this->redirectToRoute('admin_resource_show', ['resourceSlug' => $resourceSlug, 'id' => $id, '_fragment' => 'relation-' . $relationship]);
         }
@@ -905,6 +938,7 @@ final class AdminController extends AbstractController
             'mode'            => 'edit',
             'child'           => $child,
             'relId'           => $relId,
+            'returnPage'      => $returnPage,
         ]);
     }
 
@@ -930,6 +964,11 @@ final class AdminController extends AbstractController
         $this->em->remove($child);
         $this->em->flush();
         $this->addFlash('success', $this->translator->trans('flash.relation_deleted', [], 'LumineAdminBundle'));
+
+        $returnPage = $request->query->getString('returnPage', 'show');
+        if ($returnPage === 'edit') {
+            return $this->redirectToRoute('admin_resource_edit', ['resourceSlug' => $resourceSlug, 'id' => $id]);
+        }
 
         return $this->redirectToRoute('admin_resource_show', ['resourceSlug' => $resourceSlug, 'id' => $id]);
     }
