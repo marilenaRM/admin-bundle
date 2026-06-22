@@ -17,10 +17,12 @@ use Sensiolabs\LumineAdminBundle\Action\ModalAction;
 use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\ShowAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
+use App\Form\OrderItemType;
 use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
 use Sensiolabs\LumineAdminBundle\Field\EnumField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\RelationField;
+use Sensiolabs\LumineAdminBundle\Field\RepeaterField;
 use Sensiolabs\LumineAdminBundle\Field\TextareaField;
 use Sensiolabs\LumineAdminBundle\Field\Wizard;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
@@ -38,7 +40,7 @@ final class OrderResource extends AbstractResource
         return FieldCollection::make([
             Wizard::make()
                 ->step('order.step.customer', [
-                    RelationField::forEntity('customer', User::class),
+                    RelationField::forEntity('customer', User::class, 'name'),
                     EnumField::forEnum('status', OrderStatus::class)
                         ->colors([
                             'pending'   => 'yellow',
@@ -52,6 +54,18 @@ final class OrderResource extends AbstractResource
                     DateTimeField::new('createdAt')
                         ->setLabel('order.field.date')
                         ->readOnlyWhen(fn() => true),
+                ])
+                ->step('order.step.items', [
+                    RepeaterField::forType('items', OrderItemType::class)
+                        ->allowAdd()
+                        ->allowDelete()
+                        ->withReorder()
+                        ->withColumns([
+                            'product' => 'Product',
+                            'quantity' => 'Qty',
+                            'unitPrice' => 'Unit Price',
+                        ])
+                        ->withTotal(),
                 ]),
         ]);
     }

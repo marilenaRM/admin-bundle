@@ -1236,7 +1236,7 @@ Statut : ouvert
 
 ### BKL-104 - [feature/P1] Ajouter un Repeater/TableRepeater pour relations editees
 
-Statut : ouvert
+Statut : [x] livré 2026-06-22 — PR #127
 
 Objectif : reproduire les order items et expense lines edites sous forme de lignes structurees.
 
@@ -1247,6 +1247,8 @@ Attendu :
 - supporter calculs par ligne et total global ;
 - couvrir `OneToMany` editable proprement ;
 - ajouter demo sur une ressource commande ou article.
+
+Implémentation : `RepeaterField` + `RepeaterType` (extends CollectionType) + `lumine-repeater` Stimulus controller. OrderResource.php step 3 + OrderItemType demo. by_reference=false, orphanRemoval, #[Assert\Valid] sur Order::$items. 20 tests (15 unit + 5 functional).
 
 ### BKL-105 - [feature/P1] Ajouter des formulaires reactifs
 
