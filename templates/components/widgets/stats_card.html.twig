@@ -2,7 +2,9 @@
     <div class="flex items-start justify-between">
         <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ widget.label|trans }}</p>
         {% if widget.icon %}
-            <span class="rounded-lg bg-primary-50 dark:bg-primary-900/20 p-2 text-primary-600 dark:text-primary-400 text-xs font-mono">{{ widget.icon }}</span>
+            <span class="rounded-lg bg-primary-50 dark:bg-primary-900/20 p-2 text-primary-600 dark:text-primary-400">
+                {{ ux_icon(widget.icon, {class: 'h-5 w-5'}) }}
+            </span>
         {% endif %}
     </div>
     <p data-lumine-stats-card-value class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">{{ widget.value }}</p>
