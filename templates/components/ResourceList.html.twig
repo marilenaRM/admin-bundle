@@ -15,8 +15,10 @@
 {% set listWidgets    = this.listWidgets %}
 {% set summaries      = this.summaries %}
 {% set isReorderable = this.reorderable %}
+{% set pollInterval = this.pollInterval %}
 {% set reorderDisabled = (page > 1) or (q != '') or (this.activeFiltersCount > 0) %}
 <div {{ attributes }}
+     {% if pollInterval and not pollPaused %}data-poll="{{ '$render|delay(' ~ pollInterval ~ ')' }}"{% endif %}
      {% if isReorderable %}
          data-controller="lumine-reorder"
          data-lumine-reorder-reorder-url-value="{{ path('admin_resource_reorder', {resourceSlug: resourceSlug}) }}"
@@ -169,6 +171,22 @@
                class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
                 {{ 'action.reset'|trans({}, 'LumineAdminBundle') }}
             </a>
+        {% endif %}
+        {% if pollInterval %}
+            <button type="button"
+                    data-action="live#action"
+                    data-live-action-param="togglePoll"
+                    class="inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+                    aria-label="{{ (pollPaused ? 'list.poll.resume' : 'list.poll.pause')|trans({}, 'LumineAdminBundle') }}"
+                    title="{{ (pollPaused ? 'list.poll.resume' : 'list.poll.pause')|trans({}, 'LumineAdminBundle') }}">
+                {% if pollPaused %}
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                    <span class="sr-only">{{ 'list.poll.resume'|trans({}, 'LumineAdminBundle') }}</span>
+                {% else %}
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                    <span>{{ 'list.poll.interval'|trans({'%s%': pollInterval // 1000}, 'LumineAdminBundle') }}</span>
+                {% endif %}
+            </button>
         {% endif %}
         {% if toggleableFields is not empty %}
             <div class="relative {{ not this.isSoftDeletable ? 'ml-auto' : '' }}">

@@ -30,6 +30,7 @@ abstract class AbstractResource
     private string $badgeColor = 'primary';
     private bool $reorderable = false;
     private string $reorderField = 'position';
+    private ?int $pollIntervalMs = null;
     protected ?Security $security = null;
 
     public function __construct() {}
@@ -322,6 +323,21 @@ abstract class AbstractResource
         }
 
         return $alias;
+    }
+
+    public function poll(int $intervalMs): static
+    {
+        if ($intervalMs < 5_000) {
+            throw new \InvalidArgumentException('Poll interval must be at least 5000ms.');
+        }
+        $this->pollIntervalMs = $intervalMs;
+
+        return $this;
+    }
+
+    public function getPollInterval(): ?int
+    {
+        return $this->pollIntervalMs;
     }
 
     public function reorderable(string $field = 'position'): static

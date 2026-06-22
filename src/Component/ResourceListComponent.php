@@ -77,6 +77,9 @@ final class ResourceListComponent
     #[LiveProp(writable: true, url: true)]
     public string $tab = '';
 
+    #[LiveProp(writable: true)]
+    public bool $pollPaused = false;
+
     private ?int $total = null;
 
     /** @var list<array<string, mixed>>|null */
@@ -532,6 +535,11 @@ final class ResourceListComponent
         return $this->getResource()->isReorderable();
     }
 
+    public function getPollInterval(): ?int
+    {
+        return $this->getResource()->getPollInterval();
+    }
+
     /** @return FilterInterface[] */
     public function getFilterDefinitions(): array
     {
@@ -711,6 +719,12 @@ final class ResourceListComponent
         }
 
         return [];
+    }
+
+    #[LiveAction]
+    public function togglePoll(): void
+    {
+        $this->pollPaused = !$this->pollPaused;
     }
 
     #[LiveAction]
