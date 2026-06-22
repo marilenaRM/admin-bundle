@@ -38,6 +38,8 @@ final class AdminRouteLoaderTest extends TestCase
         yield 'resource bulk' => ['admin_resource_bulk', '/back-office/{resourceSlug}/bulk/{action}', ['POST'], []];
         yield 'modal action form' => ['admin_modal_action_form', '/back-office/{resourceSlug}/{id}/modal/{action}', ['GET'], ['id' => '[^/]+']];
         yield 'modal action submit' => ['admin_modal_action_submit', '/back-office/{resourceSlug}/{id}/modal/{action}', ['POST'], ['id' => '[^/]+']];
+        yield 'inline modal form' => ['admin_resource_modal_form', '/back-office/{resourceSlug}/inline-modal/{action}/{id}', ['GET'], ['id' => '[^/]+']];
+        yield 'inline modal submit' => ['admin_resource_modal_submit', '/back-office/{resourceSlug}/inline-modal/{action}/{id}', ['POST'], ['id' => '[^/]+']];
     }
 
     /**
