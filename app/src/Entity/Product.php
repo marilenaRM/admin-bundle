@@ -45,6 +45,9 @@ class Product
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $mediaFiles = null;
+
     /** @var Collection<int, Tag> */
     #[ORM\ManyToMany(targetEntity: Tag::class, inversedBy: 'products')]
     private Collection $tags;
@@ -114,6 +117,22 @@ class Product
     public function removeTag(Tag $tag): static
     {
         $this->tags->removeElement($tag);
+        return $this;
+    }
+
+    public function getMediaFiles(): ?array
+    {
+        if ($this->mediaFiles === null) {
+            return null;
+        }
+
+        return json_decode($this->mediaFiles, true) ?: [];
+    }
+
+    public function setMediaFiles(?array $mediaFiles): static
+    {
+        $this->mediaFiles = $mediaFiles === null ? null : json_encode($mediaFiles);
+
         return $this;
     }
 }
