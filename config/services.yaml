@@ -35,3 +35,7 @@ services:
         autowire: true
         tags:
             - { name: security.voter, priority: -255 }
+
+    Sensiolabs\LumineAdminBundle\Notification\NotificationStorageInterface:
+        alias: Sensiolabs\LumineAdminBundle\Notification\SessionNotificationStorage
+        public: true

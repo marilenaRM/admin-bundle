@@ -1,0 +1,95 @@
+<div
+  data-controller="lumine-notifications"
+  data-lumine-notifications-mark-read-url-value="{{ mark_read_url }}"
+  data-lumine-notifications-clear-url-value="{{ clear_url }}"
+  data-lumine-notifications-csrf-token-value="{{ csrf_token }}"
+  data-lumine-notifications-unread-count-value="{{ unread_count }}"
+  data-empty-label="{{ 'notifications.empty'|trans({}, 'LumineAdminBundle') }}"
+  class="relative"
+>
+  <!-- Bell trigger button -->
+  <button
+    type="button"
+    data-lumine-notifications-target="trigger"
+    data-action="click->lumine-notifications#toggle"
+    aria-haspopup="true"
+    aria-expanded="false"
+    aria-label="{{ 'notifications.toggle'|trans({}, 'LumineAdminBundle') }}"
+    class="relative rounded-md p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+  >
+    <!-- Bell SVG (heroicons outline bell-alert) -->
+    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+    </svg>
+    <!-- Badge: masqué si 0 -->
+    <span
+      data-lumine-notifications-target="badge"
+      class="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white"
+      {% if unread_count == 0 %}hidden{% endif %}
+      aria-hidden="true"
+    >{{ unread_count > 0 ? unread_count ~ '' : '' }}</span>
+  </button>
+
+  <!-- Dropdown panel -->
+  <div
+    data-lumine-notifications-target="panel"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lumine-notifications-title"
+    aria-live="polite"
+    aria-atomic="false"
+    hidden
+    inert
+    class="absolute right-0 top-full mt-2 w-80 rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800 z-50"
+  >
+    <!-- Header -->
+    <div class="flex items-center justify-between border-b border-gray-100 dark:border-gray-700 px-4 py-3">
+      <span id="lumine-notifications-title" class="text-sm font-semibold text-gray-800 dark:text-gray-100">
+        {{ 'notifications.title'|trans({}, 'LumineAdminBundle') }}
+      </span>
+      <div class="flex gap-2">
+        <button type="button"
+          data-action="click->lumine-notifications#markAllRead"
+          class="text-xs text-indigo-600 hover:underline dark:text-indigo-400">
+          {{ 'notifications.mark_all_read'|trans({}, 'LumineAdminBundle') }}
+        </button>
+        <button type="button"
+          data-action="click->lumine-notifications#clear"
+          class="text-xs text-gray-400 hover:underline dark:text-gray-500">
+          {{ 'notifications.clear_all'|trans({}, 'LumineAdminBundle') }}
+        </button>
+      </div>
+    </div>
+
+    <!-- List -->
+    <ul
+      data-lumine-notifications-target="list"
+      role="list"
+      class="max-h-72 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-700"
+    >
+      {% for notification in notifications %}
+        <li
+          data-lumine-notifications-target="item"
+          data-notification-id="{{ notification.id }}"
+          class="flex gap-3 px-4 py-3 text-sm transition hover:bg-gray-50 dark:hover:bg-gray-700/50{% if notification.isRead %} opacity-60{% endif %}"
+        >
+          <span class="flex-1 text-gray-700 dark:text-gray-200">{{ notification.message }}</span>
+          <span class="shrink-0 text-[11px] text-gray-400">{{ notification.createdAt|date('H:i') }}</span>
+          {% if not notification.isRead %}
+            <span class="mt-1 h-2 w-2 shrink-0 rounded-full bg-indigo-500" aria-hidden="true"></span>
+          {% endif %}
+        </li>
+      {% else %}
+        <!-- Empty state -->
+        <li class="flex flex-col items-center gap-2 px-4 py-8 text-center">
+          <svg class="h-8 w-8 text-gray-300 dark:text-gray-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+          </svg>
+          <span class="text-sm text-gray-400 dark:text-gray-500">
+            {{ 'notifications.empty'|trans({}, 'LumineAdminBundle') }}
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
