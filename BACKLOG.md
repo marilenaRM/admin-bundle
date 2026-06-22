@@ -1325,7 +1325,7 @@ Attendu :
 
 ### BKL-109 - [feature/P2] Ajouter des descriptions/aides de champs
 
-Statut : ouvert
+Statut : livré
 
 Objectif : afficher des aides comme `Customers won't see this price` ou l'explication du security stock.
 
@@ -1335,6 +1335,24 @@ Attendu :
 - rendre l'aide en formulaire sans impacter index/detail ;
 - documenter la difference avec `Section::description()` ;
 - ajouter couverture demo.
+
+Implémentation : `withHelp(string $text): static` sur AbstractField + rendering via `formField.vars.help` dans _section.html.twig · form-only · 5 tests unitaires.
+
+### BKL-109-debt-01 - [review-debt] DateField/TimeField — code duplication in renderValue()
+
+Statut : ouvert
+
+Objectif : Extraire la logique commune de renderValue() en AbstractField::renderDateTimeValue() pour éviter la duplication entre DateField et TimeField.
+
+Découvert lors de la review BKL-109.
+
+### BKL-109-debt-02 - [review-debt] DateField/TimeField — input option missing for DateTimeImmutable
+
+Statut : ouvert
+
+Objectif : Ajouter `'input' => 'datetime_immutable'` dans getFormOptions() de DateField et TimeField pour supporter les entités avec DateTimeImmutable.
+
+Découvert lors de la review BKL-109.
 
 ### BKL-110 - [feature/P2] Ajouter un composant Callout/Notice
 
