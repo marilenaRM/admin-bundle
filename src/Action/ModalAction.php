@@ -197,7 +197,6 @@ final class ModalAction implements ConditionalActionInterface, LifecycleActionIn
             return;
         }
 
-        ($this->handler)($record, $data, $em);
         $this->executeWithLifecycle(
             fn () => ($this->handler)($record, $data, $em),
             $record,

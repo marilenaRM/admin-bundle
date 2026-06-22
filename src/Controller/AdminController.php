@@ -1380,9 +1380,7 @@ final class AdminController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $secondaryActionName = $request->request->getString('_secondary_action', '');
             try {
-                $modalAction->execute($entity, $form->getData(), $this->em, $secondaryActionName);
-                $this->em->flush();
-                $this->executeInTransaction(fn () => $modalAction->execute($entity, $form->getData(), $this->em));
+                $this->executeInTransaction(fn () => $modalAction->execute($entity, $form->getData(), $this->em, $secondaryActionName));
             } catch (ActionInterruptedException $e) {
                 $this->addFlash('error', $this->translateActionInterruption($e));
 
