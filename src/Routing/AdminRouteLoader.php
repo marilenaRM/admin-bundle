@@ -59,6 +59,11 @@ final class AdminRouteLoader
             ['_controller' => 'Sensiolabs\LumineAdminBundle\Controller\ReactiveFormController::compute'],
             methods: ['POST'],
         ));
+        $routes->add('admin_resource_reorder', new Route(
+            $prefix . '/{resourceSlug}/reorder',
+            ['_controller' => $ctrl . '::reorder'],
+            methods: ['POST'],
+        ));
         $routes->add('admin_resource_list', new Route(
             $prefix . '/{resourceSlug}',
             ['_controller' => $ctrl . '::list'],
@@ -114,6 +119,12 @@ final class AdminRouteLoader
         $routes->add('admin_resource_restore', new Route(
             $prefix . '/{resourceSlug}/{id}/restore',
             ['_controller' => $ctrl . '::restore'],
+            requirements: ['id' => '[^/]+'],
+            methods: ['POST'],
+        ));
+        $routes->add('admin_resource_force_delete', new Route(
+            $prefix . '/{resourceSlug}/{id}/force-delete',
+            ['_controller' => $ctrl . '::forceDelete'],
             requirements: ['id' => '[^/]+'],
             methods: ['POST'],
         ));
