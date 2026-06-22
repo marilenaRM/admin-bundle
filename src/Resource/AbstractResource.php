@@ -31,6 +31,7 @@ abstract class AbstractResource
     private bool $reorderable = false;
     private string $reorderField = 'position';
     private ?int $pollIntervalMs = null;
+    protected bool $inlineModalEnabled = false;
     protected ?Security $security = null;
 
     public function __construct() {}
@@ -331,6 +332,9 @@ abstract class AbstractResource
             throw new \InvalidArgumentException('Poll interval must be at least 5000ms.');
         }
         $this->pollIntervalMs = $intervalMs;
+    public function inlineModal(): static
+    {
+        $this->inlineModalEnabled = true;
 
         return $this;
     }
@@ -338,6 +342,9 @@ abstract class AbstractResource
     public function getPollInterval(): ?int
     {
         return $this->pollIntervalMs;
+    public function isInlineModal(): bool
+    {
+        return $this->inlineModalEnabled;
     }
 
     public function reorderable(string $field = 'position'): static
