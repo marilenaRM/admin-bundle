@@ -514,6 +514,11 @@ final class ResourceListComponent
         return $this->getResource()->isSoftDeletable();
     }
 
+    public function isReorderable(): bool
+    {
+        return $this->getResource()->isReorderable();
+    }
+
     /** @return FilterInterface[] */
     public function getFilterDefinitions(): array
     {
@@ -758,10 +763,17 @@ final class ResourceListComponent
     {
         $resource = $this->getResource();
 
+        $sort = $this->sort;
+        $dir = $this->dir;
+        if ($resource->isReorderable() && $sort === '') {
+            $sort = $resource->getReorderField();
+            $dir = 'ASC';
+        }
+
         return $resource->buildFilteredQueryBuilder($this->em, $resource->configureFields(), [
             'q' => $this->q,
-            'sort' => $this->sort,
-            'dir' => $this->dir,
+            'sort' => $sort,
+            'dir' => $dir,
             'filters' => $this->filters,
             'showDeleted' => $this->showDeleted,
             'tab' => $this->tab,

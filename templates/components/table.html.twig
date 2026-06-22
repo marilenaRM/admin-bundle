@@ -22,6 +22,9 @@
                                        class="h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500 cursor-pointer">
                             </th>
                         {% endif %}
+                        {% if isReorderable is defined and isReorderable and (sort == '' or sort == resource.reorderField) %}
+                            <th scope="col" class="w-8 px-2 py-3"><span class="sr-only">Drag handle</span></th>
+                        {% endif %}
                         {% for field in fields %}
                             <th scope="col"
                                 {% if field.name in toggleableFieldNames %}data-lumine-table-columns-target="column" data-column-name="{{ field.name }}"{% endif %}
@@ -47,7 +50,8 @@
                 </thead>
                 <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                     {% for row in rows %}
-                        <tr class="group hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors {{ row.isDeleted is defined and row.isDeleted ? 'opacity-60' : '' }}">
+                        <tr class="group hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors {{ row.isDeleted is defined and row.isDeleted ? 'opacity-60' : '' }}"
+                            {% if isReorderable is defined and isReorderable %}data-id="{{ row.id }}" data-lumine-reorder-target="row"{% endif %}>
                             {% if bulkActions is defined and not bulkActions.isEmpty %}
                                 <td class="w-10 px-4 py-3">
                                     <input type="checkbox" value="{{ row.id }}"
@@ -55,6 +59,17 @@
                                            data-action="change->lumine-bulk#toggle"
                                            class="h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500 cursor-pointer">
                                 </td>
+                            {% endif %}
+                            {% if isReorderable is defined and isReorderable and (sort == '' or sort == resource.reorderField) %}
+                                {% if row.canEdit %}
+                                    <td class="w-8 px-2 py-3 cursor-grab" data-lumine-reorder-target="handle">
+                                        <svg class="h-4 w-4 text-gray-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                            <path d="M8.5 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm7 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm-7 7a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm7 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm-7 7a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm7 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/>
+                                        </svg>
+                                    </td>
+                                {% else %}
+                                    <td class="w-8 px-2 py-3"></td>
+                                {% endif %}
                             {% endif %}
                             {% for field in fields %}
                                 <td {% if field.name in toggleableFieldNames %}data-lumine-table-columns-target="column" data-column-name="{{ field.name }}"{% endif %}
@@ -204,6 +219,9 @@
                         {% for scope, label in {page: 'table.summary_page', total: 'table.summary_total'} %}
                             <tr data-lumine-table-summary="{{ scope }}">
                                 {% if bulkActions is defined and not bulkActions.isEmpty %}
+                                    <td class="px-4 py-2"></td>
+                                {% endif %}
+                                {% if isReorderable is defined and isReorderable and (sort == '' or sort == resource.reorderField) %}
                                     <td class="px-4 py-2"></td>
                                 {% endif %}
                                 {% for field in fields %}

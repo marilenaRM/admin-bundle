@@ -14,7 +14,15 @@
 {% set actionGroups   = this.actionGroups %}
 {% set listWidgets    = this.listWidgets %}
 {% set summaries      = this.summaries %}
-<div {{ attributes }}>
+{% set isReorderable = this.reorderable %}
+{% set reorderDisabled = (page > 1) or (q != '') or (this.activeFiltersCount > 0) %}
+<div {{ attributes }}
+     {% if isReorderable %}
+         data-controller="lumine-reorder"
+         data-lumine-reorder-reorder-url-value="{{ path('admin_resource_reorder', {resourceSlug: resourceSlug}) }}"
+         data-lumine-reorder-csrf-token-value="{{ csrf_token('reorder.' ~ resourceSlug) }}"
+         data-lumine-reorder-disabled-value="{{ reorderDisabled ? 'true' : 'false' }}"
+     {% endif %}>
 <div {% if toggleableFields is not empty %}
          data-controller="lumine-table-columns"
          data-action="click@document->lumine-table-columns#closeOnClickOutside keydown.esc@window->lumine-table-columns#close"
