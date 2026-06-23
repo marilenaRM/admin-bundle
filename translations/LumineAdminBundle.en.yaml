@@ -216,3 +216,5 @@ notifications.clear_all: 'Clear all'
 modal_crud.title: 'Record'
 modal_crud.create_title: 'Create'
 modal_crud.edit_title: 'Edit'
+
+user.identity: Identity
