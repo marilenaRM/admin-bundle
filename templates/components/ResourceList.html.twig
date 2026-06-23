@@ -16,6 +16,7 @@
 {% set summaries      = this.summaries %}
 {% set isReorderable = this.reorderable %}
 {% set pollInterval = this.pollInterval %}
+{% set isInlineModal = this.inlineModal is defined ? this.inlineModal : false %}
 {% set reorderDisabled = (page > 1) or (q != '') or (this.activeFiltersCount > 0) %}
 <div {{ attributes }}
      {% if pollInterval and not pollPaused %}data-poll="{{ '$render|delay(' ~ pollInterval ~ ')' }}"{% endif %}
@@ -88,13 +89,25 @@
             {% endif %}
             {% set createState = pageActionStates.create ?? {visible: true, disabled: false} %}
             {% if actions.has('create') and createState.visible %}
-                <a {% if createState.disabled %}aria-disabled="true" tabindex="-1"{% else %}href="{{ path('admin_resource_new', {resourceSlug: resourceSlug}) }}"{% endif %}
-                   class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition {{ createState.disabled ? 'cursor-not-allowed opacity-50' : '' }}">
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                    </svg>
-                    {{ 'action.new'|trans({}, 'LumineAdminBundle') }}
-                </a>
+                {% if isInlineModal and not createState.disabled %}
+                    <button type="button"
+                            data-action="click->lumine-modal-crud#open"
+                            data-lumine-modal-crud-url-param="{{ path('admin_resource_modal_form', {resourceSlug: resourceSlug, action: 'create'}) }}"
+                            class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                        {{ 'action.new'|trans({}, 'LumineAdminBundle') }}
+                    </button>
+                {% else %}
+                    <a {% if createState.disabled %}aria-disabled="true" tabindex="-1"{% else %}href="{{ path('admin_resource_new', {resourceSlug: resourceSlug}) }}"{% endif %}
+                       class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition {{ createState.disabled ? 'cursor-not-allowed opacity-50' : '' }}">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                        {{ 'action.new'|trans({}, 'LumineAdminBundle') }}
+                    </a>
+                {% endif %}
             {% endif %}
             {% if actions.has('link') %}
                 {% set linkAction = actions.get('link') %}
@@ -503,7 +516,7 @@
     {% endif %}
 
     <div id="lumine-tab-panel" role="tabpanel" data-controller="lumine-bulk">
-        {% include '@LumineAdmin/components/table.html.twig' %}
+        {% include '@LumineAdmin/components/table.html.twig' with {isInlineModal: isInlineModal} %}
 
         {% if not bulkActions.isEmpty %}
             <div data-lumine-bulk-target="bar" hidden data-live-ignore

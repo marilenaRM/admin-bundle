@@ -530,6 +530,11 @@ final class ResourceListComponent
         return $this->getResource()->isSoftDeletable();
     }
 
+    public function isInlineModal(): bool
+    {
+        return $this->getResource()->isInlineModal();
+    }
+
     public function isReorderable(): bool
     {
         return $this->getResource()->isReorderable();

@@ -244,6 +244,8 @@ Routes are generated automatically from `route_prefix`:
 | `admin_resource_bulk` | `/admin/{resourceSlug}/bulk/{action}` | POST | Bulk action |
 | `admin_modal_action_form` | `/admin/{resourceSlug}/{id}/modal/{action}` | GET | Modal action form |
 | `admin_modal_action_submit` | `/admin/{resourceSlug}/{id}/modal/{action}` | POST | Modal action submit |
+| `admin_resource_modal_form` | `/admin/{resourceSlug}/inline-modal/{action}/{id}` | GET | Inline modal CRUD form |
+| `admin_resource_modal_submit` | `/admin/{resourceSlug}/inline-modal/{action}/{id}` | POST | Inline modal CRUD submit |
 
 `ANY` means the current route loader does not restrict the HTTP method at the routing layer.
 The `id` and `relId` route parameters accept any non-slash string value (numeric IDs, UUIDs, slugs). Override `findDataItem()` in your resource to resolve the identifier accordingly.

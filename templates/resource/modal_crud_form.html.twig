@@ -1,0 +1,29 @@
+<turbo-frame id="lumine-modal-crud-frame">
+    {{ form_start(form, {attr: {
+        class: 'divide-y divide-gray-100 dark:divide-gray-700',
+        'data-turbo-frame': '_top',
+        'data-controller': 'lumine-reactive-form',
+        'data-lumine-reactive-form-compute-url-value': path('admin_reactive_compute'),
+        'data-lumine-reactive-form-resource-slug-value': resourceSlug,
+        action: path('admin_resource_modal_submit', {resourceSlug: resourceSlug, action: action, id: id ?? null})
+    }}) }}
+
+    <div class="space-y-5 p-6">
+        {{ form_errors(form) }}
+        {% include '@LumineAdmin/components/_form_fields.html.twig' %}
+    </div>
+
+    <div class="flex items-center justify-end gap-3 px-6 py-4 bg-gray-50 dark:bg-gray-900/30 rounded-b-xl">
+        <button type="button"
+                data-action="lumine-modal-crud#close"
+                class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">
+            {{ 'action.cancel'|trans({}, 'LumineAdminBundle') }}
+        </button>
+        <button type="submit"
+                class="rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 transition-colors">
+            {{ 'action.save'|trans({}, 'LumineAdminBundle') }}
+        </button>
+    </div>
+
+    {{ form_end(form) }}
+</turbo-frame>

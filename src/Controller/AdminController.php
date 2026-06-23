@@ -1740,6 +1740,102 @@ final class AdminController extends AbstractController
         return $sections;
     }
 
+    public function modalCrudForm(string $resourceSlug, string $action, Request $request, int|string|null $id = null): Response
+    {
+        $this->denyAccessUnlessGranted($this->security['guard_role']);
+
+        $resource = $this->getResource($resourceSlug);
+
+        if ($action === 'create') {
+            $this->denyUnauthorizedAction($resource, 'create');
+            $entityClass = $resource->getEntityClass();
+            $entity = new $entityClass();
+        } elseif ($action === 'edit') {
+            $this->denyUnauthorizedAction($resource, 'edit');
+            $entity = $this->findEntityOrThrow($resource, $id);
+            $this->denyConditionalAction($resource->configureActions()->get('edit'), $entity);
+            $this->denyResourcePermission(AdminPermission::Edit, $resource, $entity);
+        } else {
+            throw $this->createNotFoundException(sprintf('Unknown inline modal action "%s".', $action));
+        }
+
+        $fieldCollection = $resource->configureFields();
+        $form = $this->buildEntityForm($fieldCollection, $entity);
+
+        return $this->render('@LumineAdmin/resource/modal_crud_form.html.twig', [
+            'form' => $form,
+            'resource' => $resource,
+            'resourceSlug' => $resourceSlug,
+            'action' => $action,
+            'id' => $id,
+            'fieldSections' => $this->buildFormSections($fieldCollection),
+        ]);
+    }
+
+    public function modalCrudSubmit(string $resourceSlug, string $action, Request $request, int|string|null $id = null): Response
+    {
+        $this->denyAccessUnlessGranted($this->security['guard_role']);
+
+        $resource = $this->getResource($resourceSlug);
+
+        if ($action === 'create') {
+            $this->denyUnauthorizedAction($resource, 'create');
+            $entityClass = $resource->getEntityClass();
+            $entity = new $entityClass();
+            $oldUploadFilenames = [];
+        } elseif ($action === 'edit') {
+            $this->denyUnauthorizedAction($resource, 'edit');
+            $entity = $this->findEntityOrThrow($resource, $id);
+            $this->denyConditionalAction($resource->configureActions()->get('edit'), $entity);
+            $this->denyResourcePermission(AdminPermission::Edit, $resource, $entity);
+            $oldUploadFilenames = $this->snapshotFileFieldValues($resource->configureFields(), $entity);
+        } else {
+            throw $this->createNotFoundException(sprintf('Unknown inline modal action "%s".', $action));
+        }
+
+        $fieldCollection = $resource->configureFields();
+        $form = $this->buildEntityForm($fieldCollection, $entity);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            try {
+                $this->finalizeFileUploads($form, $fieldCollection, $entity, $oldUploadFilenames);
+
+                if ($action === 'create') {
+                    $this->em->persist($entity);
+                }
+
+                $this->em->flush();
+            } catch (\LogicException|\InvalidArgumentException $e) {
+                $this->em->clear();
+                $this->addFlash('error', $e->getMessage());
+
+                return $this->render('@LumineAdmin/resource/modal_crud_form.html.twig', [
+                    'form' => $form,
+                    'resource' => $resource,
+                    'resourceSlug' => $resourceSlug,
+                    'action' => $action,
+                    'id' => $id,
+                    'fieldSections' => $this->buildFormSections($fieldCollection),
+                ], new Response(status: 422));
+            }
+
+            $flashKey = $action === 'create' ? 'flash.created' : 'flash.updated';
+            $this->addFlash('success', $this->translator->trans($flashKey, ['%label%' => $this->translator->trans($resource->getLabel())], 'LumineAdminBundle'));
+
+            return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
+        }
+
+        return $this->render('@LumineAdmin/resource/modal_crud_form.html.twig', [
+            'form' => $form,
+            'resource' => $resource,
+            'resourceSlug' => $resourceSlug,
+            'action' => $action,
+            'id' => $id,
+            'fieldSections' => $this->buildFormSections($fieldCollection),
+        ], new Response(status: 422));
+    }
+
     public function modalActionForm(string $resourceSlug, int|string $id, string $action, Request $request): Response
     {
         $this->denyAccessUnlessGranted($this->security['guard_role']);

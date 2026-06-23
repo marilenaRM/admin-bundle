@@ -168,6 +168,18 @@ final class AdminRouteLoader
             requirements: ['id' => '[^/]+'],
             methods: ['POST'],
         ));
+        $routes->add('admin_resource_modal_form', new Route(
+            $prefix . '/{resourceSlug}/inline-modal/{action}/{id}',
+            ['_controller' => $ctrl . '::modalCrudForm', 'id' => null],
+            requirements: ['id' => '[^/]+'],
+            methods: ['GET'],
+        ));
+        $routes->add('admin_resource_modal_submit', new Route(
+            $prefix . '/{resourceSlug}/inline-modal/{action}/{id}',
+            ['_controller' => $ctrl . '::modalCrudSubmit', 'id' => null],
+            requirements: ['id' => '[^/]+'],
+            methods: ['POST'],
+        ));
 
         return $routes;
     }

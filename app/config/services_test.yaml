@@ -52,6 +52,11 @@ services:
         autowire: true
         autoconfigure: true
 
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\InlineModal\:
+        resource: '../../tests/Fixtures/Admin/InlineModal/'
+        autowire: true
+        autoconfigure: true
+
     Sensiolabs\LumineAdminBundle\Tests\Functional\TestCrudEventListener:
         public: true
         autoconfigure: true

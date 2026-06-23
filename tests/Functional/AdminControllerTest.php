@@ -2113,6 +2113,77 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseStatusCodeSame(403);
     }
 
+    // --- BKL-122: Inline modal CRUD ---
+
+    public function testModalCrudFormCreateReturns200(): void
+    {
+        $this->client->loginUser($this->createAdminUser('Admin', 'modal-crud-create-form@test.com'));
+        $this->client->request('GET', '/admin/inline-modal-tag/inline-modal/create');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('turbo-frame#lumine-modal-crud-frame');
+        $this->assertSelectorExists('form');
+    }
+
+    public function testModalCrudSubmitCreateRedirects(): void
+    {
+        $this->client->loginUser($this->createAdminUser('Admin', 'modal-crud-submit-create@test.com'));
+        $crawler = $this->client->request('GET', '/admin/inline-modal-tag/inline-modal/create');
+        $this->assertResponseIsSuccessful();
+
+        $form = $crawler->selectButton('Save')->form(['form[name]' => 'InlineTag']);
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/inline-modal-tag');
+
+        $this->em->clear();
+        $tag = $this->em->getRepository(Tag::class)->findOneBy(['name' => 'InlineTag']);
+        $this->assertNotNull($tag);
+    }
+
+    public function testModalCrudSubmitCreateInvalidReturns422(): void
+    {
+        $this->client->loginUser($this->createAdminUser('Admin', 'modal-crud-submit-invalid@test.com'));
+        $crawler = $this->client->request('GET', '/admin/inline-modal-tag/inline-modal/create');
+        $this->assertResponseIsSuccessful();
+
+        $form = $crawler->selectButton('Save')->form(['form[name]' => '']);
+        $this->client->submit($form);
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSelectorExists('turbo-frame#lumine-modal-crud-frame');
+    }
+
+    public function testModalCrudFormEditReturns200(): void
+    {
+        $tag = $this->createTag('EditableTag');
+        $this->client->loginUser($this->createAdminUser('Admin', 'modal-crud-edit-form@test.com'));
+        $this->client->request('GET', "/admin/inline-modal-tag/inline-modal/edit/{$tag->getId()}");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('turbo-frame#lumine-modal-crud-frame');
+        $this->assertSelectorExists('form');
+    }
+
+    public function testModalCrudSubmitEditRedirects(): void
+    {
+        $tag = $this->createTag('OldInlineTag');
+        $this->client->loginUser($this->createAdminUser('Admin', 'modal-crud-submit-edit@test.com'));
+        $crawler = $this->client->request('GET', "/admin/inline-modal-tag/inline-modal/edit/{$tag->getId()}");
+        $this->assertResponseIsSuccessful();
+
+        $form = $crawler->selectButton('Save')->form(['form[name]' => 'UpdatedInlineTag']);
+        $this->client->submit($form);
+        $this->assertResponseRedirects('/admin/inline-modal-tag');
+
+        $this->em->clear();
+        $updated = $this->em->getRepository(Tag::class)->find($tag->getId());
+        $this->assertSame('UpdatedInlineTag', $updated->getName());
+    }
+
+    public function testModalCrudFormCreateDenied403(): void
+    {
+        $this->client->loginUser($this->createAdminUser('Admin', 'modal-crud-denied@test.com'));
+        $this->client->request('GET', '/admin/inline-modal-no-create-tag/inline-modal/create');
+        $this->assertResponseStatusCodeSame(403);
+    }
+
     // --- B5-03/D4-04: ImportAction ---
 
     public function testImportPageIsAccessible(): void
