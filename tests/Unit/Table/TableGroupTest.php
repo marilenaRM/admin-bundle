@@ -25,15 +25,23 @@ final class TableGroupTest extends TestCase
     {
         $group = TableGroup::make('createdAt');
         $returned = $group->withLabel('Custom');
-        self::assertSame('Custom', $group->getLabel());
         self::assertSame('Custom', $returned->getLabel());
     }
 
-    public function testWithLabelReturnsSameInstance(): void
+    public function testWithLabelReturnsNewInstance(): void
     {
         $group = TableGroup::make('createdAt');
         $returned = $group->withLabel('Custom');
-        self::assertSame($group, $returned);
+        self::assertNotSame($group, $returned);
+        self::assertInstanceOf(TableGroup::class, $returned);
+    }
+
+    public function testWithLabelDoesNotMutateOriginal(): void
+    {
+        $group = TableGroup::make('createdAt');
+        $originalLabel = $group->getLabel();
+        $group->withLabel('Custom');
+        self::assertSame($originalLabel, $group->getLabel());
     }
 
     public function testWithLabelIsFluent(): void

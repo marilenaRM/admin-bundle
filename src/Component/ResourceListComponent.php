@@ -20,7 +20,6 @@ use Sensiolabs\LumineAdminBundle\Field\GroupableFieldInterface;
 use Sensiolabs\LumineAdminBundle\Field\MoneyField;
 use Sensiolabs\LumineAdminBundle\Field\NumberField;
 use Sensiolabs\LumineAdminBundle\Field\CopyableFieldInterface;
-use Sensiolabs\LumineAdminBundle\Field\StackedColumnInterface;
 use Sensiolabs\LumineAdminBundle\Field\ToggleableFieldInterface;
 use Sensiolabs\LumineAdminBundle\Table\TableGroupCollection;
 use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
@@ -198,10 +197,14 @@ final class ResourceListComponent
             return null;
         }
 
-        $groups = $this->getTableGroups();
-        $fields = $this->getGroupableFields();
+        $meta = $this->em->getClassMetadata($this->getResource()->getEntityClass());
+        $validFields = array_merge($meta->getFieldNames(), $meta->getAssociationNames());
+        if (!in_array($groupBy, $validFields, true)) {
+            return null;
+        }
 
-        if (!$groups->has($groupBy) || !isset($fields[$groupBy])) {
+        $fields = $this->getGroupableFields();
+        if (!isset($fields[$groupBy])) {
             return null;
         }
 
@@ -307,12 +310,7 @@ final class ResourceListComponent
         return $this->getResource()->configureFields()->getListFields($this->security);
     }
 
-    /**
-     * Returns column slots for table header/cell rendering.
-     * Each slot is either a bare FieldInterface or a StackedColumnInterface.
-     *
-     * @return list<FieldInterface|StackedColumnInterface>
-     */
+    /** @return list<\Sensiolabs\LumineAdminBundle\Field\FieldInterface|\Sensiolabs\LumineAdminBundle\Field\StackedColumnInterface> */
     public function getColumnLayout(): array
     {
         return $this->getResource()->configureFields()->getColumnLayout($this->security);

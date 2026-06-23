@@ -57,8 +57,7 @@ services:
         autowire: true
         autoconfigure: true
 
-    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\Grouping\:
-        resource: '../../tests/Fixtures/Admin/Grouping/'
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\Grouping\GroupableArticleResource:
         autowire: true
         autoconfigure: true
 

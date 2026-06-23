@@ -17,9 +17,10 @@ final class TableGroup
 
     public function withLabel(string $label): static
     {
-        $this->label = $label;
+        $clone = clone $this;
+        $clone->label = $label;
 
-        return $this;
+        return $clone;
     }
 
     public function getField(): string
