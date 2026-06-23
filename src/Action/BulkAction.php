@@ -63,6 +63,7 @@ final class BulkAction implements BulkActionInterface, LifecycleActionInterface
             fn () => ($this->handler)($ids, $em),
             $ids,
             $em,
+            $resource,
         );
     }
 }
