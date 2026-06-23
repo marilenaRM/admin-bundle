@@ -28,7 +28,7 @@ final class ColorField extends AbstractField
 
         $str = (string) $value;
 
-        if (!preg_match('/^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/', $str)) {
+        if (!preg_match('/^(#[0-9a-fA-F]{3,4}|#[0-9a-fA-F]{6}|#[0-9a-fA-F]{8})$/', $str)) {
             return '<span class="text-gray-400">—</span>';
         }
 
