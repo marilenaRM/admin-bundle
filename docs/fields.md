@@ -301,15 +301,15 @@ Supports **heterogeneous content blocks** — each block has its own Symfony for
 // Entity: Article::$content (Doctrine type: 'text', nullable: true)
 
 BuilderField::new('content')
-    ->withBlock(
+    ->addBlock(
         BuilderBlockDefinition::make('text', 'Text block', TextBlockType::class)
             ->withIcon('document-text')
     )
-    ->withBlock(
+    ->addBlock(
         BuilderBlockDefinition::make('image', 'Image block', ImageBlockType::class)
             ->withFormOptions(['label' => false])
     )
-    ->withAllowReorder()
+    ->allowReorder()
     ->setLabel('Content')
     ->hideOnIndex()
 ```
@@ -328,15 +328,15 @@ The UI is handled by the bundled `lumine-builder` Stimulus controller: a dropdow
 | Method | Description |
 |---|---|
 | `BuilderField::new(string $name)` | Named constructor |
-| `->withBlock(BuilderBlockDefinition $def)` | Register a block type |
-| `->withAllowReorder(bool $allow = true)` | Enable up/down reorder buttons |
+| `->addBlock(BuilderBlockDefinition $def)` | Register a block type |
+| `->allowReorder(bool $allow = true)` | Enable up/down reorder buttons |
 | `BuilderBlockDefinition::make(string $name, string $label, string $formType)` | Immutable factory |
 | `->withFormOptions(array $options)` | Pass options to the block's form type (clone-based) |
 | `->withIcon(string $icon)` | Icon slug for the block type picker (clone-based) |
 
 #### Notes
 
-- `getFormOptions()` throws `\LogicException` if no block has been added with `withBlock()`.
+- `getFormOptions()` throws `\LogicException` if no block has been added with `addBlock()`.
 - The entity property must be a `text` column — Doctrine `json` type is incompatible with `DISTINCT` on PostgreSQL.
 - `renderValue()` shows a summary like `2× Text block, 1× Image block` on the index page.
 

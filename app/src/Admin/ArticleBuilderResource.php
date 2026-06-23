@@ -28,7 +28,7 @@ final class ArticleBuilderResource extends AbstractResource
         return FieldCollection::make([
             TextField::new('title')->setLabel('Title'),
             BuilderField::new('content')
-                ->withBlock(
+                ->addBlock(
                     BuilderBlockDefinition::make('text', 'Text block', TextBlockType::class)
                 )
                 ->setLabel('Content')
