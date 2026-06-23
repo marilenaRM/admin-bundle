@@ -291,6 +291,54 @@ final class AbstractResourceTest extends TestCase
         self::assertTrue($resource->isSoftDeletable());
     }
 
+    public function testConfigureFormOptionsReturnsEmptyArrayByDefault(): void
+    {
+        $resource = $this->bareResource();
+
+        self::assertSame([], $resource->configureFormOptions('create'));
+        self::assertSame([], $resource->configureFormOptions('edit'));
+        self::assertSame([], $resource->configureFormOptions('modal_create'));
+        self::assertSame([], $resource->configureFormOptions('modal_edit'));
+    }
+
+    public function testConfigureFormOptionsCanBeOverriddenPerOperation(): void
+    {
+        $resource = new class extends AbstractResource {
+            public function getEntityClass(): string { return \stdClass::class; }
+            public function configureFields(): FieldCollection { return FieldCollection::make(); }
+            public function configureActions(): ActionCollection { return ActionCollection::make(); }
+
+            public function configureFormOptions(string $operation): array
+            {
+                return match ($operation) {
+                    'create' => ['validation_groups' => ['Default', 'create']],
+                    'edit'   => ['validation_groups' => ['Default', 'edit']],
+                    default  => [],
+                };
+            }
+        };
+
+        self::assertSame(['validation_groups' => ['Default', 'create']], $resource->configureFormOptions('create'));
+        self::assertSame(['validation_groups' => ['Default', 'edit']], $resource->configureFormOptions('edit'));
+        self::assertSame([], $resource->configureFormOptions('modal_create'));
+    }
+
+    public function testConfigureFormOptionsCanReturnArbitraryFormOptions(): void
+    {
+        $resource = new class extends AbstractResource {
+            public function getEntityClass(): string { return \stdClass::class; }
+            public function configureFields(): FieldCollection { return FieldCollection::make(); }
+            public function configureActions(): ActionCollection { return ActionCollection::make(); }
+
+            public function configureFormOptions(string $operation): array
+            {
+                return ['attr' => ['data-controller' => 'my-form']];
+            }
+        };
+
+        self::assertSame(['attr' => ['data-controller' => 'my-form']], $resource->configureFormOptions('create'));
+    }
+
     public function testBuildFilteredQueryBuilderThrowsLogicExceptionWhenNoRootAlias(): void
     {
         $qb = $this->createMock(\Doctrine\ORM\QueryBuilder::class);

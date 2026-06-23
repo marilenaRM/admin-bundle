@@ -61,6 +61,11 @@ services:
         autowire: true
         autoconfigure: true
 
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\FormOptions\:
+        resource: '../../tests/Fixtures/Admin/FormOptions/'
+        autowire: true
+        autoconfigure: true
+
     Sensiolabs\LumineAdminBundle\Tests\Functional\TestCrudEventListener:
         public: true
         autoconfigure: true

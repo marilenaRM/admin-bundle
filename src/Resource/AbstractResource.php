@@ -56,6 +56,29 @@ abstract class AbstractResource implements LoggerAwareInterface
         return null;
     }
 
+    /**
+     * Returns extra options merged into createForm() for the given operation.
+     *
+     * Override this method to pass validation groups or any other Symfony Form
+     * options that differ between create and edit:
+     *
+     *   public function configureFormOptions(string $operation): array
+     *   {
+     *       return match ($operation) {
+     *           'create' => ['validation_groups' => ['Default', 'create']],
+     *           'edit'   => ['validation_groups' => ['Default', 'edit']],
+     *           default  => [],
+     *       };
+     *   }
+     *
+     * @param string $operation One of 'create', 'edit', 'modal_create', 'modal_edit'
+     * @return array<string, mixed>
+     */
+    public function configureFormOptions(string $operation): array
+    {
+        return [];
+    }
+
     public function canCreate(): bool|string
     {
         return true;

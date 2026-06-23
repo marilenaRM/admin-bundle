@@ -495,6 +495,40 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorExists('form');
     }
 
+    // --- configureFormOptions() ---
+
+    public function testConfigureFormOptionsConstraintAppliedOnCreate(): void
+    {
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', '/admin/product-form-options/new');
+        $this->assertResponseIsSuccessful();
+
+        $form = $crawler->selectButton('Create')->form([
+            'form[name]' => 'My Product',
+        ]);
+        $this->client->submit($form);
+
+        // The Callback constraint from configureFormOptions('create') must fire
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSelectorTextContains('body', 'configureFormOptions create constraint triggered');
+    }
+
+    public function testConfigureFormOptionsNotAppliedOnEdit(): void
+    {
+        $product = $this->createProduct('Edit Target', '5.00');
+        $this->client->loginUser($this->createAdminUser());
+        $crawler = $this->client->request('GET', "/admin/product-form-options/{$product->getId()}/edit");
+        $this->assertResponseIsSuccessful();
+
+        $form = $crawler->selectButton('Save')->form([
+            'form[name]' => 'Updated Name',
+        ]);
+        $this->client->submit($form);
+
+        // No extra constraints on edit — should redirect successfully
+        $this->assertResponseRedirects();
+    }
+
     // --- findDataCollection() override ---
 
     public function testFindDataCollectionOverrideFiltersResults(): void
