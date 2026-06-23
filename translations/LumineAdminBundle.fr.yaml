@@ -26,7 +26,7 @@ nav.resources: Ressources
 nav.logout: Déconnexion
 
 impersonation.label: "Changer d'utilisateur"
-impersonation.placeholder: 'Email ou nom d'utilisateur…'
+impersonation.placeholder: "Email ou nom d'utilisateur…"
 impersonation.switch: 'Changer'
 impersonation.active: 'Impersonification active'
 impersonation.exit: "Quitter l'impersonification"

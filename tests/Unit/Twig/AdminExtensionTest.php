@@ -67,6 +67,7 @@ final class AdminExtensionTest extends TestCase
             false,
             ['en', 'fr'],
             ['guard_role' => 'ROLE_ADMIN', 'logout_route' => 'app_logout'],
+            ['enabled' => false],
             $router,
         );
     }

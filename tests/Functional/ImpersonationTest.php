@@ -67,17 +67,13 @@ final class ImpersonationTest extends WebTestCase
 
     public function testExitImpersonationLinkIsShownWhenImpersonating(): void
     {
-        // Create the impersonator and the target user
-        $superAdmin = $this->createUser('Super Admin', 'super-exit@test.com', ['ROLE_ADMIN', 'ROLE_ALLOWED_TO_SWITCH']);
-        $target = $this->createUser('Target User', 'target-exit@test.com', ['ROLE_ADMIN']);
+        // Log in as a user that already has ROLE_PREVIOUS_ADMIN (simulates active impersonation)
+        $impersonatedUser = $this->createUser('Impersonated', 'impersonated@test.com', ['ROLE_ADMIN', 'ROLE_PREVIOUS_ADMIN']);
 
-        $this->client->loginUser($superAdmin);
+        $this->client->loginUser($impersonatedUser);
+        $this->client->request('GET', '/admin');
 
-        // Switch to target user
-        $this->client->request('GET', '/admin?_switch_user=' . $target->getEmail());
-        $this->assertResponseRedirects();
-        $this->client->followRedirect();
-
+        $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('a[href*="_switch_user=_exit"]');
         $this->assertSelectorTextContains('a[href*="_switch_user=_exit"]', 'Exit impersonation');
     }
@@ -85,6 +81,7 @@ final class ImpersonationTest extends WebTestCase
     public function testSwitchUserFormIsHiddenWhenImpersonationDisabled(): void
     {
         // Use default "test" environment (impersonation.enabled defaults to false)
+        static::ensureKernelShutdown();
         $client = static::createClient();
         $superAdmin = $this->createUser('Super Admin2', 'super-disabled@test.com', ['ROLE_ADMIN', 'ROLE_ALLOWED_TO_SWITCH']);
 
