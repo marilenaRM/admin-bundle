@@ -8,15 +8,49 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-23
 
-5 items ouverts après reconciliation avec le git log (BKL-130 et BKL-131 livrés dans #154/#155 depuis la dernière mise à jour).
+38 items ouverts après reconciliation avec le git log + ajout findings Fable non tracés (BKL-132→164).
 
 | Priorité | ID | Sujet |
 |---|---|---|
 | feature P1 | [BKL-094](#bkl-094---featurep1-ajouter-le-groupement-de-table) | Groupement de table (`groupable()`) |
-| feature P3 | [BKL-125](#bkl-125---featurep3-ajouter-des-layouts-de-colonnes-de-table) | Layouts de colonnes (multi-row, stack, split) |
+| feature P3 ✅ | [BKL-125](#bkl-125---featurep3-ajouter-des-layouts-de-colonnes-de-table) | Layouts de colonnes (multi-row, stack, split) |
  ~~review-debt~~ | ~~[BKL-103-debt-02](#bkl-103-debt-02---review-debt-relationmanager--n1-query-sur-edit-et-show)~~ | ~~N+1 query RelationManager sur edit/show~~ ✅ |
 | ~~review-debt~~ ✅ | [BKL-103-debt-01](#bkl-103-debt-01---review-debt-edithtmltwig--entityid-vs-entityid-sur-le-bouton-delete-principal) | `entity.id` vs `entityId` sur bouton delete dans `edit.html.twig` |
+| ~~review-debt~~ ✅ | [BKL-119-debt-01](#bkl-119-debt-01---review-debt-double-appel-configureconfigureactions-sur-la-page-liste) | Double appel `configureActions()` sur page liste |
 | ~~review-debt~~ ✅ | [BKL-129](#bkl-129---review-debt-builderfield-evaluer-passage-a-un-pattern-clone-based-pour-withblockwithallowreorder) | BuilderField — `withBlock` → `addBlock`, `withAllowReorder` → `allowReorder` |
+| debt P1 | [BKL-132](#bkl-132---debtp1-admincontroller--extraction-exportservice--importservice) | AdminController god class — extraction ExportService/ImportService |
+| bug P1 | [BKL-136](#bkl-136---bugp1-denyunauthorizedaction--match-sans-branche-default--unhandledmatcherror-500) | `denyUnauthorizedAction()` — match sans default → 500 |
+| bug P1 | [BKL-152](#bkl-152---bugp2-boutons-modalbulkrow-actions--requiredrole-non-vérifiée-côté-template) | Boutons actions — `requiredRole` non vérifiée côté template |
+| feature P1 | [BKL-157](#bkl-157---featurep1-recherche-et-tri-sur-les-relations-jointures-dql) | Recherche et tri sur les relations |
+| bug P2 | [BKL-133](#bkl-133---bugp2-sanitizeexportcellvalue--tabulation-et-cr-non-échappés) | `sanitizeExportCellValue` — `\t`/`\r` non échappés |
+| bug P2 | [BKL-134](#bkl-134---bugp2-import--validation-du-type-mime-réel-absente-fgetcsv-sans-longueur-max) | `import()` — MIME non validé, `fgetcsv()` sans longueur |
+| bug P2 | [BKL-135](#bkl-135---bugp2-relationnew--addchild-exécuté-sur-get) | `relationNew()` — `add($child)` sur GET |
+| bug P2 | [BKL-137](#bkl-137---bugp2-soft-delete-par-duck-typing--toute-propriété-deletedat-active-la-feature) | Soft-delete duck-typing — toute prop `deletedAt` active la feature |
+| bug P2 | [BKL-138](#bkl-138---bugp2-getlabel--pluralisation-naïve-produit--categorys--companys-) | `getLabel()` — pluralisation naïve |
+| bug P2 | [BKL-139](#bkl-139---bugp2-resolvebage--avale-tout-throwable-silencieusement) | `resolveBadge()` — avale `\Throwable` silencieusement |
+| bug P2 | [BKL-142](#bkl-142---bugp2-filefieldrandervalue--nom-de-fichier-non-encodé-pour-lurl) | `FileField::renderValue()` — `rawurlencode` manquant |
+| bug P2 | [BKL-143](#bkl-143---bugp2-abstractfilterisempty--tout-array-non-vide-considéré-non-vide-à-tort) | `AbstractFilter::isEmpty()` — arrays mal traités |
+| bug P2 | [BKL-144](#bkl-144---bugp2-booleanfilter--ne-reconnaît-pas-true--on-comme-vraies-valeurs-booléennes) | `BooleanFilter` — `'true'`/`'on'` non reconnus |
+| bug P2 | [BKL-145](#bkl-145---bugp2-tagstypereuersetransform--trimnull-deprecated-php-81) | `TagsType::reverseTransform` — `trim(null)` deprecated |
+| bug P2 | [BKL-146](#bkl-146---bugp2-bulkactionexecute--paramètre-resource-ignoré) | `BulkAction::execute()` — `$resource` ignoré |
+| bug P2 | [BKL-147](#bkl-147---bugp2-abstracttablewidgetresolverows--resource-non-enregistrée--retour-silencieux) | `AbstractTableWidget::resolveRows()` — resource absente silencieuse |
+| bug P2 | [BKL-148](#bkl-148---bugp2-navigationlink--interdit-les-urls-relatives-liens-internes-reports) | `NavigationLink` — URLs relatives interdites |
+| feature P2 | [BKL-158](#bkl-158---featurep2-validation-groups-et-formtype-custom-par-resource) | Validation groups / FormType custom |
+| bug P3 | [BKL-140](#bkl-140---bugp3-colorfield--rejette-les-couleurs-4-et-8-chiffres-rgba-rrggbbaa) | `ColorField` — formats 4/8 chiffres rejetés |
+| bug P3 | [BKL-141](#bkl-141---bugp3-generatelabel--acronymes-mal-découpés-apikey--api-key-userid--user-i-d) | `generateLabel()` — acronymes mal découpés |
+| debt P3 | [BKL-149](#bkl-149---debtp3-slugs-réservés-non-protégés--collision-de-routes-silencieuse) | Slugs réservés — collision de routes silencieuse |
+| debt P3 | [BKL-150](#bkl-150---debtp3-lumine_xlsx_available-figé-à-la-compilation-du-conteneur) | `lumine_xlsx_available` figé à la compilation |
+| debt P3 | [BKL-151](#bkl-151---debtp3-tablehtmltwig--condition-colonne-actions-dupliquée) | `table.html.twig` — condition Actions dupliquée |
+| debt P3 | [BKL-153](#bkl-153---debtp3-conventions-de-factory-hétérogènes--new--make--forenum--forentity) | Conventions factory hétérogènes |
+| debt P3 | [BKL-154](#bkl-154---debtp3-setters-hétérogènes--minmax-vs-setminsetmax--section-sans-with) | Setters hétérogènes |
+| debt P3 | [BKL-155](#bkl-155---debtp3-moneyfieldnumber_format--format-fr-figé-non-locale-aware) | `MoneyField` — format FR figé |
+| debt P3 | [BKL-156](#bkl-156---debtp3-filtercollection--actioncollection--interfaces-countableitérable-incohérentes) | Collections — interfaces `Countable`/itérable incohérentes |
+| feature P3 | [BKL-159](#bkl-159---featurep3-import-csv--mapping-de-colonnes-séparateur-configurable-dry-run) | Import CSV — mapping, séparateur, dry-run |
+| feature P3 | [BKL-160](#bkl-160---featurep3-navigation-précédentsuivant-entre-records-sur-la-page-showedit) | Navigation prev/next entre records |
+| feature P3 | [BKL-161](#bkl-161---featurep3-impersonation-switch_user-dans-le-menu-utilisateur) | Impersonation `switch_user` |
+| feature P3 | [BKL-162](#bkl-162---featurep3-breadcrumb-généralisé--pages-import-relation-form-wizard) | Breadcrumb généralisé |
+| feature P2 | [BKL-163](#bkl-163---featurep2-audit-log--historique-des-modifications-admin) | Audit log / historique des modifications |
+| feature P3 | [BKL-164](#bkl-164---featurep3-datacollector-symfony--panneau-debug-adminbundle) | DataCollector Symfony — panneau debug |
 
 ## Statut actuel
 
@@ -1664,6 +1698,364 @@ Attendu :
 - diagnostiquer la cause exacte (timing JSDOM, wiring Stimulus, ou bug controller)
 - corriger le test ou le controller selon la cause
 - s'assurer que les 33 tests JS passent en entier
+
+## Audit Fable 5 — findings non tracés (ajout 2026-06-23)
+
+Findings issus des fichiers `test-fable/` identifiés lors de la revue croisée du 2026-06-23 comme n'ayant aucun ticket BKL existant. Organisés en trois sous-groupes : qualité/sécurité (`05-code-review.md`), incohérences de design (`04-incoherences.md`), fonctionnalités manquantes structurantes (`06-fonctionnalites-manquantes.md`).
+
+---
+
+### BKL-132 - [debt/P1] AdminController — extraction ExportService / ImportService
+
+Source : `test-fable/05-code-review.md` — REV AdminController (god class 1020 lignes).
+
+`AdminController` cumule routing, CRUD, export CSV/XLSX, import CSV, navigation, relation managers et sécurité dans un seul fichier. Extraire au minimum `ExportService` et `ImportService` pour réduire la surface de test et permettre la réutilisation.
+
+Attendu :
+- Créer `ExportService` (méthode `streamCsv()` et `streamXlsx()`) + `ImportService` (méthode `import()`)
+- Déléguer depuis les actions `export()` et `import()` du contrôleur
+- Aucune régression fonctionnelle
+
+---
+
+### BKL-133 - [bug/P2] sanitizeExportCellValue — tabulation et CR non échappés
+
+Source : `test-fable/05-code-review.md` — AdminController.
+
+`sanitizeExportCellValue()` échappe les sauts de ligne (`\n`) mais pas la tabulation (`\t`) ni le retour chariot (`\r`). Un champ texte contenant `\t` casse les colonnes CSV ; `\r` peut causer des problèmes d'interopérabilité Excel/LibreOffice.
+
+Attendu : ajouter `\t` et `\r` à la liste des caractères remplacés.
+
+---
+
+### BKL-134 - [bug/P2] import() — validation du type MIME réel absente, fgetcsv() sans longueur max
+
+Source : `test-fable/05-code-review.md` — AdminController.
+
+L'action `import()` se fie à l'extension déclarée par le client sans vérifier le type MIME réel du fichier (risque d'upload arbitraire). Par ailleurs, `fgetcsv()` est appelé sans argument `length`, ce qui peut bloquer sur des lignes très longues.
+
+Attendu :
+- Valider le type MIME réel via `$file->getMimeType()` (whitelist `text/csv`, `application/vnd.ms-excel`, etc.)
+- Passer une longueur maximale (ex. `65536`) à `fgetcsv()`
+
+---
+
+### BKL-135 - [bug/P2] relationNew() — add($child) exécuté sur GET
+
+Source : `test-fable/05-code-review.md` — AdminController.
+
+Dans `relationNew()`, `$parentCollection->add($child)` est appelé dès la requête GET afin de rattacher l'enfant au parent pour la validation. Cette mutation de l'entité parente sur GET peut déclencher une mise à jour Doctrine involontaire si l'UnitOfWork est flushé ailleurs dans la même requête.
+
+Attendu : déplacer l'`add()` après validation réussie (POST uniquement), ou utiliser une entité parente détachée pour le rendu du formulaire.
+
+---
+
+### BKL-136 - [bug/P1] denyUnauthorizedAction() — match sans branche default → UnhandledMatchError 500
+
+Source : `test-fable/05-code-review.md` — AdminController.
+
+L'expression `match` dans `denyUnauthorizedAction()` ne couvre pas tous les cas possibles. L'ajout d'un nouveau `AdminPermission` case sans mettre à jour ce match lève une `UnhandledMatchError` non attrapée → HTTP 500 opaque.
+
+Attendu : ajouter une branche `default => null` (ou logguer + lever une exception métier explicite).
+
+---
+
+### BKL-137 - [bug/P2] Soft-delete par duck-typing — toute propriété deletedAt active la feature
+
+Source : `test-fable/05-code-review.md` — AbstractResource / `test-fable/01-architecture.md`.
+
+La détection soft-delete se fait par réflexion sur la présence d'une propriété `deletedAt`, sans vérifier son type. Toute entité possédant un champ `deletedAt` de type quelconque (string, int, bool) active silencieusement la corbeille.
+
+Attendu : restreindre la détection à `?\DateTimeImmutable|\DateTimeInterface` ; documenter la convention dans le README.
+
+---
+
+### BKL-138 - [bug/P2] getLabel() — pluralisation naïve produit « Categorys », « Companys »
+
+Source : `test-fable/05-code-review.md` — AbstractResource.
+
+`getLabel()` pluralise en ajoutant `'s'` au nom de classe. Les noms se terminant par `y` (Category, Company) produisent des labels incorrects. Idem pour les mots irréguliers (Person → Persons au lieu de People).
+
+Attendu : utiliser un inflecteur (ex. `doctrine/inflector`) ou permettre la surcharge explicite via `getLabel()`/`getPluralLabel()`.
+
+---
+
+### BKL-139 - [bug/P2] resolveBadge() — avale tout \Throwable silencieusement
+
+Source : `test-fable/05-code-review.md` — AbstractResource.
+
+Le catch sur `\Throwable` dans `resolveBadge()` retourne `0` sans logger, rendant les badges buggés invisibles en production.
+
+Attendu : logger l'exception (`LoggerInterface`) au niveau `warning` avant de retourner `0`.
+
+---
+
+### BKL-140 - [bug/P3] ColorField — rejette les couleurs 4 et 8 chiffres (#rgba, #rrggbbaa)
+
+Source : `test-fable/05-code-review.md` — Field.
+
+La regex de validation CSS color accepte uniquement les formats 3 et 6 chiffres hexadécimaux. Les formats 4 (`#rgba`) et 8 (`#rrggbbaa`) chiffres (CSS Color Level 4) sont rejetés.
+
+Attendu : étendre la regex à `#[0-9a-fA-F]{3,4}|#[0-9a-fA-F]{6}|#[0-9a-fA-F]{8}`.
+
+---
+
+### BKL-141 - [bug/P3] generateLabel() — acronymes mal découpés (apiKey → « Api Key », userID → « User I D »)
+
+Source : `test-fable/05-code-review.md` — Field.
+
+La fonction `generateLabel()` utilise un split naïf sur les majuscules. Les acronymes (`ID`, `URL`, `API`) sont découpés lettre par lettre.
+
+Attendu : utiliser une regex qui regroupe les séquences de majuscules consécutives (`/(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/`).
+
+---
+
+### BKL-142 - [bug/P2] FileField::renderValue() — nom de fichier non encodé pour l'URL
+
+Source : `test-fable/05-code-review.md` — Field.
+
+Le nom de fichier est injecté directement dans le `href` sans `rawurlencode()`. Un fichier dont le nom contient des espaces ou des caractères spéciaux produit un lien cassé.
+
+Attendu : appliquer `rawurlencode()` sur le segment nom de fichier dans l'URL générée.
+
+---
+
+### BKL-143 - [bug/P2] AbstractFilter::isEmpty() — tout array non-vide considéré non-vide à tort
+
+Source : `test-fable/05-code-review.md` — Filter.
+
+`isEmpty()` retourne `false` pour tout `array` passé en valeur, même un tableau de chaînes vides `['', '']`. Les filtres multi-valeurs (EntityFilter multiple, QueryBuilderFilter) apparaissent actifs alors qu'ils ne filtrent rien.
+
+Attendu : affiner le test selon le type de filtre (ex. `array_filter()` + vérification de valeurs non-vides).
+
+---
+
+### BKL-144 - [bug/P2] BooleanFilter — ne reconnaît pas 'true' / 'on' comme vraies valeurs booléennes
+
+Source : `test-fable/05-code-review.md` — Filter.
+
+`BooleanFilter` compare strictement à `true`/`false` booléens. Les valeurs de query string `'true'`, `'on'`, `'1'` (issues de checkbox HTML) ne sont pas reconnues.
+
+Attendu : utiliser `filter_var($value, FILTER_VALIDATE_BOOLEAN)` ou une liste de valeurs équivalentes.
+
+---
+
+### BKL-145 - [bug/P2] TagsType::reverseTransform — trim(null) deprecated PHP 8.1+
+
+Source : `test-fable/05-code-review.md` — Form.
+
+`reverseTransform()` appelle `trim()` sur chaque valeur du tableau sans vérifier que la valeur est une string. Sur PHP 8.1+, `trim(null)` déclenche une `TypeError`.
+
+Attendu : filtrer avec `is_string()` avant le `trim()`, ou utiliser `array_filter(array_map('trim', $values), 'strlen')`.
+
+---
+
+### BKL-146 - [bug/P2] BulkAction::execute() — paramètre $resource ignoré
+
+Source : `test-fable/05-code-review.md` — Action.
+
+La méthode `BulkAction::execute()` reçoit `$resource` en paramètre mais ne l'utilise pas dans l'implémentation de base. Toute bulk action custom qui s'appuie sur ce paramètre se retrouve sans resource.
+
+Attendu : vérifier si le paramètre est intentionnellement ignoré ou si c'est un oubli ; documenter ou câbler selon le cas.
+
+---
+
+### BKL-147 - [bug/P2] AbstractTableWidget::resolveRows() — resource non enregistrée = retour silencieux
+
+Source : `test-fable/05-code-review.md` — Dashboard.
+
+Si la resource référencée par un `AbstractTableWidget` n'est pas enregistrée dans le registry, `resolveRows()` retourne silencieusement un tableau vide sans log ni exception. Le widget s'affiche vide sans aucun indice.
+
+Attendu : lever une `\RuntimeException` ou logguer en `warning` quand la resource est introuvable.
+
+---
+
+### BKL-148 - [bug/P2] NavigationLink — interdit les URLs relatives (liens internes /reports)
+
+Source : `test-fable/05-code-review.md` — Navigation / `test-fable/04-incoherences.md`.
+
+La validation de `NavigationLink::url` impose un schéma `http(s)://`, rendant impossibles les liens internes relatifs comme `/reports` ou `{{ path('app_report') }}`.
+
+Attendu : autoriser les URLs relatives (commençant par `/`) en plus des URLs absolues.
+
+---
+
+### BKL-149 - [debt/P3] Slugs réservés non protégés — collision de routes silencieuse
+
+Source : `test-fable/05-code-review.md` — Routing.
+
+Les slugs `new`, `bulk`, `import`, `export` sont utilisés comme segments de route par le bundle. Une resource dont le slug correspond à l'un de ces mots écrase silencieusement la route du bundle sans erreur au boot.
+
+Attendu : détecter les slugs réservés dans `ResourceRegistry::register()` et lever une exception à la compilation du conteneur.
+
+---
+
+### BKL-150 - [debt/P3] lumine_xlsx_available figé à la compilation du conteneur
+
+Source : `test-fable/05-code-review.md` — Bundle.
+
+Le paramètre `lumine_xlsx_available` est résolu une seule fois à la compilation. Installer/désinstaller PhpSpreadsheet sans vider le cache ne reflète pas le changement en prod.
+
+Attendu : documenter qu'un `cache:clear` est requis après installation, ou détecter à la volée dans le service.
+
+---
+
+### BKL-151 - [debt/P3] table.html.twig — condition colonne Actions dupliquée
+
+Source : `test-fable/05-code-review.md` — templates.
+
+La condition d'affichage de la colonne « Actions » dans `table.html.twig` est écrite deux fois (header et body). Toute modification doit être répercutée manuellement.
+
+Attendu : extraire la condition dans une variable Twig `{% set hasActionColumn = ... %}` utilisée aux deux endroits.
+
+---
+
+### BKL-152 - [bug/P2] Boutons modal/bulk/row actions — requiredRole non vérifiée côté template
+
+Source : `test-fable/05-code-review.md` — templates / `test-fable/04-incoherences.md`.
+
+Les boutons d'actions row, bulk et modal sont rendus dans certains templates sans vérifier `is_granted(action.requiredRole)`, contrairement aux actions header. Un utilisateur non autorisé voit les boutons (ils échouent côté serveur mais la UI est incorrecte).
+
+Attendu : uniformiser le guard `is_granted` sur tous les types d'actions dans les templates de liste.
+
+---
+
+### BKL-153 - [debt/P3] Conventions de factory hétérogènes — new() / make() / forEnum() / forEntity()
+
+Source : `test-fable/04-incoherences.md`.
+
+Les classes de configuration utilisent trois noms de factory différents pour le même geste : `new()`, `make()`, `forEnum()`, `forType()`, `forEntity()`. Aucune règle documentée ne guide le choix.
+
+Attendu : unifier autour d'une convention (`make()` recommandé) ; déprécier les alias divergents ou documenter les cas d'usage distincts.
+
+---
+
+### BKL-154 - [debt/P3] Setters hétérogènes — min()/max() vs setMin()/setMax() ; section sans with*
+
+Source : `test-fable/04-incoherences.md`.
+
+`RangeFilter` expose `min()`/`max()` sans préfixe, `NumberField` expose `setMin()`/`setMax()`. Par ailleurs, `Section::description()` n'a pas de préfixe `with*`, violant la règle de nommage des setters fluents (cf. mémoire projet `feedback_twig_setter_naming.md`).
+
+Attendu : homogénéiser en `with*` pour tous les setters fluents ; aliaser les anciens noms en deprecated si besoin de rétrocompatibilité.
+
+---
+
+### BKL-155 - [debt/P3] MoneyField::number_format — format FR figé, non locale-aware
+
+Source : `test-fable/04-incoherences.md`.
+
+`MoneyField` formate les montants avec `, ` (virgule + espace insécable) indépendamment de la locale de l'application. Les installations en anglais affichent un format inattendu.
+
+Attendu : utiliser `NumberFormatter` (intl) ou respecter la locale Symfony ; rendre les séparateurs configurables.
+
+---
+
+### BKL-156 - [debt/P3] FilterCollection / ActionCollection — interfaces Countable/itérable incohérentes
+
+Source : `test-fable/04-incoherences.md`.
+
+`FilterCollection` implémente `Countable` mais pas `\IteratorAggregate`. `ActionCollection` n'implémente ni l'un ni l'autre. L'usage en `foreach` ou `count()` direct est impossible sans passer par `.all()`.
+
+Attendu : implémenter `\Countable + \IteratorAggregate` de façon uniforme sur toutes les collections du bundle.
+
+---
+
+### BKL-157 - [feature/P1] Recherche et tri sur les relations (jointures DQL)
+
+Source : `test-fable/06-fonctionnalites-manquantes.md` — #2 (classé structurant par Fable).
+
+Il est impossible de trier ou filtrer la liste sur un champ d'une entité liée (`author.name`, `category.title`). La fonctionnalité requiert la génération de jointures dans le QueryBuilder, dépend de BKL-027 (alias Doctrine `e`, livré).
+
+Attendu :
+- Détecter les champs de la forme `relation.field` dans `sort` et `configureFilters()`
+- Générer le `LEFT JOIN` correspondant dans `buildFilteredQueryBuilder()`
+- Ajouter des tests fonctionnels (tri, filtre texte sur relation)
+
+---
+
+### BKL-158 - [feature/P2] Validation groups et FormType custom par resource
+
+Source : `test-fable/06-fonctionnalites-manquantes.md` — #6.
+
+Il n'est pas possible de définir des groupes de validation différents selon l'opération (création vs édition), ni de passer des options de FormType custom (ex. `attr`, `required`, `constraints` dynamiques) par resource.
+
+Attendu :
+- Exposer `configureFormOptions(): array` sur `AbstractResource` (retourne les options passées au `createForm()`)
+- Documenter le pattern validation groups dans le guide
+
+---
+
+### BKL-159 - [feature/P3] Import CSV — mapping de colonnes, séparateur configurable, dry-run
+
+Source : `test-fable/06-fonctionnalites-manquantes.md` — #9.
+
+L'import CSV suppose une correspondance exacte entête → propriété et un séparateur `,`. Aucun mode dry-run / prévisualisation n'est disponible avant le flush.
+
+Attendu :
+- Permettre de configurer le séparateur via `ImportAction::withSeparator()`
+- Ajouter un mapping explicite colonne → propriété (optionnel, fallback auto)
+- Ajouter un mode `dryRun` qui valide sans flush et retourne un rapport
+
+---
+
+### BKL-160 - [feature/P3] Navigation précédent/suivant entre records sur la page show/edit
+
+Source : `test-fable/06-fonctionnalites-manquantes.md` — #13.
+
+La page de détail n'offre pas de navigation vers le record précédent ou suivant dans la liste courante (avec les filtres et le tri actifs).
+
+Attendu :
+- Calculer l'offset du record courant dans la liste filtrée
+- Rendre des liens prev/next dans le block `header_actions` de `show.html.twig` et `edit.html.twig`
+
+---
+
+### BKL-161 - [feature/P3] Impersonation switch_user dans le menu utilisateur
+
+Source : `test-fable/06-fonctionnalites-manquantes.md` — #14.
+
+Aucune interface d'impersonation (`switch_user` Symfony) n'est exposée dans le menu utilisateur admin, alors que la feature est disponible dans le framework.
+
+Attendu :
+- Ajouter un champ de recherche d'utilisateur + lien d'impersonation dans le dropdown user
+- Protéger par `ROLE_ALLOWED_TO_SWITCH` et rendre optionnel via config
+
+---
+
+### BKL-162 - [feature/P3] Breadcrumb généralisé — pages import, relation form, wizard
+
+Source : `test-fable/06-fonctionnalites-manquantes.md` — #17.
+
+Le fil d'Ariane est présent sur les pages CRUD principales mais absent des pages secondaires (import, formulaire de relation, étapes wizard).
+
+Attendu : étendre le block `breadcrumb` de chaque template secondaire avec le contexte resource + action.
+
+---
+
+### BKL-163 - [feature/P2] Audit log — historique des modifications admin
+
+Source : `test-fable/06-fonctionnalites-manquantes.md` — #20.
+
+Aucun historique des actions admin (qui a créé/modifié/supprimé quoi et quand) n'est disponible.
+
+Attendu :
+- Écouter les events `AfterCreate`, `AfterUpdate`, `AfterDelete` du bundle
+- Persister les entrées de log (entité `AdminAuditLog` ou table dédiée)
+- Exposer une interface de consultation dans le dashboard ou une resource dédiée
+
+---
+
+### BKL-164 - [feature/P3] DataCollector Symfony — panneau debug AdminBundle
+
+Source : `test-fable/06-fonctionnalites-manquantes.md` — #24.
+
+Aucun DataCollector n'est enregistré pour le bundle. En mode debug, il est impossible de voir les resources chargées, les actions exécutées, ou les requêtes générées par les filtres.
+
+Attendu :
+- Implémenter `DataCollectorInterface` avec : resource active, nombre de résultats, requête DQL, filtres appliqués
+- Enregistrer comme service `data_collector` avec template Profiler
+
+---
 
 ## Done recemment verifie par audit
 
