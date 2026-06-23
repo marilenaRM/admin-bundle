@@ -46,9 +46,9 @@
             {% if resource.configureActions().has('delete') and canDelete %}
                 {% set deleteAction = resource.configureActions().get('delete') %}
                 <form method="post"
-                      action="{{ path('admin_resource_delete', {resourceSlug: resource.slug, id: entity.id}) }}"
+                      action="{{ path('admin_resource_delete', {resourceSlug: resource.slug, id: entityId}) }}"
                       id="delete-form-edit">
-                    <input type="hidden" name="_token" value="{{ csrf_token('delete.' ~ resource.slug ~ '.' ~ entity.id) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete.' ~ resource.slug ~ '.' ~ entityId) }}">
                     <button type="button"
                             data-action="click->lumine-confirm-modal#open"
                             data-lumine-confirm-modal-form-id-param="delete-form-edit"
@@ -70,8 +70,8 @@
             {% if canReplicate is defined and canReplicate %}
                 {% set replicateAction = resource.configureActions().get('replicate') %}
                 <form method="post"
-                      action="{{ path('admin_resource_replicate', {resourceSlug: resource.slug, id: entity.id}) }}">
-                    <input type="hidden" name="_token" value="{{ csrf_token('replicate.' ~ resource.slug ~ '.' ~ entity.id) }}">
+                      action="{{ path('admin_resource_replicate', {resourceSlug: resource.slug, id: entityId}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('replicate.' ~ resource.slug ~ '.' ~ entityId) }}">
                     <button type="submit"
                             {% if replicateAction.shortcut is not null %}
                             data-lumine-shortcuts-target="trigger"
