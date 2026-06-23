@@ -171,7 +171,7 @@
                                             {% for rowAction in rowActions %}
                                                 {% set rowActionState = row.rowActionStates[rowAction.name] ?? {visible: true, disabled: false} %}
                                                 {% set rowActionTooltip = (rowAction is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\TooltipActionInterface')) ? rowAction.tooltip : null %}
-                                                {% if rowActionState.visible %}
+                                                {% if rowActionState.visible and (rowAction.requiredRole is null or is_granted(rowAction.requiredRole)) %}
                                                     {% if rowAction is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\ExternalUrlActionInterface') %}
                                                         <a href="{{ rowAction.url|e('html_attr') }}"
                                                            target="{{ rowAction.target|e('html_attr') }}"
@@ -194,7 +194,7 @@
                                             {% for modalAction in modalActions %}
                                                 {% set modalActionState = row.modalActionStates[modalAction.name] ?? {visible: true, disabled: false} %}
                                                 {% set modalActionTooltip = (modalAction is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\TooltipActionInterface')) ? modalAction.tooltip : null %}
-                                                {% if modalActionState.visible and (not modalAction.checksRecordPermission or row.canEdit) %}
+                                                {% if modalActionState.visible and (not modalAction.checksRecordPermission or row.canEdit) and (modalAction.requiredRole is null or is_granted(modalAction.requiredRole)) %}
                                                     <button type="button"
                                                             {{ modalActionState.disabled ? 'disabled aria-disabled="true"' : '' }}
                                                             data-action="click->lumine-modal-action#open"

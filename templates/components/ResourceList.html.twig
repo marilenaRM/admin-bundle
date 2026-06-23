@@ -559,6 +559,7 @@
                 </span>
                 <div class="ml-auto flex items-center gap-2">
                     {% for bulkAction in bulkActions.all %}
+                        {% if bulkAction.requiredRole is null or is_granted(bulkAction.requiredRole) %}
                         {% set bulkFormId = 'bulk-form-' ~ resourceSlug ~ '-' ~ bulkAction.name %}
                         <form id="{{ bulkFormId }}" method="post" action="{{ path('admin_resource_bulk', {resourceSlug: resourceSlug, action: bulkAction.name}) }}"
                               data-action="submit->lumine-bulk#submit">
@@ -578,6 +579,7 @@
                                 {{ bulkAction.label|trans }}
                             </button>
                         </form>
+                        {% endif %}
                     {% endfor %}
                     <button type="button" data-action="click->lumine-bulk#clear"
                             class="rounded-md px-3 py-1.5 text-xs font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
