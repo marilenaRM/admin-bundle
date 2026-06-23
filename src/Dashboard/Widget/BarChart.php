@@ -6,9 +6,19 @@ namespace Sensiolabs\LumineAdminBundle\Dashboard\Widget;
 
 final class BarChart extends AbstractChartWidget
 {
-    public static function new(string $label): self
+    public static function make(string $label): self
     {
         return new self($label);
+    }
+
+    /**
+     * @deprecated since LumineAdminBundle 1.x, use make() instead.
+     */
+    public static function new(string $label): self
+    {
+        trigger_error(sprintf('Calling %s::new() is deprecated, use %s::make() instead.', self::class, self::class), \E_USER_DEPRECATED);
+
+        return self::make($label);
     }
 
     public function withData(array|\Closure $data): self

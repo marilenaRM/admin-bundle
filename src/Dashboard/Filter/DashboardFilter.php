@@ -14,9 +14,19 @@ final class DashboardFilter
         private string $placeholder = '',
     ) {}
 
-    public static function new(string $name): self
+    public static function make(string $name): self
     {
         return new self($name);
+    }
+
+    /**
+     * @deprecated since LumineAdminBundle 1.x, use make() instead.
+     */
+    public static function new(string $name): self
+    {
+        trigger_error(sprintf('Calling %s::new() is deprecated, use %s::make() instead.', self::class, self::class), \E_USER_DEPRECATED);
+
+        return self::make($name);
     }
 
     public function withLabel(string $label): self

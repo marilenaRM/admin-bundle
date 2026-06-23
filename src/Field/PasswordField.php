@@ -12,11 +12,6 @@ final class PasswordField extends AbstractField
     private bool $withConfirmation = false;
     private ?\Closure $hashCallback = null;
 
-    public static function make(string $name): static
-    {
-        return static::new($name);
-    }
-
     public function withConfirmation(): static
     {
         $this->withConfirmation = true;

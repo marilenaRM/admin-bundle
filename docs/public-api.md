@@ -78,7 +78,7 @@ The field classes in `Sensiolabs\LumineAdminBundle\Field` are stable value objec
 - collections/interfaces used by resources: `FieldCollection`, `FieldInterface`, `FieldOrSectionInterface`, `ToggleableFieldInterface`, `GroupableFieldInterface`
 - table grouping: `Table\TableGroup`, `Table\TableGroupCollection`
 
-Applications may use the documented `new()` factory and fluent configuration methods, including `toggleable()` for opt-in index column visibility preferences and `groupable()` for table grouping. Subclassing concrete field classes is not supported because the base constructor is final. New field types should implement `FieldInterface` or extend `AbstractField` only when they can follow the existing field contract.
+Applications may use the documented `make()` factory and fluent configuration methods, including `toggleable()` for opt-in index column visibility preferences and `groupable()` for table grouping. `new()` is deprecated in favour of `make()`; both work during the transition but `new()` emits an `E_USER_DEPRECATED` notice. Subclassing concrete field classes is not supported because the base constructor is final. New field types should implement `FieldInterface` or extend `AbstractField` only when they can follow the existing field contract.
 
 `NumberField::summarize()` and `MoneyField::summarize()` are stable fluent APIs. They accept a lowercase operation name or the stable `Table\TableSummary` value object. `TableSummary::sum()`, `avg()`, `min()`, `max()` and `count()` configure the aggregate rendered for the current page and complete filtered query.
 
@@ -93,7 +93,7 @@ The following classes are stable builders for dedicated resource detail pages:
 - entries: `TextEntry`, `BadgeEntry`, `IconEntry`, `ImageEntry`, `MediaEntry`, `RichTextEntry`, `KeyValueEntry`, `RepeatableEntry`, `TableEntry`
 - collection/item contracts: `InfolistItemInterface`, `EntryInterface`, `AbstractEntry`
 
-Applications may use the documented `Infolist::make()`, `Section::make()` and entry `new()` factories with their fluent configuration methods. Concrete built-in entries are stable value objects/builders; subclassing them is not supported unless explicitly documented. A custom `EntryInterface` implementation uses the plain-text fallback renderer; custom markup renderers are not currently a public extension point.
+Applications may use the documented `Infolist::make()`, `Section::make()` and entry `make()` factories with their fluent configuration methods. `new()` is deprecated in favour of `make()` and emits an `E_USER_DEPRECATED` notice. Concrete built-in entries are stable value objects/builders; subclassing them is not supported unless explicitly documented. A custom `EntryInterface` implementation uses the plain-text fallback renderer; custom markup renderers are not currently a public extension point.
 
 `AbstractResource::configureInfolist()` returning `null` preserves the field-based detail page. Returning an `Infolist` opts that resource into the dedicated entry renderer. Entry visibility and formatting are presentation behavior and are not an authorization boundary.
 
@@ -111,7 +111,7 @@ The filter classes in `Sensiolabs\LumineAdminBundle\Filter` are stable value obj
 - `FilterCollection`
 - `FilterInterface`
 
-Applications may use `new()`, `setLabel()`, `setAlias()`, and `withField()` as documented. The default filter alias is `e`; when a filter keeps that default the bundle automatically rewrites it to the resource's detected root alias before applying it. Calling `setAlias()` explicitly overrides this rewrite and the provided alias is used as-is. Custom filters may implement `FilterInterface` or extend `AbstractFilter`.
+Applications may use `make()`, `setLabel()`, `setAlias()`, and `withField()` as documented. `new()` is deprecated in favour of `make()` and emits an `E_USER_DEPRECATED` notice. The default filter alias is `e`; when a filter keeps that default the bundle automatically rewrites it to the resource's detected root alias before applying it. Calling `setAlias()` explicitly overrides this rewrite and the provided alias is used as-is. Custom filters may implement `FilterInterface` or extend `AbstractFilter`.
 
 `QueryBuilderFilter` additionally exposes the documented `addTextField()`, `addBooleanField()`, `addNumberField()`, `addDateField()` and `addRelationField()` configuration methods. Its field/operator whitelist, parameterized-value behavior and flat `AND`/`OR` semantics are part of the public contract. Its internal rule rendering and LiveComponent orchestration remain internal.
 
@@ -159,6 +159,8 @@ The dashboard filter builders are also stable:
 Dashboard services are discovered through autoconfiguration.
 
 Widget closures may receive the active `DashboardFilters` instance as an optional second argument when the dashboard defines filters.
+
+Widget and filter factories now use `make()` as the canonical name. `StatsCard::new()`, `PieChart::new()`, `LineChart::new()`, `BarChart::new()` and `DashboardFilter::new()` are deprecated in favour of their `make()` equivalents and emit an `E_USER_DEPRECATED` notice.
 
 `StatsCard` instances returned by `AbstractResource::configureListWidgets()` instead receive `ResourceListState` through their value closure. `StatsCard::resolveResourceCallable()` is public orchestration used by the list component; applications normally configure the closure through `withValue()` rather than calling the resolver.
 
