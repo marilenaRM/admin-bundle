@@ -4,7 +4,7 @@ Derniere mise a jour : 2026-06-16 (ajout backlog parite Filament demo)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
-Les fichiers `BACKLOG-BUNDLE.md`, `BACKLOG-DEMO.md`, `Backlog.html` et `.codex/backlog-triage.md` sont des archives/historiques utiles pour comprendre l'origine des fonctionnalites, mais ils ne doivent plus etre utilises comme source de verite de l'etat courant.
+Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `docs/internal/archive/BACKLOG-DEMO.md`, `docs/internal/archive/Backlog.html`) sont conserves pour comprendre l'origine des fonctionnalites, mais ils ne doivent plus etre utilises comme source de verite de l'etat courant.
 
 ## Statut actuel
 
@@ -647,7 +647,7 @@ Statut : fait
 
 Attendu :
 
-- ajouter un en-tete d'avertissement a `BACKLOG-BUNDLE.md`, `BACKLOG-DEMO.md` et `Backlog.html` si conserve;
+- ajouter un en-tete d'avertissement a `docs/internal/archive/BACKLOG-BUNDLE.md`, `docs/internal/archive/BACKLOG-DEMO.md` et `docs/internal/archive/Backlog.html` si conserve;
 - pointer vers `BACKLOG.md`, `ROADMAP.md`, `DECISIONS.md`, `RELEASE_CHECKLIST.md`.
 
 ### BKL-041 - Mettre a jour `.codex/roadmap.md` ou references AGENTS
@@ -848,7 +848,7 @@ Résolu partiellement via BKL-100 (autocomplete endpoint remplace findAll() dans
 
 `EntityFilter` charge la table cible entiere (`findAll()`) a chaque rendu du composant. Sur une table volumineuse, la page liste devient inutilisable.
 
-Ajouter un `setMaxResults` configurable (defaut 100) + documentation ; a terme, autocomplete AJAX (cf. B6-02 BACKLOG-BUNDLE.md).
+Ajouter un `setMaxResults` configurable (defaut 100) + documentation ; a terme, autocomplete AJAX (cf. B6-02 dans docs/internal/archive/BACKLOG-BUNDLE.md).
 
 ---
 
@@ -980,7 +980,7 @@ Livre : `ImportAction` accepte toujours les erreurs `string` et supporte en plus
 
 ## Parite Filament demo - backlog produit deduplique
 
-Source : `.codex/filament-hr-gap-analysis.md` et `.codex/filament-welcome-shop-gap-analysis.md`.
+Source : `docs/internal/research/filament-hr-gap-analysis.md` et `docs/internal/research/filament-welcome-shop-gap-analysis.md`.
 
 Les US ci-dessous sont ajoutees apres les corrections ouvertes existantes (`BKL-063` a `BKL-087-debt`). Elles evitent les doublons avec les items deja presents :
 
