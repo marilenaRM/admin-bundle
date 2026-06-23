@@ -66,6 +66,9 @@ modal.action_warning: 'This action will be applied to the selected records. Cont
 modal.record_action_warning: 'Check the form values before confirming this action.'
 
 status.loading: 'Loading…'
+list.poll.pause: 'Pause auto-refresh'
+list.poll.resume: 'Resume auto-refresh'
+list.poll.interval: 'Auto-refresh: %s%s'
 
 page.detail: Detail
 
@@ -171,6 +174,7 @@ flash.relation_updated: 'Related entry updated successfully.'
 flash.relation_deleted: 'Related entry deleted successfully.'
 relation.add: 'Add'
 relation.empty: 'No related entries yet'
+relation.view_all: 'View all'
 global_search.placeholder: 'Global search…'
 global_search.no_results: 'No results for "%term%"'
 global_search.max_per_resource: 'Showing up to 5 results per resource'
@@ -203,3 +207,8 @@ builder.remove_block: 'Remove block'
 builder.move_up: 'Move up'
 builder.move_down: 'Move down'
 builder.no_blocks: 'No blocks yet'
+notifications.title: 'Notifications'
+notifications.toggle: 'View notifications'
+notifications.empty: 'No notifications'
+notifications.mark_all_read: 'Mark all as read'
+notifications.clear_all: 'Clear all'

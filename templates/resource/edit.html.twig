@@ -145,12 +145,20 @@
         <div id="relation-{{ rm.relationship }}" class="mx-auto max-w-4xl mt-8">
             <div class="flex items-center justify-between mb-3">
                 <h2 class="text-lg font-semibold text-gray-900 dark:text-white">{{ rm.label|trans }}</h2>
-                {% if rm.actions.has('create') %}
-                    <a href="{{ path('admin_relation_new', {resourceSlug: resource.slug, id: entityId, relationship: rm.relationship, returnPage: 'edit'}) }}#relation-{{ rm.relationship }}"
-                       class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-3 py-2 text-sm font-medium text-white hover:bg-primary-700 transition">
-                        {{ 'relation.add'|trans({}, 'LumineAdminBundle') }}
-                    </a>
-                {% endif %}
+                <div class="flex items-center gap-2">
+                    {% if rm.manager.hasDedicatedPage() %}
+                        <a href="{{ path('admin_relation_list', {resourceSlug: resource.slug, id: entityId, relationship: rm.relationship}) }}"
+                           class="inline-flex items-center gap-1.5 text-sm text-primary-600 hover:underline dark:text-primary-400">
+                            {{ 'relation.view_all'|trans({}, 'LumineAdminBundle') }}
+                        </a>
+                    {% endif %}
+                    {% if rm.actions.has('create') %}
+                        <a href="{{ path('admin_relation_new', {resourceSlug: resource.slug, id: entityId, relationship: rm.relationship, returnPage: 'edit'}) }}#relation-{{ rm.relationship }}"
+                           class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-3 py-2 text-sm font-medium text-white hover:bg-primary-700 transition">
+                            {{ 'relation.add'|trans({}, 'LumineAdminBundle') }}
+                        </a>
+                    {% endif %}
+                </div>
             </div>
             <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700 text-sm">

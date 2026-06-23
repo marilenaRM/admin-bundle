@@ -31,6 +31,12 @@ use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 #[AsAdminResource(label: 'resource.order.label', icon: 'shopping-cart', order: 15)]
 final class OrderResource extends AbstractResource
 {
+    public function __construct()
+    {
+        parent::__construct();
+        $this->poll(30_000);
+    }
+
     public function getEntityClass(): string
     {
         return Order::class;

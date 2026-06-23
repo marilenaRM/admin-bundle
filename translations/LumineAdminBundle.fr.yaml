@@ -66,6 +66,9 @@ modal.action_warning: 'Cette action sera appliquée aux enregistrements sélecti
 modal.record_action_warning: "Vérifiez les valeurs du formulaire avant de confirmer cette action."
 
 status.loading: 'Chargement…'
+list.poll.pause: 'Suspendre le rafraîchissement'
+list.poll.resume: 'Reprendre le rafraîchissement'
+list.poll.interval: 'Actualisation : %s%s'
 
 page.detail: Détail
 
@@ -171,6 +174,7 @@ flash.relation_updated: 'Élément lié mis à jour avec succès.'
 flash.relation_deleted: 'Élément lié supprimé avec succès.'
 relation.add: 'Ajouter'
 relation.empty: 'Aucun élément lié pour le moment'
+relation.view_all: 'Voir tout'
 global_search.placeholder: 'Recherche globale…'
 global_search.no_results: 'Aucun résultat pour « %term% »'
 global_search.max_per_resource: "Jusqu'à 5 résultats par ressource"
@@ -203,3 +207,8 @@ builder.remove_block: 'Supprimer le bloc'
 builder.move_up: 'Déplacer vers le haut'
 builder.move_down: 'Déplacer vers le bas'
 builder.no_blocks: 'Aucun bloc pour le moment'
+notifications.title: 'Notifications'
+notifications.toggle: 'Voir les notifications'
+notifications.empty: 'Aucune notification'
+notifications.mark_all_read: 'Tout marquer comme lu'
+notifications.clear_all: 'Tout effacer'

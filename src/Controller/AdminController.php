@@ -1045,6 +1045,49 @@ final class AdminController extends AbstractController
         return $this->redirectToRoute('admin_resource_edit', ['resourceSlug' => $resourceSlug, 'id' => $cloneId]);
     }
 
+    public function relationList(string $resourceSlug, int|string $id, string $relationship, Request $request): Response
+    {
+        $this->denyAccessUnlessGranted($this->security['guard_role']);
+
+        $resource = $this->getResource($resourceSlug);
+        $parent = $this->findEntityOrThrow($resource, $id);
+        $rm = $this->resolveRelationManager($resource, $relationship);
+
+        if (!$rm->hasDedicatedPage()) {
+            throw $this->createNotFoundException();
+        }
+
+        $this->getRelationAssociationMapping($resource, $rm);
+        $this->denyResourcePermission(AdminPermission::View, $resource, $parent);
+
+        $rows = $this->getRelatedEntities($parent, $rm->getRelationship());
+        $page = max(1, $request->query->getInt('page', 1));
+        $perPage = 20;
+        $allRows = is_array($rows) ? $rows : iterator_to_array($rows);
+        $total = count($allRows);
+        $pageCount = max(1, (int) ceil($total / $perPage));
+        $pagedRows = array_slice($allRows, ($page - 1) * $perPage, $perPage);
+
+        $actions = $rm->configureActions();
+
+        return $this->render('@LumineAdmin/relation/list.html.twig', [
+            'resource' => $resource,
+            'resources' => $this->registry->all(),
+            'navigationGroups' => $this->resolveNavigation(),
+            'parent' => $parent,
+            'entityId' => $id,
+            'relationManager' => $rm,
+            'relationship' => $relationship,
+            'label' => $rm->getLabel(),
+            'fields' => $rm->configureFields()->getListFields($this->sfSecurity),
+            'actions' => $actions,
+            'rows' => $pagedRows,
+            'page' => $page,
+            'pageCount' => $pageCount,
+            'total' => $total,
+        ]);
+    }
+
     public function relationNew(string $resourceSlug, int|string $id, string $relationship, Request $request): Response
     {
         $this->denyAccessUnlessGranted($this->security['guard_role']);

@@ -88,6 +88,14 @@
 
             {{ component('Admin:GlobalSearch') }}
 
+            {% include '@LumineAdmin/components/notifications_panel.html.twig' with {
+                notifications: lumine_notifications(),
+                unread_count: lumine_notifications_unread_count(),
+                mark_read_url: path('admin_notifications_mark_read'),
+                clear_url: path('admin_notifications_clear'),
+                csrf_token: csrf_token('lumine_admin_notifications'),
+            } only %}
+
             {% if admin.locales|length > 1 %}
                 <form action="{{ path('admin_locale_switch') }}" method="post">
                     <input type="hidden" name="_locale_token" value="{{ csrf_token('lumine_admin_locale_switch') }}">
