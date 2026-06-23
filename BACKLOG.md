@@ -1980,10 +1980,11 @@ Source : `test-fable/06-fonctionnalites-manquantes.md` — #2 (classé structura
 Il est impossible de trier ou filtrer la liste sur un champ d'une entité liée (`author.name`, `category.title`). La fonctionnalité requiert la génération de jointures dans le QueryBuilder, dépend de BKL-027 (alias Doctrine `e`, livré).
 
 Livré :
-- Détection des champs `relation.field` dans `sort` et `configureFilters()` via `RelationField`
-- Génération automatique du `LEFT JOIN` correspondant dans `buildFilteredQueryBuilder()` (alias dédupliqués)
-- `AbstractResource::buildJoinsForField()` — résolution récursive des chemins de relation
-- Tests fonctionnels : tri ASC/DESC sur champ relation, filtre texte sur champ relation, filtre entité sur relation
+- Détection des champs `relation.field` dans `sort` et `configureFilters()` (chemin pointé)
+- Génération automatique du `LEFT JOIN` correspondant dans `buildFilteredQueryBuilder()` via registre de jointures idempotent (`$ensureJoin`)
+- Validation via `ClassMetadata::hasAssociation()` — anti-injection DQL
+- Démo : `OrderResource::configureFilters()` avec `TextFilter` sur `customer.name`
+- 5 tests dans `RelationJoinTest` : tri ASC/DESC, filtre texte, fallback relation inconnue, déduplication de jointure
 
 ---
 

@@ -10,6 +10,8 @@ use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
+use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
+use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
 use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\EditAction;
 use Sensiolabs\LumineAdminBundle\Action\ExportAction;
@@ -79,6 +81,15 @@ final class OrderResource extends AbstractResource
                         ])
                         ->withTotal(),
                 ]),
+        ]);
+    }
+
+    public function configureFilters(): FilterCollection
+    {
+        return FilterCollection::make([
+            TextFilter::new('customerName')
+                ->withField('customer.name')
+                ->setLabel('Customer name'),
         ]);
     }
 
