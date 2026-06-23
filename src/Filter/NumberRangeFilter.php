@@ -12,18 +12,34 @@ final class NumberRangeFilter extends AbstractFilter
     private ?float $min = null;
     private ?float $max = null;
 
-    public function setMin(float $min): static
+    public function withMin(float $min): static
     {
         $this->min = $min;
 
         return $this;
     }
 
-    public function setMax(float $max): static
+    public function withMax(float $max): static
     {
         $this->max = $max;
 
         return $this;
+    }
+
+    /** @deprecated Use withMin() instead */
+    public function setMin(float $min): static
+    {
+        trigger_error(sprintf('"%s::setMin()" is deprecated, use "withMin()" instead.', static::class), \E_USER_DEPRECATED);
+
+        return $this->withMin($min);
+    }
+
+    /** @deprecated Use withMax() instead */
+    public function setMax(float $max): static
+    {
+        trigger_error(sprintf('"%s::setMax()" is deprecated, use "withMax()" instead.', static::class), \E_USER_DEPRECATED);
+
+        return $this->withMax($max);
     }
 
     public function getMin(): ?float
