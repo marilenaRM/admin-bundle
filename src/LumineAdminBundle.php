@@ -74,6 +74,13 @@ class LumineAdminBundle extends AbstractBundle
                         ->booleanNode('enabled')->defaultFalse()->end()
                     ->end()
                 ->end()
+                ->arrayNode('audit_log')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->booleanNode('enabled')->defaultFalse()->end()
+                        ->scalarNode('entity_class')->defaultNull()->end()
+                    ->end()
+                ->end()
             ->end()
         ;
     }
@@ -115,5 +122,14 @@ class LumineAdminBundle extends AbstractBundle
         $builder->setParameter('lumine_admin.security', $config['security']);
         $builder->setParameter('lumine_admin.events', $config['events']);
         $builder->setParameter('lumine_admin.impersonation', $config['impersonation']);
+        $builder->setParameter('lumine_admin.audit_log', $config['audit_log']);
+
+        if ($config['audit_log']['enabled'] && $config['audit_log']['entity_class'] !== null) {
+            $container->services()
+                ->set(\Sensiolabs\LumineAdminBundle\EventSubscriber\AuditLogSubscriber::class)
+                ->autowire()
+                ->autoconfigure()
+                ->arg('$auditLogEntityClass', $config['audit_log']['entity_class']);
+        }
     }
 }
