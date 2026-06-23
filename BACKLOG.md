@@ -6,6 +6,20 @@ Ce fichier est la source de suivi operationnelle courante. Il liste les travaux 
 
 Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `docs/internal/archive/BACKLOG-DEMO.md`, `docs/internal/archive/Backlog.html`) sont conserves pour comprendre l'origine des fonctionnalites, mais ils ne doivent plus etre utilises comme source de verite de l'etat courant.
 
+## À faire — 2026-06-23
+
+7 items ouverts après reconciliation avec le git log.
+
+| Priorité | ID | Sujet |
+|---|---|---|
+| feature P1 | [BKL-094](#bkl-094---featurep1-ajouter-le-groupement-de-table) | Groupement de table (`groupable()`) |
+| feature P3 | [BKL-125](#bkl-125---featurep3-ajouter-des-layouts-de-colonnes-de-table) | Layouts de colonnes (multi-row, stack, split) |
+| review-debt | [BKL-103-debt-01](#bkl-103-debt-01---review-debt-edithtmltwig--entityid-vs-entityid-sur-le-bouton-delete-principal) | `entity.id` vs `entityId` sur bouton delete dans `edit.html.twig` |
+| review-debt | [BKL-103-debt-02](#bkl-103-debt-02---review-debt-relationmanager--n1-query-sur-edit-et-show) | N+1 query RelationManager sur edit/show |
+| review-debt | [BKL-129](#bkl-129---review-debt-builderfield-evaluer-passage-a-un-pattern-clone-based-pour-withblockwithallowreorder) | BuilderField — évaluer pattern clone-based pour `withBlock` |
+| review-debt | [BKL-130](#bkl-130---review-debt-buildertype-ajouter-des-tests-unitaires-pour-le-transformer-et-pre_submit) | BuilderType — tests unitaires transformer + PRE_SUBMIT |
+| dette JS | [BKL-131](#bkl-131---debt-lumine_toggle_controllertestjs--3-tests-en-echec) | `lumine_toggle_controller.test.js` — 3 tests en échec |
+
 ## Statut actuel
 
 Le bundle expose deja une surface fonctionnelle large :
