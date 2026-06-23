@@ -27,7 +27,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | ~~bug P2~~ ✅ | [BKL-135](#bkl-135---bugp2-relationnew--addchild-exécuté-sur-get) | `relationNew()` — `add($child)` sur GET |
 | bug P2 | [BKL-137](#bkl-137---bugp2-soft-delete-par-duck-typing--toute-propriété-deletedat-active-la-feature) | Soft-delete duck-typing — toute prop `deletedAt` active la feature |
 | bug P2 | [BKL-138](#bkl-138---bugp2-getlabel--pluralisation-naïve-produit--categorys--companys-) | `getLabel()` — pluralisation naïve |
-| bug P2 | [BKL-139](#bkl-139---bugp2-resolvebage--avale-tout-throwable-silencieusement) | `resolveBadge()` — avale `\Throwable` silencieusement |
+| bug P2 🔄 | [BKL-139](#bkl-139---bugp2-resolvebage--avale-tout-throwable-silencieusement) | `resolveBadge()` — avale `\Throwable` silencieusement |
 | bug P2 | [BKL-142](#bkl-142---bugp2-filefieldrandervalue--nom-de-fichier-non-encodé-pour-lurl) | `FileField::renderValue()` — `rawurlencode` manquant |
 | bug P2 | [BKL-143](#bkl-143---bugp2-abstractfilterisempty--tout-array-non-vide-considéré-non-vide-à-tort) | `AbstractFilter::isEmpty()` — arrays mal traités |
 | bug P2 | [BKL-144](#bkl-144---bugp2-booleanfilter--ne-reconnaît-pas-true--on-comme-vraies-valeurs-booléennes) | `BooleanFilter` — `'true'`/`'on'` non reconnus |
