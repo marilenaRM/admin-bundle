@@ -332,9 +332,6 @@ abstract class AbstractResource
             throw new \InvalidArgumentException('Poll interval must be at least 5000ms.');
         }
         $this->pollIntervalMs = $intervalMs;
-    public function inlineModal(): static
-    {
-        $this->inlineModalEnabled = true;
 
         return $this;
     }
@@ -342,6 +339,15 @@ abstract class AbstractResource
     public function getPollInterval(): ?int
     {
         return $this->pollIntervalMs;
+    }
+
+    public function inlineModal(): static
+    {
+        $this->inlineModalEnabled = true;
+
+        return $this;
+    }
+
     public function isInlineModal(): bool
     {
         return $this->inlineModalEnabled;
