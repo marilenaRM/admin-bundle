@@ -39,7 +39,7 @@ class LeaveRequest
 
     public function __toString(): string
     {
-        return $this->employee->getLastName() . ' — ' . $this->startDate->format('Y-m-d');
+        return isset($this->employee) ? $this->employee->getLastName() . ' — ' . $this->startDate->format('Y-m-d') : '';
     }
 
     public function getId(): ?int { return $this->id; }

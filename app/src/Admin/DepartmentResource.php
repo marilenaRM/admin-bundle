@@ -18,7 +18,7 @@ use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
 use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
-#[AsAdminResource(label: 'resource.department.label', icon: 'building-office', order: 20)]
+#[AsAdminResource(label: 'resource.department.label', icon: 'squares-2x2', order: 20)]
 final class DepartmentResource extends AbstractResource
 {
     public function getEntityClass(): string

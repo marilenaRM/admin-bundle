@@ -28,7 +28,7 @@ use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Sensiolabs\LumineAdminBundle\TableTab\TableTab;
 use Sensiolabs\LumineAdminBundle\TableTab\TableTabCollection;
 
-#[AsAdminResource(label: 'resource.employee.label', icon: 'user-group', order: 21)]
+#[AsAdminResource(label: 'resource.employee.label', icon: 'users', order: 21)]
 final class EmployeeResource extends AbstractResource
 {
     public function getEntityClass(): string
