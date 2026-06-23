@@ -34,10 +34,10 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | bug P2 ✅ | [BKL-145](#bkl-145---bugp2-tagstypereuersetransform--trimnull-deprecated-php-81) | `TagsType::reverseTransform` — `trim(null)` deprecated |
 | bug P2 ✅ | [BKL-146](#bkl-146---bugp2-bulkactionexecute--paramètre-resource-ignoré) | `BulkAction::execute()` — `$resource` ignoré |
 | bug P2 ✅ | [BKL-147](#bkl-147---bugp2-abstracttablewidgetresolverows--resource-non-enregistrée--retour-silencieux) | `AbstractTableWidget::resolveRows()` — resource absente silencieuse |
-| bug P2 🔄 | [BKL-148](#bkl-148---bugp2-navigationlink--interdit-les-urls-relatives-liens-internes-reports) | `NavigationLink` — URLs relatives interdites |
-| feature P2 🔄 | [BKL-158](#bkl-158---featurep2-validation-groups-et-formtype-custom-par-resource) | Validation groups / FormType custom |
-| bug P3 | [BKL-140](#bkl-140---bugp3-colorfield--rejette-les-couleurs-4-et-8-chiffres-rgba-rrggbbaa) | `ColorField` — formats 4/8 chiffres rejetés |
-| bug P3 | [BKL-141](#bkl-141---bugp3-generatelabel--acronymes-mal-découpés-apikey--api-key-userid--user-i-d) | `generateLabel()` — acronymes mal découpés |
+| bug P2 ✅ | [BKL-148](#bkl-148---bugp2-navigationlink--interdit-les-urls-relatives-liens-internes-reports) | `NavigationLink` — URLs relatives interdites |
+| feature P2 ✅ | [BKL-158](#bkl-158---featurep2-validation-groups-et-formtype-custom-par-resource) | Validation groups / FormType custom |
+| bug P3 🔄 | [BKL-140](#bkl-140---bugp3-colorfield--rejette-les-couleurs-4-et-8-chiffres-rgba-rrggbbaa) | `ColorField` — formats 4/8 chiffres rejetés |
+| bug P3 🔄 | [BKL-141](#bkl-141---bugp3-generatelabel--acronymes-mal-découpés-apikey--api-key-userid--user-i-d) | `generateLabel()` — acronymes mal découpés |
 | debt P3 | [BKL-149](#bkl-149---debtp3-slugs-réservés-non-protégés--collision-de-routes-silencieuse) | Slugs réservés — collision de routes silencieuse |
 | debt P3 | [BKL-150](#bkl-150---debtp3-lumine_xlsx_available-figé-à-la-compilation-du-conteneur) | `lumine_xlsx_available` figé à la compilation |
 | debt P3 | [BKL-151](#bkl-151---debtp3-tablehtmltwig--condition-colonne-actions-dupliquée) | `table.html.twig` — condition Actions dupliquée |
@@ -1903,7 +1903,7 @@ Source : `test-fable/05-code-review.md` — Navigation / `test-fable/04-incohere
 
 La validation de `NavigationLink::url` impose un schéma `http(s)://`, rendant impossibles les liens internes relatifs comme `/reports` ou `{{ path('app_report') }}`.
 
-Attendu : autoriser les URLs relatives (commençant par `/`) en plus des URLs absolues.
+Livré : URLs relatives (`/...`) et ancres (`#...`) autorisées. 5 tests ajoutés. — PR #182 ✅
 
 ---
 
@@ -2012,9 +2012,7 @@ Source : `test-fable/06-fonctionnalites-manquantes.md` — #6.
 
 Il n'est pas possible de définir des groupes de validation différents selon l'opération (création vs édition), ni de passer des options de FormType custom (ex. `attr`, `required`, `constraints` dynamiques) par resource.
 
-Attendu :
-- Exposer `configureFormOptions(): array` sur `AbstractResource` (retourne les options passées au `createForm()`)
-- Documenter le pattern validation groups dans le guide
+Livré : `configureFormOptions(string $operation): array` sur `AbstractResource` — mergé dans `buildEntityForm()`. Docs + 5 tests. — PR #183 ✅
 
 ---
 
