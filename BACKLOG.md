@@ -19,7 +19,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | ~~review-debt~~ ✅ | [BKL-119-debt-01](#bkl-119-debt-01---review-debt-double-appel-configureconfigureactions-sur-la-page-liste) | Double appel `configureActions()` sur page liste |
 | ~~review-debt~~ ✅ | [BKL-129](#bkl-129---review-debt-builderfield-evaluer-passage-a-un-pattern-clone-based-pour-withblockwithallowreorder) | BuilderField — `withBlock` → `addBlock`, `withAllowReorder` → `allowReorder` |
 | ~~debt P1~~ ✅ | [BKL-132](#bkl-132---debtp1-admincontroller--extraction-exportservice--importservice) | AdminController god class — extraction ExportService/ImportService |
-| bug P1 | [BKL-136](#bkl-136---bugp1-denyunauthorizedaction--match-sans-branche-default--unhandledmatcherror-500) | `denyUnauthorizedAction()` — match sans default → 500 |
+| bug P1 ✅ | [BKL-136](#bkl-136---bugp1-denyunauthorizedaction--match-sans-branche-default--unhandledmatcherror-500) | `denyUnauthorizedAction()` — match sans default → 500 |
 | bug P1 ✅ | [BKL-152](#bkl-152---bugp2-boutons-modalbulkrow-actions--requiredrole-non-vérifiée-côté-template) | Boutons actions — `requiredRole` non vérifiée côté template |
 | feature P1 | [BKL-157](#bkl-157---featurep1-recherche-et-tri-sur-les-relations-jointures-dql) | Recherche et tri sur les relations |
 | bug P2 | [BKL-133](#bkl-133---bugp2-sanitizeexportcellvalue--tabulation-et-cr-non-échappés) | `sanitizeExportCellValue` — `\t`/`\r` non échappés |
