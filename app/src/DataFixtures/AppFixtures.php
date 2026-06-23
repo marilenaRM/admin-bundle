@@ -7,6 +7,10 @@ namespace App\DataFixtures;
 use App\Entity\Article;
 use App\Entity\ArticleStatus;
 use App\Entity\Comment;
+use App\Entity\Department;
+use App\Entity\Employee;
+use App\Entity\LeaveRequest;
+use App\Entity\LeaveStatus;
 use App\Entity\Note;
 use App\Entity\Media;
 use App\Entity\MediaType;
@@ -321,6 +325,82 @@ final class AppFixtures extends Fixture
         $deletedItem->setQuantity(1);
         $deletedItem->setUnitPrice($allProducts[0]->getPrice());
         $manager->persist($deletedItem);
+
+        $manager->flush();
+
+        // --- HR Demo ---
+        $departments = [];
+        $deptData = [
+            ['Engineering',   'ENG',  'Software and infrastructure engineering team'],
+            ['Product',       'PRD',  'Product management and design'],
+            ['Marketing',     'MKT',  'Marketing and communications'],
+            ['Sales',         'SAL',  'Sales and business development'],
+            ['Finance',       'FIN',  'Finance, accounting and payroll'],
+            ['HR',            'HRD',  'Human resources and talent acquisition'],
+            ['Legal',         'LEG',  'Legal, compliance and contracts'],
+            ['Operations',    'OPS',  'IT operations, facilities and logistics'],
+        ];
+        foreach ($deptData as [$name, $code, $desc]) {
+            $dept = new Department();
+            $dept->setName($name)->setCode($code)->setDescription($desc);
+            $manager->persist($dept);
+            $departments[$code] = $dept;
+        }
+
+        $employees = [];
+        $employeeData = [
+            ['Sophie',   'Lambert',   'sophie.lambert@example.com',   '2019-03-15', '72000.00', true,  'ENG'],
+            ['Thomas',   'Renard',    'thomas.renard@example.com',    '2020-06-01', '68000.00', true,  'ENG'],
+            ['Camille',  'Moreau',    'camille.moreau@example.com',   '2021-09-10', '65000.00', true,  'PRD'],
+            ['Nicolas',  'Blanc',     'nicolas.blanc@example.com',    '2018-11-20', '80000.00', true,  'PRD'],
+            ['Julie',    'Fontaine',  'julie.fontaine@example.com',   '2022-01-05', '58000.00', true,  'MKT'],
+            ['Antoine',  'Girard',    'antoine.girard@example.com',   '2017-07-12', '75000.00', false, 'MKT'],
+            ['Laura',    'Petit',     'laura.petit@example.com',      '2023-03-28', '55000.00', true,  'SAL'],
+            ['Marc',     'Dubois',    'marc.dubois@example.com',      '2016-05-03', '90000.00', true,  'SAL'],
+            ['Elise',    'Chevalier', 'elise.chevalier@example.com',  '2020-08-17', '62000.00', true,  'FIN'],
+            ['Pierre',   'Leclerc',   'pierre.leclerc@example.com',   '2019-12-01', '70000.00', false, 'FIN'],
+            ['Manon',    'Bernard',   'manon.bernard@example.com',    '2021-04-22', '60000.00', true,  'HRD'],
+            ['Romain',   'Garnier',   'romain.garnier@example.com',   '2022-10-14', '64000.00', true,  'HRD'],
+            ['Alice',    'Rousseau',  'alice.rousseau@example.com',   '2018-02-08', '78000.00', true,  'LEG'],
+            ['Kevin',    'Dupont',    'kevin.dupont@example.com',     '2023-06-19', '53000.00', true,  'OPS'],
+            ['Emma',     'Lefebvre',  'emma.lefebvre@example.com',    '2017-09-30', '66000.00', true,  'OPS'],
+        ];
+        foreach ($employeeData as [$fn, $ln, $email, $hire, $salary, $active, $deptCode]) {
+            $emp = new Employee();
+            $emp->setFirstName($fn)
+                ->setLastName($ln)
+                ->setEmail($email)
+                ->setHireDate(new \DateTimeImmutable($hire))
+                ->setSalary($salary)
+                ->setIsActive($active)
+                ->setDepartment($departments[$deptCode]);
+            $manager->persist($emp);
+            $employees[] = $emp;
+        }
+
+        $leaveData = [
+            [0,  '2026-01-06', '2026-01-10', 'Vacances d\'hiver',                  LeaveStatus::Approved],
+            [1,  '2026-02-17', '2026-02-21', 'Congé maladie',                       LeaveStatus::Approved],
+            [2,  '2026-03-01', '2026-03-05', 'Formation professionnelle',            LeaveStatus::Pending],
+            [3,  '2026-03-10', '2026-03-12', 'Événement familial',                   LeaveStatus::Pending],
+            [4,  '2025-12-23', '2026-01-03', 'Congés de fin d\'année',               LeaveStatus::Approved],
+            [5,  '2026-02-03', '2026-02-07', 'Congé sans solde',                     LeaveStatus::Rejected],
+            [6,  '2026-04-07', '2026-04-11', 'Vacances de printemps',                LeaveStatus::Pending],
+            [7,  '2026-01-19', '2026-01-23', 'Récupération heures supplémentaires',  LeaveStatus::Approved],
+            [8,  '2026-03-23', '2026-03-27', 'Congé maternité partiel',              LeaveStatus::Approved],
+            [9,  '2026-02-24', '2026-02-28', 'Accident de travail',                  LeaveStatus::Rejected],
+            [10, '2026-05-04', '2026-05-08', 'Congé annuel',                         LeaveStatus::Pending],
+            [11, '2026-01-26', '2026-01-30', 'Déménagement',                         LeaveStatus::Approved],
+        ];
+        foreach ($leaveData as [$empIdx, $start, $end, $reason, $status]) {
+            $lr = new LeaveRequest();
+            $lr->setEmployee($employees[$empIdx])
+               ->setStartDate(new \DateTimeImmutable($start))
+               ->setEndDate(new \DateTimeImmutable($end))
+               ->setReason($reason)
+               ->setStatus($status);
+            $manager->persist($lr);
+        }
 
         $manager->flush();
     }
