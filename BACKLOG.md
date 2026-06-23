@@ -14,9 +14,9 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 |---|---|---|
 | feature P1 | [BKL-094](#bkl-094---featurep1-ajouter-le-groupement-de-table) | Groupement de table (`groupable()`) |
 | feature P3 | [BKL-125](#bkl-125---featurep3-ajouter-des-layouts-de-colonnes-de-table) | Layouts de colonnes (multi-row, stack, split) |
-| review-debt | [BKL-103-debt-01](#bkl-103-debt-01---review-debt-edithtmltwig--entityid-vs-entityid-sur-le-bouton-delete-principal) | `entity.id` vs `entityId` sur bouton delete dans `edit.html.twig` |
-| ~~review-debt~~ | ~~[BKL-103-debt-02](#bkl-103-debt-02---review-debt-relationmanager--n1-query-sur-edit-et-show)~~ | ~~N+1 query RelationManager sur edit/show~~ ✅ |
-| review-debt | [BKL-129](#bkl-129---review-debt-builderfield-evaluer-passage-a-un-pattern-clone-based-pour-withblockwithallowreorder) | BuilderField — évaluer pattern clone-based pour `withBlock` |
+ ~~review-debt~~ | ~~[BKL-103-debt-02](#bkl-103-debt-02---review-debt-relationmanager--n1-query-sur-edit-et-show)~~ | ~~N+1 query RelationManager sur edit/show~~ ✅ |
+| ~~review-debt~~ ✅ | [BKL-103-debt-01](#bkl-103-debt-01---review-debt-edithtmltwig--entityid-vs-entityid-sur-le-bouton-delete-principal) | `entity.id` vs `entityId` sur bouton delete dans `edit.html.twig` |
+| ~~review-debt~~ ✅ | [BKL-129](#bkl-129---review-debt-builderfield-evaluer-passage-a-un-pattern-clone-based-pour-withblockwithallowreorder) | BuilderField — `withBlock` → `addBlock`, `withAllowReorder` → `allowReorder` |
 
 ## Statut actuel
 
@@ -1236,9 +1236,11 @@ Implémenté : $relationManagers construit dans AdminController::edit() (même l
 
 ### BKL-103-debt-01 - [review-debt] edit.html.twig — entity.id vs entityId sur le bouton delete principal
 
-Statut : ouvert
+Statut : fermé ✅
 
 Dans `templates/resource/edit.html.twig`, le formulaire de suppression utilise encore `entity.id` au lieu de `entityId` (l'identifiant résolu par `AbstractResource::getEntityIdentifier()`). Pour les resources qui utilisent un slug comme identifiant, l'URL et le token CSRF du formulaire delete seraient incorrects. Pattern pré-existant identique dans show.html.twig avant BKL-103. À corriger en même temps que les autres références `entity.id` hardcodées.
+
+Implémenté : remplacé `entity.id` par `entityId` sur les 4 occurrences dans edit.html.twig — formulaire delete (action + token CSRF) et formulaire replicate (action + token CSRF).
 
 ### BKL-103-debt-02 - [review-debt] RelationManager — N+1 query sur edit (et show)
 
@@ -1628,11 +1630,11 @@ Attendu :
 
 ### BKL-129 - [review-debt] BuilderField: evaluer passage a un pattern clone-based pour withBlock/withAllowReorder
 
-Statut : ouvert
+Statut : fait
 
 Source : revue BKL-124 — finding #1.
 
-`BuilderField.withBlock()` et `withAllowReorder()` mutent `$this` comme `AbstractField`. `BuilderBlockDefinition` est clone-based. L'incoherence du prefixe `with*` peut confondre les appelants. Evaluer si `BuilderField` doit etre rendu immutable ou si le prefixe `with*` doit etre remplace par `set*` pour les methodes mutantes.
+Decision : renommer les methodes mutantes plutot que clone-based. `withBlock()` → `addBlock()` (semantique collection), `withAllowReorder()` → `allowReorder()` (coherent avec `toggleable()`, `badge()` dans `AbstractField`). `BuilderField` reste mutable comme `AbstractField`. Tous les appelants mis a jour (src, tests, fixture, demo, docs).
 
 ### BKL-130 - [review-debt] BuilderType: ajouter des tests unitaires pour le transformer et PRE_SUBMIT
 

@@ -12,13 +12,13 @@ final class BuilderField extends AbstractField
     private array $blockDefinitions = [];
     private bool $allowReorder = false;
 
-    public function withBlock(BuilderBlockDefinition $definition): static
+    public function addBlock(BuilderBlockDefinition $definition): static
     {
         $this->blockDefinitions[$definition->getName()] = $definition;
         return $this;
     }
 
-    public function withAllowReorder(bool $allow = true): static
+    public function allowReorder(bool $allow = true): static
     {
         $this->allowReorder = $allow;
         return $this;
@@ -33,7 +33,7 @@ final class BuilderField extends AbstractField
     {
         if ($this->blockDefinitions === []) {
             throw new \LogicException(sprintf(
-                'Call %s::withBlock() at least once before using BuilderField.',
+                'Call %s::addBlock() at least once before using BuilderField.',
                 self::class,
             ));
         }
