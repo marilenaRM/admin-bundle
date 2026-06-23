@@ -1,5 +1,6 @@
 {% set actionGroups = actionGroups ?? [] %}
 {% set columnLayout = columnLayout ?? fields %}
+{% set hasActionColumn = actions.has('show') or actions.has('edit') or actions.has('delete') or actions.has('force_delete') or (rowActions is defined and rowActions is not empty) or (modalActions is defined and not modalActions.isEmpty) or (actionGroups is defined and actionGroups is not empty) %}
 <div class="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
     {% if rows is empty %}
         <div class="p-12 text-center">
@@ -51,7 +52,7 @@
                                 </th>
                             {% endif %}
                         {% endfor %}
-                        {% if actions.has('show') or actions.has('edit') or actions.has('delete') or actions.has('force_delete') or (rowActions is defined and rowActions is not empty) or (modalActions is defined and not modalActions.isEmpty) or (actionGroups is defined and actionGroups is not empty) %}
+                        {% if hasActionColumn %}
                             <th scope="col" class="relative px-4 py-3"><span class="sr-only">{{ 'table.actions_header'|trans({}, 'LumineAdminBundle') }}</span></th>
                         {% endif %}
                     </tr>
@@ -65,7 +66,7 @@
                                 {% set _colCount = columnLayout|length %}
                                 {% if bulkActions is defined and not bulkActions.isEmpty %}{% set _colCount = _colCount + 1 %}{% endif %}
                                 {% if isReorderable is defined and isReorderable and (sort == '' or sort == resource.reorderField) %}{% set _colCount = _colCount + 1 %}{% endif %}
-                                {% if actions.has('show') or actions.has('edit') or actions.has('delete') or actions.has('force_delete') or (rowActions is defined and rowActions is not empty) or (modalActions is defined and not modalActions.isEmpty) or (actionGroups is defined and actionGroups is not empty) %}{% set _colCount = _colCount + 1 %}{% endif %}
+                                {% if hasActionColumn %}{% set _colCount = _colCount + 1 %}{% endif %}
                                 <tr class="group-header lumine-group-header bg-gray-50 dark:bg-gray-900/40" data-lumine-group-key="{{ row.groupKey }}">
                                     <td colspan="{{ _colCount }}" class="px-4 py-2 text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400">
                                         {{ row.groupLabel }}
@@ -164,7 +165,7 @@
                                     </td>
                                 {% endif %}
                             {% endfor %}
-                            {% if actions.has('show') or actions.has('edit') or actions.has('delete') or actions.has('force_delete') or (rowActions is defined and rowActions is not empty) or (modalActions is defined and not modalActions.isEmpty) or (actionGroups is defined and actionGroups is not empty) %}
+                            {% if hasActionColumn %}
                                 <td class="px-4 py-3 text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1">
                                         {% if rowActions is defined %}
@@ -363,7 +364,7 @@
                                         {% endif %}
                                     </td>
                                 {% endfor %}
-                                {% if actions.has('show') or actions.has('edit') or actions.has('delete') or (rowActions is defined and rowActions is not empty) or (modalActions is defined and not modalActions.isEmpty) or (actionGroups is defined and actionGroups is not empty) %}
+                                {% if hasActionColumn %}
                                     <td class="px-4 py-2"></td>
                                 {% endif %}
                             </tr>
