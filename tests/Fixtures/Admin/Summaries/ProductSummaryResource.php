@@ -24,7 +24,7 @@ final class ProductSummaryResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            MoneyField::new('price')->setCurrency('EUR')->summarize(),
+            MoneyField::make('price')->setCurrency('EUR')->withLocale('fr')->summarize(),
             NumberField::new('id')->summarize('count'),
             TextField::new('name')->setSearchable(),
         ]);
