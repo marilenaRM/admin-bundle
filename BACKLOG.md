@@ -41,9 +41,9 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | debt P3 ✅ | [BKL-149](#bkl-149---debtp3-slugs-réservés-non-protégés--collision-de-routes-silencieuse) | Slugs réservés — collision de routes silencieuse |
 | debt P3 ✅ | [BKL-150](#bkl-150---debtp3-lumine_xlsx_available-figé-à-la-compilation-du-conteneur) | `lumine_xlsx_available` figé à la compilation |
 | debt P3 ✅ | [BKL-151](#bkl-151---debtp3-tablehtmltwig--condition-colonne-actions-dupliquée) | `table.html.twig` — condition Actions dupliquée |
-| debt P3 🔄 | [BKL-153](#bkl-153---debtp3-conventions-de-factory-hétérogènes--new--make--forenum--forentity) | Conventions factory hétérogènes |
+| debt P3 ✅ | [BKL-153](#bkl-153---debtp3-conventions-de-factory-hétérogènes--new--make--forenum--forentity) | Conventions factory hétérogènes |
 | debt P3 🔄 | [BKL-154](#bkl-154---debtp3-setters-hétérogènes--minmax-vs-setminsetmax--section-sans-with) | Setters hétérogènes |
-| debt P3 | [BKL-155](#bkl-155---debtp3-moneyfieldnumber_format--format-fr-figé-non-locale-aware) | `MoneyField` — format FR figé |
+| debt P3 🔄 | [BKL-155](#bkl-155---debtp3-moneyfieldnumber_format--format-fr-figé-non-locale-aware) | `MoneyField` — format FR figé |
 | debt P3 | [BKL-156](#bkl-156---debtp3-filtercollection--actioncollection--interfaces-countableitérable-incohérentes) | Collections — interfaces `Countable`/itérable incohérentes |
 | feature P3 | [BKL-159](#bkl-159---featurep3-import-csv--mapping-de-colonnes-séparateur-configurable-dry-run) | Import CSV — mapping, séparateur, dry-run |
 | feature P3 | [BKL-160](#bkl-160---featurep3-navigation-précédentsuivant-entre-records-sur-la-page-showedit) | Navigation prev/next entre records |
@@ -1955,7 +1955,7 @@ Source : `test-fable/04-incoherences.md`.
 
 Les classes de configuration utilisent trois noms de factory différents pour le même geste : `new()`, `make()`, `forEnum()`, `forType()`, `forEntity()`. Aucune règle documentée ne guide le choix.
 
-Attendu : unifier autour d'une convention (`make()` recommandé) ; déprécier les alias divergents ou documenter les cas d'usage distincts.
+Livré : `new()` déprécié (E_USER_DEPRECATED) sur AbstractField/Filter/Entry + widgets ; `forFoo()` conservé pour valeur sémantique. Convention documentée dans CONTRIBUTING.md. — PR #189 ✅
 
 ---
 
