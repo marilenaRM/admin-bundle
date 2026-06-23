@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Filter;
 
-final class FilterCollection implements \Countable
+final class FilterCollection implements \Countable, \IteratorAggregate
 {
     /** @var array<string, FilterInterface> */
     private array $filters = [];
@@ -48,5 +48,10 @@ final class FilterCollection implements \Countable
     public function count(): int
     {
         return \count($this->filters);
+    }
+
+    public function getIterator(): \ArrayIterator
+    {
+        return new \ArrayIterator($this->all());
     }
 }
