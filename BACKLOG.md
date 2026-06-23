@@ -1089,9 +1089,11 @@ Attendu :
 
 ### BKL-094 - [feature/P1] Ajouter le groupement de table
 
-Statut : ouvert
+Statut : terminé
 
 Objectif : reproduire le groupement Orders par `Order date` avec direction ascendante/descendante.
+
+Livré : GroupableFieldInterface + GroupableFieldTrait (groupable() sur AbstractField), configureTableGroups() sur AbstractResource, ResourceListComponent groupBy/groupDir LiveProps (url:true), rendu group-header rows par détection de frontière PHP, validation ClassMetadata anti-injection, demo OrderResource, 32 nouveaux tests.
 
 Attendu :
 
@@ -1100,6 +1102,8 @@ Attendu :
 - definir interaction avec tri, pagination, tabs, summaries et export ;
 - persister le groupement actif dans l'URL ;
 - ajouter une demo et des tests.
+
+Note : les summaries par groupe sont hors périmètre — dette créée : voir BKL-094-debt-summaries.
 
 ### BKL-095 - [feature/P1] Ajouter un filtre Query Builder
 
