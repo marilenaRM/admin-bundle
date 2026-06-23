@@ -25,6 +25,12 @@ nav.dashboard: Dashboard
 nav.resources: Resources
 nav.logout: Logout
 
+impersonation.label: 'Switch user'
+impersonation.placeholder: 'Email or username…'
+impersonation.switch: 'Switch'
+impersonation.active: 'Impersonating'
+impersonation.exit: 'Exit impersonation'
+
 language.switch: 'Change language'
 language.english: English
 language.french: French

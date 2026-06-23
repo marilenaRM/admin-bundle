@@ -68,6 +68,12 @@ class LumineAdminBundle extends AbstractBundle
                         ->booleanNode('replicate')->defaultTrue()->end()
                     ->end()
                 ->end()
+                ->arrayNode('impersonation')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->booleanNode('enabled')->defaultFalse()->end()
+                    ->end()
+                ->end()
             ->end()
         ;
     }
@@ -108,5 +114,6 @@ class LumineAdminBundle extends AbstractBundle
         $builder->setParameter('lumine_admin.locales', $config['locales']);
         $builder->setParameter('lumine_admin.security', $config['security']);
         $builder->setParameter('lumine_admin.events', $config['events']);
+        $builder->setParameter('lumine_admin.impersonation', $config['impersonation']);
     }
 }

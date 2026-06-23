@@ -1,0 +1,3 @@
+lumine_admin:
+    impersonation:
+        enabled: true
