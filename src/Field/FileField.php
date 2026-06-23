@@ -74,8 +74,9 @@ class FileField extends AbstractField
             return '<span class="text-gray-400">—</span>';
         }
 
-        $filename = htmlspecialchars((string) $value, ENT_QUOTES);
-        $src = htmlspecialchars('/' . $this->getEffectiveUploadDir() . '/' . (string) $value, ENT_QUOTES);
+        $raw = (string) $value;
+        $filename = htmlspecialchars($raw, ENT_QUOTES);
+        $src = htmlspecialchars('/' . $this->getEffectiveUploadDir() . '/' . rawurlencode($raw), ENT_QUOTES);
 
         return sprintf(
             '<a href="%s" target="_blank" rel="noopener" class="text-primary-600 hover:underline text-sm truncate max-w-xs inline-block">%s</a>',
