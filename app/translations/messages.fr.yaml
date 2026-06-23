@@ -1,4 +1,5 @@
 # Resource labels
+resource.audit_log.label: Journal d'audit
 resource.product.label: Produits
 resource.category.label: Catégories
 resource.tag.label: Tags
@@ -180,6 +181,14 @@ user.field.created_at: Créé le
 user.field.password: Mot de passe
 user.import.error.required_columns: 'Les colonnes « name » et « email » sont obligatoires.'
 user.import.error.invalid_email: 'Adresse e-mail invalide : « %email% ».'
+
+# Audit Log
+audit_log.field.action: Action
+audit_log.field.resource: Ressource
+audit_log.field.entity_class: "Classe d'entité"
+audit_log.field.entity_id: "ID d'entité"
+audit_log.field.user: Utilisateur
+audit_log.field.created_at: Date
 
 # Login
 login.title: Connexion

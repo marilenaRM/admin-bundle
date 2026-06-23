@@ -44,6 +44,10 @@ final class LumineAdminBundleTest extends TestCase
             'delete' => true,
             'replicate' => true,
         ], $container->getParameter('lumine_admin.events'));
+        self::assertSame([
+            'enabled' => false,
+            'entity_class' => null,
+        ], $container->getParameter('lumine_admin.audit_log'));
     }
 
     public function testCustomConfigurationLoadsExpectedParameters(): void
@@ -123,6 +127,39 @@ final class LumineAdminBundleTest extends TestCase
             'guard_role' => 'ROLE_OPS',
             'logout_route' => 'ops_logout',
         ], $controller->getArgument(6));
+    }
+
+    public function testAuditLogSubscriberIsNotRegisteredWhenDisabled(): void
+    {
+        $container = $this->loadBundle();
+
+        self::assertFalse($container->has(\Sensiolabs\LumineAdminBundle\EventSubscriber\AuditLogSubscriber::class));
+    }
+
+    public function testAuditLogSubscriberIsRegisteredWhenEnabledWithEntityClass(): void
+    {
+        $container = $this->loadBundle([
+            'audit_log' => [
+                'enabled' => true,
+                'entity_class' => \stdClass::class,
+            ],
+        ]);
+
+        self::assertTrue($container->has(\Sensiolabs\LumineAdminBundle\EventSubscriber\AuditLogSubscriber::class));
+        $definition = $container->getDefinition(\Sensiolabs\LumineAdminBundle\EventSubscriber\AuditLogSubscriber::class);
+        self::assertSame(\stdClass::class, $definition->getArgument('$auditLogEntityClass'));
+    }
+
+    public function testAuditLogSubscriberIsNotRegisteredWhenEnabledWithoutEntityClass(): void
+    {
+        $container = $this->loadBundle([
+            'audit_log' => [
+                'enabled' => true,
+                'entity_class' => null,
+            ],
+        ]);
+
+        self::assertFalse($container->has(\Sensiolabs\LumineAdminBundle\EventSubscriber\AuditLogSubscriber::class));
     }
 
     public function testPrependRegistersFrameworkAndTwigIntegration(): void

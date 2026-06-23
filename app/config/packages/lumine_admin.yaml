@@ -5,3 +5,6 @@ lumine_admin:
     security:
         guard_role: 'ROLE_ADMIN'
         logout_route: 'app_logout'
+    audit_log:
+        enabled: true
+        entity_class: App\Entity\AdminAuditLog

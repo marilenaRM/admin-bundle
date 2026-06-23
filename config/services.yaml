@@ -11,6 +11,7 @@ services:
             - '../src/Navigation/'
             - '../src/Dashboard/Widget/'
             - '../src/Security/Voter/'
+            - '../src/EventSubscriber/'
         autoconfigure: true
         autowire: true
 

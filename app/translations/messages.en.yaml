@@ -1,4 +1,5 @@
 # Resource labels
+resource.audit_log.label: Audit Log
 resource.product.label: Products
 resource.category.label: Categories
 resource.tag.label: Tags
@@ -184,6 +185,14 @@ user.field.created_at: Created at
 user.field.password: Password
 user.import.error.required_columns: 'Columns "name" and "email" are required.'
 user.import.error.invalid_email: 'Invalid email address: "%email%".'
+
+# Audit Log
+audit_log.field.action: Action
+audit_log.field.resource: Resource
+audit_log.field.entity_class: Entity class
+audit_log.field.entity_id: Entity ID
+audit_log.field.user: User
+audit_log.field.created_at: Date
 
 # Login
 login.title: Login
