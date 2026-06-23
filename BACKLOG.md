@@ -25,16 +25,16 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | ~~bug P2~~ ✅ | [BKL-133](#bkl-133---bugp2-sanitizeexportcellvalue--tabulation-et-cr-non-échappés) | `sanitizeExportCellValue` — `\t`/`\r` non échappés |
 | bug P2 ✅ | [BKL-134](#bkl-134---bugp2-import--validation-du-type-mime-réel-absente-fgetcsv-sans-longueur-max) | `import()` — MIME non validé, `fgetcsv()` sans longueur |
 | ~~bug P2~~ ✅ | [BKL-135](#bkl-135---bugp2-relationnew--addchild-exécuté-sur-get) | `relationNew()` — `add($child)` sur GET |
-| bug P2 | [BKL-137](#bkl-137---bugp2-soft-delete-par-duck-typing--toute-propriété-deletedat-active-la-feature) | Soft-delete duck-typing — toute prop `deletedAt` active la feature |
+| bug P2 ✅ | [BKL-137](#bkl-137---bugp2-soft-delete-par-duck-typing--toute-propriété-deletedat-active-la-feature) | Soft-delete duck-typing — toute prop `deletedAt` active la feature |
 | bug P2 ✅ | [BKL-138](#bkl-138---bugp2-getlabel--pluralisation-naïve-produit--categorys--companys-) | `getLabel()` — pluralisation naïve |
 | bug P2 ✅ | [BKL-139](#bkl-139---bugp2-resolvebage--avale-tout-throwable-silencieusement) | `resolveBadge()` — avale `\Throwable` silencieusement |
 | bug P2 ✅ | [BKL-142](#bkl-142---bugp2-filefieldrandervalue--nom-de-fichier-non-encodé-pour-lurl) | `FileField::renderValue()` — `rawurlencode` manquant |
 | bug P2 ✅ | [BKL-143](#bkl-143---bugp2-abstractfilterisempty--tout-array-non-vide-considéré-non-vide-à-tort) | `AbstractFilter::isEmpty()` — arrays mal traités |
 | bug P2 ✅ | [BKL-144](#bkl-144---bugp2-booleanfilter--ne-reconnaît-pas-true--on-comme-vraies-valeurs-booléennes) | `BooleanFilter` — `'true'`/`'on'` non reconnus |
 | bug P2 ✅ | [BKL-145](#bkl-145---bugp2-tagstypereuersetransform--trimnull-deprecated-php-81) | `TagsType::reverseTransform` — `trim(null)` deprecated |
-| bug P2 🔄 | [BKL-146](#bkl-146---bugp2-bulkactionexecute--paramètre-resource-ignoré) | `BulkAction::execute()` — `$resource` ignoré |
+| bug P2 ✅ | [BKL-146](#bkl-146---bugp2-bulkactionexecute--paramètre-resource-ignoré) | `BulkAction::execute()` — `$resource` ignoré |
 | bug P2 🔄 | [BKL-147](#bkl-147---bugp2-abstracttablewidgetresolverows--resource-non-enregistrée--retour-silencieux) | `AbstractTableWidget::resolveRows()` — resource absente silencieuse |
-| bug P2 | [BKL-148](#bkl-148---bugp2-navigationlink--interdit-les-urls-relatives-liens-internes-reports) | `NavigationLink` — URLs relatives interdites |
+| bug P2 🔄 | [BKL-148](#bkl-148---bugp2-navigationlink--interdit-les-urls-relatives-liens-internes-reports) | `NavigationLink` — URLs relatives interdites |
 | feature P2 | [BKL-158](#bkl-158---featurep2-validation-groups-et-formtype-custom-par-resource) | Validation groups / FormType custom |
 | bug P3 | [BKL-140](#bkl-140---bugp3-colorfield--rejette-les-couleurs-4-et-8-chiffres-rgba-rrggbbaa) | `ColorField` — formats 4/8 chiffres rejetés |
 | bug P3 | [BKL-141](#bkl-141---bugp3-generatelabel--acronymes-mal-découpés-apikey--api-key-userid--user-i-d) | `generateLabel()` — acronymes mal découpés |
@@ -1773,11 +1773,13 @@ Livré : branche `default => throw new \LogicException(...)` dans `denyUnauthori
 
 ### BKL-137 - [bug/P2] Soft-delete par duck-typing — toute propriété deletedAt active la feature
 
+Statut : ✅ Livré — PR #179
+
 Source : `test-fable/05-code-review.md` — AbstractResource / `test-fable/01-architecture.md`.
 
 La détection soft-delete se fait par réflexion sur la présence d'une propriété `deletedAt`, sans vérifier son type. Toute entité possédant un champ `deletedAt` de type quelconque (string, int, bool) active silencieusement la corbeille.
 
-Attendu : restreindre la détection à `?\DateTimeImmutable|\DateTimeInterface` ; documenter la convention dans le README.
+Livré : `isSoftDeletable()` vérifie via `ReflectionNamedType` que le type est `\DateTimeImmutable` ou `\DateTimeInterface` (nullable autorisé). 5 tests unitaires ajoutés.
 
 ---
 
@@ -1875,11 +1877,13 @@ Livré : closure explicite appelant `trim()` uniquement sur les strings. Non-str
 
 ### BKL-146 - [bug/P2] BulkAction::execute() — paramètre $resource ignoré
 
+Statut : ✅ Livré — PR #180
+
 Source : `test-fable/05-code-review.md` — Action.
 
 La méthode `BulkAction::execute()` reçoit `$resource` en paramètre mais ne l'utilise pas dans l'implémentation de base. Toute bulk action custom qui s'appuie sur ce paramètre se retrouve sans resource.
 
-Attendu : vérifier si le paramètre est intentionnellement ignoré ou si c'est un oubli ; documenter ou câbler selon le cas.
+Livré : `$resource` transmis en 3e argument à `executeWithLifecycle()`. Hooks `validateUsing/before/after` reçoivent désormais `(array $ids, EM $em, AbstractResource $resource)`. 7 tests ajoutés.
 
 ---
 
