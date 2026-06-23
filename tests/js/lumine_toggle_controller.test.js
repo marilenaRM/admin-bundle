@@ -28,6 +28,7 @@ async function mountToggle({ checked = false } = {}) {
 
     const div = document.createElement('div');
     div.setAttribute('data-controller', 'lumine-toggle');
+    div.setAttribute('data-action', 'click->lumine-toggle#toggle keydown->lumine-toggle#onKeydown');
     div.setAttribute('role', 'switch');
 
     const checkbox = document.createElement('input');
