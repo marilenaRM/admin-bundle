@@ -942,11 +942,6 @@ final class AdminController extends AbstractController
             $rmFields = $rm->configureFields();
         }
 
-        $parentCollection = $this->accessor->getValue($parent, $relationship);
-        if ($parentCollection instanceof \Doctrine\Common\Collections\Collection) {
-            $parentCollection->add($child);
-        }
-
         $rm->initializeNewEntity($child, $parent, $this->getUser());
 
         $form = $this->buildEntityForm($rmFields, $child);
@@ -955,6 +950,10 @@ final class AdminController extends AbstractController
         $returnPage = $request->query->getString('returnPage', 'show');
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $parentCollection = $this->accessor->getValue($parent, $relationship);
+            if ($parentCollection instanceof \Doctrine\Common\Collections\Collection) {
+                $parentCollection->add($child);
+            }
             $this->em->persist($child);
             $this->em->flush();
             $this->addFlash('success', $this->translator->trans('flash.relation_created', [], 'LumineAdminBundle'));

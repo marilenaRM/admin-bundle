@@ -2572,6 +2572,28 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorNotExists('input[name="form[author]"]');
     }
 
+    /**
+     * BKL-135: GET on relationNew must not add() the child to the parent collection.
+     * If add() happened on GET, the UnitOfWork would mark the parent's collection
+     * as dirty and a subsequent flush() elsewhere in the request would persist an
+     * incomplete child entity.
+     */
+    public function testRelationNewGetDoesNotMutateParentCollection(): void
+    {
+        $article = $this->createArticle('Article No Mutation On GET');
+        $articleId = $article->getId();
+        $this->client->loginUser($this->createAdminUser());
+
+        $this->client->request('GET', "/admin/article/{$articleId}/relation/comments/new");
+        $this->assertResponseIsSuccessful();
+
+        // After a GET, the article should still have zero comments.
+        $this->em->clear();
+        $fresh = $this->em->getRepository(Article::class)->find($articleId);
+        $this->assertNotNull($fresh);
+        $this->assertCount(0, $fresh->getComments(), 'GET on relationNew must not persist a child to the parent collection.');
+    }
+
     public function testRelationCreate(): void
     {
         $article = $this->createArticle('Article For Create');
