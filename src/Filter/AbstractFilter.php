@@ -87,6 +87,15 @@ abstract class AbstractFilter implements FilterInterface
         return $value === null || $value === '';
     }
 
+    /**
+     * Converts any boolean-like value ('true', 'on', '1', 1, true, 'false', 'off', '0', 0, false)
+     * to a native PHP bool. Covers HTML checkbox query-string values.
+     */
+    protected static function parseBooleanValue(mixed $value): bool
+    {
+        return filter_var($value, \FILTER_VALIDATE_BOOLEAN);
+    }
+
     public function extractFromFilters(array $filters): mixed
     {
         return $filters[$this->getName()] ?? null;
