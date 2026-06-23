@@ -3698,6 +3698,56 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseStatusCodeSame(403);
     }
 
+    // --- Prev/next navigation (BKL-160) ---
+
+    public function testShowPrevNextNavigation(): void
+    {
+        $p1 = $this->createProduct('Nav Product A');
+        $p2 = $this->createProduct('Nav Product B');
+        $p3 = $this->createProduct('Nav Product C');
+
+        $this->client->loginUser($this->createAdminUser('Nav Admin', 'nav-show@test.com'));
+
+        // Middle record: both prev and next should be links
+        $crawler = $this->client->request('GET', "/admin/product/{$p2->getId()}");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('a[aria-label="Previous"]');
+        $this->assertSelectorExists('a[aria-label="Next"]');
+
+        // First record in default sort (DESC by id = p3 first): p3 has no prev, but has next
+        $crawler = $this->client->request('GET', "/admin/product/{$p3->getId()}");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorNotExists('a[aria-label="Previous"]');
+        $this->assertSelectorExists('a[aria-label="Next"]');
+
+        // Last record in default sort (p1): has prev, no next
+        $crawler = $this->client->request('GET', "/admin/product/{$p1->getId()}");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('a[aria-label="Previous"]');
+        $this->assertSelectorNotExists('a[aria-label="Next"]');
+    }
+
+    public function testEditPrevNextNavigation(): void
+    {
+        $p1 = $this->createProduct('Edit Nav A');
+        $p2 = $this->createProduct('Edit Nav B');
+        $p3 = $this->createProduct('Edit Nav C');
+
+        $this->client->loginUser($this->createAdminUser('Edit Nav Admin', 'nav-edit@test.com'));
+
+        // Middle record: both links present
+        $crawler = $this->client->request('GET', "/admin/product/{$p2->getId()}/edit");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('a[aria-label="Previous"]');
+        $this->assertSelectorExists('a[aria-label="Next"]');
+
+        // First record (p3 in DESC sort): no prev
+        $crawler = $this->client->request('GET', "/admin/product/{$p3->getId()}/edit");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorNotExists('a[aria-label="Previous"]');
+        $this->assertSelectorExists('a[aria-label="Next"]');
+    }
+
     // --- Copyable columns (BKL-114) ---
 
     public function testCopyableEmailColumnRendersClipboardController(): void
