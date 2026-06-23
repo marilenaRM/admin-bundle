@@ -57,7 +57,18 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
-                    {% for row in rows %}
+                    {% set _displayRows = rowGroups is defined and rowGroups is not null ? rowGroups : rows %}
+                    {% for row in _displayRows %}
+                        {% if activeGroup is defined and activeGroup is not null and row.groupKey is defined %}
+                            {% set _prevRow = loop.index0 > 0 ? _displayRows[loop.index0 - 1] : null %}
+                            {% if _prevRow is null or _prevRow.groupKey != row.groupKey %}
+                                <tr class="lumine-group-header bg-gray-50 dark:bg-gray-900/40" data-lumine-group-key="{{ row.groupKey|e('html_attr') }}">
+                                    <td colspan="99" class="px-4 py-2 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                        {{ row.groupLabel|e }}
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        {% endif %}
                         <tr id="row-{{ row.id }}"
                             class="group hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors {{ row.isDeleted is defined and row.isDeleted ? 'opacity-60' : '' }}"
                             {% if isReorderable is defined and isReorderable %}data-id="{{ row.id }}" data-lumine-reorder-target="row"{% endif %}>

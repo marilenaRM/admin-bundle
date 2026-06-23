@@ -6,6 +6,8 @@
 {% set actions     = this.actions %}
 {% set pageActionStates = this.pageActionStates %}
 {% set rows        = this.rows %}
+{% set activeGroup = this.activeGroup %}
+{% set rowGroups   = activeGroup is not null ? this.rowGroups : rows %}
 {% set total       = this.total %}
 {% set page        = this.currentPage %}
 {% set perPage     = this.perPage %}
@@ -517,7 +519,7 @@
     {% endif %}
 
     <div id="lumine-tab-panel" role="tabpanel" data-controller="lumine-bulk">
-        {% include '@LumineAdmin/components/table.html.twig' with {isInlineModal: isInlineModal, columnLayout: columnLayout} %}
+        {% include '@LumineAdmin/components/table.html.twig' with {isInlineModal: isInlineModal, columnLayout: columnLayout, rowGroups: rowGroups, activeGroup: activeGroup} %}
 
         {% if not bulkActions.isEmpty %}
             <div data-lumine-bulk-target="bar" hidden data-live-ignore

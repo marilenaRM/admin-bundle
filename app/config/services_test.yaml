@@ -57,6 +57,11 @@ services:
         autowire: true
         autoconfigure: true
 
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\Grouping\:
+        resource: '../../tests/Fixtures/Admin/Grouping/'
+        autowire: true
+        autoconfigure: true
+
     Sensiolabs\LumineAdminBundle\Tests\Functional\TestCrudEventListener:
         public: true
         autoconfigure: true
