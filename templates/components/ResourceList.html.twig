@@ -204,6 +204,34 @@
                 {% endif %}
             </button>
         {% endif %}
+        {% set groupableFields = this.groupableFields %}
+        {% if groupableFields is not empty %}
+            <div class="flex items-center gap-1">
+                <label for="group-by-select-{{ resourceSlug }}" class="sr-only">{{ 'group.label'|trans({}, 'LumineAdminBundle') }}</label>
+                <select id="group-by-select-{{ resourceSlug }}"
+                        data-model="on(change)|groupBy"
+                        class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-2 pl-3 pr-8 text-sm text-gray-700 dark:text-gray-300 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                    <option value="">{{ 'group.none'|trans({}, 'LumineAdminBundle') }}</option>
+                    {% for fieldName, field in groupableFields %}
+                        <option value="{{ fieldName }}" {% if fieldName == groupBy %}selected{% endif %}>{{ field.label }}</option>
+                    {% endfor %}
+                </select>
+                {% if groupBy != '' %}
+                    <select data-model="on(change)|groupDir"
+                            aria-label="{{ 'group.direction'|trans({}, 'LumineAdminBundle') }}"
+                            class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-2 pl-3 pr-8 text-sm text-gray-700 dark:text-gray-300 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                        <option value="asc" {% if groupDir == 'asc' %}selected{% endif %}>{{ 'group.dir.asc'|trans({}, 'LumineAdminBundle') }}</option>
+                        <option value="desc" {% if groupDir == 'desc' %}selected{% endif %}>{{ 'group.dir.desc'|trans({}, 'LumineAdminBundle') }}</option>
+                    </select>
+                    {{ ux_icon('lucide:arrow-up-down', {class: 'h-4 w-4 text-gray-400 shrink-0', 'aria-hidden': 'true'}) }}
+                {% endif %}
+            </div>
+            <div aria-live="polite" aria-atomic="false" class="sr-only">
+                {% if activeGroup is not null %}
+                    {{ 'group.grouped_by'|trans({'%field%': groupableFields[activeGroup].label}, 'LumineAdminBundle') }}
+                {% endif %}
+            </div>
+        {% endif %}
         {% if toggleableFields is not empty %}
             <div class="relative {{ not this.isSoftDeletable ? 'ml-auto' : '' }}">
                 <button type="button"
