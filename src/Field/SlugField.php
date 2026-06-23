@@ -10,11 +10,6 @@ final class SlugField extends AbstractField
 {
     private string $sourceField = '';
 
-    public static function make(string $name): static
-    {
-        return static::new($name);
-    }
-
     public function generatedFrom(string $sourceField): static
     {
         $this->sourceField = $sourceField;

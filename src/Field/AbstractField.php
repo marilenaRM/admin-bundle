@@ -29,9 +29,19 @@ abstract class AbstractField implements FieldInterface, ToggleableFieldInterface
 
     final public function __construct(protected readonly string $name) {}
 
-    public static function new(string $name): static
+    public static function make(string $name): static
     {
         return new static($name);
+    }
+
+    /**
+     * @deprecated since LumineAdminBundle 1.x, use make() instead.
+     */
+    public static function new(string $name): static
+    {
+        trigger_error(sprintf('Calling %s::new() is deprecated, use %s::make() instead.', static::class, static::class), \E_USER_DEPRECATED);
+
+        return static::make($name);
     }
 
     public function setLabel(string $label): static

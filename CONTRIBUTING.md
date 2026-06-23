@@ -67,6 +67,23 @@ The test suite lives in `tests/js/`. `bin/agent-check` calls `bin/test-js` autom
 - No comments unless the *why* is non-obvious
 - Bundle patterns: `AbstractBundle`, YAML routes, `registerForAutoconfiguration`, tagged services
 
+## Factory method convention
+
+All builder/value-object classes expose a static factory. The canonical name is `make()`.
+
+| Pattern | When to use |
+|---|---|
+| `make(string $name)` | Standard factory — name only. Used by `AbstractField`, `AbstractFilter`, `AbstractEntry`, `StatsCard`, `PieChart`, `LineChart`, `BarChart`, `DashboardFilter`, and all collection types. |
+| `forEnum(string $name, string $enumClass)` | `EnumField` only — the enum class is a **required** construction parameter, so a plain `make()` would leave the field in an invalid state. |
+| `forEntity(string $name, string $entityClass)` | `RelationField` only — same reason as `forEnum()`: the entity class is mandatory at construction time. |
+| `forType(string $name, string $entryType)` | `CollectionField` and `RepeaterField` — the entry form type is mandatory at construction time. |
+
+`new()` previously served as the `make()` equivalent on `AbstractField`, `AbstractFilter`, `AbstractEntry`, and the dashboard widget/filter classes. It is now **deprecated** and will emit an `E_USER_DEPRECATED` notice. Migrate call sites to `make()`.
+
+When adding a new builder class:
+- Prefer `make()` as the factory name.
+- Use a domain-specific name (`forFoo()`) **only** when mandatory parameters make a plain `make()` impossible or misleading.
+
 ## Modifying templates
 
 After any Twig template change, recompile Tailwind:

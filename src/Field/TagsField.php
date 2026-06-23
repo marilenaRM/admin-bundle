@@ -8,11 +8,6 @@ use Sensiolabs\LumineAdminBundle\Form\Type\TagsType;
 
 final class TagsField extends AbstractField
 {
-    public static function make(string $name): static
-    {
-        return static::new($name);
-    }
-
     public function getFormType(): string
     {
         return TagsType::class;
