@@ -46,6 +46,7 @@ final class AdminExtension extends AbstractExtension implements GlobalsInterface
                 'logout_route' => $this->security['logout_route'],
                 'logout_route_exists' => $this->router->getRouteCollection()->get($this->security['logout_route']) !== null,
             ],
+            'lumine_xlsx_available' => class_exists(\PhpOffice\PhpSpreadsheet\Spreadsheet::class),
         ];
     }
 }

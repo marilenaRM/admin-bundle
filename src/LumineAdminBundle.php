@@ -80,9 +80,6 @@ class LumineAdminBundle extends AbstractBundle
         ]);
 
         $container->extension('twig', [
-            'globals' => [
-                'lumine_xlsx_available' => class_exists(\PhpOffice\PhpSpreadsheet\Spreadsheet::class),
-            ],
             'form_themes' => ['@LumineAdmin/form/lumine_form_theme.html.twig'],
         ]);
 

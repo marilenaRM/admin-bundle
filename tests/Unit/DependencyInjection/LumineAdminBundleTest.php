@@ -139,9 +139,6 @@ final class LumineAdminBundleTest extends TestCase
         ], $container->getExtensionConfig('framework'));
         self::assertSame([
             [
-                'globals' => [
-                    'lumine_xlsx_available' => class_exists(\PhpOffice\PhpSpreadsheet\Spreadsheet::class),
-                ],
                 'form_themes' => ['@LumineAdmin/form/lumine_form_theme.html.twig'],
             ],
         ], $container->getExtensionConfig('twig'));
