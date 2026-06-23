@@ -247,7 +247,7 @@ abstract class AbstractField implements FieldInterface, ToggleableFieldInterface
 
     private function generateLabel(): string
     {
-        $words = preg_split('/(?=[A-Z])/', $this->name);
-        return ucfirst(implode(' ', array_filter($words)));
+        $words = preg_split('/(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/', $this->name);
+        return ucfirst(implode(' ', array_filter((array) $words)));
     }
 }

@@ -25,6 +25,26 @@ final class AbstractFieldTest extends TestCase
         self::assertSame('Created At', TextField::new('createdAt')->getLabel());
     }
 
+    /**
+     * @dataProvider generateLabelAcronymProvider
+     */
+    public function testGetLabelPreservesAcronyms(string $fieldName, string $expected): void
+    {
+        self::assertSame($expected, TextField::new($fieldName)->getLabel());
+    }
+
+    public static function generateLabelAcronymProvider(): array
+    {
+        return [
+            'simple camelCase'         => ['apiKey', 'Api Key'],
+            'trailing acronym'         => ['userID', 'User ID'],
+            'trailing URL acronym'     => ['apiURL', 'Api URL'],
+            'leading acronym + word'   => ['getHTTPSResponse', 'Get HTTPS Response'],
+            'single acronym'           => ['ID', 'ID'],
+            'all lowercase'            => ['name', 'Name'],
+        ];
+    }
+
     public function testSetLabelOverridesGenerated(): void
     {
         $field = TextField::new('firstName')->setLabel('Prénom');
