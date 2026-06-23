@@ -18,7 +18,7 @@
         success: 'bg-green-600 text-white shadow-sm hover:bg-green-700 focus:ring-green-500',
         warning: 'bg-yellow-500 text-white shadow-sm hover:bg-yellow-600 focus:ring-yellow-400',
     } %}
-    {% for action in resource.configureActions().all() %}
+    {% for action in actions.all() %}
         {% if action.placement.value == 'header' %}
             {% if action.requiredRole is null or is_granted(action.requiredRole) %}
                 {% if action.name == 'export' %}
