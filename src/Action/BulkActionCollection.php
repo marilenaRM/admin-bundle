@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Action;
 
-final class BulkActionCollection
+final class BulkActionCollection implements \Countable, \IteratorAggregate
 {
     /** @var array<string, BulkActionInterface> */
     private array $actions = [];
@@ -46,5 +46,15 @@ final class BulkActionCollection
     public function isEmpty(): bool
     {
         return $this->actions === [];
+    }
+
+    public function count(): int
+    {
+        return \count($this->actions);
+    }
+
+    public function getIterator(): \ArrayIterator
+    {
+        return new \ArrayIterator(array_values($this->actions));
     }
 }

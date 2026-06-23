@@ -70,6 +70,28 @@ final class FilterCollectionTest extends TestCase
         self::assertTrue($collection->has('name'));
     }
 
+    public function testIteratorAggregate(): void
+    {
+        $a = $this->stubFilter('name');
+        $b = $this->stubFilter('status');
+        $collection = FilterCollection::make([$a, $b]);
+
+        $items = [];
+        foreach ($collection as $filter) {
+            $items[] = $filter;
+        }
+
+        self::assertCount(2, $items);
+        self::assertSame([$a, $b], $items);
+    }
+
+    public function testIteratorAggregateInterface(): void
+    {
+        $collection = FilterCollection::make();
+
+        self::assertInstanceOf(\IteratorAggregate::class, $collection);
+    }
+
     private function stubFilter(string $name): AbstractFilter
     {
         return new class ($name) extends AbstractFilter {

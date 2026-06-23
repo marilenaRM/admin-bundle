@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Action;
 
-final class ModalActionCollection implements \IteratorAggregate
+final class ModalActionCollection implements \Countable, \IteratorAggregate
 {
     /** @var array<string, ModalAction> */
     private array $actions = [];
@@ -48,6 +48,11 @@ final class ModalActionCollection implements \IteratorAggregate
     public function isEmpty(): bool
     {
         return $this->actions === [];
+    }
+
+    public function count(): int
+    {
+        return \count($this->actions);
     }
 
     public function getIterator(): \ArrayIterator
