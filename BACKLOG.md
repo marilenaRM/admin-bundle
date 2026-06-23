@@ -1534,7 +1534,7 @@ Implémenté : NotificationInterface + SessionNotificationStorage (session key: 
 
 ### BKL-124 - [feature/P3] Ajouter un BuilderField
 
-Statut : ouvert
+Statut : livré ✅
 
 Objectif : supporter des blocs de contenu heterogenes comme les builder blocks Projects.
 
@@ -1544,6 +1544,8 @@ Attendu :
 - supporter plusieurs types de blocs avec schemas differents ;
 - definir stockage et validation ;
 - ne pas prioriser avant `BKL-104`.
+
+Livré : `BuilderBlockDefinition` (VO immutable clone-based), `BuilderField` (extends `AbstractField`, `withBlock()`/`withAllowReorder()`), `BuilderType` (PRE_SET_DATA + PRE_SUBMIT + CallbackTransformer JSON), `lumine_builder_controller.js` (Stimulus: add/remove/reorder + dropdown picker), branche `lumine_builder` dans `_section.html.twig`, clés i18n EN+FR. Tests unitaires (14) et fonctionnels (3) couvrant render, existing blocks, submit JSON. Fixes collatéraux : `canDelete` manquant dans `edit()` (BKL-120) et icônes heroicons `arrow-up-tray`/`arrow-down-tray` manquantes (BKL-119).
 
 ### BKL-125 - [feature/P3] Ajouter des layouts de colonnes de table
 
@@ -1608,6 +1610,22 @@ Attendu :
 - ne pas commencer avant les briques transverses prioritaires (`BKL-088` a `BKL-106`) ;
 - ajouter fixtures realistes et smoke tests ;
 - mettre a jour `docs/demo-coverage.md`.
+
+### BKL-129 - [review-debt] BuilderField: evaluer passage a un pattern clone-based pour withBlock/withAllowReorder
+
+Statut : ouvert
+
+Source : revue BKL-124 — finding #1.
+
+`BuilderField.withBlock()` et `withAllowReorder()` mutent `$this` comme `AbstractField`. `BuilderBlockDefinition` est clone-based. L'incoherence du prefixe `with*` peut confondre les appelants. Evaluer si `BuilderField` doit etre rendu immutable ou si le prefixe `with*` doit etre remplace par `set*` pour les methodes mutantes.
+
+### BKL-130 - [review-debt] BuilderType: ajouter des tests unitaires pour le transformer et PRE_SUBMIT
+
+Statut : ouvert
+
+Source : revue BKL-124 — finding #7.
+
+Ajouter des tests unitaires couvrant : `reverseTransform` produit un JSON valide avec la cle `_type` ; `PRE_SUBMIT` ignore les blocs de type inconnu ; le transformer ignore les items malformes.
 
 ## Done recemment verifie par audit
 

@@ -381,6 +381,10 @@ final class AdminController extends AbstractController
 
         $entityId = $resource->getEntityIdentifier($entity);
         $editActions = $resource->configureActions();
+        $canDelete = $editActions->has('delete')
+            && (null === $editActions->get('delete')->getRequiredRole() || $this->isGranted($editActions->get('delete')->getRequiredRole()))
+            && $this->isConditionalActionAvailable($editActions->get('delete'), $entity)
+            && $this->isResourceGranted(AdminPermission::Delete, $resource, $entity);
         $canReplicate = $editActions->has('replicate')
             && (null === $editActions->get('replicate')->getRequiredRole() || $this->isGranted($editActions->get('replicate')->getRequiredRole()))
             && $this->isConditionalActionAvailable($editActions->get('replicate'), $entity)
@@ -425,6 +429,7 @@ final class AdminController extends AbstractController
                         'redirectPath' => $this->getLocalRedirectPath($request),
                         'hasShowAction' => $hasShowAction,
                         'relationManagers' => $relationManagers,
+                        'canDelete' => $canDelete,
                         'canReplicate' => $canReplicate,
                         'actionBadges' => $actionBadges,
                     ]);
@@ -455,6 +460,7 @@ final class AdminController extends AbstractController
             'redirectPath' => $this->getLocalRedirectPath($request),
             'hasShowAction' => $hasShowAction,
             'relationManagers' => $relationManagers,
+            'canDelete' => $canDelete,
             'canReplicate' => $canReplicate,
             'actionBadges' => $actionBadges,
         ]);

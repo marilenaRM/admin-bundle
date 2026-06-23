@@ -175,6 +175,131 @@
                     <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ formField.vars.help }}</p>
                 {% endif %}
             </div>
+        {% elseif 'lumine_builder' in formField.vars.block_prefixes %}
+            {% set _builderMeta = formField.vars.block_definitions_meta %}
+            {% set _blockLabelMap = {} %}
+            {% for def in _builderMeta %}
+                {% set _blockLabelMap = _blockLabelMap|merge({(def.name): def.label}) %}
+            {% endfor %}
+            {% set _builderProtos = {} %}
+            {% for typeName, proto in formField.vars.prototypes %}
+                {% set _builderProtos = _builderProtos|merge({(typeName): form_widget(proto)}) %}
+            {% endfor %}
+            <div>
+                {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2'}}) }}
+                <div data-controller="lumine-builder"
+                     data-lumine-builder-block-definitions-value="{{ _builderMeta|json_encode }}"
+                     data-lumine-builder-block-prototypes-value="{{ _builderProtos|json_encode }}"
+                     data-lumine-builder-allow-reorder-value="{{ formField.vars.allow_reorder ? 'true' : 'false' }}"
+                     data-lumine-builder-index-value="{{ formField.children|length }}"
+                     data-lumine-builder-add-label-value="{{ 'builder.add_block'|trans({}, 'LumineAdminBundle') }}"
+                     data-lumine-builder-remove-label-value="{{ 'builder.remove_block'|trans({}, 'LumineAdminBundle') }}"
+                     data-lumine-builder-move-up-label-value="{{ 'builder.move_up'|trans({}, 'LumineAdminBundle') }}"
+                     data-lumine-builder-move-down-label-value="{{ 'builder.move_down'|trans({}, 'LumineAdminBundle') }}"
+                     class="rounded-lg border border-gray-200 dark:border-gray-600 overflow-hidden bg-white dark:bg-gray-900">
+                    <div data-lumine-builder-target="list"
+                         aria-live="polite"
+                         aria-atomic="false">
+                        {% for child in formField %}
+                            {% set _blockType = child['_type'].vars.value %}
+                            <div data-lumine-builder-target="item"
+                                 data-lumine-builder-block-type="{{ _blockType }}"
+                                 class="p-3 border-t border-gray-100 dark:border-gray-700 first:border-t-0">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                                        {{- _blockLabelMap[_blockType] ?? _blockType -}}
+                                    </span>
+                                    <div class="flex items-center gap-1">
+                                        {% if formField.vars.allow_reorder %}
+                                            <button type="button"
+                                                    data-action="click->lumine-builder#moveUp"
+                                                    class="p-1 rounded text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition"
+                                                    aria-label="{{ 'builder.move_up'|trans({}, 'LumineAdminBundle') }}">
+                                                <svg class="h-4 w-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5"/>
+                                                </svg>
+                                            </button>
+                                            <button type="button"
+                                                    data-action="click->lumine-builder#moveDown"
+                                                    class="p-1 rounded text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition"
+                                                    aria-label="{{ 'builder.move_down'|trans({}, 'LumineAdminBundle') }}">
+                                                <svg class="h-4 w-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+                                                </svg>
+                                            </button>
+                                        {% endif %}
+                                        <button type="button"
+                                                data-action="click->lumine-builder#removeBlock"
+                                                class="p-1 rounded text-red-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/30 dark:hover:text-red-300 transition"
+                                                aria-label="{{ 'builder.remove_block'|trans({}, 'LumineAdminBundle') }}">
+                                            <svg class="h-4 w-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="space-y-3">
+                                    {{ form_widget(child['_type']) }}
+                                    {% for subfield in child['fields'] %}
+                                        {% if not subfield.rendered %}
+                                            <div>
+                                                {{ form_label(subfield, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1'}}) }}
+                                                {{ form_widget(subfield, {attr: {class: 'block w-full rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition'}}) }}
+                                                {{ form_errors(subfield) }}
+                                            </div>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                        {% if formField.children|length == 0 %}
+                            <p class="px-4 py-6 text-center text-sm text-gray-400 dark:text-gray-500">
+                                {{ 'builder.no_blocks'|trans({}, 'LumineAdminBundle') }}
+                            </p>
+                        {% endif %}
+                    </div>
+                    <div class="px-3 py-2 bg-gray-50 dark:bg-gray-900/30{% if formField.children|length > 0 %} border-t border-gray-100 dark:border-gray-700{% endif %} relative">
+                        {% if _builderMeta|length == 1 %}
+                            <button type="button"
+                                    data-action="click->lumine-builder#addBlock"
+                                    data-lumine-builder-block-type-param="{{ _builderMeta[0].name }}"
+                                    class="inline-flex items-center gap-1.5 text-xs font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 transition">
+                                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                                </svg>
+                                {{- _builderMeta[0].label -}}
+                            </button>
+                        {% else %}
+                            <button type="button"
+                                    data-action="click->lumine-builder#openAddMenu"
+                                    class="inline-flex items-center gap-1.5 text-xs font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 transition">
+                                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                                </svg>
+                                {{ 'builder.choose_type'|trans({}, 'LumineAdminBundle') }}
+                            </button>
+                            <ul data-lumine-builder-target="addMenu"
+                                hidden
+                                class="absolute bottom-full left-3 mb-1 z-10 min-w-36 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 shadow-lg py-1">
+                                {% for def in _builderMeta %}
+                                    <li>
+                                        <button type="button"
+                                                data-action="click->lumine-builder#addBlock"
+                                                data-lumine-builder-block-type-param="{{ def.name }}"
+                                                class="w-full text-left px-3 py-1.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
+                                            {{- def.label -}}
+                                        </button>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                </div>
+                {{ form_errors(formField) }}
+                {% if formField.vars.help is defined and formField.vars.help %}
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ formField.vars.help }}</p>
+                {% endif %}
+            </div>
         {% elseif 'collection' in formField.vars.block_prefixes %}
             <div data-reactive-wrapper>
                 {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2'}}) }}

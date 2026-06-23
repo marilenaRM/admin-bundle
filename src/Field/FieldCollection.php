@@ -47,6 +47,10 @@ final class FieldCollection implements \IteratorAggregate, \Countable
                     $this->registerField($field);
                 }
             }
+        } elseif ($item instanceof StackedColumnInterface) {
+            foreach ($item->getStackedFields() as $field) {
+                $this->registerField($field);
+            }
         } elseif ($item instanceof FieldInterface) {
             $this->registerField($item);
         }
@@ -126,5 +130,34 @@ final class FieldCollection implements \IteratorAggregate, \Countable
     public function count(): int
     {
         return \count($this->items);
+    }
+
+    /**
+     * Returns column slots for table header/cell rendering.
+     * Each slot is either a bare FieldInterface or a StackedColumnInterface.
+     * Only includes columns that are shown on index.
+     *
+     * @return list<FieldInterface|StackedColumnInterface>
+     */
+    public function getColumnLayout(?Security $security = null): array
+    {
+        $slots = [];
+        foreach ($this->items as $item) {
+            if ($item instanceof StackedColumnInterface && $item->isShownOnIndex()) {
+                $visibleNested = array_filter(
+                    $item->getStackedFields(),
+                    fn (FieldInterface $f) => $f->isShownOnIndex() && ($security === null || !$f->isHidden($security)),
+                );
+                if ($visibleNested !== []) {
+                    $slots[] = $item;
+                }
+            } elseif ($item instanceof FieldInterface
+                && $item->isShownOnIndex()
+                && ($security === null || !$item->isHidden($security))) {
+                $slots[] = $item;
+            }
+            // Section/Tabs/Wizard are not rendered as table columns
+        }
+        return $slots;
     }
 }
