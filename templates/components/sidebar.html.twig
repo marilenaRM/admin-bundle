@@ -63,6 +63,7 @@
                     {% for page in item.pages|default([]) %}
                         {% set isActive = app.request.attributes.get('_route') == page.routeName %}
                         <a href="{{ path(page.routeName) }}"
+                           data-page-icon="{{ page.icon }}"
                            class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors
                                   {{ isActive ? 'bg-primary-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                             {{ ux_icon(page.icon ?: 'heroicons:document', {class: 'h-5 w-5 shrink-0'}) }}

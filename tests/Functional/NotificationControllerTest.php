@@ -5,17 +5,35 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Tests\Functional;
 
 use App\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class NotificationControllerTest extends WebTestCase
 {
     private KernelBrowser $client;
+    private EntityManagerInterface $em;
+
+    public static function setUpBeforeClass(): void
+    {
+        static::bootKernel();
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $conn = $em->getConnection();
+        $conn->executeStatement('DROP SCHEMA public CASCADE');
+        $conn->executeStatement('CREATE SCHEMA public');
+        (new SchemaTool($em))->createSchema($em->getMetadataFactory()->getAllMetadata());
+        static::ensureKernelShutdown();
+    }
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->client = static::createClient();
+        $this->em = static::getContainer()->get(EntityManagerInterface::class);
+        $conn = $this->em->getConnection();
+        $conn->executeStatement('TRUNCATE TABLE "user" RESTART IDENTITY CASCADE');
+        $this->em->clear();
     }
 
     public function testMarkReadRequiresAuthentication(): void
@@ -55,7 +73,7 @@ final class NotificationControllerTest extends WebTestCase
 
     public function testClear(): void
     {
-        $this->client->loginUser($this->createAdminUser());
+        $this->client->loginUser($this->createAdminUser('Admin Clear', 'admin-notif-clear@test.com'));
 
         // Establish a session
         $this->client->request('GET', '/admin');
@@ -79,7 +97,7 @@ final class NotificationControllerTest extends WebTestCase
 
     public function testInvalidCsrfReturns403(): void
     {
-        $this->client->loginUser($this->createAdminUser());
+        $this->client->loginUser($this->createAdminUser('Admin CSRF', 'admin-notif-csrf@test.com'));
 
         // Establish a session
         $this->client->request('GET', '/admin');
@@ -97,10 +115,14 @@ final class NotificationControllerTest extends WebTestCase
         string $email = 'admin-notif@test.com',
         array $roles = ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN'],
     ): User {
-        return (new User())
+        $user = (new User())
             ->setName($name)
             ->setEmail($email)
             ->setRoles($roles)
             ->setPassword('admin');
+        $this->em->persist($user);
+        $this->em->flush();
+
+        return $user;
     }
 }
