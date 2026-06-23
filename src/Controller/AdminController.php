@@ -298,10 +298,13 @@ final class AdminController extends AbstractController
             $infolistSections = $this->buildInfolistSections($infolist, $entity);
         }
 
-        $relationManagers = [];
-        foreach ($resource->configureRelationManagers() as $rmClass) {
-            $rm = new $rmClass();
+        $rms = array_map(fn (string $class): AbstractRelationManager => new $class(), $resource->configureRelationManagers());
+        foreach ($rms as $rm) {
             $this->getRelationAssociationMapping($resource, $rm);
+        }
+        $this->eagerLoadRelationships($entity, array_map(fn (AbstractRelationManager $rm): string => $rm->getRelationship(), $rms));
+        $relationManagers = [];
+        foreach ($rms as $rm) {
             $rows = $this->getRelatedEntities($entity, $rm->getRelationship());
             $relationManagers[] = [
                 'manager'      => $rm,
@@ -389,10 +392,13 @@ final class AdminController extends AbstractController
             && (null === $editActions->get('replicate')->getRequiredRole() || $this->isGranted($editActions->get('replicate')->getRequiredRole()))
             && $this->isConditionalActionAvailable($editActions->get('replicate'), $entity)
             && $this->isResourceGranted(AdminPermission::Replicate, $resource, $entity);
-        $relationManagers = [];
-        foreach ($resource->configureRelationManagers() as $rmClass) {
-            $rm = new $rmClass();
+        $rms = array_map(fn (string $class): AbstractRelationManager => new $class(), $resource->configureRelationManagers());
+        foreach ($rms as $rm) {
             $this->getRelationAssociationMapping($resource, $rm);
+        }
+        $this->eagerLoadRelationships($entity, array_map(fn (AbstractRelationManager $rm): string => $rm->getRelationship(), $rms));
+        $relationManagers = [];
+        foreach ($rms as $rm) {
             $rows = $this->getRelatedEntities($entity, $rm->getRelationship());
             $relationManagers[] = [
                 'manager'      => $rm,
@@ -1381,6 +1387,27 @@ final class AdminController extends AbstractController
         }
 
         return $value === $parent;
+    }
+
+    private function eagerLoadRelationships(object $entity, array $relationships): void
+    {
+        if ([] === $relationships) {
+            return;
+        }
+
+        $class = $this->em->getClassMetadata($entity::class)->getName();
+        $qb = $this->em->createQueryBuilder()
+            ->select('e')
+            ->from($class, 'e')
+            ->where('e = :entity')
+            ->setParameter('entity', $entity);
+
+        foreach ($relationships as $relationship) {
+            $qb->addSelect($relationship)
+               ->leftJoin('e.'.$relationship, $relationship);
+        }
+
+        $qb->getQuery()->getResult();
     }
 
     private function getRelatedEntities(object $parentEntity, string $relationship): iterable
