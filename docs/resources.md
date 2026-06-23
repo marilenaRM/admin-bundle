@@ -305,6 +305,32 @@ Dynamic values receive `EntityManagerInterface` and the current `ResourceListSta
 
 List widgets reuse the visual `StatsCard` builder, but they are configured on one resource and react to that list. Dashboard widgets are configured on `AbstractDashboard`, may combine unrelated resources and receive `DashboardFilters` instead.
 
+### Table Grouping
+
+Override `configureTableGroups()` to let users group list rows by a field value. The list component exposes `groupBy` and `groupDir` LiveProps; when a valid group is active, rows are sorted and separated by labelled header rows.
+
+```php
+use Sensiolabs\LumineAdminBundle\Table\TableGroup;
+use Sensiolabs\LumineAdminBundle\Table\TableGroupCollection;
+
+public function configureTableGroups(): TableGroupCollection
+{
+    return TableGroupCollection::make([
+        TableGroup::make('status')->setLabel('Status'),
+        TableGroup::make('publishedAt')->setLabel('Publication date'),
+    ]);
+}
+```
+
+A field can only be used as a group if it implements `GroupableFieldInterface` (currently `TextField`, `DateField`, `EnumField`) **and** has been made groupable via `->groupable()`:
+
+```php
+EnumField::forEnum('status', ArticleStatus::class)->groupable(),
+DateField::new('publishedAt')->groupable(),
+```
+
+`TableGroup::make(string $field)` accepts the same property path as `configureFields()`. The `setLabel()` value is used as the group-selector label. Row group labels are formatted by the field itself (e.g. `DateField` renders `dd/mm/yyyy`; `EnumField` renders `->label()`). Groups can be sorted ascending or descending; the default is ascending.
+
 ### Column Summaries
 
 Call `summarize()` on an index-visible `NumberField` or `MoneyField` to add page and filtered-total aggregates to the table footer:
