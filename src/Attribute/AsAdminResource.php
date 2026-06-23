@@ -9,6 +9,7 @@ final class AsAdminResource
 {
     public function __construct(
         public readonly string $label = '',
+        public readonly string $pluralLabel = '',
         public readonly string $slug = '',
         public readonly string $icon = 'squares-2x2',
         public readonly int $order = 0,

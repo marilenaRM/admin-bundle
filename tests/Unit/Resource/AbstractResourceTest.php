@@ -39,6 +39,49 @@ final class AbstractResourceTest extends TestCase
         self::assertStringEndsWith('s', $resource->getLabel());
     }
 
+    public function testGetPluralLabelCorrectlyInflectsYSuffix(): void
+    {
+        $resource = new CategoryResource();
+        self::assertSame('Categories', $resource->getPluralLabel());
+    }
+
+    public function testGetPluralLabelCorrectlyInflectsCompany(): void
+    {
+        $resource = new CompanyResource();
+        self::assertSame('Companies', $resource->getPluralLabel());
+    }
+
+    public function testGetLabelDelegatesToGetPluralLabel(): void
+    {
+        $resource = new CategoryResource();
+        self::assertSame($resource->getPluralLabel(), $resource->getLabel());
+    }
+
+    public function testGetPluralLabelCanBeOverriddenBySubclass(): void
+    {
+        $resource = new class extends AbstractResource {
+            public function getEntityClass(): string { return \stdClass::class; }
+            public function configureFields(): FieldCollection { return FieldCollection::make(); }
+            public function configureActions(): ActionCollection { return ActionCollection::make(); }
+            public function getPluralLabel(): string { return 'People'; }
+        };
+
+        self::assertSame('People', $resource->getPluralLabel());
+        self::assertSame('People', $resource->getLabel());
+    }
+
+    public function testGetPluralLabelUsesAttributePluralLabelWhenSet(): void
+    {
+        $resource = new ExplicitPluralLabelResource();
+        self::assertSame('Custom People', $resource->getPluralLabel());
+    }
+
+    public function testGetPluralLabelFallsBackToAttributeLabelWhenPluralLabelAbsent(): void
+    {
+        $resource = new AttributeLabelOnlyResource();
+        self::assertSame('My Items', $resource->getPluralLabel());
+    }
+
     public function testGetSlugFallbackFromEntityClass(): void
     {
         $resource = $this->bareResource();
@@ -238,6 +281,36 @@ final class AttributePaginatedResource extends AbstractResource
 
 #[AsAdminResource(perPage: 0)]
 final class InvalidAttributePaginatedResource extends AbstractResource
+{
+    public function getEntityClass(): string { return \stdClass::class; }
+    public function configureFields(): FieldCollection { return FieldCollection::make(); }
+    public function configureActions(): ActionCollection { return ActionCollection::make(); }
+}
+
+final class CategoryResource extends AbstractResource
+{
+    public function getEntityClass(): string { return \stdClass::class; }
+    public function configureFields(): FieldCollection { return FieldCollection::make(); }
+    public function configureActions(): ActionCollection { return ActionCollection::make(); }
+}
+
+final class CompanyResource extends AbstractResource
+{
+    public function getEntityClass(): string { return \stdClass::class; }
+    public function configureFields(): FieldCollection { return FieldCollection::make(); }
+    public function configureActions(): ActionCollection { return ActionCollection::make(); }
+}
+
+#[AsAdminResource(pluralLabel: 'Custom People')]
+final class ExplicitPluralLabelResource extends AbstractResource
+{
+    public function getEntityClass(): string { return \stdClass::class; }
+    public function configureFields(): FieldCollection { return FieldCollection::make(); }
+    public function configureActions(): ActionCollection { return ActionCollection::make(); }
+}
+
+#[AsAdminResource(label: 'My Items')]
+final class AttributeLabelOnlyResource extends AbstractResource
 {
     public function getEntityClass(): string { return \stdClass::class; }
     public function configureFields(): FieldCollection { return FieldCollection::make(); }

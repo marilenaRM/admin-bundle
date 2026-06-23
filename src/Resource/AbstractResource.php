@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Resource;
 
+use Doctrine\Inflector\InflectorFactory;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
@@ -448,14 +449,25 @@ abstract class AbstractResource
 
     public function getLabel(): string
     {
+        return $this->getPluralLabel();
+    }
+
+    public function getPluralLabel(): string
+    {
         $attr = $this->readAttribute();
+
+        if ($attr !== null && $attr->pluralLabel !== '') {
+            return $attr->pluralLabel;
+        }
+
         if ($attr !== null && $attr->label !== '') {
             return $attr->label;
         }
 
         $shortName = (new \ReflectionClass($this))->getShortName();
         $name = preg_replace('/Resource$/', '', $shortName) ?? $shortName;
-        return $name . 's';
+
+        return InflectorFactory::create()->build()->pluralize($name);
     }
 
     public function getSlug(): string
