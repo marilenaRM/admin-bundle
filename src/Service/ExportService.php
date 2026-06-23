@@ -108,6 +108,8 @@ final class ExportService
             return $value;
         }
 
+        $value = str_replace(["\r\n", "\r", "\t"], [' ', ' ', ' '], $value);
+
         return in_array($value[0], ['=', '+', '-', '@'], true) ? '\'' . $value : $value;
     }
 }
