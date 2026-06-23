@@ -27,6 +27,8 @@ use Sensiolabs\LumineAdminBundle\Field\RepeaterField;
 use Sensiolabs\LumineAdminBundle\Field\TextareaField;
 use Sensiolabs\LumineAdminBundle\Field\Wizard;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use Sensiolabs\LumineAdminBundle\Table\TableGroup;
+use Sensiolabs\LumineAdminBundle\Table\TableGroupCollection;
 
 #[AsAdminResource(label: 'resource.order.label', icon: 'shopping-cart', order: 15)]
 final class OrderResource extends AbstractResource
@@ -47,7 +49,8 @@ final class OrderResource extends AbstractResource
         return FieldCollection::make([
             Wizard::make()
                 ->step('order.step.customer', [
-                    RelationField::forEntity('customer', User::class, 'name'),
+                    RelationField::forEntity('customer', User::class, 'name')
+                        ->groupable(),
                     EnumField::forEnum('status', OrderStatus::class)
                         ->colors([
                             'pending'   => 'yellow',
@@ -55,12 +58,14 @@ final class OrderResource extends AbstractResource
                             'shipped'   => 'purple',
                             'delivered' => 'green',
                             'cancelled' => 'red',
-                        ]),
+                        ])
+                        ->groupable(),
                 ])
                 ->step('order.step.information', [
                     DateTimeField::new('createdAt')
                         ->setLabel('order.field.date')
-                        ->readOnlyWhen(fn() => true),
+                        ->readOnlyWhen(fn() => true)
+                        ->groupable(),
                 ])
                 ->step('order.step.items', [
                     RepeaterField::forType('items', OrderItemType::class)
@@ -103,6 +108,14 @@ final class OrderResource extends AbstractResource
                 ->requiresConfirmation()
                 ->handle(fn (object $record, array $data, EntityManagerInterface $em) => $record->cancel($data['reason']))
                 ->requireRole('ROLE_SUPER_ADMIN'),
+        ]);
+    }
+
+    public function configureTableGroups(): TableGroupCollection
+    {
+        return TableGroupCollection::make([
+            TableGroup::make('createdAt')->withLabel('Order date'),
+            TableGroup::make('status')->withLabel('Status'),
         ]);
     }
 

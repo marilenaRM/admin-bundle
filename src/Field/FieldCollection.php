@@ -136,6 +136,7 @@ final class FieldCollection implements \IteratorAggregate, \Countable
      * Returns column slots for table header/cell rendering.
      * Each slot is either a bare FieldInterface or a StackedColumnInterface.
      * Only includes columns that are shown on index.
+     * Tabs, Section and Wizard wrappers are expanded to their nested fields.
      *
      * @return list<FieldInterface|StackedColumnInterface>
      */
@@ -151,13 +152,35 @@ final class FieldCollection implements \IteratorAggregate, \Countable
                 if ($visibleNested !== []) {
                     $slots[] = $item;
                 }
+            } elseif ($item instanceof Tabs) {
+                foreach ($item->getTabs() as $tab) {
+                    foreach ($tab->getFields() as $field) {
+                        if ($field->isShownOnIndex() && ($security === null || !$field->isHidden($security))) {
+                            $slots[] = $field;
+                        }
+                    }
+                }
+            } elseif ($item instanceof Section) {
+                foreach ($item->getFields() as $field) {
+                    if ($field->isShownOnIndex() && ($security === null || !$field->isHidden($security))) {
+                        $slots[] = $field;
+                    }
+                }
+            } elseif ($item instanceof Wizard) {
+                foreach ($item->getSteps() as $step) {
+                    foreach ($step->getFields() as $field) {
+                        if ($field->isShownOnIndex() && ($security === null || !$field->isHidden($security))) {
+                            $slots[] = $field;
+                        }
+                    }
+                }
             } elseif ($item instanceof FieldInterface
                 && $item->isShownOnIndex()
                 && ($security === null || !$item->isHidden($security))) {
                 $slots[] = $item;
             }
-            // Section/Tabs/Wizard are not rendered as table columns
         }
+
         return $slots;
     }
 }

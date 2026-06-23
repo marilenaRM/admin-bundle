@@ -175,6 +175,7 @@ media.action.delete_files: Delete files
 
 # User
 user.tab.profile: Profile
+user.identity: Identity
 user.tab.status: Status
 user.tab.security: Security
 user.field.name: Name

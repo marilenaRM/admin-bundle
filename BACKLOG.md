@@ -13,9 +13,9 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | Priorité | ID | Sujet |
 |---|---|---|
 | feature P1 | [BKL-094](#bkl-094---featurep1-ajouter-le-groupement-de-table) | Groupement de table (`groupable()`) |
-| feature P3 | [BKL-125](#bkl-125---featurep3-ajouter-des-layouts-de-colonnes-de-table) | Layouts de colonnes (multi-row, stack, split) |
+| feature P3 ✅ | [BKL-125](#bkl-125---featurep3-ajouter-des-layouts-de-colonnes-de-table) | Layouts de colonnes (multi-row, stack, split) |
+ ~~review-debt~~ | ~~[BKL-103-debt-02](#bkl-103-debt-02---review-debt-relationmanager--n1-query-sur-edit-et-show)~~ | ~~N+1 query RelationManager sur edit/show~~ ✅ |
 | ~~review-debt~~ ✅ | [BKL-103-debt-01](#bkl-103-debt-01---review-debt-edithtmltwig--entityid-vs-entityid-sur-le-bouton-delete-principal) | `entity.id` vs `entityId` sur bouton delete dans `edit.html.twig` |
-| review-debt | [BKL-103-debt-02](#bkl-103-debt-02---review-debt-relationmanager--n1-query-sur-edit-et-show) | N+1 query RelationManager sur edit/show |
 | ~~review-debt~~ ✅ | [BKL-119-debt-01](#bkl-119-debt-01---review-debt-double-appel-configureconfigureactions-sur-la-page-liste) | Double appel `configureActions()` sur page liste |
 | ~~review-debt~~ ✅ | [BKL-129](#bkl-129---review-debt-builderfield-evaluer-passage-a-un-pattern-clone-based-pour-withblockwithallowreorder) | BuilderField — `withBlock` → `addBlock`, `withAllowReorder` → `allowReorder` |
 | debt P1 | [BKL-132](#bkl-132---debtp1-admincontroller--extraction-exportservice--importservice) | AdminController god class — extraction ExportService/ImportService |
@@ -1123,9 +1123,11 @@ Attendu :
 
 ### BKL-094 - [feature/P1] Ajouter le groupement de table
 
-Statut : ouvert
+Statut : terminé
 
 Objectif : reproduire le groupement Orders par `Order date` avec direction ascendante/descendante.
+
+Livré : GroupableFieldInterface + GroupableFieldTrait (groupable() sur AbstractField), configureTableGroups() sur AbstractResource, ResourceListComponent groupBy/groupDir LiveProps (url:true), rendu group-header rows par détection de frontière PHP, validation ClassMetadata anti-injection, demo OrderResource, 32 nouveaux tests.
 
 Attendu :
 
@@ -1134,6 +1136,8 @@ Attendu :
 - definir interaction avec tri, pagination, tabs, summaries et export ;
 - persister le groupement actif dans l'URL ;
 - ajouter une demo et des tests.
+
+Note : les summaries par groupe sont hors périmètre — dette créée : voir BKL-094-debt-summaries.
 
 ### BKL-095 - [feature/P1] Ajouter un filtre Query Builder
 
@@ -1278,9 +1282,9 @@ Implémenté : remplacé `entity.id` par `entityId` sur les 4 occurrences dans e
 
 ### BKL-103-debt-02 - [review-debt] RelationManager — N+1 query sur edit (et show)
 
-Statut : ouvert
+Statut : [x] livré 2026-06-23 — PR pending
 
-`AdminController::show()` et `AdminController::edit()` chargent chaque relation manager via une boucle `getRelatedEntities()`, déclenchant une requête lazy-load par manager. À remplacer par une stratégie de chargement eager (JOIN ou IN clause) quand plusieurs managers sont configurés.
+Implémenté : validation des associations en premier (throw LogicException si inconnue), puis `eagerLoadRelationships()` — une seule requête DQL avec N LEFT JOINs pour initialiser toutes les collections dans l'identity map Doctrine avant la boucle `getRelatedEntities()`. Plus de lazy-load par manager.
 
 ### BKL-104 - [feature/P1] Ajouter un Repeater/TableRepeater pour relations editees
 
@@ -1524,7 +1528,7 @@ Attendu :
 
 Implémentation : ActionPlacement enum + PlaceableActionInterface/ColorableActionInterface/LabelableActionInterface · withLabel/withIcon/withColor/withPlacement sur ImportAction/ExportAction · header_actions block dans layout.html.twig · list.html.twig override · ux_icon() pour les SVGs.
 
-- BKL-119-debt-01 [review-debt] : `configureActions()` appelé deux fois par requête sur la page liste — une fois dans `header_actions` (list.html.twig), une fois dans ResourceListComponent. Risque N+1 si configureActions() devient non-trivial. Passer `headerActions` précalculé depuis le contrôleur.
+- ~~BKL-119-debt-01~~ ✅ [review-debt] : `configureActions()` appelé deux fois par requête sur la page liste — une fois dans `header_actions` (list.html.twig), une fois dans ResourceListComponent. Risque N+1 si configureActions() devient non-trivial. Passer `headerActions` précalculé depuis le contrôleur. **Résolu** : `actions` précalculé dans `AdminController::list()`, `list.html.twig` utilise `actions.all()` au lieu de `resource.configureActions().all()`.
 
 ### BKL-120 - [feature/P2] Ajouter une sous-navigation de resource
 
