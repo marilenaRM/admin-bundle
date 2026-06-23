@@ -28,7 +28,7 @@ use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Sensiolabs\LumineAdminBundle\TableTab\TableTab;
 use Sensiolabs\LumineAdminBundle\TableTab\TableTabCollection;
 
-#[AsAdminResource(label: 'resource.leave_request.label', icon: 'clock', order: 22)]
+#[AsAdminResource(label: 'resource.leave_request.label', icon: 'clock', slug: 'leave-request', order: 22)]
 final class LeaveRequestResource extends AbstractResource
 {
     public function getEntityClass(): string
