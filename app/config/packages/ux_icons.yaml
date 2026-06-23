@@ -21,6 +21,8 @@ ux_icons:
         tag: 'heroicons:tag'
         user: 'heroicons:user'
         users: 'heroicons:users'
+        arrow-down-tray: 'heroicons:arrow-down-tray'
+        arrow-up-tray: 'heroicons:arrow-up-tray'
         ellipsis-horizontal: 'heroicons:ellipsis-horizontal'
         squares-2x2: 'heroicons:squares-2x2'
 

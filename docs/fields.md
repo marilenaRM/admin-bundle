@@ -293,6 +293,53 @@ CollectionField::forType('phoneNumbers', PhoneNumberType::class)
 
 The form uses Symfony's `CollectionType` with `by_reference=false`. The UI is handled by the bundled `lumine-collection` Stimulus controller: existing entries have inline remove buttons, and the "Add entry" button clones Symfony's `data-prototype`. `entryType` must be a compound Symfony form type for multi-field entries.
 
+### BuilderField
+
+Supports **heterogeneous content blocks** — each block has its own Symfony form type and schema. Data is stored as a JSON string in a `text` column (never a Doctrine `json` column).
+
+```php
+// Entity: Article::$content (Doctrine type: 'text', nullable: true)
+
+BuilderField::new('content')
+    ->withBlock(
+        BuilderBlockDefinition::make('text', 'Text block', TextBlockType::class)
+            ->withIcon('document-text')
+    )
+    ->withBlock(
+        BuilderBlockDefinition::make('image', 'Image block', ImageBlockType::class)
+            ->withFormOptions(['label' => false])
+    )
+    ->withAllowReorder()
+    ->setLabel('Content')
+    ->hideOnIndex()
+```
+
+Each `BuilderBlockDefinition` is immutable: `withFormOptions()` and `withIcon()` return a new clone.
+
+The stored JSON looks like:
+```json
+[{"_type":"text","body":"Hello"},{"_type":"image","src":"/uploads/foo.jpg"}]
+```
+
+The UI is handled by the bundled `lumine-builder` Stimulus controller: a dropdown picker lets the user choose a block type, each block is rendered as a card with remove/reorder buttons, and the form fields come from per-type Symfony form types rendered server-side as prototypes.
+
+#### API
+
+| Method | Description |
+|---|---|
+| `BuilderField::new(string $name)` | Named constructor |
+| `->withBlock(BuilderBlockDefinition $def)` | Register a block type |
+| `->withAllowReorder(bool $allow = true)` | Enable up/down reorder buttons |
+| `BuilderBlockDefinition::make(string $name, string $label, string $formType)` | Immutable factory |
+| `->withFormOptions(array $options)` | Pass options to the block's form type (clone-based) |
+| `->withIcon(string $icon)` | Icon slug for the block type picker (clone-based) |
+
+#### Notes
+
+- `getFormOptions()` throws `\LogicException` if no block has been added with `withBlock()`.
+- The entity property must be a `text` column — Doctrine `json` type is incompatible with `DISTINCT` on PostgreSQL.
+- `renderValue()` shows a summary like `2× Text block, 1× Image block` on the index page.
+
 ### FileField
 
 The entity property stores the **filename** (a plain string). The form handles upload and saves the file automatically.

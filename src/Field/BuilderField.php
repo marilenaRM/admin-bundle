@@ -71,6 +71,6 @@ final class BuilderField extends AbstractField
             $parts[] = $count > 1 ? "{$count}× {$escapedLabel}" : $escapedLabel;
         }
 
-        return htmlspecialchars(implode(', ', $parts), ENT_QUOTES);
+        return implode(', ', $parts);
     }
 }

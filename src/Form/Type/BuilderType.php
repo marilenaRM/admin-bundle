@@ -64,16 +64,22 @@ final class BuilderType extends AbstractType
             },
         ));
 
-        // PRE_SET_DATA: add child sub-forms from existing (transformed) data
+        // PRE_SET_DATA fires with raw model data (JSON string, before transformer runs)
         $builder->addEventListener(
             FormEvents::PRE_SET_DATA,
             static function (FormEvent $event) use ($definitions): void {
-                $data = $event->getData();
-                if (!is_array($data)) {
+                $raw = $event->getData();
+                if ($raw === null || $raw === '' || $raw === '[]') {
                     return;
                 }
+                $flat = is_string($raw)
+                    ? (json_decode($raw, true) ?? [])
+                    : (is_array($raw) ? $raw : []);
                 $factory = $event->getForm()->getConfig()->getFormFactory();
-                foreach ($data as $i => $item) {
+                foreach ($flat as $i => $item) {
+                    if (!is_array($item)) {
+                        continue;
+                    }
                     $type = $item['_type'] ?? null;
                     if ($type === null || !isset($definitions[$type])) {
                         continue;

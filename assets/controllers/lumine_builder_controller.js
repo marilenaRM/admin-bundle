@@ -67,10 +67,6 @@ export default class extends Controller {
         if (!item) return;
         const prev = item.previousElementSibling;
         if (prev && prev.dataset.lumineBuilderTarget === 'item') {
-            const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (!reduced) {
-                // No animation — just DOM swap (animation would require transitionend guards)
-            }
             this.listTarget.insertBefore(item, prev);
         }
     }
