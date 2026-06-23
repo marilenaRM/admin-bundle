@@ -19,6 +19,7 @@ use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
 use Sensiolabs\LumineAdminBundle\Field\EmailField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\PasswordField;
+use Sensiolabs\LumineAdminBundle\Field\StackedColumn;
 use Sensiolabs\LumineAdminBundle\Field\Tabs;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
@@ -35,8 +36,9 @@ final class UserResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            Tabs::make()
-                ->tab('user.tab.profile', [
+            StackedColumn::make('identity')
+                ->withLabel('user.identity')
+                ->withFields([
                     TextField::new('name')
                         ->setLabel('user.field.name')
                         ->setSortable()
@@ -45,7 +47,8 @@ final class UserResource extends AbstractResource
                         ->setSortable()
                         ->setSearchable()
                         ->copyable(),
-                ])
+                ]),
+            Tabs::make()
                 ->tab('user.tab.status', [
                     BooleanField::new('isActive')
                         ->setLabel('user.field.is_active'),

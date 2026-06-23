@@ -216,3 +216,4 @@ notifications.clear_all: 'Tout effacer'
 modal_crud.title: 'Enregistrement'
 modal_crud.create_title: 'Créer'
 modal_crud.edit_title: 'Modifier'
+

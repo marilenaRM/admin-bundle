@@ -2,7 +2,7 @@
 
 For the public API and backward compatibility contract, see the [Public API and BC policy](public-api.md).
 
-Layouts group fields declared by `configureFields()` without changing the underlying Symfony form or Doctrine entity mapping. They are available through `Section`, `Tabs`, `Wizard` and `Callout`.
+Layouts group fields declared by `configureFields()` without changing the underlying Symfony form or Doctrine entity mapping. They are available through `Section`, `Tabs`, `Wizard`, `Callout` and `StackedColumn`.
 
 ```php
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
@@ -55,7 +55,7 @@ Field names must remain unique across the whole `FieldCollection`, including fie
 |---|---|
 | Create and edit forms | `Section`, `Tabs` and `Wizard` render their grouped form fields. |
 | Detail page | `Section` renders as a grouped read-only block, `Tabs` remains tabbed, and `Wizard` is expanded into read-only step blocks. |
-| List page | Layout objects are not rendered. Their visible fields are flattened into the list field set. |
+| List page | `Section`, `Tabs` and `Wizard` are transparent — their visible fields are flattened into the list column set. `StackedColumn` renders as a single merged table column grouping its child field values vertically. |
 | Search, sort, filters and export | Layout objects have no query behavior. Field-level search, sort and visibility rules still apply to the nested fields. |
 | Relation manager forms | Relation manager fields use the same form layout rendering path. |
 
@@ -143,6 +143,36 @@ Users can move forward with the Next button and move back with Previous or by cl
 Like tabs, the wizard writes a URL hash with the layout key and the zero-based step index, for example `#lumine-wizard-1-1`. On initial page load, a valid wizard hash opens the matching step. After the controller has connected, hash changes can only move back to the current or a previous step. On a form with validation errors, the wizard opens the first step containing an error.
 
 On the detail page, wizard steps are expanded into separate read-only blocks instead of an interactive stepper.
+
+## StackedColumn
+
+Use `StackedColumn` to merge several related fields into a single table column on the list page:
+
+```php
+use Sensiolabs\LumineAdminBundle\Field\StackedColumn;
+
+StackedColumn::make('identity')
+    ->withLabel('user.identity')
+    ->withFields([
+        TextField::new('name')->setSortable()->setSearchable(),
+        EmailField::new('email')->setSortable()->setSearchable()->copyable(),
+    ])
+```
+
+| Method | Description |
+|---|---|
+| `StackedColumn::make(string $name)` | Creates a stacked column with the given name. |
+| `withLabel(string $label)` | Sets the column header label. Passed through `\|trans`. |
+| `withFields(array $fields)` | Sets the child `FieldInterface` objects to display in the cell. |
+| `hideOnIndex(bool $hide = true)` | Hides the entire stacked column from the list table. |
+
+Child fields are displayed vertically inside a single `<td>`. Each child retains its own sort, search, export and visibility configuration:
+
+- `setSortable()` / `setSearchable()` on a child field work as usual — they apply at the query level, not the visual column level.
+- `hideOnIndex()` on a child field hides only that child from the stacked cell.
+- `copyable()` on a child field renders the clipboard widget inside the stacked cell.
+
+`StackedColumn` has no effect on create/edit forms, detail pages or export — only the list view is affected. In all other contexts, child fields behave as independent fields.
 
 ## Callout
 

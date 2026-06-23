@@ -151,12 +151,33 @@ final class FieldCollection implements \IteratorAggregate, \Countable
                 if ($visibleNested !== []) {
                     $slots[] = $item;
                 }
+            } elseif ($item instanceof Section) {
+                foreach ($item->getFields() as $f) {
+                    if ($f->isShownOnIndex() && ($security === null || !$f->isHidden($security))) {
+                        $slots[] = $f;
+                    }
+                }
+            } elseif ($item instanceof Tabs) {
+                foreach ($item->getTabs() as $tab) {
+                    foreach ($tab->getFields() as $f) {
+                        if ($f->isShownOnIndex() && ($security === null || !$f->isHidden($security))) {
+                            $slots[] = $f;
+                        }
+                    }
+                }
+            } elseif ($item instanceof Wizard) {
+                foreach ($item->getSteps() as $step) {
+                    foreach ($step->getFields() as $f) {
+                        if ($f->isShownOnIndex() && ($security === null || !$f->isHidden($security))) {
+                            $slots[] = $f;
+                        }
+                    }
+                }
             } elseif ($item instanceof FieldInterface
                 && $item->isShownOnIndex()
                 && ($security === null || !$item->isHidden($security))) {
                 $slots[] = $item;
             }
-            // Section/Tabs/Wizard are not rendered as table columns
         }
         return $slots;
     }
