@@ -29,9 +29,9 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | bug P2 ✅ | [BKL-138](#bkl-138---bugp2-getlabel--pluralisation-naïve-produit--categorys--companys-) | `getLabel()` — pluralisation naïve |
 | bug P2 ✅ | [BKL-139](#bkl-139---bugp2-resolvebage--avale-tout-throwable-silencieusement) | `resolveBadge()` — avale `\Throwable` silencieusement |
 | bug P2 ✅ | [BKL-142](#bkl-142---bugp2-filefieldrandervalue--nom-de-fichier-non-encodé-pour-lurl) | `FileField::renderValue()` — `rawurlencode` manquant |
-| bug P2 🔄 | [BKL-143](#bkl-143---bugp2-abstractfilterisempty--tout-array-non-vide-considéré-non-vide-à-tort) | `AbstractFilter::isEmpty()` — arrays mal traités |
+| bug P2 ✅ | [BKL-143](#bkl-143---bugp2-abstractfilterisempty--tout-array-non-vide-considéré-non-vide-à-tort) | `AbstractFilter::isEmpty()` — arrays mal traités |
 | bug P2 🔄 | [BKL-144](#bkl-144---bugp2-booleanfilter--ne-reconnaît-pas-true--on-comme-vraies-valeurs-booléennes) | `BooleanFilter` — `'true'`/`'on'` non reconnus |
-| bug P2 | [BKL-145](#bkl-145---bugp2-tagstypereuersetransform--trimnull-deprecated-php-81) | `TagsType::reverseTransform` — `trim(null)` deprecated |
+| bug P2 🔄 | [BKL-145](#bkl-145---bugp2-tagstypereuersetransform--trimnull-deprecated-php-81) | `TagsType::reverseTransform` — `trim(null)` deprecated |
 | bug P2 | [BKL-146](#bkl-146---bugp2-bulkactionexecute--paramètre-resource-ignoré) | `BulkAction::execute()` — `$resource` ignoré |
 | bug P2 | [BKL-147](#bkl-147---bugp2-abstracttablewidgetresolverows--resource-non-enregistrée--retour-silencieux) | `AbstractTableWidget::resolveRows()` — resource absente silencieuse |
 | bug P2 | [BKL-148](#bkl-148---bugp2-navigationlink--interdit-les-urls-relatives-liens-internes-reports) | `NavigationLink` — URLs relatives interdites |
@@ -1841,11 +1841,13 @@ Attendu : appliquer `rawurlencode()` sur le segment nom de fichier dans l'URL g�
 
 ### BKL-143 - [bug/P2] AbstractFilter::isEmpty() — tout array non-vide considéré non-vide à tort
 
+Statut : ✅ Livré — PR #176
+
 Source : `test-fable/05-code-review.md` — Filter.
 
 `isEmpty()` retourne `false` pour tout `array` passé en valeur, même un tableau de chaînes vides `['', '']`. Les filtres multi-valeurs (EntityFilter multiple, QueryBuilderFilter) apparaissent actifs alors qu'ils ne filtrent rien.
 
-Attendu : affiner le test selon le type de filtre (ex. `array_filter()` + vérification de valeurs non-vides).
+Livré : `array_filter($value, fn($v) => $v !== null && $v !== '') === []` comme critère vide pour les arrays. 6 cas de test ajoutés.
 
 ---
 
