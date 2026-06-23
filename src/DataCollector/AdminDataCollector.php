@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\DataCollector;
 
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
-use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\DataCollector\DataCollector;
