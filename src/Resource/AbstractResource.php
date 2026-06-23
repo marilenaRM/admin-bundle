@@ -212,7 +212,16 @@ abstract class AbstractResource implements LoggerAwareInterface
         if (is_a($entityClass, SoftDeletableInterface::class, true)) {
             return true;
         }
-        return (new \ReflectionClass($entityClass))->hasProperty('deletedAt');
+        $ref = new \ReflectionClass($entityClass);
+        if (!$ref->hasProperty('deletedAt')) {
+            return false;
+        }
+        $type = $ref->getProperty('deletedAt')->getType();
+        if (!$type instanceof \ReflectionNamedType) {
+            return false;
+        }
+
+        return $type->allowsNull() && in_array($type->getName(), [\DateTimeImmutable::class, \DateTimeInterface::class], true);
     }
 
     public function isEntityDeleted(object $entity): bool

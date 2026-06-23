@@ -639,7 +639,7 @@ Generated record, relation and modal routes accept any non-slash identifier segm
 
 ## Soft Delete
 
-If the entity implements `SoftDeletableInterface`, or has a `deletedAt` property, the resource is treated as soft-deletable.
+If the entity implements `SoftDeletableInterface`, or has a `deletedAt` property typed `?\DateTimeImmutable` or `?\DateTimeInterface`, the resource is treated as soft-deletable. A `deletedAt` property with any other type (e.g. `string`, `int`, `bool`) is ignored.
 
 Soft-deletable resources:
 
@@ -648,4 +648,4 @@ Soft-deletable resources:
 - expose restore behavior through the generated restore route when delete is configured;
 - can override `softDelete()`, `restore()` or the detection methods only if the default convention is not enough.
 
-Prefer implementing `SoftDeletableInterface` for a stable public contract. The `deletedAt` property convention is supported as a fallback.
+Prefer implementing `SoftDeletableInterface` for a stable public contract. The `deletedAt` property convention is supported as a fallback; when using it, the property **must** be typed `?\DateTimeImmutable` or `?\DateTimeInterface`.
