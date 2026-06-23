@@ -49,8 +49,8 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | feature P3 ✅ | [BKL-160](#bkl-160---featurep3-navigation-précédentsuivant-entre-records-sur-la-page-showedit) | Navigation prev/next entre records |
 | feature P3 ✅ | [BKL-161](#bkl-161---featurep3-impersonation-switch_user-dans-le-menu-utilisateur) | Impersonation `switch_user` |
 | feature P3 ✅ | [BKL-162](#bkl-162---featurep3-breadcrumb-généralisé--pages-import-relation-form-wizard) | Breadcrumb généralisé |
-| feature P2 🔄 | [BKL-163](#bkl-163---featurep2-audit-log--historique-des-modifications-admin) | Audit log / historique des modifications |
-| feature P3 🔄 | [BKL-164](#bkl-164---featurep3-datacollector-symfony--panneau-debug-adminbundle) | DataCollector Symfony — panneau debug |
+| feature P2 ✅ | [BKL-163](#bkl-163---featurep2-audit-log--historique-des-modifications-admin) | Audit log / historique des modifications |
+| feature P3 ✅ | [BKL-164](#bkl-164---featurep3-datacollector-symfony--panneau-debug-adminbundle) | DataCollector Symfony — panneau debug |
 
 ## Statut actuel
 
@@ -2076,10 +2076,7 @@ Source : `test-fable/06-fonctionnalites-manquantes.md` — #20.
 
 Aucun historique des actions admin (qui a créé/modifié/supprimé quoi et quand) n'est disponible.
 
-Attendu :
-- Écouter les events `AfterCreate`, `AfterUpdate`, `AfterDelete` du bundle
-- Persister les entrées de log (entité `AdminAuditLog` ou table dédiée)
-- Exposer une interface de consultation dans le dashboard ou une resource dédiée
+Livré : `AuditLogSubscriber` bundle · entité `AdminAuditLog` (app) · `AuditLogResource` read-only · config `audit_log.enabled/entity_class` · 7 tests. — PR #197 ✅
 
 ---
 
@@ -2089,7 +2086,7 @@ Source : `test-fable/06-fonctionnalites-manquantes.md` — #24.
 
 Aucun DataCollector n'est enregistré pour le bundle. En mode debug, il est impossible de voir les resources chargées, les actions exécutées, ou les requêtes générées par les filtres.
 
-Attendu :
+Livré : `AdminDataCollector` + template WebProfiler · enregistrement conditionnel via `interface_exists` · 7 tests unitaires. — PR #198 ✅
 - Implémenter `DataCollectorInterface` avec : resource active, nombre de résultats, requête DQL, filtres appliqués
 - Enregistrer comme service `data_collector` avec template Profiler
 
