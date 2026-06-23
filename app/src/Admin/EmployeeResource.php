@@ -1,0 +1,109 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Admin;
+
+use App\Entity\Department;
+use App\Entity\Employee;
+use Doctrine\ORM\QueryBuilder;
+use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\CreateAction;
+use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
+use Sensiolabs\LumineAdminBundle\Action\EditAction;
+use Sensiolabs\LumineAdminBundle\Action\ShowAction;
+use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
+use Sensiolabs\LumineAdminBundle\Field\BooleanField;
+use Sensiolabs\LumineAdminBundle\Field\DateField;
+use Sensiolabs\LumineAdminBundle\Field\EmailField;
+use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Field\MoneyField;
+use Sensiolabs\LumineAdminBundle\Field\RelationField;
+use Sensiolabs\LumineAdminBundle\Field\Tabs;
+use Sensiolabs\LumineAdminBundle\Field\TextField;
+use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
+use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
+use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
+use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use Sensiolabs\LumineAdminBundle\TableTab\TableTab;
+use Sensiolabs\LumineAdminBundle\TableTab\TableTabCollection;
+
+#[AsAdminResource(label: 'resource.employee.label', icon: 'user-group', order: 21)]
+final class EmployeeResource extends AbstractResource
+{
+    public function getEntityClass(): string
+    {
+        return Employee::class;
+    }
+
+    public function configureFields(): FieldCollection
+    {
+        return FieldCollection::make([
+            Tabs::make()
+                ->tab('employee.tab.profile', [
+                    TextField::new('firstName')
+                        ->setSortable()
+                        ->setSearchable(),
+                    TextField::new('lastName')
+                        ->setSortable()
+                        ->setSearchable(),
+                    EmailField::new('email')
+                        ->copyable(),
+                ])
+                ->tab('employee.tab.employment', [
+                    RelationField::forEntity('department', Department::class, 'name'),
+                    DateField::new('hireDate')
+                        ->setSortable(),
+                    MoneyField::new('salary'),
+                    BooleanField::new('isActive')
+                        ->withSwitch(),
+                ]),
+        ]);
+    }
+
+    public function configureActions(): ActionCollection
+    {
+        return ActionCollection::make([
+            CreateAction::make(),
+            ShowAction::make(),
+            EditAction::make(),
+            DeleteAction::make(),
+        ]);
+    }
+
+    public function configureFilters(): FilterCollection
+    {
+        return FilterCollection::make([
+            BooleanFilter::new('isActive'),
+            EntityFilter::new('department'),
+        ]);
+    }
+
+    public function configureTableTabs(): TableTabCollection
+    {
+        return TableTabCollection::make([
+            TableTab::make('all', 'table_tab.all'),
+            TableTab::make('active', 'employee.tab_scope.active')
+                ->withQuery(static function (QueryBuilder $qb): void {
+                    $qb->andWhere($qb->getRootAliases()[0] . '.isActive = :tab_active')
+                       ->setParameter('tab_active', true);
+                })
+                ->withBadge(),
+            TableTab::make('inactive', 'employee.tab_scope.inactive')
+                ->withQuery(static function (QueryBuilder $qb): void {
+                    $qb->andWhere($qb->getRootAliases()[0] . '.isActive = :tab_inactive')
+                       ->setParameter('tab_inactive', false);
+                }),
+        ]);
+    }
+
+    public function isGloballySearchable(): bool
+    {
+        return true;
+    }
+
+    public function configureGlobalSearchFields(): array
+    {
+        return ['firstName', 'lastName', 'email'];
+    }
+}
