@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Resource;
 
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
-use PHPUnit\Framework\TestCase;
 
 final class AbstractResourceTest extends TestCase
 {
@@ -235,6 +236,50 @@ final class AbstractResourceTest extends TestCase
             public function configureActions(): ActionCollection { return ActionCollection::make(); }
         };
 
+        self::assertSame(0, $resource->resolveBadge($em));
+    }
+
+    public function testResolveBadgeLogsWarningOnException(): void
+    {
+        $em = $this->createMock(EntityManagerInterface::class);
+        $exception = new \RuntimeException('db down');
+
+        $resource = new class($exception) extends AbstractResource {
+            public function __construct(\Throwable $ex)
+            {
+                parent::__construct();
+                $this->setBadge(fn () => throw $ex);
+            }
+
+            public function getEntityClass(): string { return \stdClass::class; }
+            public function configureFields(): FieldCollection { return FieldCollection::make(); }
+            public function configureActions(): ActionCollection { return ActionCollection::make(); }
+        };
+
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::once())
+            ->method('warning')
+            ->with(
+                self::stringContains('resolveBadge()'),
+                self::callback(fn (array $ctx) => $ctx['exception'] === $exception && str_contains($ctx['message'], 'db down')),
+            );
+
+        $resource->setLogger($logger);
+
+        self::assertSame(0, $resource->resolveBadge($em));
+    }
+
+    public function testResolveBadgeSilentWithoutLoggerOnException(): void
+    {
+        $em = $this->createMock(EntityManagerInterface::class);
+        $resource = new class extends AbstractResource {
+            public function __construct() { parent::__construct(); $this->setBadge(fn () => throw new \RuntimeException('db down')); }
+            public function getEntityClass(): string { return \stdClass::class; }
+            public function configureFields(): FieldCollection { return FieldCollection::make(); }
+            public function configureActions(): ActionCollection { return ActionCollection::make(); }
+        };
+
+        // No logger set — must not throw
         self::assertSame(0, $resource->resolveBadge($em));
     }
 

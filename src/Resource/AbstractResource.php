@@ -23,11 +23,14 @@ use Sensiolabs\LumineAdminBundle\Infolist\Infolist;
 use Sensiolabs\LumineAdminBundle\SoftDelete\SoftDeletableInterface;
 use Sensiolabs\LumineAdminBundle\Table\TableGroupCollection;
 use Sensiolabs\LumineAdminBundle\TableTab\TableTabCollection;
+use Psr\Log\LoggerAwareInterface;
+use Psr\Log\LoggerAwareTrait;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Contracts\Service\Attribute\Required;
 
-abstract class AbstractResource
+abstract class AbstractResource implements LoggerAwareInterface
 {
+    use LoggerAwareTrait;
     private ?\Closure $badgeCallback = null;
     private string $badgeColor = 'primary';
     private bool $reorderable = false;
@@ -442,7 +445,13 @@ abstract class AbstractResource
 
         try {
             return (int) ($this->badgeCallback)($em);
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            $this->logger?->warning('resolveBadge() threw an exception in resource "{resource}": {message}', [
+                'resource' => static::class,
+                'message' => $e->getMessage(),
+                'exception' => $e,
+            ]);
+
             return 0;
         }
     }
