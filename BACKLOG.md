@@ -21,7 +21,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | ~~debt P1~~ ✅ | [BKL-132](#bkl-132---debtp1-admincontroller--extraction-exportservice--importservice) | AdminController god class — extraction ExportService/ImportService |
 | bug P1 ✅ | [BKL-136](#bkl-136---bugp1-denyunauthorizedaction--match-sans-branche-default--unhandledmatcherror-500) | `denyUnauthorizedAction()` — match sans default → 500 |
 | bug P1 ✅ | [BKL-152](#bkl-152---bugp2-boutons-modalbulkrow-actions--requiredrole-non-vérifiée-côté-template) | Boutons actions — `requiredRole` non vérifiée côté template |
-| feature P1 | [BKL-157](#bkl-157---featurep1-recherche-et-tri-sur-les-relations-jointures-dql) | Recherche et tri sur les relations |
+| ~~feature P1~~ ✅ | [BKL-157](#bkl-157---featurep1-recherche-et-tri-sur-les-relations-jointures-dql) | Recherche et tri sur les relations |
 | bug P2 | [BKL-133](#bkl-133---bugp2-sanitizeexportcellvalue--tabulation-et-cr-non-échappés) | `sanitizeExportCellValue` — `\t`/`\r` non échappés |
 | bug P2 ✅ | [BKL-134](#bkl-134---bugp2-import--validation-du-type-mime-réel-absente-fgetcsv-sans-longueur-max) | `import()` — MIME non validé, `fgetcsv()` sans longueur |
 | bug P2 | [BKL-135](#bkl-135---bugp2-relationnew--addchild-exécuté-sur-get) | `relationNew()` — `add($child)` sur GET |
@@ -1971,14 +1971,18 @@ Attendu : implémenter `\Countable + \IteratorAggregate` de façon uniforme sur 
 
 ### BKL-157 - [feature/P1] Recherche et tri sur les relations (jointures DQL)
 
+✅ **Livré** — PR en cours (branche `feat/BKL-157-relation-join-sort-filter`)
+
 Source : `test-fable/06-fonctionnalites-manquantes.md` — #2 (classé structurant par Fable).
 
 Il est impossible de trier ou filtrer la liste sur un champ d'une entité liée (`author.name`, `category.title`). La fonctionnalité requiert la génération de jointures dans le QueryBuilder, dépend de BKL-027 (alias Doctrine `e`, livré).
 
-Attendu :
-- Détecter les champs de la forme `relation.field` dans `sort` et `configureFilters()`
-- Générer le `LEFT JOIN` correspondant dans `buildFilteredQueryBuilder()`
-- Ajouter des tests fonctionnels (tri, filtre texte sur relation)
+Livré :
+- Détection des champs `relation.field` dans `sort` et `configureFilters()` (chemin pointé)
+- Génération automatique du `LEFT JOIN` correspondant dans `buildFilteredQueryBuilder()` via registre de jointures idempotent (`$ensureJoin`)
+- Validation via `ClassMetadata::hasAssociation()` — anti-injection DQL
+- Démo : `OrderResource::configureFilters()` avec `TextFilter` sur `customer.name`
+- 5 tests dans `RelationJoinTest` : tri ASC/DESC, filtre texte, fallback relation inconnue, déduplication de jointure
 
 ---
 

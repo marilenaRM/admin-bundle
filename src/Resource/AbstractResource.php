@@ -266,6 +266,18 @@ abstract class AbstractResource
         $qb = $this->findDataCollection($em);
         $alias = $this->resolveRootAlias($qb);
 
+        /** @var array<string, string> $joinRegistry */
+        $joinRegistry = [];
+        $ensureJoin = function (string $relation) use ($qb, $alias, &$joinRegistry): string {
+            $key = $alias . '.' . $relation;
+            if (!isset($joinRegistry[$key])) {
+                $joinAlias = 'rel_' . $relation;
+                $qb->leftJoin($key, $joinAlias);
+                $joinRegistry[$key] = $joinAlias;
+            }
+            return $joinRegistry[$key];
+        };
+
         if ($this->isSoftDeletable() && !($criteria['showDeleted'] ?? false)) {
             $qb->andWhere($alias . '.deletedAt IS NULL');
         }
@@ -295,8 +307,20 @@ abstract class AbstractResource
         foreach ($this->configureFilters()->all() as $filter) {
             $value = $filter->extractFromFilters($activeFilters);
             if (!$filter->isEmpty($value)) {
-                if ($filter instanceof AbstractFilter && $filter->getAlias() === 'e') {
-                    $filter = $filter->withAlias($alias);
+                if ($filter instanceof AbstractFilter) {
+                    $filterField = $filter->getField();
+                    if (str_contains($filterField, '.')) {
+                        [$relation, $relField] = explode('.', $filterField, 2);
+                        $meta = $em->getClassMetadata($this->getEntityClass());
+                        if ($meta->hasAssociation($relation)) {
+                            $joinAlias = $ensureJoin($relation);
+                            $filter = $filter->withAlias($joinAlias)->withField($relField);
+                        } else {
+                            continue;
+                        }
+                    } elseif ($filter->getAlias() === 'e') {
+                        $filter = $filter->withAlias($alias);
+                    }
                 }
                 $filter->apply($qb, $value);
             }
@@ -304,10 +328,23 @@ abstract class AbstractResource
 
         $sort = (string) ($criteria['sort'] ?? '');
         $dir = strtoupper((string) ($criteria['dir'] ?? 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
-        if ($sort !== '' && $fields->has($sort)) {
-            $sortField = $fields->get($sort);
-            if ($sortField->isSortable() && !$sortField->isHidden($this->security)) {
-                $qb->orderBy($alias . '.' . $sort, $dir);
+        if ($sort !== '') {
+            if (str_contains($sort, '.')) {
+                [$relation, $relField] = explode('.', $sort, 2);
+                $meta = $em->getClassMetadata($this->getEntityClass());
+                if ($meta->hasAssociation($relation)) {
+                    $joinAlias = $ensureJoin($relation);
+                    $qb->orderBy($joinAlias . '.' . $relField, $dir);
+                } else {
+                    $qb->orderBy($alias . '.' . $idField, 'DESC');
+                }
+            } elseif ($fields->has($sort)) {
+                $sortField = $fields->get($sort);
+                if ($sortField->isSortable() && !$sortField->isHidden($this->security)) {
+                    $qb->orderBy($alias . '.' . $sort, $dir);
+                } else {
+                    $qb->orderBy($alias . '.' . $idField, 'DESC');
+                }
             } else {
                 $qb->orderBy($alias . '.' . $idField, 'DESC');
             }

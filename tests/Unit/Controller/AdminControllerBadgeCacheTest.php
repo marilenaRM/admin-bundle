@@ -9,10 +9,12 @@ use PHPUnit\Framework\TestCase;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Controller\AdminController;
 use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
-use Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use Sensiolabs\LumineAdminBundle\Service\ExportService;
+use Sensiolabs\LumineAdminBundle\Service\ImportService;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\PropertyAccess\PropertyAccessor;
@@ -59,6 +61,8 @@ final class AdminControllerBadgeCacheTest extends TestCase
             $this->createMock(EventDispatcherInterface::class),
             ['enabled' => true, 'create' => true, 'update' => true, 'delete' => true],
             new AdminPageRegistry([]),
+            new ExportService($em, new PropertyAccessor(), $this->createMock(TranslatorInterface::class)),
+            new ImportService($em),
         );
 
         $resolveNavigation = new \ReflectionMethod($controller, 'resolveNavigation');

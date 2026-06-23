@@ -10,10 +10,12 @@ use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\ActionInterface;
 use Sensiolabs\LumineAdminBundle\Controller\AdminController;
 use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
-use Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use Sensiolabs\LumineAdminBundle\Service\ExportService;
+use Sensiolabs\LumineAdminBundle\Service\ImportService;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\PropertyAccess\PropertyAccessor;
@@ -45,10 +47,12 @@ final class AdminControllerDenyUnauthorizedActionTest extends TestCase
         $security = $this->createMock(Security::class);
         $security->method('isGranted')->willReturn(true);
 
+        $em = $this->createMock(EntityManagerInterface::class);
+
         $controller = new AdminController(
             $registry,
             new DashboardRegistry([]),
-            $this->createMock(EntityManagerInterface::class),
+            $em,
             new PropertyAccessor(),
             $this->createMock(TranslatorInterface::class),
             $security,
@@ -57,6 +61,8 @@ final class AdminControllerDenyUnauthorizedActionTest extends TestCase
             $this->createMock(EventDispatcherInterface::class),
             ['enabled' => true, 'create' => true, 'update' => true, 'delete' => true],
             new AdminPageRegistry([]),
+            new ExportService($em, new PropertyAccessor(), $this->createMock(TranslatorInterface::class)),
+            new ImportService($em),
         );
 
         $method = new \ReflectionMethod($controller, 'denyUnauthorizedAction');
