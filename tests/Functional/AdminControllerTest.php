@@ -2385,6 +2385,60 @@ final class AdminControllerTest extends WebTestCase
         $this->assertStringContainsString('+5 more errors not shown.', $content);
     }
 
+    public function testImportCsvWithCustomSeparatorCreatesUsers(): void
+    {
+        $this->client->loginUser($this->createAdminUser('Admin Semicolon', 'admin-semicolon@test.com'));
+
+        $content = $this->submitImportCsv(
+            'user-import-semicolon',
+            "name;email\nAlice Semi,alice-semi@import.test\nBob Semi,bob-semi@import.test\n"
+        );
+
+        $this->assertResponseIsSuccessful();
+        $this->assertStringContainsString('2 row(s) imported', $content);
+
+        $this->em->clear();
+        $this->assertNotNull($this->em->getRepository(User::class)->findOneBy(['email' => 'alice-semi@import.test']));
+        $this->assertNotNull($this->em->getRepository(User::class)->findOneBy(['email' => 'bob-semi@import.test']));
+    }
+
+    public function testImportCsvWithColumnMappingCreatesUsers(): void
+    {
+        $this->client->loginUser($this->createAdminUser('Admin Mapping', 'admin-mapping@test.com'));
+
+        $content = $this->submitImportCsv(
+            'user-import-column-mapping',
+            "Nom,Courriel,ExtraColumn\nAlice Mapped,alice-mapped@import.test,ignored\nBob Mapped,bob-mapped@import.test,ignored\n"
+        );
+
+        $this->assertResponseIsSuccessful();
+        $this->assertStringContainsString('2 row(s) imported', $content);
+
+        $this->em->clear();
+        $alice = $this->em->getRepository(User::class)->findOneBy(['email' => 'alice-mapped@import.test']);
+        $this->assertNotNull($alice);
+        $this->assertSame('Alice Mapped', $alice->getName());
+    }
+
+    public function testImportCsvDryRunDoesNotPersistData(): void
+    {
+        $this->client->loginUser($this->createAdminUser('Admin DryRun', 'admin-dryrun@test.com'));
+
+        $content = $this->submitImportCsv(
+            'user-import-dry-run',
+            "name,email\nAlice DryRun,alice-dryrun@import.test\nBob DryRun,bob-dryrun@import.test\n"
+        );
+
+        $this->assertResponseIsSuccessful();
+        $this->assertStringContainsString('2 row(s) imported', $content);
+        $this->assertStringContainsString('Dry run', $content);
+
+        // No data must be persisted in dry-run mode
+        $this->em->clear();
+        $this->assertNull($this->em->getRepository(User::class)->findOneBy(['email' => 'alice-dryrun@import.test']));
+        $this->assertNull($this->em->getRepository(User::class)->findOneBy(['email' => 'bob-dryrun@import.test']));
+    }
+
     // --- Order resource ---
 
     public function testOrderResourceListIsAccessible(): void

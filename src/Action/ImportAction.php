@@ -11,6 +11,9 @@ final class ImportAction extends AbstractAction implements LabelableActionInterf
     private int $chunkSize = 100;
     private ?string $labelOverride = null;
     private ?string $iconOverride = null;
+    private string $separator = ',';
+    private array $columnMapping = [];
+    private bool $dryRun = false;
 
     public function withColumns(array $columns): static
     {
@@ -42,6 +45,29 @@ final class ImportAction extends AbstractAction implements LabelableActionInterf
         return $this;
     }
 
+    public function withSeparator(string $separator): static
+    {
+        $this->separator = $separator;
+        return $this;
+    }
+
+    /**
+     * @param array<string, string> $mapping Map of CSV header → entity property name.
+     *                                       When provided, headers not in the map are ignored.
+     *                                       When omitted, headers are passed as-is (auto mapping).
+     */
+    public function withColumnMapping(array $mapping): static
+    {
+        $this->columnMapping = $mapping;
+        return $this;
+    }
+
+    public function withDryRun(bool $dryRun = true): static
+    {
+        $this->dryRun = $dryRun;
+        return $this;
+    }
+
     public function getColumns(): array
     {
         return $this->columns;
@@ -55,6 +81,24 @@ final class ImportAction extends AbstractAction implements LabelableActionInterf
     public function getChunkSize(): int
     {
         return $this->chunkSize;
+    }
+
+    public function getSeparator(): string
+    {
+        return $this->separator;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function getColumnMapping(): array
+    {
+        return $this->columnMapping;
+    }
+
+    public function isDryRun(): bool
+    {
+        return $this->dryRun;
     }
 
     public function getName(): string { return 'import'; }
