@@ -55,6 +55,49 @@ TextField::new('internalReference')
 
 Column preferences are stored in browser `localStorage` under a resource-specific key. The server always renders every authorized list field, so all columns remain visible when JavaScript or client storage is unavailable. Hiding a column is presentation-only: searchable hidden columns still participate in search, and CSV/XLSX exports still contain every configured list field. Use `hideWhen()` and authorization rules for sensitive data.
 
+### Groupable index columns (`->groupable()`)
+
+Calling `groupable()` on an index-visible field makes it available in the **Group by** selector on the list page:
+
+```php
+DateField::new('createdAt')
+    ->setLabel('Order date')
+    ->setSortable()
+    ->groupable();
+
+EnumField::forEnum('status', OrderStatus::class)
+    ->groupable();
+
+RelationField::forEntity('customer', Customer::class)
+    ->groupable();
+```
+
+When a group field is active, rows are sorted by the group field first (the user can toggle ascending/descending) and group-header rows are injected at each group boundary. The active grouping is persisted in the URL (`groupBy`/`groupDir` query params). Pagination still operates on the flat page slice — groups may span across pages.
+
+**Value grouping rules** (applied by `getGroupSortValue()`):
+
+| Value type | Group key |
+|---|---|
+| `\DateTimeInterface` | `Y-m-d` (day granularity) |
+| `\BackedEnum` | `(string) $value->value` |
+| `\UnitEnum` | `$value->name` |
+| `null` | `''` (empty bucket, rendered as *"—"* by the template) |
+| scalar / `Stringable` | `(string) $value` |
+
+**Label rules** (applied by `getGroupLabelFor()`): `\DateTimeInterface` → `d/m/Y`; `\BackedEnum` → `$value->label()` if the method exists, else `->value`; others → `(string) $value`; `null` / empty → translated `group.empty` placeholder.
+
+Grouping interacts with other features as follows:
+
+| Feature | Behaviour |
+|---|---|
+| Sorting | Secondary sort within each group; group direction is independent |
+| Pagination | Flat slice — groups may split across pages |
+| Tabs | Independent — both `tab` and `groupBy` persist in the URL |
+| Column summaries | Footer totals are page-wide, not per-group (per-group summaries are planned) |
+| Export (CSV/XLSX) | Ignored — exports always produce a flat file |
+
+---
+
 ### Badge modifier (`->badge()`)
 
 Any field can render its value as a colored badge pill on the index list.

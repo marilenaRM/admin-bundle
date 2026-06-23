@@ -319,6 +319,45 @@ MoneyField::new('totalPrice')
 
 The default operation is `sum`; `avg`, `min`, `max` and `count` are also available through `TableSummary` factories or their lowercase string names. A summary follows the resource query, search, filters and soft-delete state. Hidden/non-index fields do not produce a footer value. Summary rows are not included in exports.
 
+### Table Grouping
+
+Mark index-visible fields with `->groupable()` to expose a **Group by** selector on the list page:
+
+```php
+use Sensiolabs\LumineAdminBundle\Field\DateField;
+use Sensiolabs\LumineAdminBundle\Field\EnumField;
+use Sensiolabs\LumineAdminBundle\Field\RelationField;
+
+public function configureFields(): FieldCollection
+{
+    return FieldCollection::make([
+        DateField::new('createdAt')->groupable(),
+        EnumField::forEnum('status', OrderStatus::class)->groupable(),
+        RelationField::forEntity('customer', Customer::class)->groupable(),
+    ]);
+}
+```
+
+To override the label shown for a group, use `configureTableGroups()` on the resource:
+
+```php
+use Sensiolabs\LumineAdminBundle\Table\TableGroup;
+use Sensiolabs\LumineAdminBundle\Table\TableGroupCollection;
+
+public function configureTableGroups(): TableGroupCollection
+{
+    return TableGroupCollection::make([
+        TableGroup::make('createdAt')->withLabel('Order date'),
+    ]);
+}
+```
+
+`configureTableGroups()` is label-override only — any field marked `->groupable()` is always available in the selector regardless of whether it is listed in the collection. The `withLabel()` entry is used only when the field name matches.
+
+The active group and direction are persisted in the URL via `groupBy` and `groupDir` query params (writable `url: true` LiveProps). Switching groups resets pagination to page 1. Grouping is independent of tabs, sort, filters and soft-delete.
+
+> **Summaries per group** are not yet implemented — the column-summary footer shows page-wide totals only. Export always produces a flat file.
+
 ### Bulk Actions
 
 Override `configureBulkActions()` to enable actions on selected rows:
