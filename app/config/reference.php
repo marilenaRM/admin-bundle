@@ -1283,6 +1283,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         create?: bool|Param, // Default: true
  *         update?: bool|Param, // Default: true
  *         delete?: bool|Param, // Default: true
+ *         replicate?: bool|Param, // Default: true
  *     },
  * }
  * @psalm-type SymfonycastsTailwindConfig = array{

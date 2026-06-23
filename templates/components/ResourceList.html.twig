@@ -18,6 +18,8 @@
 {% set isReorderable = this.reorderable %}
 {% set pollInterval = this.pollInterval %}
 {% set isInlineModal = this.inlineModal is defined ? this.inlineModal : false %}
+{% set activeGroup  = this.activeGroup %}
+{% set rowGroups    = this.rowGroups %}
 {% set reorderDisabled = (page > 1) or (q != '') or (this.activeFiltersCount > 0) %}
 <div {{ attributes }}
      {% if pollInterval and not pollPaused %}data-poll="{{ '$render|delay(' ~ pollInterval ~ ')' }}"{% endif %}

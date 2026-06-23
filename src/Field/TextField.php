@@ -6,8 +6,10 @@ namespace Sensiolabs\LumineAdminBundle\Field;
 
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 
-final class TextField extends AbstractField
+final class TextField extends AbstractField implements GroupableFieldInterface
 {
+    use GroupableFieldTrait;
+
     public function getFormType(): string
     {
         return TextType::class;

@@ -6,8 +6,10 @@ namespace Sensiolabs\LumineAdminBundle\Field;
 
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 
-final class EnumField extends AbstractField
+final class EnumField extends AbstractField implements GroupableFieldInterface
 {
+    use GroupableFieldTrait;
+
     /** @var class-string<\BackedEnum> */
     private string $enumClass;
 
