@@ -19,6 +19,7 @@ use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
 use Sensiolabs\LumineAdminBundle\Field\MoneyField;
 use Sensiolabs\LumineAdminBundle\Field\NumberField;
 use Sensiolabs\LumineAdminBundle\Field\CopyableFieldInterface;
+use Sensiolabs\LumineAdminBundle\Field\StackedColumnInterface;
 use Sensiolabs\LumineAdminBundle\Field\ToggleableFieldInterface;
 use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
@@ -206,6 +207,17 @@ final class ResourceListComponent
     public function getFields(): array
     {
         return $this->getResource()->configureFields()->getListFields($this->security);
+    }
+
+    /**
+     * Returns column slots for table header/cell rendering.
+     * Each slot is either a bare FieldInterface or a StackedColumnInterface.
+     *
+     * @return list<FieldInterface|StackedColumnInterface>
+     */
+    public function getColumnLayout(): array
+    {
+        return $this->getResource()->configureFields()->getColumnLayout($this->security);
     }
 
     /** @return FieldInterface[] */
