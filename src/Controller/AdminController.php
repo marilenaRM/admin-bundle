@@ -643,7 +643,8 @@ final class AdminController extends AbstractController
             }
 
             $file = $request->files->get('csv_file');
-            if ($file !== null && $file->isValid()) {
+            $allowedMimeTypes = ['text/csv', 'text/plain', 'application/csv', 'application/vnd.ms-excel'];
+            if ($file !== null && $file->isValid() && \in_array($file->getMimeType(), $allowedMimeTypes, true)) {
                 $results = $this->processCsvImport($importAction, $file->getPathname());
                 if ($results['success'] > 0) {
                     $this->addFlash('success', $this->translator->trans(
@@ -709,14 +710,14 @@ final class AdminController extends AbstractController
         };
 
         try {
-            fgetcsv($handle); // skip header row
+            fgetcsv($handle, length: 65536); // skip header row
             $lineNumber = 1;
             $pendingInBatch = 0;
             $chunkSize = $importAction->getChunkSize();
             $columnCount = count($columns);
             $aborted = false;
 
-            while (!$aborted && ($row = fgetcsv($handle)) !== false) {
+            while (!$aborted && ($row = fgetcsv($handle, length: 65536)) !== false) {
                 ++$lineNumber;
                 ++$results['total'];
 

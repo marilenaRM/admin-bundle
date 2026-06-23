@@ -1327,6 +1327,19 @@ final class AdminControllerTest extends WebTestCase
         $this->assertContains("'@SUM(A1:A2)", $exportedNames);
     }
 
+    public function testExportCsvSanitizesTabAndCarriageReturn(): void
+    {
+        $this->createProduct("Tab\there");
+        $this->createProduct("CR\rhere");
+
+        $this->client->loginUser($this->createAdminUser('Admin', 'sanitize-export@test.com'));
+        $content = $this->getCsvContent('/admin/product/export?sort=name&dir=ASC');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertStringNotContainsString("\t", $content);
+        $this->assertStringNotContainsString("\r", $content);
+    }
+
     public function testExportCsvRequiresAuthentication(): void
     {
         $this->client->request('GET', '/admin/product/export');
