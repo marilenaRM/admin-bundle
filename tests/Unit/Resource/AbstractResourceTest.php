@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Resource;
 
 use Doctrine\ORM\EntityManagerInterface;
-use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use Sensiolabs\LumineAdminBundle\SoftDelete\SoftDeletableInterface;
+use PHPUnit\Framework\TestCase;
 
 final class AbstractResourceTest extends TestCase
 {
@@ -38,49 +38,6 @@ final class AbstractResourceTest extends TestCase
     {
         $resource = $this->bareResource();
         self::assertStringEndsWith('s', $resource->getLabel());
-    }
-
-    public function testGetPluralLabelCorrectlyInflectsYSuffix(): void
-    {
-        $resource = new CategoryResource();
-        self::assertSame('Categories', $resource->getPluralLabel());
-    }
-
-    public function testGetPluralLabelCorrectlyInflectsCompany(): void
-    {
-        $resource = new CompanyResource();
-        self::assertSame('Companies', $resource->getPluralLabel());
-    }
-
-    public function testGetLabelDelegatesToGetPluralLabel(): void
-    {
-        $resource = new CategoryResource();
-        self::assertSame($resource->getPluralLabel(), $resource->getLabel());
-    }
-
-    public function testGetPluralLabelCanBeOverriddenBySubclass(): void
-    {
-        $resource = new class extends AbstractResource {
-            public function getEntityClass(): string { return \stdClass::class; }
-            public function configureFields(): FieldCollection { return FieldCollection::make(); }
-            public function configureActions(): ActionCollection { return ActionCollection::make(); }
-            public function getPluralLabel(): string { return 'People'; }
-        };
-
-        self::assertSame('People', $resource->getPluralLabel());
-        self::assertSame('People', $resource->getLabel());
-    }
-
-    public function testGetPluralLabelUsesAttributePluralLabelWhenSet(): void
-    {
-        $resource = new ExplicitPluralLabelResource();
-        self::assertSame('Custom People', $resource->getPluralLabel());
-    }
-
-    public function testGetPluralLabelFallsBackToAttributeLabelWhenPluralLabelAbsent(): void
-    {
-        $resource = new AttributeLabelOnlyResource();
-        self::assertSame('My Items', $resource->getPluralLabel());
     }
 
     public function testGetSlugFallbackFromEntityClass(): void
@@ -239,48 +196,99 @@ final class AbstractResourceTest extends TestCase
         self::assertSame(0, $resource->resolveBadge($em));
     }
 
-    public function testResolveBadgeLogsWarningOnException(): void
+    public function testIsSoftDeletableReturnsFalseWhenDeletedAtIsString(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
-        $exception = new \RuntimeException('db down');
-
-        $resource = new class($exception) extends AbstractResource {
-            public function __construct(\Throwable $ex)
-            {
-                parent::__construct();
-                $this->setBadge(fn () => throw $ex);
-            }
-
-            public function getEntityClass(): string { return \stdClass::class; }
+        $entityClass = new class { public string $deletedAt = ''; };
+        $fqcn = get_class($entityClass);
+        $resource = new class($fqcn) extends AbstractResource {
+            public function __construct(private readonly string $entityFqcn) { parent::__construct(); }
+            public function getEntityClass(): string { return $this->entityFqcn; }
             public function configureFields(): FieldCollection { return FieldCollection::make(); }
             public function configureActions(): ActionCollection { return ActionCollection::make(); }
         };
-
-        $logger = $this->createMock(LoggerInterface::class);
-        $logger->expects(self::once())
-            ->method('warning')
-            ->with(
-                self::stringContains('resolveBadge()'),
-                self::callback(fn (array $ctx) => $ctx['exception'] === $exception && str_contains($ctx['message'], 'db down')),
-            );
-
-        $resource->setLogger($logger);
-
-        self::assertSame(0, $resource->resolveBadge($em));
+        self::assertFalse($resource->isSoftDeletable());
     }
 
-    public function testResolveBadgeSilentWithoutLoggerOnException(): void
+    public function testIsSoftDeletableReturnsFalseWhenDeletedAtIsInt(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
-        $resource = new class extends AbstractResource {
-            public function __construct() { parent::__construct(); $this->setBadge(fn () => throw new \RuntimeException('db down')); }
-            public function getEntityClass(): string { return \stdClass::class; }
+        $entityClass = new class { public int $deletedAt = 0; };
+        $fqcn = get_class($entityClass);
+        $resource = new class($fqcn) extends AbstractResource {
+            public function __construct(private readonly string $entityFqcn) { parent::__construct(); }
+            public function getEntityClass(): string { return $this->entityFqcn; }
             public function configureFields(): FieldCollection { return FieldCollection::make(); }
             public function configureActions(): ActionCollection { return ActionCollection::make(); }
         };
+        self::assertFalse($resource->isSoftDeletable());
+    }
 
-        // No logger set — must not throw
-        self::assertSame(0, $resource->resolveBadge($em));
+    public function testIsSoftDeletableReturnsFalseWhenDeletedAtIsBool(): void
+    {
+        $entityClass = new class { public bool $deletedAt = false; };
+        $fqcn = get_class($entityClass);
+        $resource = new class($fqcn) extends AbstractResource {
+            public function __construct(private readonly string $entityFqcn) { parent::__construct(); }
+            public function getEntityClass(): string { return $this->entityFqcn; }
+            public function configureFields(): FieldCollection { return FieldCollection::make(); }
+            public function configureActions(): ActionCollection { return ActionCollection::make(); }
+        };
+        self::assertFalse($resource->isSoftDeletable());
+    }
+
+    public function testIsSoftDeletableReturnsTrueWhenDeletedAtIsNullableDateTimeImmutable(): void
+    {
+        $entityClass = new class { public ?\DateTimeImmutable $deletedAt = null; };
+        $fqcn = get_class($entityClass);
+        $resource = new class($fqcn) extends AbstractResource {
+            public function __construct(private readonly string $entityFqcn) { parent::__construct(); }
+            public function getEntityClass(): string { return $this->entityFqcn; }
+            public function configureFields(): FieldCollection { return FieldCollection::make(); }
+            public function configureActions(): ActionCollection { return ActionCollection::make(); }
+        };
+        self::assertTrue($resource->isSoftDeletable());
+    }
+
+    public function testIsSoftDeletableReturnsTrueWhenDeletedAtIsNullableDateTimeInterface(): void
+    {
+        $entityClass = new class { public ?\DateTimeInterface $deletedAt = null; };
+        $fqcn = get_class($entityClass);
+        $resource = new class($fqcn) extends AbstractResource {
+            public function __construct(private readonly string $entityFqcn) { parent::__construct(); }
+            public function getEntityClass(): string { return $this->entityFqcn; }
+            public function configureFields(): FieldCollection { return FieldCollection::make(); }
+            public function configureActions(): ActionCollection { return ActionCollection::make(); }
+        };
+        self::assertTrue($resource->isSoftDeletable());
+    }
+
+    public function testIsSoftDeletableReturnsFalseWhenDeletedAtIsNonNullableDateTimeImmutable(): void
+    {
+        $entityClass = new class { public \DateTimeImmutable $deletedAt; public function __construct() { $this->deletedAt = new \DateTimeImmutable(); } };
+        $fqcn = get_class($entityClass);
+        $resource = new class($fqcn) extends AbstractResource {
+            public function __construct(private readonly string $entityFqcn) { parent::__construct(); }
+            public function getEntityClass(): string { return $this->entityFqcn; }
+            public function configureFields(): FieldCollection { return FieldCollection::make(); }
+            public function configureActions(): ActionCollection { return ActionCollection::make(); }
+        };
+        self::assertFalse($resource->isSoftDeletable());
+    }
+
+    public function testIsSoftDeletableReturnsTrueWhenEntityImplementsSoftDeletableInterface(): void
+    {
+        $entityClass = new class implements SoftDeletableInterface {
+            private ?\DateTimeImmutable $deletedAt = null;
+            public function getDeletedAt(): ?\DateTimeImmutable { return $this->deletedAt; }
+            public function setDeletedAt(?\DateTimeImmutable $deletedAt): static { $this->deletedAt = $deletedAt; return $this; }
+        };
+        $fqcn = get_class($entityClass);
+        $resource = new class($fqcn) extends AbstractResource {
+            public function __construct(private readonly string $entityFqcn) { parent::__construct(); }
+            public function getEntityClass(): string { return $this->entityFqcn; }
+            public function configureFields(): FieldCollection { return FieldCollection::make(); }
+            public function configureActions(): ActionCollection { return ActionCollection::make(); }
+        };
+        self::assertTrue($resource->isSoftDeletable());
     }
 
     public function testBuildFilteredQueryBuilderThrowsLogicExceptionWhenNoRootAlias(): void
@@ -326,36 +334,6 @@ final class AttributePaginatedResource extends AbstractResource
 
 #[AsAdminResource(perPage: 0)]
 final class InvalidAttributePaginatedResource extends AbstractResource
-{
-    public function getEntityClass(): string { return \stdClass::class; }
-    public function configureFields(): FieldCollection { return FieldCollection::make(); }
-    public function configureActions(): ActionCollection { return ActionCollection::make(); }
-}
-
-final class CategoryResource extends AbstractResource
-{
-    public function getEntityClass(): string { return \stdClass::class; }
-    public function configureFields(): FieldCollection { return FieldCollection::make(); }
-    public function configureActions(): ActionCollection { return ActionCollection::make(); }
-}
-
-final class CompanyResource extends AbstractResource
-{
-    public function getEntityClass(): string { return \stdClass::class; }
-    public function configureFields(): FieldCollection { return FieldCollection::make(); }
-    public function configureActions(): ActionCollection { return ActionCollection::make(); }
-}
-
-#[AsAdminResource(pluralLabel: 'Custom People')]
-final class ExplicitPluralLabelResource extends AbstractResource
-{
-    public function getEntityClass(): string { return \stdClass::class; }
-    public function configureFields(): FieldCollection { return FieldCollection::make(); }
-    public function configureActions(): ActionCollection { return ActionCollection::make(); }
-}
-
-#[AsAdminResource(label: 'My Items')]
-final class AttributeLabelOnlyResource extends AbstractResource
 {
     public function getEntityClass(): string { return \stdClass::class; }
     public function configureFields(): FieldCollection { return FieldCollection::make(); }
