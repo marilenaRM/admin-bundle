@@ -172,7 +172,7 @@ The backlog should be split into:
 - `docs/internal/release-checklist.md`: objective release gates.
 - Archived historical backlog files, clearly marked as non-authoritative.
 
-This would prevent `BACKLOG.md`, `BACKLOG-BUNDLE.md`, and `BACKLOG-DEMO.md` from acting as conflicting sources of truth.
+This would prevent `BACKLOG.md`, `docs/internal/archive/BACKLOG-BUNDLE.md`, and `docs/internal/archive/BACKLOG-DEMO.md` from acting as conflicting sources of truth.
 
 ## Suggested Release Checklist
 

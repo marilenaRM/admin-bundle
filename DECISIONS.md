@@ -108,7 +108,7 @@ Consequences :
 
 Statut : accepted
 
-Contexte : `BACKLOG.md`, `BACKLOG-BUNDLE.md`, `BACKLOG-DEMO.md` et `Backlog.html` melangeaient historique, roadmap et etat courant, avec des contradictions.
+Contexte : `BACKLOG.md`, `docs/internal/archive/BACKLOG-BUNDLE.md`, `docs/internal/archive/BACKLOG-DEMO.md` et `docs/internal/archive/Backlog.html` melangeaient historique, roadmap et etat courant, avec des contradictions.
 
 Decision : utiliser les fichiers racine suivants comme sources courantes :
 

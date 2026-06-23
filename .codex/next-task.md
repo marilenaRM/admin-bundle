@@ -79,8 +79,8 @@ Expected outcome:
 - Some repository files may be owned by `root`/`nobody` on the host, including docs or demo source files generated through Docker. If `apply_patch` cannot write a file because of permissions, perform the minimal edit through `docker compose exec php` against `/srv/...`, then verify the host diff; do not spend time on interactive `sudo`.
 - Functional tests that need extra admin resources should place them under `tests/Fixtures/Admin/...` and register them through `app/config/services_test.yaml`, not under `app/src/Admin`, to avoid polluting the demo UI.
 - New product backlog source files:
-  - `.codex/filament-hr-gap-analysis.md`
-  - `.codex/filament-welcome-shop-gap-analysis.md`
+  - `docs/internal/research/filament-hr-gap-analysis.md`
+  - `docs/internal/research/filament-welcome-shop-gap-analysis.md`
 
 Validation remains:
 
