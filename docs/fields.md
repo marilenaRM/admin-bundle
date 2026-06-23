@@ -156,7 +156,10 @@ TextField::new('name')
     ->setLabel('Product name')
     ->setSortable()
     ->setSearchable()
+    ->groupable()   // opt-in: allows this field to be used as a table group
 ```
+
+`->groupable()` implements `GroupableFieldInterface` and enables the field as a target for `configureTableGroups()`. See [Table Grouping](resources.md#table-grouping).
 
 ### EmailField
 
@@ -229,6 +232,7 @@ ChoiceField::new('status')
 // Use forEnum() — not new()
 EnumField::forEnum('status', StatusEnum::class)
     ->setLabel('Status')
+    ->groupable()   // opt-in: allows grouping rows by this enum value
 ```
 
 `StatusEnum` must be a PHP 8.1+ `BackedEnum`. On the index/detail view:
@@ -277,6 +281,7 @@ DateField::new('birthDate')
     ->setLabel('Date of birth')
     ->setSortable()
     ->withFormat('d M Y')   // default: d/m/Y
+    ->groupable()           // opt-in: allows grouping rows by date
 ```
 
 Renders `null` as `—`. Accepts any `\DateTimeInterface` and formats it with PHP's `date()` format string.

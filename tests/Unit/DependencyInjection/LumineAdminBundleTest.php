@@ -13,6 +13,7 @@ use Sensiolabs\LumineAdminBundle\LumineAdminBundle;
 use Sensiolabs\LumineAdminBundle\Routing\AdminRouteLoader;
 use Sensiolabs\LumineAdminBundle\Twig\AdminExtension;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
@@ -215,6 +216,7 @@ final class LumineAdminBundleTest extends TestCase
         $container->setParameter('kernel.cache_dir', \dirname(__DIR__, 3) . '/app/var/cache/test');
         $container->setParameter('kernel.logs_dir', \dirname(__DIR__, 3) . '/app/var/log');
         $container->register(EntityManagerInterface::class)->setSynthetic(true);
+        $container->register(RequestStack::class)->setSynthetic(true);
         $container->register(PropertyAccessorInterface::class)->setSynthetic(true);
         $container->register(UrlGeneratorInterface::class)->setSynthetic(true);
         $container->register(TranslatorInterface::class)->setSynthetic(true);

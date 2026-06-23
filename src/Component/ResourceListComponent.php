@@ -13,6 +13,8 @@ use Sensiolabs\LumineAdminBundle\Action\ConditionalActionInterface;
 use Sensiolabs\LumineAdminBundle\Action\PlaceableActionInterface;
 use Sensiolabs\LumineAdminBundle\Action\RowAction;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
+use Sensiolabs\LumineAdminBundle\Field\GroupableFieldInterface;
+use Sensiolabs\LumineAdminBundle\Table\TableGroup;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
@@ -87,6 +89,12 @@ final class ResourceListComponent
 
     #[LiveProp(writable: true)]
     public bool $pollPaused = false;
+
+    #[LiveProp(writable: true)]
+    public string $groupBy = '';
+
+    #[LiveProp(writable: true)]
+    public string $groupDir = 'asc';
 
     private ?int $total = null;
 
@@ -631,6 +639,182 @@ final class ResourceListComponent
         $this->normalizePage();
 
         return $this->page;
+    }
+
+    public function getActiveGroup(): ?TableGroup
+    {
+        if ($this->groupBy === '') {
+            return null;
+        }
+
+        $resource = $this->getResource();
+        $groups = $resource->configureTableGroups();
+
+        if (!$groups->has($this->groupBy)) {
+            return null;
+        }
+
+        $field = null;
+        foreach ($resource->configureFields()->getListFields($this->security) as $f) {
+            if ($f->getName() === $this->groupBy) {
+                $field = $f;
+                break;
+            }
+        }
+
+        if (!$field instanceof GroupableFieldInterface || !$field->isGroupable()) {
+            return null;
+        }
+
+        return $groups->get($this->groupBy);
+    }
+
+    /** @return list<array<string, mixed>>|null */
+    public function getRowGroups(): ?array
+    {
+        $activeGroup = $this->getActiveGroup();
+        if ($activeGroup === null) {
+            return null;
+        }
+
+        $resource = $this->getResource();
+
+        $field = null;
+        foreach ($resource->configureFields()->getListFields($this->security) as $f) {
+            if ($f->getName() === $this->groupBy) {
+                $field = $f;
+                break;
+            }
+        }
+
+        if (!$field instanceof GroupableFieldInterface) {
+            return null;
+        }
+
+        $this->normalizePage();
+        $entities = $this->buildQueryBuilder()
+            ->setMaxResults($this->getPerPage())
+            ->setFirstResult(($this->page - 1) * $this->getPerPage())
+            ->getQuery()
+            ->getResult();
+
+        // Build rows with group metadata
+        $rowsWithGroups = [];
+        foreach ($entities as $entity) {
+            try {
+                $value = $this->accessor->getValue($entity, $this->groupBy);
+            } catch (\Throwable) {
+                $value = null;
+            }
+            $groupKey = $field->getGroupSortValue($value);
+            $rowsWithGroups[] = ['entity' => $entity, 'groupKey' => $groupKey, 'groupLabel' => $field->getGroupLabelFor($value)];
+        }
+
+        // Sort by groupKey
+        usort($rowsWithGroups, static fn (array $a, array $b): int => $a['groupKey'] <=> $b['groupKey']);
+
+        if (strtolower($this->groupDir) === 'desc') {
+            $rowsWithGroups = array_reverse($rowsWithGroups);
+        }
+
+        // Now build full row data same way as getRows()
+        $fields = $this->getFields();
+        foreach ($fields as $f) {
+            if ($f instanceof BooleanField || $f instanceof ChoiceField) {
+                $f->withTranslator($this->translator);
+            }
+        }
+
+        $rowActions = $this->getRowActions();
+        $modalActions = $this->getModalActions();
+        $actions = $this->getActions();
+        $actionGroups = $resource->configureActionGroups()->all();
+
+        $rows = [];
+        foreach ($rowsWithGroups as $item) {
+            $entity = $item['entity'];
+            $renderedValues = [];
+            $copyValues = [];
+            foreach ($fields as $f) {
+                try {
+                    $value = $this->accessor->getValue($entity, $f->getName());
+                } catch (\Throwable) {
+                    $value = null;
+                }
+                $renderedValues[$f->getName()] = $f->renderValue($value);
+                $copyValues[$f->getName()] = $f instanceof CopyableFieldInterface && $f->isCopyable()
+                    ? $f->getCopyValue($value)
+                    : null;
+            }
+            $rowActionUrls = [];
+            $rowActionStates = [];
+            foreach ($rowActions as $rowAction) {
+                $rowActionStates[$rowAction->getName()] = [
+                    'visible' => $rowAction->isVisible($entity),
+                    'disabled' => $rowAction->isDisabled($entity),
+                ];
+                try {
+                    $rowActionUrls[$rowAction->getName()] = $rowAction->generateUrl($entity, $this->urlGenerator);
+                } catch (\Throwable) {
+                    $rowActionUrls[$rowAction->getName()] = '#';
+                }
+            }
+            $groupItemUrls = [];
+            $groupItemStates = [];
+            foreach ($actionGroups as $group) {
+                foreach ($group->getItems() as $groupItem) {
+                    $groupItemStates[$group->getName()][$groupItem->getName()] = [
+                        'visible' => $this->isRoleGranted($groupItem->getRequiredRole()) && $groupItem->isVisible($entity),
+                        'disabled' => $groupItem->isDisabled($entity),
+                    ];
+                    if ($groupItem instanceof RowAction) {
+                        try {
+                            $groupItemUrls[$group->getName()][$groupItem->getName()] = $groupItem->generateUrl($entity, $this->urlGenerator);
+                        } catch (\Throwable) {
+                            $groupItemUrls[$group->getName()][$groupItem->getName()] = '#';
+                        }
+                    }
+                }
+            }
+            $modalActionStates = [];
+            foreach ($modalActions as $modalAction) {
+                $modalActionStates[$modalAction->getName()] = [
+                    'visible' => $modalAction->isVisible($entity),
+                    'disabled' => $modalAction->isDisabled($entity),
+                ];
+            }
+            $actionStates = [];
+            foreach ($actions->all() as $action) {
+                if (!$action instanceof ConditionalActionInterface || !\in_array($action->getName(), ['show', 'edit', 'delete'], true)) {
+                    continue;
+                }
+                $actionStates[$action->getName()] = [
+                    'visible' => $action->isVisible($entity),
+                    'disabled' => $action->isDisabled($entity),
+                ];
+            }
+            $rows[] = [
+                'id' => $resource->getEntityIdentifier($entity),
+                'values' => $renderedValues,
+                'copyValues' => $copyValues,
+                'rowActionUrls' => $rowActionUrls,
+                'groupItemUrls' => $groupItemUrls,
+                'groupItemStates' => $groupItemStates,
+                'rowActionStates' => $rowActionStates,
+                'modalActionStates' => $modalActionStates,
+                'actionStates' => $actionStates,
+                'isDeleted' => $resource->isEntityDeleted($entity),
+                'canEdit' => $this->isResourceGranted(AdminPermission::Edit, $resource, $entity),
+                'canDelete' => $this->isResourceGranted(AdminPermission::Delete, $resource, $entity),
+                'canRestore' => $this->isResourceGranted(AdminPermission::Restore, $resource, $entity),
+                'canForceDelete' => $this->isResourceGranted(AdminPermission::ForceDelete, $resource, $entity),
+                'canShow' => $this->isResourceGranted(AdminPermission::View, $resource, $entity),
+                'groupKey' => $item['groupKey'],
+                'groupLabel' => $item['groupLabel'],
+            ];
+        }
+
+        return $rows;
     }
 
     public function isSoftDeletable(): bool

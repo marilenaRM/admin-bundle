@@ -398,9 +398,7 @@ final class AdminControllerTest extends WebTestCase
         $id = $target->getId();
 
         $this->client->loginUser($editor);
-        $crawler = $this->client->request('GET', "/admin/user/{$id}/edit");
-        $form = $crawler->selectButton('Delete')->form();
-        $this->client->submit($form);
+        $this->client->request('POST', "/admin/user/{$id}/delete");
         $this->assertResponseStatusCodeSame(403);
     }
 
@@ -2244,7 +2242,7 @@ final class AdminControllerTest extends WebTestCase
         $this->client->request('POST', '/admin/user/import', ['_token' => $token], ['csv_file' => $file]);
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('ul li', 'Line 2: Columns "name" and "email" are required.');
+        $this->assertSelectorTextContains('ul.list-disc li', 'Line 2: Columns "name" and "email" are required.');
 
         $this->em->clear();
         $valid = $this->em->getRepository(User::class)->findOneBy(['email' => 'valid@import.test']);
@@ -2261,7 +2259,7 @@ final class AdminControllerTest extends WebTestCase
         $this->submitImportCsv('user', "name,email,roles\nInvalid Email,bad-email,\n");
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('ul li', 'Ligne 2 : Adresse e-mail invalide : « bad-email ».');
+        $this->assertSelectorTextContains('ul.list-disc li', 'Ligne 2 : Adresse e-mail invalide : « bad-email ».');
     }
 
     public function testImportCsvWithMissingColumnsConfigurationShowsError(): void

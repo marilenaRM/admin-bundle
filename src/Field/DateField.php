@@ -6,8 +6,10 @@ namespace Sensiolabs\LumineAdminBundle\Field;
 
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 
-final class DateField extends AbstractField
+final class DateField extends AbstractField implements GroupableFieldInterface
 {
+    use GroupableFieldTrait;
+
     private string $format = 'd/m/Y';
 
     public function withFormat(string $format): static
