@@ -33,9 +33,9 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | bug P2 ✅ | [BKL-144](#bkl-144---bugp2-booleanfilter--ne-reconnaît-pas-true--on-comme-vraies-valeurs-booléennes) | `BooleanFilter` — `'true'`/`'on'` non reconnus |
 | bug P2 ✅ | [BKL-145](#bkl-145---bugp2-tagstypereuersetransform--trimnull-deprecated-php-81) | `TagsType::reverseTransform` — `trim(null)` deprecated |
 | bug P2 ✅ | [BKL-146](#bkl-146---bugp2-bulkactionexecute--paramètre-resource-ignoré) | `BulkAction::execute()` — `$resource` ignoré |
-| bug P2 🔄 | [BKL-147](#bkl-147---bugp2-abstracttablewidgetresolverows--resource-non-enregistrée--retour-silencieux) | `AbstractTableWidget::resolveRows()` — resource absente silencieuse |
+| bug P2 ✅ | [BKL-147](#bkl-147---bugp2-abstracttablewidgetresolverows--resource-non-enregistrée--retour-silencieux) | `AbstractTableWidget::resolveRows()` — resource absente silencieuse |
 | bug P2 🔄 | [BKL-148](#bkl-148---bugp2-navigationlink--interdit-les-urls-relatives-liens-internes-reports) | `NavigationLink` — URLs relatives interdites |
-| feature P2 | [BKL-158](#bkl-158---featurep2-validation-groups-et-formtype-custom-par-resource) | Validation groups / FormType custom |
+| feature P2 🔄 | [BKL-158](#bkl-158---featurep2-validation-groups-et-formtype-custom-par-resource) | Validation groups / FormType custom |
 | bug P3 | [BKL-140](#bkl-140---bugp3-colorfield--rejette-les-couleurs-4-et-8-chiffres-rgba-rrggbbaa) | `ColorField` — formats 4/8 chiffres rejetés |
 | bug P3 | [BKL-141](#bkl-141---bugp3-generatelabel--acronymes-mal-découpés-apikey--api-key-userid--user-i-d) | `generateLabel()` — acronymes mal découpés |
 | debt P3 | [BKL-149](#bkl-149---debtp3-slugs-réservés-non-protégés--collision-de-routes-silencieuse) | Slugs réservés — collision de routes silencieuse |
@@ -1893,7 +1893,7 @@ Source : `test-fable/05-code-review.md` — Dashboard.
 
 Si la resource référencée par un `AbstractTableWidget` n'est pas enregistrée dans le registry, `resolveRows()` retourne silencieusement un tableau vide sans log ni exception. Le widget s'affiche vide sans aucun indice.
 
-Attendu : lever une `\RuntimeException` ou logguer en `warning` quand la resource est introuvable.
+Livré : `\RuntimeException` levée avec slug + classe widget. Tests unitaires ajoutés. — PR #181 ✅
 
 ---
 
