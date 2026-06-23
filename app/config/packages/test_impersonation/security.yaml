@@ -1,0 +1,7 @@
+security:
+    firewalls:
+        main:
+            switch_user: true
+    password_hashers:
+        App\Entity\User:
+            algorithm: plaintext

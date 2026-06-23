@@ -23,6 +23,8 @@ final class AdminExtension extends AbstractExtension implements GlobalsInterface
         private readonly array $locales,
         #[Autowire(param: 'lumine_admin.security')]
         private readonly array $security,
+        #[Autowire(param: 'lumine_admin.impersonation')]
+        private readonly array $impersonation,
         private readonly RouterInterface $router,
     ) {}
 
@@ -45,6 +47,7 @@ final class AdminExtension extends AbstractExtension implements GlobalsInterface
                 'locales' => $this->locales,
                 'logout_route' => $this->security['logout_route'],
                 'logout_route_exists' => $this->router->getRouteCollection()->get($this->security['logout_route']) !== null,
+                'impersonation_enabled' => $this->impersonation['enabled'],
             ],
             'lumine_xlsx_available' => class_exists(\PhpOffice\PhpSpreadsheet\Spreadsheet::class),
         ];

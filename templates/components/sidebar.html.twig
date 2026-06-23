@@ -77,6 +77,31 @@
 
     <div class="shrink-0 border-t border-slate-700 p-4">
         {% if app.user %}
+            {% if is_granted('ROLE_PREVIOUS_ADMIN') %}
+                <div class="mb-3 rounded-lg bg-amber-900/40 px-3 py-2 text-xs text-amber-200">
+                    <span class="font-semibold">{{ 'impersonation.active'|trans({}, 'LumineAdminBundle') }}</span>
+                    <a href="?_switch_user=_exit"
+                       class="ml-2 underline hover:text-amber-100">
+                        {{ 'impersonation.exit'|trans({}, 'LumineAdminBundle') }}
+                    </a>
+                </div>
+            {% elseif admin.impersonation_enabled and is_granted('ROLE_ALLOWED_TO_SWITCH') %}
+                <form action="" method="get" class="mb-3">
+                    <label for="lumine-switch-user" class="sr-only">{{ 'impersonation.label'|trans({}, 'LumineAdminBundle') }}</label>
+                    <div class="flex gap-1">
+                        <input id="lumine-switch-user"
+                               type="text"
+                               name="_switch_user"
+                               placeholder="{{ 'impersonation.placeholder'|trans({}, 'LumineAdminBundle') }}"
+                               autocomplete="off"
+                               class="min-w-0 flex-1 rounded-md border border-slate-600 bg-slate-800 px-2 py-1.5 text-xs text-white placeholder-slate-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                        <button type="submit"
+                                class="shrink-0 rounded-md bg-primary-600 px-2 py-1.5 text-xs font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500">
+                            {{ 'impersonation.switch'|trans({}, 'LumineAdminBundle') }}
+                        </button>
+                    </div>
+                </form>
+            {% endif %}
             <div class="flex items-center gap-3">
                 <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-600 text-white text-sm font-medium">
                     {{ app.user.userIdentifier|first|upper }}

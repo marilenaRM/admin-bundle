@@ -72,6 +72,9 @@ lumine_admin:
     security:
         guard_role: 'ROLE_ADMIN'   # Role required to access any admin page
         login_route: 'app_login'   # Route name for the login page redirect
+
+    impersonation:
+        enabled: false             # Opt-in: show switch_user UI in the sidebar
 ```
 
 ### `title`
@@ -187,6 +190,39 @@ public function canEdit(): bool|string
 | `lumine_admin.security.login_route` | `'app_login'` | `string` |
 
 Route name used for the "Back to login" link and the access-denied redirect.
+
+---
+
+### `impersonation.enabled`
+
+| Key | Default | Type |
+|---|---|---|
+| `lumine_admin.impersonation.enabled` | `false` | `bool` |
+
+Opt-in feature. When `true`, a switch-user input is rendered at the bottom of the admin sidebar for users who hold `ROLE_ALLOWED_TO_SWITCH`. Typing an email or username and submitting triggers Symfony's built-in `switch_user` firewall listener via `?_switch_user=<identifier>`.
+
+When an impersonation session is active (the current user holds `ROLE_PREVIOUS_ADMIN`), the input is replaced by an "Exit impersonation" link (`?_switch_user=_exit`). This banner is always displayed regardless of the `enabled` flag so that administrators can always exit an active impersonation.
+
+**Prerequisites** — the bundle only renders the UI. You must enable `switch_user` in your application's firewall:
+
+```yaml
+# config/packages/security.yaml
+security:
+    firewalls:
+        main:
+            switch_user: true   # or: { role: ROLE_ALLOWED_TO_SWITCH }
+```
+
+Grant `ROLE_ALLOWED_TO_SWITCH` to the administrators who should be allowed to impersonate:
+
+```yaml
+# config/packages/security.yaml
+security:
+    role_hierarchy:
+        ROLE_SUPER_ADMIN: [ROLE_ADMIN, ROLE_ALLOWED_TO_SWITCH]
+```
+
+The bundle does **not** enable `switch_user` automatically — this is intentional so that applications that do not need impersonation are not exposed to the feature.
 
 ---
 
