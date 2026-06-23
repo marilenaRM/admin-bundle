@@ -80,8 +80,8 @@ final class NumberRangeFilterTest extends TestCase
             });
 
         NumberRangeFilter::new('price')
-            ->setMin(0)
-            ->setMax(100)
+            ->withMin(0)
+            ->withMax(100)
             ->apply($qb, ['min' => '-10', 'max' => '120']);
 
         self::assertSame('filter_price_min', $calls[0][0]);
@@ -94,7 +94,7 @@ final class NumberRangeFilterTest extends TestCase
 
     public function testConfiguredBoundsAreExposed(): void
     {
-        $filter = NumberRangeFilter::new('price')->setMin(0)->setMax(100);
+        $filter = NumberRangeFilter::new('price')->withMin(0)->withMax(100);
 
         self::assertSame(0.0, $filter->getMin());
         self::assertSame(100.0, $filter->getMax());

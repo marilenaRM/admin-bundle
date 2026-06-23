@@ -34,9 +34,9 @@ final class SettingsResource extends AbstractResource
                 ->setLabel('settings.field.brand_color'),
             RangeField::new('itemsPerPage')
                 ->setLabel('settings.field.items_per_page')
-                ->min(5)
-                ->max(100)
-                ->step(5),
+                ->withMin(5)
+                ->withMax(100)
+                ->withStep(5),
             KeyValueField::new('metadata')
                 ->setLabel('settings.field.metadata')
                 ->setRows(10)

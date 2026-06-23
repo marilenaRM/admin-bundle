@@ -61,4 +61,43 @@ final class NumberFieldTest extends TestCase
 
         self::assertSame('avg', $field->getSummary()?->getOperation());
     }
+
+    public function testWithMinAddsAttrToFormOptions(): void
+    {
+        $options = NumberField::new('price')->withMin(0.0)->getFormOptions();
+
+        self::assertSame(0.0, $options['attr']['min']);
+    }
+
+    public function testWithMaxAddsAttrToFormOptions(): void
+    {
+        $options = NumberField::new('price')->withMax(999.99)->getFormOptions();
+
+        self::assertSame(999.99, $options['attr']['max']);
+    }
+
+    public function testWithMinAndWithMaxTogetherAddBothAttrs(): void
+    {
+        $options = NumberField::new('price')->withMin(1.0)->withMax(100.0)->getFormOptions();
+
+        self::assertSame(1.0, $options['attr']['min']);
+        self::assertSame(100.0, $options['attr']['max']);
+    }
+
+    public function testSetMinIsDeprecated(): void
+    {
+        $field = null;
+
+        set_error_handler(static function (int $errno, string $errstr) use (&$field): bool {
+            restore_error_handler();
+
+            return false;
+        }, \E_USER_DEPRECATED);
+
+        $field = NumberField::new('price')->setMin(5.0);
+
+        restore_error_handler();
+
+        self::assertSame(5.0, $field->getFormOptions()['attr']['min']);
+    }
 }

@@ -80,9 +80,9 @@ final class ProductResource extends AbstractResource
                 ->setRows(5)
                 ->hideOnIndex(),
             Section::make('product.section.pricing')
-                ->description('product.section.pricing_description')
-                ->columns(2)
-                ->fields([
+                ->withDescription('product.section.pricing_description')
+                ->withColumns(2)
+                ->withFields([
                     ProductPriceField::new('priceListing')
                         ->setLabel('product.field.price_listing')
                         ->hideOnForm()
@@ -96,9 +96,9 @@ final class ProductResource extends AbstractResource
                         ->setLabel('product.field.in_stock'),
                 ]),
             Section::make('product.section.classification')
-                ->description('product.section.classification_description')
-                ->collapsible()
-                ->fields([
+                ->withDescription('product.section.classification_description')
+                ->withCollapsible()
+                ->withFields([
                     RelationField::forEntity('category', Category::class, 'name')
                         ->setLabel('product.field.category')
                         ->toggleable()
@@ -131,7 +131,7 @@ final class ProductResource extends AbstractResource
         return FilterCollection::make([
             TextFilter::new('name')->setLabel('product.filter.name'),
             BooleanFilter::new('inStock')->setLabel('product.filter.in_stock'),
-            NumberRangeFilter::new('price')->setLabel('product.filter.price')->setMin(0),
+            NumberRangeFilter::new('price')->setLabel('product.filter.price')->withMin(0),
             DateRangeFilter::new('createdAt')->setLabel('product.filter.created_at'),
             EntityFilter::new('category')->setLabel('product.filter.category'),
             SelectFilter::new('tags_filter')

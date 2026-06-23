@@ -32,30 +32,30 @@ final class SectionTest extends TestCase
 
     public function testDescriptionIsStoredAndReturned(): void
     {
-        $section = Section::make('X')->description('Corps de l\'article');
+        $section = Section::make('X')->withDescription('Corps de l\'article');
 
         self::assertSame('Corps de l\'article', $section->getDescription());
     }
 
     public function testCollapsibleEnablesToggle(): void
     {
-        self::assertTrue(Section::make('X')->collapsible()->isCollapsible());
-        self::assertTrue(Section::make('X')->collapsible(true)->isCollapsible());
-        self::assertFalse(Section::make('X')->collapsible(false)->isCollapsible());
+        self::assertTrue(Section::make('X')->withCollapsible()->isCollapsible());
+        self::assertTrue(Section::make('X')->withCollapsible(true)->isCollapsible());
+        self::assertFalse(Section::make('X')->withCollapsible(false)->isCollapsible());
     }
 
     public function testColumnsIsStoredAndClamped(): void
     {
-        self::assertSame(2, Section::make('X')->columns(2)->getColumns());
-        self::assertSame(1, Section::make('X')->columns(0)->getColumns());
-        self::assertSame(1, Section::make('X')->columns(-1)->getColumns());
+        self::assertSame(2, Section::make('X')->withColumns(2)->getColumns());
+        self::assertSame(1, Section::make('X')->withColumns(0)->getColumns());
+        self::assertSame(1, Section::make('X')->withColumns(-1)->getColumns());
     }
 
     public function testFieldsAreStoredAndReturned(): void
     {
         $a = TextField::new('a');
         $b = TextField::new('b');
-        $section = Section::make('X')->fields([$a, $b]);
+        $section = Section::make('X')->withFields([$a, $b]);
 
         self::assertSame([$a, $b], $section->getFields());
     }
@@ -73,10 +73,10 @@ final class SectionTest extends TestCase
     public function testChainableFluentApi(): void
     {
         $section = Section::make('X')
-            ->description('desc')
-            ->collapsible()
-            ->columns(3)
-            ->fields([TextField::new('f')]);
+            ->withDescription('desc')
+            ->withCollapsible()
+            ->withColumns(3)
+            ->withFields([TextField::new('f')]);
 
         self::assertSame('desc', $section->getDescription());
         self::assertTrue($section->isCollapsible());
@@ -88,7 +88,7 @@ final class SectionTest extends TestCase
     {
         $collection = FieldCollection::make([
             TextField::new('top'),
-            Section::make('S')->fields([
+            Section::make('S')->withFields([
                 TextField::new('nested'),
             ]),
         ]);
@@ -102,7 +102,7 @@ final class SectionTest extends TestCase
     public function testFieldCollectionGetFormFieldsIncludesSectionChildren(): void
     {
         $collection = FieldCollection::make([
-            Section::make('S')->fields([
+            Section::make('S')->withFields([
                 TextField::new('a'),
                 TextField::new('b')->hideOnForm(),
             ]),
@@ -116,7 +116,7 @@ final class SectionTest extends TestCase
 
     public function testFieldCollectionIteratorPreservesSection(): void
     {
-        $section = Section::make('S')->fields([TextField::new('x')]);
+        $section = Section::make('S')->withFields([TextField::new('x')]);
         $collection = FieldCollection::make([TextField::new('top'), $section]);
 
         $items = iterator_to_array($collection);
@@ -129,7 +129,7 @@ final class SectionTest extends TestCase
     {
         $collection = FieldCollection::make([
             TextField::new('a'),
-            Section::make('S')->fields([TextField::new('b'), TextField::new('c')]),
+            Section::make('S')->withFields([TextField::new('b'), TextField::new('c')]),
         ]);
 
         self::assertSame(2, \count($collection));
@@ -142,7 +142,7 @@ final class SectionTest extends TestCase
 
         FieldCollection::make([
             TextField::new('title'),
-            Section::make('S')->fields([TextField::new('title')]),
+            Section::make('S')->withFields([TextField::new('title')]),
         ]);
     }
 }
