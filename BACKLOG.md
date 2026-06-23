@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-06-16 (ajout backlog parite Filament demo)
+Derniere mise a jour : 2026-06-23 (reconciliation statuts vs git log)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -799,7 +799,7 @@ Ajouter `?? throw new \InvalidArgumentException(sprintf('Modal action "%s" not f
 
 ### BKL-071 - [P2] Scoper les tokens CSRF par resource (BUG-15)
 
-Statut : ouvert
+Statut : fait (PR #94)
 
 `delete_{id}`, `restore_{id}`, `relation_delete_{relId}` ne sont pas suffisamment scopes : un token emis pour le record #5 de la resource A est valide pour le record #5 de la resource B.
 
@@ -827,7 +827,7 @@ Livre : helper interne commun pour les motifs `LIKE`, utilise par la recherche r
 
 ### BKL-074 - [P2] `DashboardRegistry` : exception si plusieurs dashboards (BUG-18)
 
-Statut : ouvert
+Statut : fait (PR #97)
 
 Si deux classes etendent `AbstractDashboard`, la premiere du tagged iterator est prise silencieusement. `ResourceRegistry` leve une exception sur slug duplique — meme comportement attendu ici.
 
@@ -1277,7 +1277,7 @@ Livre :
 
 ### BKL-106 - [feature/P1] Ajouter le multi-upload media avec reordering
 
-Statut : ouvert
+Statut : fait (PR #133)
 
 Objectif : couvrir les uploads produits multiples avec drag/drop, previews, fichiers existants et reordering.
 
@@ -1291,7 +1291,7 @@ Attendu :
 
 ### BKL-107 - [feature/P2] Ajouter DateField et TimeField publics
 
-Statut : ouvert
+Statut : fait (PR #130)
 
 Objectif : exposer des champs date et heure separes, plus naturels que `DateTimeField` pour plusieurs workflows HR/Shop.
 
@@ -1304,7 +1304,7 @@ Attendu :
 
 ### BKL-108 - [feature/P2] Ajouter un ToggleField ou rendu switch pour BooleanField
 
-Statut : ouvert
+Statut : fait (feat/bkl-108)
 
 Objectif : fournir une UX switch pour `Active`, `Visibility` et statuts boolean.
 
@@ -1317,7 +1317,7 @@ Attendu :
 
 ### BKL-109 - [feature/P2] Ajouter des descriptions/aides de champs
 
-Statut : ouvert
+Statut : fait (PR #132)
 
 Objectif : afficher des aides comme `Customers won't see this price` ou l'explication du security stock.
 
@@ -1480,7 +1480,7 @@ Implémentation : ActionPlacement enum + PlaceableActionInterface/ColorableActio
 
 ### BKL-120 - [feature/P2] Ajouter une sous-navigation de resource
 
-Statut : ouvert
+Statut : fait (PR #144)
 
 Objectif : relier `View`, `Edit`, relation managers et pages enfants avec des tabs de resource.
 
@@ -1493,7 +1493,7 @@ Attendu :
 
 ### BKL-121 - [feature/P2] Ajouter des pages relationnelles dediees
 
-Statut : ouvert
+Statut : fait (PR #146)
 
 Objectif : gerer des pages enfants dediees type `Posts > Comments`, en plus des relation managers embeds.
 
@@ -1506,7 +1506,7 @@ Attendu :
 
 ### BKL-122 - [feature/P2] Ajouter un mode CRUD modal sur la liste
 
-Statut : ouvert
+Statut : fait (PR #150)
 
 Objectif : creer, editer et supprimer des records sans quitter la liste, comme le mode "Manage records" Filament.
 
@@ -1591,7 +1591,7 @@ Implémentation : MakeAdminResource enrichi (TextareaField, DateField, TimeField
 
 ### BKL-114-debt-01 - [review-debt] transitionend listener in lumine_toast_controller missing e.target guard
 
-Statut : ouvert
+Statut : fait (PR #151)
 
 Découvert lors de la review BKL-114. Pre-existing in `assets/controllers/lumine_toast_controller.js`: `{ once: true }` handler fires on the first child `transitionend` that bubbles — not the item's own. Now exposed by the `addItem()` method path used by the clipboard controller.
 
