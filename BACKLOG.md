@@ -42,9 +42,9 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | debt P3 ✅ | [BKL-150](#bkl-150---debtp3-lumine_xlsx_available-figé-à-la-compilation-du-conteneur) | `lumine_xlsx_available` figé à la compilation |
 | debt P3 ✅ | [BKL-151](#bkl-151---debtp3-tablehtmltwig--condition-colonne-actions-dupliquée) | `table.html.twig` — condition Actions dupliquée |
 | debt P3 ✅ | [BKL-153](#bkl-153---debtp3-conventions-de-factory-hétérogènes--new--make--forenum--forentity) | Conventions factory hétérogènes |
-| debt P3 🔄 | [BKL-154](#bkl-154---debtp3-setters-hétérogènes--minmax-vs-setminsetmax--section-sans-with) | Setters hétérogènes |
+| debt P3 ✅ | [BKL-154](#bkl-154---debtp3-setters-hétérogènes--minmax-vs-setminsetmax--section-sans-with) | Setters hétérogènes |
 | debt P3 🔄 | [BKL-155](#bkl-155---debtp3-moneyfieldnumber_format--format-fr-figé-non-locale-aware) | `MoneyField` — format FR figé |
-| debt P3 | [BKL-156](#bkl-156---debtp3-filtercollection--actioncollection--interfaces-countableitérable-incohérentes) | Collections — interfaces `Countable`/itérable incohérentes |
+| debt P3 🔄 | [BKL-156](#bkl-156---debtp3-filtercollection--actioncollection--interfaces-countableitérable-incohérentes) | Collections — interfaces `Countable`/itérable incohérentes |
 | feature P3 | [BKL-159](#bkl-159---featurep3-import-csv--mapping-de-colonnes-séparateur-configurable-dry-run) | Import CSV — mapping, séparateur, dry-run |
 | feature P3 | [BKL-160](#bkl-160---featurep3-navigation-précédentsuivant-entre-records-sur-la-page-showedit) | Navigation prev/next entre records |
 | feature P3 | [BKL-161](#bkl-161---featurep3-impersonation-switch_user-dans-le-menu-utilisateur) | Impersonation `switch_user` |
@@ -1965,7 +1965,7 @@ Source : `test-fable/04-incoherences.md`.
 
 `RangeFilter` expose `min()`/`max()` sans préfixe, `NumberField` expose `setMin()`/`setMax()`. Par ailleurs, `Section::description()` n'a pas de préfixe `with*`, violant la règle de nommage des setters fluents (cf. mémoire projet `feedback_twig_setter_naming.md`).
 
-Attendu : homogénéiser en `with*` pour tous les setters fluents ; aliaser les anciens noms en deprecated si besoin de rétrocompatibilité.
+Livré : `withMin/Max/Step/Description/Collapsible/Columns/Fields()` sur Filter/Field/Section. Anciens noms aliasés E_USER_DEPRECATED. — PR #190 ✅
 
 ---
 
