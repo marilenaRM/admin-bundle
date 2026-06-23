@@ -40,6 +40,16 @@ final class AdminExtensionTest extends TestCase
         self::assertFalse($extension->getGlobals()['admin']['logout_route_exists']);
     }
 
+    public function testGetGlobalsExposesXlsxAvailableAtRuntime(): void
+    {
+        $extension = $this->createExtension(routeExists: true);
+
+        self::assertSame(
+            class_exists(\PhpOffice\PhpSpreadsheet\Spreadsheet::class),
+            $extension->getGlobals()['lumine_xlsx_available'],
+        );
+    }
+
     private function createExtension(bool $routeExists, string $primaryColor = 'indigo'): AdminExtension
     {
         $routes = new RouteCollection();
