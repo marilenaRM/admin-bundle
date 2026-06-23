@@ -22,7 +22,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | bug P1 ✅ | [BKL-136](#bkl-136---bugp1-denyunauthorizedaction--match-sans-branche-default--unhandledmatcherror-500) | `denyUnauthorizedAction()` — match sans default → 500 |
 | bug P1 ✅ | [BKL-152](#bkl-152---bugp2-boutons-modalbulkrow-actions--requiredrole-non-vérifiée-côté-template) | Boutons actions — `requiredRole` non vérifiée côté template |
 | ~~feature P1~~ ✅ | [BKL-157](#bkl-157---featurep1-recherche-et-tri-sur-les-relations-jointures-dql) | Recherche et tri sur les relations |
-| bug P2 | [BKL-133](#bkl-133---bugp2-sanitizeexportcellvalue--tabulation-et-cr-non-échappés) | `sanitizeExportCellValue` — `\t`/`\r` non échappés |
+| ~~bug P2~~ ✅ | [BKL-133](#bkl-133---bugp2-sanitizeexportcellvalue--tabulation-et-cr-non-échappés) | `sanitizeExportCellValue` — `\t`/`\r` non échappés |
 | bug P2 ✅ | [BKL-134](#bkl-134---bugp2-import--validation-du-type-mime-réel-absente-fgetcsv-sans-longueur-max) | `import()` — MIME non validé, `fgetcsv()` sans longueur |
 | bug P2 | [BKL-135](#bkl-135---bugp2-relationnew--addchild-exécuté-sur-get) | `relationNew()` — `add($child)` sur GET |
 | bug P2 | [BKL-137](#bkl-137---bugp2-soft-delete-par-duck-typing--toute-propriété-deletedat-active-la-feature) | Soft-delete duck-typing — toute prop `deletedAt` active la feature |
@@ -1722,11 +1722,13 @@ Attendu :
 
 ### BKL-133 - [bug/P2] sanitizeExportCellValue — tabulation et CR non échappés
 
+✅ **Livré** — PR#169 mergée
+
 Source : `test-fable/05-code-review.md` — AdminController.
 
 `sanitizeExportCellValue()` échappe les sauts de ligne (`\n`) mais pas la tabulation (`\t`) ni le retour chariot (`\r`). Un champ texte contenant `\t` casse les colonnes CSV ; `\r` peut causer des problèmes d'interopérabilité Excel/LibreOffice.
 
-Attendu : ajouter `\t` et `\r` à la liste des caractères remplacés.
+Livré : `\t` et `\r` ajoutés à `str_replace()` dans `sanitizeExportCellValue()` — CSV et XLSX. 1 nouveau test `testExportCsvSanitizesTabAndCarriageReturn`.
 
 ---
 
