@@ -54,6 +54,8 @@ use Sensiolabs\LumineAdminBundle\Relation\AbstractRelationManager;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Sensiolabs\LumineAdminBundle\Security\AdminAuthorizationSubject;
 use Sensiolabs\LumineAdminBundle\Security\AdminPermission;
+use Sensiolabs\LumineAdminBundle\Service\ExportService;
+use Sensiolabs\LumineAdminBundle\Service\ImportService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -62,9 +64,7 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Translation\TranslatableMessage;
@@ -88,6 +88,8 @@ final class AdminController extends AbstractController
         #[Autowire(param: 'lumine_admin.events')]
         private readonly array $eventsConfig,
         private readonly AdminPageRegistry $pageRegistry,
+        private readonly ExportService $exportService,
+        private readonly ImportService $importService,
     ) {}
 
     public function page(string $pageRouteName): Response
@@ -516,87 +518,11 @@ final class AdminController extends AbstractController
             'tab' => $request->query->getString('tab'),
         ]);
 
-        $headers = array_map(fn ($f) => $this->translator->trans($f->getLabel()), $fields);
-
         if ($format === 'xlsx') {
-            if (!class_exists(\PhpOffice\PhpSpreadsheet\Spreadsheet::class)) {
-                throw new \Symfony\Component\HttpKernel\Exception\HttpException(
-                    501,
-                    'phpoffice/phpspreadsheet is not installed. Run: composer require phpoffice/phpspreadsheet'
-                );
-            }
-
-            $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
-            $sheet = $spreadsheet->getActiveSheet();
-
-            foreach ($headers as $col => $header) {
-                $sheet->setCellValueExplicit([$col + 1, 1], $header, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
-            }
-
-            $rowIndex = 2;
-            foreach ($qb->getQuery()->toIterable() as $entity) {
-                $col = 1;
-                foreach ($fields as $field) {
-                    try {
-                        $value = $this->accessor->getValue($entity, $field->getName());
-                    } catch (\Throwable) {
-                        $value = null;
-                    }
-                    $cellValue = $this->sanitizeExportCellValue(html_entity_decode(strip_tags($field->renderValue($value)), ENT_QUOTES | ENT_HTML5));
-                    $sheet->setCellValueExplicit([$col, $rowIndex], $cellValue, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
-                    ++$col;
-                }
-                $this->em->detach($entity);
-                ++$rowIndex;
-            }
-
-            $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
-            $filename = sprintf('%s-%s.xlsx', $resource->getSlug(), date('Y-m-d'));
-
-            $response = new StreamedResponse(static function () use ($writer): void {
-                $writer->save('php://output');
-            });
-            $response->headers->set('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-            $response->headers->set('Content-Disposition', HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $filename));
-            $response->headers->set('Cache-Control', 'max-age=0');
-
-            return $response;
+            return $this->exportService->streamXlsx($qb, $fields, $resource->getSlug());
         }
 
-        $response = new StreamedResponse(function () use ($fields, $qb, $headers): void {
-            $handle = fopen('php://output', 'w');
-            fwrite($handle, "\xEF\xBB\xBF");
-            fputcsv($handle, $headers);
-            foreach ($qb->getQuery()->toIterable() as $entity) {
-                $row = [];
-                foreach ($fields as $field) {
-                    try {
-                        $value = $this->accessor->getValue($entity, $field->getName());
-                    } catch (\Throwable) {
-                        $value = null;
-                    }
-                    $row[] = $this->sanitizeExportCellValue(html_entity_decode(strip_tags($field->renderValue($value)), ENT_QUOTES | ENT_HTML5));
-                }
-                fputcsv($handle, $row);
-                $this->em->detach($entity);
-            }
-            fclose($handle);
-        });
-
-        $filename = sprintf('%s-%s.csv', $resource->getSlug(), date('Y-m-d'));
-        $response->headers->set('Content-Type', 'text/csv; charset=UTF-8');
-        $response->headers->set('Content-Disposition', HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $filename));
-
-        return $response;
-    }
-
-    private function sanitizeExportCellValue(string $value): string
-    {
-        if ($value === '') {
-            return $value;
-        }
-
-        return in_array($value[0], ['=', '+', '-', '@'], true) ? '\'' . $value : $value;
+        return $this->exportService->streamCsv($qb, $fields, $resource->getSlug());
     }
 
     /** @param iterable<FieldInterface> $fields */
@@ -645,7 +571,7 @@ final class AdminController extends AbstractController
             $file = $request->files->get('csv_file');
             $allowedMimeTypes = ['text/csv', 'text/plain', 'application/csv', 'application/vnd.ms-excel'];
             if ($file !== null && $file->isValid() && \in_array($file->getMimeType(), $allowedMimeTypes, true)) {
-                $results = $this->processCsvImport($importAction, $file->getPathname());
+                $results = $this->importService->processCsvImport($importAction, $file->getPathname());
                 if ($results['success'] > 0) {
                     $this->addFlash('success', $this->translator->trans(
                         'flash.import_done',
@@ -667,114 +593,6 @@ final class AdminController extends AbstractController
             'results' => $results,
             'navigationGroups' => $this->resolveNavigation(),
         ]);
-    }
-
-    /**
-     * @return array{
-     *     total: int,
-     *     success: int,
-     *     errors: list<array{line: int|null, message: string|TranslatableInterface}>
-     * }
-     */
-    private function processCsvImport(\Sensiolabs\LumineAdminBundle\Action\ImportAction $importAction, string $filePath): array
-    {
-        $results = ['total' => 0, 'success' => 0, 'errors' => []];
-        $columns = $importAction->getColumns();
-        $handler = $importAction->getHandler();
-
-        if ($handler === null || $columns === []) {
-            $results['errors'][] = [
-                'line' => null,
-                'message' => new TranslatableMessage('import.error.invalid_configuration', domain: 'LumineAdminBundle'),
-            ];
-            return $results;
-        }
-
-        $handle = fopen($filePath, 'r');
-        if ($handle === false) {
-            $results['errors'][] = [
-                'line' => null,
-                'message' => new TranslatableMessage('import.error.open_file', domain: 'LumineAdminBundle'),
-            ];
-            return $results;
-        }
-
-        $maxErrors = 100;
-        $extraErrorCount = 0;
-        $addError = function (string|TranslatableInterface $message, ?int $line = null) use (&$results, &$extraErrorCount, $maxErrors): void {
-            if (count($results['errors']) < $maxErrors) {
-                $results['errors'][] = ['line' => $line, 'message' => $message];
-            } else {
-                ++$extraErrorCount;
-            }
-        };
-
-        try {
-            fgetcsv($handle, length: 65536); // skip header row
-            $lineNumber = 1;
-            $pendingInBatch = 0;
-            $chunkSize = $importAction->getChunkSize();
-            $columnCount = count($columns);
-            $aborted = false;
-
-            while (!$aborted && ($row = fgetcsv($handle, length: 65536)) !== false) {
-                ++$lineNumber;
-                ++$results['total'];
-
-                $mapped = array_combine($columns, array_slice(array_pad($row, $columnCount, ''), 0, $columnCount));
-
-                try {
-                    $error = $handler($mapped, $this->em);
-                    if ($error !== null) {
-                        if (!\is_string($error) && !$error instanceof TranslatableInterface) {
-                            throw new \UnexpectedValueException(sprintf('Import handlers must return null, a string, or an instance of %s; %s returned.', TranslatableInterface::class, get_debug_type($error)));
-                        }
-                        $addError($error, $lineNumber);
-                    } else {
-                        ++$pendingInBatch;
-                        if ($pendingInBatch >= $chunkSize) {
-                            try {
-                                $this->em->flush();
-                                $results['success'] += $pendingInBatch;
-                            } catch (\Exception $e) {
-                                $addError(new TranslatableMessage('import.error.batch_flush_failed', [
-                                    '%line%' => $lineNumber,
-                                    '%message%' => $e->getMessage(),
-                                ], 'LumineAdminBundle'));
-                                $aborted = true;
-                            }
-                            $pendingInBatch = 0;
-                        }
-                    }
-                } catch (\Exception $e) {
-                    $addError($e->getMessage(), $lineNumber);
-                }
-            }
-
-            if (!$aborted && $pendingInBatch > 0) {
-                try {
-                    $this->em->flush();
-                    $results['success'] += $pendingInBatch;
-                } catch (\Exception $e) {
-                    $addError(new TranslatableMessage('import.error.final_flush_failed', [
-                        '%message%' => $e->getMessage(),
-                    ], 'LumineAdminBundle'));
-                }
-            }
-        } finally {
-            fclose($handle);
-        }
-
-        if ($extraErrorCount > 0) {
-            $results['errors'][] = [
-                'line' => null,
-                'message' => new TranslatableMessage('import.error.more_errors', [
-                    '%count%' => $extraErrorCount,
-                ], 'LumineAdminBundle'),
-            ];
-        }
-
-        return $results;
     }
 
     public function bulkAction(string $resourceSlug, string $action, Request $request): Response
