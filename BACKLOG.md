@@ -30,9 +30,9 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | bug P2 ✅ | [BKL-139](#bkl-139---bugp2-resolvebage--avale-tout-throwable-silencieusement) | `resolveBadge()` — avale `\Throwable` silencieusement |
 | bug P2 ✅ | [BKL-142](#bkl-142---bugp2-filefieldrandervalue--nom-de-fichier-non-encodé-pour-lurl) | `FileField::renderValue()` — `rawurlencode` manquant |
 | bug P2 ✅ | [BKL-143](#bkl-143---bugp2-abstractfilterisempty--tout-array-non-vide-considéré-non-vide-à-tort) | `AbstractFilter::isEmpty()` — arrays mal traités |
-| bug P2 🔄 | [BKL-144](#bkl-144---bugp2-booleanfilter--ne-reconnaît-pas-true--on-comme-vraies-valeurs-booléennes) | `BooleanFilter` — `'true'`/`'on'` non reconnus |
+| bug P2 ✅ | [BKL-144](#bkl-144---bugp2-booleanfilter--ne-reconnaît-pas-true--on-comme-vraies-valeurs-booléennes) | `BooleanFilter` — `'true'`/`'on'` non reconnus |
 | bug P2 🔄 | [BKL-145](#bkl-145---bugp2-tagstypereuersetransform--trimnull-deprecated-php-81) | `TagsType::reverseTransform` — `trim(null)` deprecated |
-| bug P2 | [BKL-146](#bkl-146---bugp2-bulkactionexecute--paramètre-resource-ignoré) | `BulkAction::execute()` — `$resource` ignoré |
+| bug P2 🔄 | [BKL-146](#bkl-146---bugp2-bulkactionexecute--paramètre-resource-ignoré) | `BulkAction::execute()` — `$resource` ignoré |
 | bug P2 | [BKL-147](#bkl-147---bugp2-abstracttablewidgetresolverows--resource-non-enregistrée--retour-silencieux) | `AbstractTableWidget::resolveRows()` — resource absente silencieuse |
 | bug P2 | [BKL-148](#bkl-148---bugp2-navigationlink--interdit-les-urls-relatives-liens-internes-reports) | `NavigationLink` — URLs relatives interdites |
 | feature P2 | [BKL-158](#bkl-158---featurep2-validation-groups-et-formtype-custom-par-resource) | Validation groups / FormType custom |
@@ -1853,11 +1853,13 @@ Livré : `array_filter($value, fn($v) => $v !== null && $v !== '') === []` comme
 
 ### BKL-144 - [bug/P2] BooleanFilter — ne reconnaît pas 'true' / 'on' comme vraies valeurs booléennes
 
+Statut : ✅ Livré — PR #177
+
 Source : `test-fable/05-code-review.md` — Filter.
 
 `BooleanFilter` compare strictement à `true`/`false` booléens. Les valeurs de query string `'true'`, `'on'`, `'1'` (issues de checkbox HTML) ne sont pas reconnues.
 
-Attendu : utiliser `filter_var($value, FILTER_VALIDATE_BOOLEAN)` ou une liste de valeurs équivalentes.
+Livré : `AbstractFilter::parseBooleanValue()` helper via `filter_var(FILTER_VALIDATE_BOOLEAN)`. `BooleanFilter` et `TernaryFilter` utilisent ce helper. 10 tests ajoutés.
 
 ---
 
