@@ -88,7 +88,34 @@ final class MakeAdminResource extends AbstractMaker
 
         $entityClass = $metadata->getName();
         $resourceClassName = $entityShortName . 'Resource';
-        $fields = $this->generateFieldLines($metadata);
+
+        $usedFieldClasses = [];
+        $extraEntityImports = [];
+        $fieldLines = $this->generateFieldLines($metadata, $usedFieldClasses, $extraEntityImports);
+
+        $usedFilterClasses = [];
+        $filterLines = $this->generateFilterLines($metadata, $usedFilterClasses, $extraEntityImports);
+
+        $fieldNamespace = 'Sensiolabs\\LumineAdminBundle\\Field\\';
+        $filterNamespace = 'Sensiolabs\\LumineAdminBundle\\Filter\\';
+
+        $fieldImports = array_values(array_map(
+            static fn(string $short) => $fieldNamespace . $short,
+            array_unique(array_merge(['FieldCollection'], $usedFieldClasses)),
+        ));
+        sort($fieldImports);
+
+        $filterImports = [];
+        if ($filterLines !== []) {
+            $filterImports = array_values(array_map(
+                static fn(string $short) => $filterNamespace . $short,
+                array_unique(array_merge(['FilterCollection'], $usedFilterClasses)),
+            ));
+            sort($filterImports);
+        }
+
+        $extraEntityImports = array_values(array_unique($extraEntityImports));
+        sort($extraEntityImports);
 
         $classNameDetails = $generator->createClassNameDetails(
             $resourceClassName,
@@ -102,9 +129,14 @@ final class MakeAdminResource extends AbstractMaker
                 'entity_class' => $entityClass,
                 'entity_short_name' => $entityShortName,
                 'resource_label' => $entityShortName . 's',
-                'fields_code' => implode("\n            ", $fields),
+                'fields_code' => implode("\n            ", $fieldLines),
                 'include_delete' => $this->includeDelete,
                 'required_role' => $this->requiredRole,
+                'filters_code' => $filterLines !== [] ? implode("\n            ", $filterLines) : '',
+                'has_filters' => $filterLines !== [],
+                'field_imports' => $fieldImports,
+                'filter_imports' => $filterImports,
+                'extra_entity_imports' => $extraEntityImports,
             ],
         );
 
@@ -141,41 +173,184 @@ final class MakeAdminResource extends AbstractMaker
         return null;
     }
 
-    private function generateFieldLines(ClassMetadata $metadata): array
+    /**
+     * @param string[] $usedFieldClasses    Populated with short field class names actually used.
+     * @param string[] $extraEntityImports  Populated with FQCNs of related entities and backed enums.
+     *
+     * @return string[]
+     */
+    private function generateFieldLines(ClassMetadata $metadata, array &$usedFieldClasses, array &$extraEntityImports): array
     {
-        $fieldTypeMap = [
-            'string' => 'TextField',
-            'text' => 'TextField',
-            'integer' => 'NumberField',
-            'float' => 'NumberField',
-            'decimal' => 'NumberField',
-            'boolean' => 'BooleanField',
-            'datetime' => 'DateTimeField',
-            'datetime_immutable' => 'DateTimeField',
-            'date' => 'DateTimeField',
-        ];
-
         $lines = [];
+
         foreach ($metadata->getFieldNames() as $fieldName) {
             if ($metadata->isIdentifier($fieldName)) {
                 continue;
             }
 
             $doctrineType = $metadata->getTypeOfField($fieldName);
-            $fieldClass = $fieldTypeMap[$doctrineType] ?? 'TextField';
 
-            $suffix = '';
-            if ($fieldName === 'email') {
-                $fieldClass = 'EmailField';
+            // Backed enum detection: applies to string/integer Doctrine types
+            if (in_array($doctrineType, ['string', 'integer'], true)) {
+                $phpTypeName = $this->resolvePhpTypeName($metadata, $fieldName);
+                if ($phpTypeName !== null && is_a($phpTypeName, \BackedEnum::class, true)) {
+                    $shortEnum = $this->shortName($phpTypeName);
+                    $lines[] = sprintf("EnumField::forEnum('%s', %s::class),", $fieldName, $shortEnum);
+                    $usedFieldClasses[] = 'EnumField';
+                    $extraEntityImports[] = $phpTypeName;
+                    continue;
+                }
             }
 
-            if (in_array($fieldName, ['createdAt', 'updatedAt', 'deletedAt'], true)) {
-                $suffix = "->hideOnForm()";
+            [$fieldClass, $suffix] = $this->resolveFieldClassAndSuffix($fieldName, $doctrineType);
+
+            $lines[] = sprintf("%s::new('%s')%s,", $fieldClass, $fieldName, $suffix !== '' ? $suffix : '');
+            $usedFieldClasses[] = $fieldClass;
+        }
+
+        // ManyToOne / OneToOne (owning side) associations
+        foreach ($metadata->getAssociationMappings() as $assocName => $mapping) {
+            if (!$metadata->isSingleValuedAssociation($assocName)) {
+                continue;
             }
 
-            $lines[] = sprintf("%s::new('%s')%s,", $fieldClass, $fieldName, $suffix);
+            $targetClass = $metadata->getAssociationTargetClass($assocName);
+            $shortTarget = $this->shortName($targetClass);
+
+            $lines[] = sprintf("RelationField::forEntity('%s', %s::class),", $assocName, $shortTarget);
+            $usedFieldClasses[] = 'RelationField';
+            $extraEntityImports[] = $targetClass;
         }
 
         return $lines;
+    }
+
+    /**
+     * @param string[] $usedFilterClasses   Populated with short filter class names actually used.
+     * @param string[] $extraEntityImports  Populated with FQCNs of backed enums (shared with field tracking).
+     *
+     * @return string[]
+     */
+    private function generateFilterLines(ClassMetadata $metadata, array &$usedFilterClasses, array &$extraEntityImports): array
+    {
+        $lines = [];
+
+        foreach ($metadata->getFieldNames() as $fieldName) {
+            if ($metadata->isIdentifier($fieldName)) {
+                continue;
+            }
+
+            $doctrineType = $metadata->getTypeOfField($fieldName);
+
+            // Skip text and time types
+            if (in_array($doctrineType, ['text', 'time', 'time_immutable'], true)) {
+                continue;
+            }
+
+            // Skip email field
+            if ($fieldName === 'email') {
+                continue;
+            }
+
+            // Backed enum detection (string or integer Doctrine types)
+            if (in_array($doctrineType, ['string', 'integer'], true)) {
+                $phpTypeName = $this->resolvePhpTypeName($metadata, $fieldName);
+                if ($phpTypeName !== null && is_a($phpTypeName, \BackedEnum::class, true)) {
+                    $shortEnum = $this->shortName($phpTypeName);
+                    $lines[] = sprintf("SelectFilter::new('%s')->options(%s::class),", $fieldName, $shortEnum);
+                    $usedFilterClasses[] = 'SelectFilter';
+                    $extraEntityImports[] = $phpTypeName;
+                    continue;
+                }
+            }
+
+            $filterClass = match ($doctrineType) {
+                'string' => 'TextFilter',
+                'boolean' => 'BooleanFilter',
+                'datetime', 'datetime_immutable', 'date', 'date_immutable' => 'DateRangeFilter',
+                'integer', 'smallint', 'bigint', 'float', 'decimal' => 'NumberRangeFilter',
+                default => null,
+            };
+
+            if ($filterClass === null) {
+                continue;
+            }
+
+            $lines[] = sprintf("%s::new('%s'),", $filterClass, $fieldName);
+            $usedFilterClasses[] = $filterClass;
+        }
+
+        // ManyToOne / OneToOne (owning side) associations
+        foreach ($metadata->getAssociationMappings() as $assocName => $mapping) {
+            if (!$metadata->isSingleValuedAssociation($assocName)) {
+                continue;
+            }
+
+            $lines[] = sprintf("EntityFilter::new('%s'),", $assocName);
+            $usedFilterClasses[] = 'EntityFilter';
+        }
+
+        return $lines;
+    }
+
+    /**
+     * Returns [fieldClass, suffix] for a given field name and Doctrine type.
+     * Does not handle backed enums (caller must check before calling).
+     *
+     * @return array{string, string}
+     */
+    private function resolveFieldClassAndSuffix(string $fieldName, string $doctrineType): array
+    {
+        $suffix = '';
+
+        if ($fieldName === 'email') {
+            return ['EmailField', $suffix];
+        }
+
+        $fieldClass = match ($doctrineType) {
+            'string' => 'TextField',
+            'text' => 'TextareaField',
+            'integer', 'smallint', 'bigint', 'float', 'decimal' => 'NumberField',
+            'boolean' => 'BooleanField',
+            'datetime', 'datetime_immutable' => 'DateTimeField',
+            'date', 'date_immutable' => 'DateField',
+            'time', 'time_immutable' => 'TimeField',
+            default => 'TextField',
+        };
+
+        if (in_array($doctrineType, ['datetime', 'datetime_immutable', 'date', 'date_immutable'], true)
+            && in_array($fieldName, ['createdAt', 'updatedAt', 'deletedAt'], true)
+        ) {
+            $suffix = '->hideOnForm()';
+        }
+
+        return [$fieldClass, $suffix];
+    }
+
+    /**
+     * Resolves the PHP class name of the type hint for a given field, if any.
+     * Returns null if no named type hint exists or the property is not accessible.
+     */
+    private function resolvePhpTypeName(ClassMetadata $metadata, string $fieldName): ?string
+    {
+        try {
+            $property = $metadata->getReflectionClass()->getProperty($fieldName);
+            $type = $property->getType();
+
+            if ($type instanceof \ReflectionNamedType && !$type->isBuiltin()) {
+                return $type->getName();
+            }
+        } catch (\ReflectionException) {
+            // property may not exist on the reflection class
+        }
+
+        return null;
+    }
+
+    private function shortName(string $fqcn): string
+    {
+        $parts = explode('\\', $fqcn);
+
+        return end($parts);
     }
 }

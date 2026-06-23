@@ -1575,7 +1575,7 @@ Attendu :
 
 ### BKL-127 - [feature/P3] Enrichir le maker par introspection Doctrine
 
-Statut : ouvert
+Statut : done
 
 Objectif : generer automatiquement champs, filtres et relations de base depuis le modele.
 
@@ -1586,6 +1586,8 @@ Attendu :
 - proposer filtres/relations de base ;
 - garder le fichier genere sobre et reviewable ;
 - tester la generation sur plusieurs entites fixtures.
+
+Implémentation : MakeAdminResource enrichi (TextareaField, DateField, TimeField, EnumField, RelationField, configureFilters automatique).
 
 ### BKL-114-debt-01 - [review-debt] transitionend listener in lumine_toast_controller missing e.target guard
 

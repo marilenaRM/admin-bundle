@@ -11,14 +11,17 @@ use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
 <?php endif; ?>
 use Sensiolabs\LumineAdminBundle\Action\EditAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
-use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
-use Sensiolabs\LumineAdminBundle\Field\BooleanField;
-use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
-use Sensiolabs\LumineAdminBundle\Field\EmailField;
-use Sensiolabs\LumineAdminBundle\Field\NumberField;
-use Sensiolabs\LumineAdminBundle\Field\TextField;
+<?php foreach ($field_imports as $import): ?>
+use <?= $import ?>;
+<?php endforeach; ?>
+<?php foreach ($filter_imports as $import): ?>
+use <?= $import ?>;
+<?php endforeach; ?>
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use <?= $entity_class ?>;
+<?php foreach ($extra_entity_imports as $import): ?>
+use <?= $import ?>;
+<?php endforeach; ?>
 
 #[AsAdminResource(label: '<?= $resource_label ?>')]
 final class <?= $class_name ?> extends AbstractResource
@@ -35,6 +38,16 @@ final class <?= $class_name ?> extends AbstractResource
 
         ]);
     }
+<?php if ($has_filters): ?>
+
+    public function configureFilters(): FilterCollection
+    {
+        return FilterCollection::make([
+            <?= $filters_code ?>
+
+        ]);
+    }
+<?php endif; ?>
 
     public function configureActions(): ActionCollection
     {
