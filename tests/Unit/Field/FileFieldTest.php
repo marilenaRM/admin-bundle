@@ -108,4 +108,20 @@ final class FileFieldTest extends TestCase
 
         self::assertStringContainsString('/private/files/contract.pdf', $html);
     }
+
+    public function testRenderValueEncodesSpacesInUrl(): void
+    {
+        $html = $this->field->renderValue('my report 2024.pdf');
+
+        self::assertStringContainsString('href="/uploads/my%20report%202024.pdf"', $html);
+        self::assertStringContainsString('>my report 2024.pdf<', $html);
+    }
+
+    public function testRenderValueEncodesSpecialCharsInUrl(): void
+    {
+        $html = $this->field->renderValue('rapport (final) & bilan.pdf');
+
+        self::assertStringContainsString('href="/uploads/rapport%20%28final%29%20%26%20bilan.pdf"', $html);
+        self::assertStringContainsString('>rapport (final) &amp; bilan.pdf<', $html);
+    }
 }
