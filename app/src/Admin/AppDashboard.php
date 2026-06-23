@@ -22,6 +22,9 @@ use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationLink;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
+use App\Admin\DepartmentResource;
+use App\Admin\EmployeeResource;
+use App\Admin\LeaveRequestResource;
 
 final class AppDashboard extends AbstractDashboard
 {
@@ -165,6 +168,11 @@ final class AppDashboard extends AbstractDashboard
             NavigationGroup::make('nav.group.media')
                 ->setIcon('photo')
                 ->add(MediaResource::class),
+            NavigationGroup::make('nav.group.hr')
+                ->setIcon('briefcase')
+                ->add(DepartmentResource::class)
+                ->add(EmployeeResource::class)
+                ->add(LeaveRequestResource::class),
             NavigationGroup::make('nav.group.configuration')
                 ->setIcon('cog')
                 ->add(SettingsResource::class),

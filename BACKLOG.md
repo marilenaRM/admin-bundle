@@ -1602,7 +1602,8 @@ Attendu :
 
 ### BKL-128 - [demo/P3] Ajouter une demo metier HR/Shop inspiree Filament
 
-Statut : ouvert
+Statut : livré
+Livré : `feat/bkl-128-hr-demo` — Department, Employee, LeaveRequest + 8 départements, 15 employés, 12 congés en fixtures ; DepartmentResource, EmployeeResource (Tabs+TableTabs), LeaveRequestResource (ModalActions approve/reject) ; 13 smoke tests ; demo-coverage.md mis à jour.
 
 Objectif : disposer d'une demo de parite produit avec donnees metier realistes.
 
