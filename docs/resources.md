@@ -218,6 +218,40 @@ Action-level roles can be added with `->requireRole('ROLE_NAME')`. Symfony voter
 
 ## Optional Hooks
 
+### Form options and validation groups
+
+Override `configureFormOptions(string $operation): array` to pass extra options to `createForm()` for every form built by the resource. The `$operation` value is one of `'create'`, `'edit'`, `'modal_create'`, or `'modal_edit'`.
+
+The returned array is merged with the base form options before the form builder is created. This lets you set `validation_groups`, `attr`, `constraints`, or any other Symfony Form option per-operation:
+
+```php
+public function configureFormOptions(string $operation): array
+{
+    return match ($operation) {
+        'create' => ['validation_groups' => ['Default', 'create']],
+        'edit'   => ['validation_groups' => ['Default', 'edit']],
+        default  => [],
+    };
+}
+```
+
+To pair this with your entity, add constraint groups in your entity class:
+
+```php
+use Symfony\Component\Validator\Constraints as Assert;
+
+class Product
+{
+    #[Assert\NotBlank(groups: ['create'])]
+    public ?string $sku = null;
+
+    #[Assert\Length(max: 255)]
+    public string $name = '';
+}
+```
+
+The default implementation returns `[]`, which leaves the form options unchanged. Any key in the returned array is overridden by built-in options such as `attr` (to preserve `novalidate`), so avoid conflicts with those keys.
+
 ### Detail infolist
 
 Override `configureInfolist()` to separate the read-only detail page from form fields:

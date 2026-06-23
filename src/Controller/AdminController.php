@@ -226,7 +226,7 @@ final class AdminController extends AbstractController
         $entity = new $entityClass();
         $fieldCollection = $resource->configureFields();
         $oldUploadFilenames = [];
-        $form = $this->buildEntityForm($fieldCollection, $entity);
+        $form = $this->buildEntityForm($fieldCollection, $entity, $resource, 'create');
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -381,7 +381,7 @@ final class AdminController extends AbstractController
 
         $fieldCollection = $resource->configureFields();
         $oldUploadFilenames = $this->snapshotFileFieldValues($fieldCollection, $entity);
-        $form = $this->buildEntityForm($fieldCollection, $entity);
+        $form = $this->buildEntityForm($fieldCollection, $entity, $resource, 'edit');
         $form->handleRequest($request);
         $hasShowAction = $resource->configureActions()->has('show');
 
@@ -1607,7 +1607,7 @@ final class AdminController extends AbstractController
         }
 
         $fieldCollection = $resource->configureFields();
-        $form = $this->buildEntityForm($fieldCollection, $entity);
+        $form = $this->buildEntityForm($fieldCollection, $entity, $resource, 'modal_' . $action);
 
         return $this->render('@LumineAdmin/resource/modal_crud_form.html.twig', [
             'form' => $form,
@@ -1641,7 +1641,7 @@ final class AdminController extends AbstractController
         }
 
         $fieldCollection = $resource->configureFields();
-        $form = $this->buildEntityForm($fieldCollection, $entity);
+        $form = $this->buildEntityForm($fieldCollection, $entity, $resource, 'modal_' . $action);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -1838,9 +1838,14 @@ final class AdminController extends AbstractController
         return $builder->getForm();
     }
 
-    private function buildEntityForm(FieldCollection $collection, object $entity): \Symfony\Component\Form\FormInterface
+    private function buildEntityForm(FieldCollection $collection, object $entity, ?AbstractResource $resource = null, string $operation = ''): \Symfony\Component\Form\FormInterface
     {
-        $builder = $this->createFormBuilder($entity, ['attr' => ['novalidate' => 'novalidate']]);
+        $formOptions = ['attr' => ['novalidate' => 'novalidate']];
+        if ($resource !== null && $operation !== '') {
+            $formOptions = array_merge($resource->configureFormOptions($operation), $formOptions);
+        }
+
+        $builder = $this->createFormBuilder($entity, $formOptions);
 
         foreach ($collection->getFormFields($this->sfSecurity) as $field) {
             $options = $field->getFormOptions();
