@@ -43,7 +43,10 @@ final class TagsType extends AbstractType
                 }
 
                 return array_values(array_filter(
-                    array_map('trim', is_array($decoded) ? $decoded : []),
+                    array_map(
+                        static fn (mixed $t): mixed => is_string($t) ? trim($t) : $t,
+                        is_array($decoded) ? $decoded : [],
+                    ),
                     static fn (mixed $t): bool => is_string($t) && $t !== ''
                         && ($separator === '' || !str_contains($t, $separator)),
                 ));
