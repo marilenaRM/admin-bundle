@@ -46,10 +46,10 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | debt P3 ✅ | [BKL-155](#bkl-155---debtp3-moneyfieldnumber_format--format-fr-figé-non-locale-aware) | `MoneyField` — format FR figé |
 | debt P3 ✅ | [BKL-156](#bkl-156---debtp3-filtercollection--actioncollection--interfaces-countableitérable-incohérentes) | Collections — interfaces `Countable`/itérable incohérentes |
 | feature P3 ✅ | [BKL-159](#bkl-159---featurep3-import-csv--mapping-de-colonnes-séparateur-configurable-dry-run) | Import CSV — mapping, séparateur, dry-run |
-| feature P3 🔄 | [BKL-160](#bkl-160---featurep3-navigation-précédentsuivant-entre-records-sur-la-page-showedit) | Navigation prev/next entre records |
-| feature P3 🔄 | [BKL-161](#bkl-161---featurep3-impersonation-switch_user-dans-le-menu-utilisateur) | Impersonation `switch_user` |
-| feature P3 | [BKL-162](#bkl-162---featurep3-breadcrumb-généralisé--pages-import-relation-form-wizard) | Breadcrumb généralisé |
-| feature P2 | [BKL-163](#bkl-163---featurep2-audit-log--historique-des-modifications-admin) | Audit log / historique des modifications |
+| feature P3 ✅ | [BKL-160](#bkl-160---featurep3-navigation-précédentsuivant-entre-records-sur-la-page-showedit) | Navigation prev/next entre records |
+| feature P3 ✅ | [BKL-161](#bkl-161---featurep3-impersonation-switch_user-dans-le-menu-utilisateur) | Impersonation `switch_user` |
+| feature P3 🔄 | [BKL-162](#bkl-162---featurep3-breadcrumb-généralisé--pages-import-relation-form-wizard) | Breadcrumb généralisé |
+| feature P2 🔄 | [BKL-163](#bkl-163---featurep2-audit-log--historique-des-modifications-admin) | Audit log / historique des modifications |
 | feature P3 | [BKL-164](#bkl-164---featurep3-datacollector-symfony--panneau-debug-adminbundle) | DataCollector Symfony — panneau debug |
 
 ## Statut actuel
@@ -2037,9 +2037,7 @@ Source : `test-fable/06-fonctionnalites-manquantes.md` — #13.
 
 La page de détail n'offre pas de navigation vers le record précédent ou suivant dans la liste courante (avec les filtres et le tri actifs).
 
-Attendu :
-- Calculer l'offset du record courant dans la liste filtrée
-- Rendre des liens prev/next dans le block `header_actions` de `show.html.twig` et `edit.html.twig`
+Livré : `findAdjacentRecords()` dans AdminController, liens prev/next dans show.html.twig et edit.html.twig. — PR #194 ✅
 
 ---
 
@@ -2049,9 +2047,7 @@ Source : `test-fable/06-fonctionnalites-manquantes.md` — #14.
 
 Aucune interface d'impersonation (`switch_user` Symfony) n'est exposée dans le menu utilisateur admin, alors que la feature est disponible dans le framework.
 
-Attendu :
-- Ajouter un champ de recherche d'utilisateur + lien d'impersonation dans le dropdown user
-- Protéger par `ROLE_ALLOWED_TO_SWITCH` et rendre optionnel via config
+Livré : config `impersonation.enabled` + UI sidebar + exit banner + 4 tests fonctionnels. — PR #195 ✅
 
 ---
 
