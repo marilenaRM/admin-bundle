@@ -24,8 +24,9 @@ final class HrResourceTest extends WebTestCase
         static::bootKernel();
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $conn = $em->getConnection();
-        $conn->executeStatement('DROP SCHEMA public CASCADE');
+        $conn->executeStatement('DROP SCHEMA IF EXISTS public CASCADE');
         $conn->executeStatement('CREATE SCHEMA public');
+        $conn->executeStatement('GRANT ALL ON SCHEMA public TO PUBLIC');
         (new SchemaTool($em))->createSchema($em->getMetadataFactory()->getAllMetadata());
         static::ensureKernelShutdown();
     }
