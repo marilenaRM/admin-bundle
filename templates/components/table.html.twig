@@ -27,7 +27,7 @@
                             <th scope="col" class="w-8 px-2 py-3"><span class="sr-only">Drag handle</span></th>
                         {% endif %}
                         {% for slot in columnLayout %}
-                            {% if slot is instanceof('Sensiolabs\LumineAdminBundle\Field\StackedColumnInterface') %}
+                            {% if slot is instanceof('Sensiolabs\\LumineAdminBundle\\Field\\StackedColumnInterface') %}
                                 <th scope="col"
                                     class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                     {{ slot.label|trans }}
@@ -81,7 +81,7 @@
                                 {% endif %}
                             {% endif %}
                             {% for slot in columnLayout %}
-                                {% if slot is instanceof('Sensiolabs\LumineAdminBundle\Field\StackedColumnInterface') %}
+                                {% if slot is instanceof('Sensiolabs\\LumineAdminBundle\\Field\\StackedColumnInterface') %}
                                     <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
                                         <div class="flex flex-col gap-0.5">
                                             {% for childField in slot.stackedFields %}
@@ -317,7 +317,7 @@
                                         {% if loop.first %}
                                             <span class="mr-2 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">{{ label|trans({}, 'LumineAdminBundle') }}</span>
                                         {% endif %}
-                                        {% if slot is not instanceof('Sensiolabs\LumineAdminBundle\Field\StackedColumnInterface') and summaries[slot.name] is defined %}
+                                        {% if slot is not instanceof('Sensiolabs\\LumineAdminBundle\\Field\\StackedColumnInterface') and summaries[slot.name] is defined %}
                                             <span data-lumine-table-summary-value="{{ slot.name }}">{{ attribute(summaries[slot.name], scope)|raw }}</span>
                                         {% endif %}
                                     </td>
