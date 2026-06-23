@@ -2391,7 +2391,7 @@ final class AdminControllerTest extends WebTestCase
 
         $content = $this->submitImportCsv(
             'user-import-semicolon',
-            "name;email\nAlice Semi,alice-semi@import.test\nBob Semi,bob-semi@import.test\n"
+            "name;email\nAlice Semi;alice-semi@import.test\nBob Semi;bob-semi@import.test\n"
         );
 
         $this->assertResponseIsSuccessful();
