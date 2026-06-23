@@ -28,9 +28,9 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | bug P2 | [BKL-137](#bkl-137---bugp2-soft-delete-par-duck-typing--toute-propriété-deletedat-active-la-feature) | Soft-delete duck-typing — toute prop `deletedAt` active la feature |
 | bug P2 ✅ | [BKL-138](#bkl-138---bugp2-getlabel--pluralisation-naïve-produit--categorys--companys-) | `getLabel()` — pluralisation naïve |
 | bug P2 ✅ | [BKL-139](#bkl-139---bugp2-resolvebage--avale-tout-throwable-silencieusement) | `resolveBadge()` — avale `\Throwable` silencieusement |
-| bug P2 🔄 | [BKL-142](#bkl-142---bugp2-filefieldrandervalue--nom-de-fichier-non-encodé-pour-lurl) | `FileField::renderValue()` — `rawurlencode` manquant |
+| bug P2 ✅ | [BKL-142](#bkl-142---bugp2-filefieldrandervalue--nom-de-fichier-non-encodé-pour-lurl) | `FileField::renderValue()` — `rawurlencode` manquant |
 | bug P2 🔄 | [BKL-143](#bkl-143---bugp2-abstractfilterisempty--tout-array-non-vide-considéré-non-vide-à-tort) | `AbstractFilter::isEmpty()` — arrays mal traités |
-| bug P2 | [BKL-144](#bkl-144---bugp2-booleanfilter--ne-reconnaît-pas-true--on-comme-vraies-valeurs-booléennes) | `BooleanFilter` — `'true'`/`'on'` non reconnus |
+| bug P2 🔄 | [BKL-144](#bkl-144---bugp2-booleanfilter--ne-reconnaît-pas-true--on-comme-vraies-valeurs-booléennes) | `BooleanFilter` — `'true'`/`'on'` non reconnus |
 | bug P2 | [BKL-145](#bkl-145---bugp2-tagstypereuersetransform--trimnull-deprecated-php-81) | `TagsType::reverseTransform` — `trim(null)` deprecated |
 | bug P2 | [BKL-146](#bkl-146---bugp2-bulkactionexecute--paramètre-resource-ignoré) | `BulkAction::execute()` — `$resource` ignoré |
 | bug P2 | [BKL-147](#bkl-147---bugp2-abstracttablewidgetresolverows--resource-non-enregistrée--retour-silencieux) | `AbstractTableWidget::resolveRows()` — resource absente silencieuse |
@@ -1827,9 +1827,13 @@ Attendu : utiliser une regex qui regroupe les séquences de majuscules consécut
 
 ### BKL-142 - [bug/P2] FileField::renderValue() — nom de fichier non encodé pour l'URL
 
+Statut : ✅ Livré — PR #175
+
 Source : `test-fable/05-code-review.md` — Field.
 
 Le nom de fichier est injecté directement dans le `href` sans `rawurlencode()`. Un fichier dont le nom contient des espaces ou des caractères spéciaux produit un lien cassé.
+
+Livré : `rawurlencode()` appliqué sur le segment filename dans le `href`. Texte du lien reste non-encodé. 2 tests ajoutés.
 
 Attendu : appliquer `rawurlencode()` sur le segment nom de fichier dans l'URL générée.
 
