@@ -1490,7 +1490,7 @@ Attendu :
 
 Implémentation : ActionPlacement enum + PlaceableActionInterface/ColorableActionInterface/LabelableActionInterface · withLabel/withIcon/withColor/withPlacement sur ImportAction/ExportAction · header_actions block dans layout.html.twig · list.html.twig override · ux_icon() pour les SVGs.
 
-- BKL-119-debt-01 [review-debt] : `configureActions()` appelé deux fois par requête sur la page liste — une fois dans `header_actions` (list.html.twig), une fois dans ResourceListComponent. Risque N+1 si configureActions() devient non-trivial. Passer `headerActions` précalculé depuis le contrôleur.
+- ~~BKL-119-debt-01~~ ✅ [review-debt] : `configureActions()` appelé deux fois par requête sur la page liste — une fois dans `header_actions` (list.html.twig), une fois dans ResourceListComponent. Risque N+1 si configureActions() devient non-trivial. Passer `headerActions` précalculé depuis le contrôleur. **Résolu** : `actions` précalculé dans `AdminController::list()`, `list.html.twig` utilise `actions.all()` au lieu de `resource.configureActions().all()`.
 
 ### BKL-120 - [feature/P2] Ajouter une sous-navigation de resource
 

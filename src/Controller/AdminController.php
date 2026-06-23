@@ -162,6 +162,7 @@ final class AdminController extends AbstractController
             'resource' => $resource,
             'resources' => $this->registry->all(),
             'navigationGroups' => $this->resolveNavigation(),
+            'actions' => $resource->configureActions(),
         ]);
     }
 
