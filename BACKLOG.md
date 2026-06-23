@@ -1627,6 +1627,23 @@ Source : revue BKL-124 — finding #7.
 
 Ajouter des tests unitaires couvrant : `reverseTransform` produit un JSON valide avec la cle `_type` ; `PRE_SUBMIT` ignore les blocs de type inconnu ; le transformer ignore les items malformes.
 
+### BKL-131 - [debt] lumine_toggle_controller.test.js — 3 tests en echec
+
+Statut : ouvert
+
+`tests/js/lumine_toggle_controller.test.js` a 3 tests qui echouent depuis la branche main, non lies a une US recente :
+
+- `toggle inverts checkbox checked and updates aria-checked`
+- `onKeydown Enter triggers toggle`
+- `onKeydown Space triggers toggle`
+
+Tous echouent avec `expected false to be true` sur `checkbox.checked` apres dispatch d'un evenement `click`/`keydown`. Probable probleme de timing JSDOM (l'action Stimulus ne fire pas dans la meme microtask que le dispatch) — verifier si `await userEvent.click()` ou `await vi.runAllTimersAsync()` resout le probleme.
+
+Attendu :
+- diagnostiquer la cause exacte (timing JSDOM, wiring Stimulus, ou bug controller)
+- corriger le test ou le controller selon la cause
+- s'assurer que les 33 tests JS passent en entier
+
 ## Done recemment verifie par audit
 
 - Bundle moderne via `AbstractBundle`.
