@@ -1,4 +1,5 @@
 {% set actionGroups = actionGroups ?? [] %}
+{% set columnLayout = columnLayout ?? fields %}
 <div class="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
     {% if rows is empty %}
         <div class="p-12 text-center">
@@ -25,23 +26,30 @@
                         {% if isReorderable is defined and isReorderable and (sort == '' or sort == resource.reorderField) %}
                             <th scope="col" class="w-8 px-2 py-3"><span class="sr-only">Drag handle</span></th>
                         {% endif %}
-                        {% for field in fields %}
-                            <th scope="col"
-                                {% if field.name in toggleableFieldNames %}data-lumine-table-columns-target="column" data-column-name="{{ field.name }}"{% endif %}
-                                class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                                {% if field.sortable %}
-                                    {% set nextDir = (sort == field.name and dir == 'ASC') ? 'DESC' : 'ASC' %}
-                                    <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, sort: field.name, dir: nextDir, q: q, filters: filters, showDeleted: showDeleted}) }}"
-                                       class="group inline-flex items-center gap-1 hover:text-gray-700 dark:hover:text-gray-200 transition">
-                                        {{ field.label|trans }}
-                                        <span class="{{ sort == field.name ? 'text-primary-500' : 'text-gray-300 dark:text-gray-600 group-hover:text-gray-400' }}">
-                                            {% if sort == field.name and dir == 'ASC' %}↑{% elseif sort == field.name and dir == 'DESC' %}↓{% else %}↕{% endif %}
-                                        </span>
-                                    </a>
-                                {% else %}
-                                    {{ field.label|trans }}
-                                {% endif %}
-                            </th>
+                        {% for slot in columnLayout %}
+                            {% if slot is instanceof('Sensiolabs\LumineAdminBundle\Field\StackedColumnInterface') %}
+                                <th scope="col"
+                                    class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                    {{ slot.label|trans }}
+                                </th>
+                            {% else %}
+                                <th scope="col"
+                                    {% if slot.name in toggleableFieldNames %}data-lumine-table-columns-target="column" data-column-name="{{ slot.name }}"{% endif %}
+                                    class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                    {% if slot.sortable %}
+                                        {% set nextDir = (sort == slot.name and dir == 'ASC') ? 'DESC' : 'ASC' %}
+                                        <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, sort: slot.name, dir: nextDir, q: q, filters: filters, showDeleted: showDeleted}) }}"
+                                           class="group inline-flex items-center gap-1 hover:text-gray-700 dark:hover:text-gray-200 transition">
+                                            {{ slot.label|trans }}
+                                            <span class="{{ sort == slot.name ? 'text-primary-500' : 'text-gray-300 dark:text-gray-600 group-hover:text-gray-400' }}">
+                                                {% if sort == slot.name and dir == 'ASC' %}↑{% elseif sort == slot.name and dir == 'DESC' %}↓{% else %}↕{% endif %}
+                                            </span>
+                                        </a>
+                                    {% else %}
+                                        {{ slot.label|trans }}
+                                    {% endif %}
+                                </th>
+                            {% endif %}
                         {% endfor %}
                         {% if actions.has('show') or actions.has('edit') or actions.has('delete') or actions.has('force_delete') or (rowActions is defined and rowActions is not empty) or (modalActions is defined and not modalActions.isEmpty) or (actionGroups is defined and actionGroups is not empty) %}
                             <th scope="col" class="relative px-4 py-3"><span class="sr-only">{{ 'table.actions_header'|trans({}, 'LumineAdminBundle') }}</span></th>
@@ -72,36 +80,48 @@
                                     <td class="w-8 px-2 py-3"></td>
                                 {% endif %}
                             {% endif %}
-                            {% for field in fields %}
-                                <td {% if field.name in toggleableFieldNames %}data-lumine-table-columns-target="column" data-column-name="{{ field.name }}"{% endif %}
-                                    class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300 whitespace-nowrap">
-                                    {% set copyText = row.copyValues[field.name] ?? null %}
-                                    {% if copyText is not null %}
-                                        <span
-                                            data-controller="lumine-clipboard"
-                                            data-lumine-clipboard-text-value="{{ copyText|e('html_attr') }}"
-                                            data-lumine-clipboard-success-label-value="{{ 'field.copy.success'|trans({}, 'LumineAdminBundle')|e('html_attr') }}"
-                                            data-lumine-clipboard-error-label-value="{{ 'field.copy.error'|trans({}, 'LumineAdminBundle')|e('html_attr') }}"
-                                            data-lumine-clipboard-lumine-toast-outlet="[data-controller~='lumine-toast']"
-                                            class="inline-flex items-center gap-1 group/copy"
-                                        >
-                                            {{ row.values[field.name]|raw }}
-                                            <button
-                                                type="button"
-                                                data-action="click->lumine-clipboard#copy"
-                                                data-lumine-clipboard-target="button"
-                                                aria-label="{{ 'field.copy.button'|trans({}, 'LumineAdminBundle')|e('html_attr') }}"
-                                                class="ml-1 opacity-0 group-hover/copy:opacity-60 hover:!opacity-100 transition-opacity focus:opacity-60 rounded p-0.5"
+                            {% for slot in columnLayout %}
+                                {% if slot is instanceof('Sensiolabs\LumineAdminBundle\Field\StackedColumnInterface') %}
+                                    <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+                                        <div class="flex flex-col gap-0.5">
+                                            {% for childField in slot.stackedFields %}
+                                                {% if childField.isShownOnIndex %}
+                                                    <span>{{ row.values[childField.name]|raw }}</span>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </div>
+                                    </td>
+                                {% else %}
+                                    <td {% if slot.name in toggleableFieldNames %}data-lumine-table-columns-target="column" data-column-name="{{ slot.name }}"{% endif %}
+                                        class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300 whitespace-nowrap">
+                                        {% set copyText = row.copyValues[slot.name] ?? null %}
+                                        {% if copyText is not null %}
+                                            <span
+                                                data-controller="lumine-clipboard"
+                                                data-lumine-clipboard-text-value="{{ copyText|e('html_attr') }}"
+                                                data-lumine-clipboard-success-label-value="{{ 'field.copy.success'|trans({}, 'LumineAdminBundle')|e('html_attr') }}"
+                                                data-lumine-clipboard-error-label-value="{{ 'field.copy.error'|trans({}, 'LumineAdminBundle')|e('html_attr') }}"
+                                                data-lumine-clipboard-lumine-toast-outlet="[data-controller~='lumine-toast']"
+                                                class="inline-flex items-center gap-1 group/copy"
                                             >
-                                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2m-6 12h8a2 2 0 0 1 2-2v-8a2 2 0 0 1-2-2h-8a2 2 0 0 1-2 2v8a2 2 0 0 1 2 2Z" />
-                                                </svg>
-                                            </button>
-                                        </span>
-                                    {% else %}
-                                        {{ row.values[field.name]|raw }}
-                                    {% endif %}
-                                </td>
+                                                {{ row.values[slot.name]|raw }}
+                                                <button
+                                                    type="button"
+                                                    data-action="click->lumine-clipboard#copy"
+                                                    data-lumine-clipboard-target="button"
+                                                    aria-label="{{ 'field.copy.button'|trans({}, 'LumineAdminBundle')|e('html_attr') }}"
+                                                    class="ml-1 opacity-0 group-hover/copy:opacity-60 hover:!opacity-100 transition-opacity focus:opacity-60 rounded p-0.5"
+                                                >
+                                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2m-6 12h8a2 2 0 0 1 2-2v-8a2 2 0 0 1-2-2h-8a2 2 0 0 1-2 2v8a2 2 0 0 1 2 2Z" />
+                                                    </svg>
+                                                </button>
+                                            </span>
+                                        {% else %}
+                                            {{ row.values[slot.name]|raw }}
+                                        {% endif %}
+                                    </td>
+                                {% endif %}
                             {% endfor %}
                             {% if actions.has('show') or actions.has('edit') or actions.has('delete') or actions.has('force_delete') or (rowActions is defined and rowActions is not empty) or (modalActions is defined and not modalActions.isEmpty) or (actionGroups is defined and actionGroups is not empty) %}
                                 <td class="px-4 py-3 text-right whitespace-nowrap">
@@ -292,13 +312,13 @@
                                 {% if isReorderable is defined and isReorderable and (sort == '' or sort == resource.reorderField) %}
                                     <td class="px-4 py-2"></td>
                                 {% endif %}
-                                {% for field in fields %}
+                                {% for slot in columnLayout %}
                                     <td class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 whitespace-nowrap">
                                         {% if loop.first %}
                                             <span class="mr-2 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">{{ label|trans({}, 'LumineAdminBundle') }}</span>
                                         {% endif %}
-                                        {% if summaries[field.name] is defined %}
-                                            <span data-lumine-table-summary-value="{{ field.name }}">{{ attribute(summaries[field.name], scope)|raw }}</span>
+                                        {% if slot is not instanceof('Sensiolabs\LumineAdminBundle\Field\StackedColumnInterface') and summaries[slot.name] is defined %}
+                                            <span data-lumine-table-summary-value="{{ slot.name }}">{{ attribute(summaries[slot.name], scope)|raw }}</span>
                                         {% endif %}
                                     </td>
                                 {% endfor %}

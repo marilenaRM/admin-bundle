@@ -1,5 +1,6 @@
 {% set resource    = this.resource %}
 {% set fields      = this.fields %}
+{% set columnLayout = this.columnLayout %}
 {% set toggleableFields = this.toggleableFields %}
 {% set toggleableFieldNames = this.toggleableFieldNames %}
 {% set actions     = this.actions %}
@@ -516,7 +517,7 @@
     {% endif %}
 
     <div id="lumine-tab-panel" role="tabpanel" data-controller="lumine-bulk">
-        {% include '@LumineAdmin/components/table.html.twig' with {isInlineModal: isInlineModal} %}
+        {% include '@LumineAdmin/components/table.html.twig' with {isInlineModal: isInlineModal, columnLayout: columnLayout} %}
 
         {% if not bulkActions.isEmpty %}
             <div data-lumine-bulk-target="bar" hidden data-live-ignore
