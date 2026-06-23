@@ -25,6 +25,7 @@ ux_icons:
         arrow-up-tray: 'heroicons:arrow-up-tray'
         ellipsis-horizontal: 'heroicons:ellipsis-horizontal'
         squares-2x2: 'heroicons:squares-2x2'
+        clipboard-document-list: 'heroicons:clipboard-document-list'
 
 when@prod:
     ux_icons:

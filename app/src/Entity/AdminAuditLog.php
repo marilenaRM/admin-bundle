@@ -27,7 +27,7 @@ class AdminAuditLog
     #[ORM\Column(length: 50)]
     private string $action = '';
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[ORM\Column(name: 'username', length: 255, nullable: true)]
     private ?string $user = null;
 
     #[ORM\Column]

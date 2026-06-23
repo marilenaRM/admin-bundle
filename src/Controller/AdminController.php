@@ -727,10 +727,11 @@ final class AdminController extends AbstractController
             $this->addFlash('success', $this->translator->trans('flash.soft_deleted', [], 'LumineAdminBundle'));
         } else {
             $this->em->remove($entity);
-            $this->em->flush();
             if ($dispatchDelete) {
+                // Dispatch before flush so subscribers can still read the entity identifier
                 $this->eventDispatcher->dispatch(new AfterDelete($entity, $resource));
             }
+            $this->em->flush();
             $this->addFlash('success', $this->translator->trans('flash.deleted', [], 'LumineAdminBundle'));
         }
 
