@@ -1088,6 +1088,7 @@ final class AdminController extends AbstractController
             'delete'        => AdminPermission::Delete,
             'show'          => AdminPermission::View,
             'force_delete'  => AdminPermission::ForceDelete,
+            default         => throw new \LogicException(sprintf('No AdminPermission mapped for action "%s". Update denyUnauthorizedAction() when adding new action types.', $actionName)),
         };
         $this->denyResourcePermission($permission, $resource);
 
