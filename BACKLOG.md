@@ -48,9 +48,9 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | feature P3 ✅ | [BKL-159](#bkl-159---featurep3-import-csv--mapping-de-colonnes-séparateur-configurable-dry-run) | Import CSV — mapping, séparateur, dry-run |
 | feature P3 ✅ | [BKL-160](#bkl-160---featurep3-navigation-précédentsuivant-entre-records-sur-la-page-showedit) | Navigation prev/next entre records |
 | feature P3 ✅ | [BKL-161](#bkl-161---featurep3-impersonation-switch_user-dans-le-menu-utilisateur) | Impersonation `switch_user` |
-| feature P3 🔄 | [BKL-162](#bkl-162---featurep3-breadcrumb-généralisé--pages-import-relation-form-wizard) | Breadcrumb généralisé |
+| feature P3 ✅ | [BKL-162](#bkl-162---featurep3-breadcrumb-généralisé--pages-import-relation-form-wizard) | Breadcrumb généralisé |
 | feature P2 🔄 | [BKL-163](#bkl-163---featurep2-audit-log--historique-des-modifications-admin) | Audit log / historique des modifications |
-| feature P3 | [BKL-164](#bkl-164---featurep3-datacollector-symfony--panneau-debug-adminbundle) | DataCollector Symfony — panneau debug |
+| feature P3 🔄 | [BKL-164](#bkl-164---featurep3-datacollector-symfony--panneau-debug-adminbundle) | DataCollector Symfony — panneau debug |
 
 ## Statut actuel
 
@@ -2059,9 +2059,7 @@ Le fil d'Ariane est présent sur les pages CRUD principales mais absent des page
 
 Attendu : étendre le block `breadcrumb` de chaque template secondaire avec le contexte resource + action.
 
-Statut : livré — PR#196
-
-Livré :
+Livré : entity label dans les breadcrumbs relation (form.html.twig + list.html.twig) + 3 tests fonctionnels. — PR #196 ✅
 
 - `relation/form.html.twig` : breadcrumb affiche `resource.getEntityLabel(parent)` au lieu de `#id` pour cohérence avec show/edit
 - `relation/list.html.twig` : idem — affiche le label de l'entité parente plutôt que l'identifiant brut
