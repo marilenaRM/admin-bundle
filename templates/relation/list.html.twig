@@ -14,7 +14,7 @@
         <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
     </svg>
     <a href="{{ path('admin_resource_show', {resourceSlug: resource.slug, id: entityId}) }}" class="hover:text-gray-700 dark:hover:text-gray-200">
-        #{{ entityId }}
+        {{ resource.getEntityLabel(parent) }}
     </a>
     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
