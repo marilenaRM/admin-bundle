@@ -3787,4 +3787,38 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSelectorExists('header a[href*="/tag/export"]');
     }
 
+    // --- BKL-162: Breadcrumb on secondary pages ---
+
+    public function testRelationFormBreadcrumbShowsEntityLabel(): void
+    {
+        $article = $this->createArticle('Breadcrumb Entity Label Article');
+        $this->client->loginUser($this->createAdminUser('BreadcrumbAdmin', 'breadcrumb-rel-form@test.com'));
+
+        $this->client->request('GET', "/admin/article/{$article->getId()}/relation/comments/new");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('nav', 'Breadcrumb Entity Label Article');
+    }
+
+    public function testRelationListBreadcrumbShowsEntityLabel(): void
+    {
+        $article = $this->createArticle('Breadcrumb List Entity Label');
+        $this->createComment($article, 'TestAuthor', 'Test comment');
+        $this->client->loginUser($this->createAdminUser('BreadcrumbListAdmin', 'breadcrumb-rel-list@test.com'));
+
+        $this->client->request('GET', "/admin/article/{$article->getId()}/relation/comments");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('nav', 'Breadcrumb List Entity Label');
+    }
+
+    public function testRelationEditBreadcrumbShowsEntityLabel(): void
+    {
+        $article = $this->createArticle('Breadcrumb Edit Entity Label');
+        $comment = $this->createComment($article, 'EditAuthor', 'Edit comment');
+        $this->client->loginUser($this->createAdminUser('BreadcrumbEditAdmin', 'breadcrumb-rel-edit@test.com'));
+
+        $this->client->request('GET', "/admin/article/{$article->getId()}/relation/comments/{$comment->getId()}/edit");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('nav', 'Breadcrumb Edit Entity Label');
+    }
+
 }

@@ -2059,6 +2059,17 @@ Le fil d'Ariane est présent sur les pages CRUD principales mais absent des page
 
 Attendu : étendre le block `breadcrumb` de chaque template secondaire avec le contexte resource + action.
 
+Statut : livré — PR#196
+
+Livré :
+
+- `relation/form.html.twig` : breadcrumb affiche `resource.getEntityLabel(parent)` au lieu de `#id` pour cohérence avec show/edit
+- `relation/list.html.twig` : idem — affiche le label de l'entité parente plutôt que l'identifiant brut
+- import.html.twig, resource/new.html.twig, resource/edit.html.twig, resource/show.html.twig, resource/list.html.twig : breadcrumbs déjà présents et complets
+- `modal_crud_form.html.twig`, `modal_action_form.html.twig`, `inline_create_form.html.twig` : partials turbo-frame, pas de breadcrumb (pas de contexte page complète)
+- `_wizard.html.twig` : composant embarqué dans new/edit, breadcrumb hérité du template parent
+- 3 tests fonctionnels ajoutés pour valider le label dans le breadcrumb relation (new, edit, list)
+
 ---
 
 ### BKL-163 - [feature/P2] Audit log — historique des modifications admin
