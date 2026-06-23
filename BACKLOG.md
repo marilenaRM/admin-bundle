@@ -8,7 +8,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-23
 
-7 items ouverts après reconciliation avec le git log.
+5 items ouverts après reconciliation avec le git log (BKL-130 et BKL-131 livrés dans #154/#155 depuis la dernière mise à jour).
 
 | Priorité | ID | Sujet |
 |---|---|---|
@@ -17,8 +17,6 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | review-debt | [BKL-103-debt-01](#bkl-103-debt-01---review-debt-edithtmltwig--entityid-vs-entityid-sur-le-bouton-delete-principal) | `entity.id` vs `entityId` sur bouton delete dans `edit.html.twig` |
 | review-debt | [BKL-103-debt-02](#bkl-103-debt-02---review-debt-relationmanager--n1-query-sur-edit-et-show) | N+1 query RelationManager sur edit/show |
 | review-debt | [BKL-129](#bkl-129---review-debt-builderfield-evaluer-passage-a-un-pattern-clone-based-pour-withblockwithallowreorder) | BuilderField — évaluer pattern clone-based pour `withBlock` |
-| review-debt | [BKL-130](#bkl-130---review-debt-buildertype-ajouter-des-tests-unitaires-pour-le-transformer-et-pre_submit) | BuilderType — tests unitaires transformer + PRE_SUBMIT |
-| dette JS | [BKL-131](#bkl-131---debt-lumine_toggle_controllertestjs--3-tests-en-echec) | `lumine_toggle_controller.test.js` — 3 tests en échec |
 
 ## Statut actuel
 
@@ -1638,7 +1636,7 @@ Source : revue BKL-124 — finding #1.
 
 ### BKL-130 - [review-debt] BuilderType: ajouter des tests unitaires pour le transformer et PRE_SUBMIT
 
-Statut : ouvert
+Statut : fait (PR #155)
 
 Source : revue BKL-124 — finding #7.
 
@@ -1646,7 +1644,7 @@ Ajouter des tests unitaires couvrant : `reverseTransform` produit un JSON valide
 
 ### BKL-131 - [debt] lumine_toggle_controller.test.js — 3 tests en echec
 
-Statut : ouvert
+Statut : fait (PR #154)
 
 `tests/js/lumine_toggle_controller.test.js` a 3 tests qui echouent depuis la branche main, non lies a une US recente :
 
