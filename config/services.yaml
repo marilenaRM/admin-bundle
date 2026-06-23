@@ -12,6 +12,7 @@ services:
             - '../src/Dashboard/Widget/'
             - '../src/Security/Voter/'
             - '../src/EventSubscriber/'
+            - '../src/DataCollector/'
         autoconfigure: true
         autowire: true
 
