@@ -19,16 +19,22 @@ final class ImportService
      * @return array{
      *     total: int,
      *     success: int,
+     *     dry_run: bool,
      *     errors: list<array{line: int|null, message: string|TranslatableInterface}>
      * }
      */
     public function processCsvImport(ImportAction $importAction, string $filePath): array
     {
-        $results = ['total' => 0, 'success' => 0, 'errors' => []];
+        $results = ['total' => 0, 'success' => 0, 'dry_run' => $importAction->isDryRun(), 'errors' => []];
         $columns = $importAction->getColumns();
         $handler = $importAction->getHandler();
 
-        if ($handler === null || $columns === []) {
+        $separator = $importAction->getSeparator();
+        $columnMapping = $importAction->getColumnMapping();
+        $dryRun = $importAction->isDryRun();
+
+        // A handler is always required. Columns are required only when no explicit column mapping is provided.
+        if ($handler === null || ($columns === [] && $columnMapping === [])) {
             $results['errors'][] = [
                 'line' => null,
                 'message' => new TranslatableMessage('import.error.invalid_configuration', domain: 'LumineAdminBundle'),
@@ -56,18 +62,21 @@ final class ImportService
         };
 
         try {
-            fgetcsv($handle, length: 65536); // skip header row
+            // Read header row to support column mapping
+            $headerRow = fgetcsv($handle, length: 65536, separator: $separator);
             $lineNumber = 1;
             $pendingInBatch = 0;
             $chunkSize = $importAction->getChunkSize();
-            $columnCount = count($columns);
             $aborted = false;
 
-            while (!$aborted && ($row = fgetcsv($handle, length: 65536)) !== false) {
+            // Build a resolver: given a CSV row, produce the mapped array for the handler
+            $resolveRow = $this->buildRowResolver($columns, $columnMapping, $headerRow ?: []);
+
+            while (!$aborted && ($row = fgetcsv($handle, length: 65536, separator: $separator)) !== false) {
                 ++$lineNumber;
                 ++$results['total'];
 
-                $mapped = array_combine($columns, array_slice(array_pad($row, $columnCount, ''), 0, $columnCount));
+                $mapped = $resolveRow($row);
 
                 try {
                     $error = $handler($mapped, $this->em);
@@ -78,7 +87,7 @@ final class ImportService
                         $addError($error, $lineNumber);
                     } else {
                         ++$pendingInBatch;
-                        if ($pendingInBatch >= $chunkSize) {
+                        if (!$dryRun && $pendingInBatch >= $chunkSize) {
                             try {
                                 $this->em->flush();
                                 $results['success'] += $pendingInBatch;
@@ -98,13 +107,18 @@ final class ImportService
             }
 
             if (!$aborted && $pendingInBatch > 0) {
-                try {
-                    $this->em->flush();
+                if ($dryRun) {
+                    // Dry-run: count rows that passed the handler without flushing
                     $results['success'] += $pendingInBatch;
-                } catch (\Exception $e) {
-                    $addError(new TranslatableMessage('import.error.final_flush_failed', [
-                        '%message%' => $e->getMessage(),
-                    ], 'LumineAdminBundle'));
+                } else {
+                    try {
+                        $this->em->flush();
+                        $results['success'] += $pendingInBatch;
+                    } catch (\Exception $e) {
+                        $addError(new TranslatableMessage('import.error.final_flush_failed', [
+                            '%message%' => $e->getMessage(),
+                        ], 'LumineAdminBundle'));
+                    }
                 }
             }
         } finally {
@@ -121,5 +135,55 @@ final class ImportService
         }
 
         return $results;
+    }
+
+    /**
+     * Build a callable that maps a raw CSV row (list of values) to an associative array
+     * keyed by property name, based on the configured columns, column mapping, and actual CSV headers.
+     *
+     * Priority:
+     *  1. Explicit column mapping (header → property): applied on top of CSV headers.
+     *  2. Explicit columns list (legacy positional): used as-is when no mapping is provided.
+     *  3. Auto: CSV headers used directly as property keys.
+     *
+     * @param list<string>          $columns       Positional column list (legacy).
+     * @param array<string, string> $columnMapping CSV header → property name map.
+     * @param list<string>          $headerRow     Actual CSV header row values.
+     * @return \Closure(list<string>): array<string, string>
+     */
+    private function buildRowResolver(array $columns, array $columnMapping, array $headerRow): \Closure
+    {
+        if ($columnMapping !== []) {
+            // Map CSV header positions to target property names via the explicit mapping.
+            // Headers not present in the mapping are ignored.
+            $indexToProperty = [];
+            foreach ($headerRow as $index => $header) {
+                if (isset($columnMapping[$header])) {
+                    $indexToProperty[$index] = $columnMapping[$header];
+                }
+            }
+
+            return static function (array $row) use ($indexToProperty): array {
+                $mapped = [];
+                foreach ($indexToProperty as $index => $property) {
+                    $mapped[$property] = $row[$index] ?? '';
+                }
+                return $mapped;
+            };
+        }
+
+        if ($columns !== []) {
+            // Legacy positional mapping: first N values are associated with the given column names.
+            $columnCount = count($columns);
+            return static function (array $row) use ($columns, $columnCount): array {
+                return array_combine($columns, array_slice(array_pad($row, $columnCount, ''), 0, $columnCount));
+            };
+        }
+
+        // Auto: use CSV headers as property keys directly.
+        $headerCount = count($headerRow);
+        return static function (array $row) use ($headerRow, $headerCount): array {
+            return array_combine($headerRow, array_slice(array_pad($row, $headerCount, ''), 0, $headerCount));
+        };
     }
 }

@@ -169,6 +169,7 @@ import.error.open_file: "Impossible d'ouvrir le fichier envoyé."
 import.error.batch_flush_failed: "Échec de l'enregistrement du lot à la ligne %line% : %message%. Import interrompu."
 import.error.final_flush_failed: "Échec de l'enregistrement final : %message%. Import interrompu."
 import.error.more_errors: '+%count% erreurs supplémentaires non affichées.'
+import.dry_run_badge: 'Simulation — aucune donnée enregistrée'
 flash.relation_created: 'Élément lié créé avec succès.'
 flash.relation_updated: 'Élément lié mis à jour avec succès.'
 flash.relation_deleted: 'Élément lié supprimé avec succès.'

@@ -36,6 +36,11 @@
             <div class="rounded-xl border {% if results.errors|length > 0 %}border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20{% else %}border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/20{% endif %} p-6">
                 <h2 class="text-base font-semibold {% if results.errors|length > 0 %}text-red-800 dark:text-red-300{% else %}text-green-800 dark:text-green-300{% endif %} mb-3">
                     {{ 'import.results'|trans({}, 'LumineAdminBundle') }}
+                    {% if results.dry_run %}
+                        <span class="ml-2 inline-flex items-center rounded-full bg-yellow-100 dark:bg-yellow-900/40 px-2.5 py-0.5 text-xs font-medium text-yellow-800 dark:text-yellow-300">
+                            {{ 'import.dry_run_badge'|trans({}, 'LumineAdminBundle') }}
+                        </span>
+                    {% endif %}
                 </h2>
                 <dl class="grid grid-cols-2 gap-4 text-sm mb-4">
                     <div>

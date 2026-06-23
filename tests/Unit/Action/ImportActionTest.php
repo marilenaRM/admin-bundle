@@ -79,4 +79,51 @@ final class ImportActionTest extends TestCase
     {
         $this->assertInstanceOf(ColorableActionInterface::class, ImportAction::make());
     }
+
+    public function testDefaultSeparator(): void
+    {
+        $this->assertSame(',', ImportAction::make()->getSeparator());
+    }
+
+    public function testWithSeparator(): void
+    {
+        $action = ImportAction::make()->withSeparator(';');
+        $this->assertSame(';', $action->getSeparator());
+    }
+
+    public function testDefaultColumnMapping(): void
+    {
+        $this->assertSame([], ImportAction::make()->getColumnMapping());
+    }
+
+    public function testWithColumnMapping(): void
+    {
+        $mapping = ['Nom' => 'name', 'Prix' => 'price'];
+        $action = ImportAction::make()->withColumnMapping($mapping);
+        $this->assertSame($mapping, $action->getColumnMapping());
+    }
+
+    public function testDefaultDryRun(): void
+    {
+        $this->assertFalse(ImportAction::make()->isDryRun());
+    }
+
+    public function testWithDryRunTrue(): void
+    {
+        $this->assertTrue(ImportAction::make()->withDryRun()->isDryRun());
+        $this->assertTrue(ImportAction::make()->withDryRun(true)->isDryRun());
+    }
+
+    public function testWithDryRunFalse(): void
+    {
+        $this->assertFalse(ImportAction::make()->withDryRun(false)->isDryRun());
+    }
+
+    public function testFluentChainingNewMethods(): void
+    {
+        $action = ImportAction::make();
+        $this->assertSame($action, $action->withSeparator(';'));
+        $this->assertSame($action, $action->withColumnMapping(['A' => 'b']));
+        $this->assertSame($action, $action->withDryRun());
+    }
 }
