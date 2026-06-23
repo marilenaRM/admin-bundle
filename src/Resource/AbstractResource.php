@@ -20,6 +20,7 @@ use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
 use Sensiolabs\LumineAdminBundle\Filter\FilterLayout;
 use Sensiolabs\LumineAdminBundle\Infolist\Infolist;
 use Sensiolabs\LumineAdminBundle\SoftDelete\SoftDeletableInterface;
+use Sensiolabs\LumineAdminBundle\Table\TableGroupCollection;
 use Sensiolabs\LumineAdminBundle\TableTab\TableTabCollection;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Contracts\Service\Attribute\Required;
@@ -115,6 +116,11 @@ abstract class AbstractResource
     public function configureTableTabs(): TableTabCollection
     {
         return TableTabCollection::make();
+    }
+
+    public function configureTableGroups(): TableGroupCollection
+    {
+        return TableGroupCollection::make();
     }
 
     public function configureBulkActions(): BulkActionCollection

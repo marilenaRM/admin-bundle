@@ -16,11 +16,12 @@ use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
+use Sensiolabs\LumineAdminBundle\Field\GroupableFieldInterface;
 use Sensiolabs\LumineAdminBundle\Field\MoneyField;
 use Sensiolabs\LumineAdminBundle\Field\NumberField;
 use Sensiolabs\LumineAdminBundle\Field\CopyableFieldInterface;
-use Sensiolabs\LumineAdminBundle\Field\StackedColumnInterface;
 use Sensiolabs\LumineAdminBundle\Field\ToggleableFieldInterface;
+use Sensiolabs\LumineAdminBundle\Table\TableGroupCollection;
 use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterInterface;
@@ -77,6 +78,12 @@ final class ResourceListComponent
 
     #[LiveProp(writable: true, url: true)]
     public string $tab = '';
+
+    #[LiveProp(writable: true, url: true)]
+    public string $groupBy = '';
+
+    #[LiveProp(writable: true, url: true)]
+    public string $groupDir = 'asc';
 
     #[LiveProp(writable: true)]
     public bool $pollPaused = false;
@@ -178,6 +185,100 @@ final class ResourceListComponent
         return $this->getResource()->configureTableTabs();
     }
 
+    public function getTableGroups(): TableGroupCollection
+    {
+        return $this->getResource()->configureTableGroups();
+    }
+
+    public function getActiveGroup(): ?string
+    {
+        $groupBy = $this->groupBy;
+        if ($groupBy === '') {
+            return null;
+        }
+
+        $meta = $this->em->getClassMetadata($this->getResource()->getEntityClass());
+        $validFields = array_merge($meta->getFieldNames(), $meta->getAssociationNames());
+        if (!in_array($groupBy, $validFields, true)) {
+            return null;
+        }
+
+        $fields = $this->getGroupableFields();
+        if (!isset($fields[$groupBy])) {
+            return null;
+        }
+
+        return $groupBy;
+    }
+
+    /** @return array<string, GroupableFieldInterface&FieldInterface> */
+    public function getGroupableFields(): array
+    {
+        $result = [];
+        foreach ($this->getFields() as $field) {
+            if ($field instanceof GroupableFieldInterface && $field->isGroupable()) {
+                $result[$field->getName()] = $field;
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Returns rows annotated with group metadata.
+     * Each row gains two extra keys:
+     *   - groupKey: string sort/group key for this row
+     *   - groupLabel: human-readable label for the group header
+     * Rows are ordered by groupKey according to groupDir.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function getRowGroups(): array
+    {
+        $activeGroup = $this->getActiveGroup();
+        if ($activeGroup === null) {
+            return $this->getRows();
+        }
+
+        $fields = $this->getGroupableFields();
+        $field = $fields[$activeGroup] ?? null;
+        if ($field === null) {
+            return $this->getRows();
+        }
+
+        $rows = $this->getRows();
+        $entities = $this->getPageEntities();
+        $entityMap = [];
+        foreach ($entities as $entity) {
+            $key = $this->getResource()->getEntityIdentifier($entity);
+            $entityMap[(string) $key] = $entity;
+        }
+
+        $annotated = [];
+        foreach ($rows as $row) {
+            $entity = $entityMap[(string) $row['id']] ?? null;
+            $rawValue = null;
+            if ($entity !== null) {
+                try {
+                    $rawValue = $this->accessor->getValue($entity, $activeGroup);
+                } catch (\Throwable) {
+                    $rawValue = null;
+                }
+            }
+            $row['groupKey'] = $field->getGroupSortValue($rawValue);
+            $row['groupLabel'] = $field->getGroupLabelFor($rawValue);
+            $annotated[] = $row;
+        }
+
+        $dir = strtolower($this->groupDir) === 'desc' ? 'desc' : 'asc';
+        usort($annotated, static function (array $a, array $b) use ($dir): int {
+            $cmp = strcmp($a['groupKey'], $b['groupKey']);
+            return $dir === 'desc' ? -$cmp : $cmp;
+        });
+
+        return $annotated;
+    }
+
     /** @return array<string, int> */
     public function getTabBadgeCounts(): array
     {
@@ -209,12 +310,7 @@ final class ResourceListComponent
         return $this->getResource()->configureFields()->getListFields($this->security);
     }
 
-    /**
-     * Returns column slots for table header/cell rendering.
-     * Each slot is either a bare FieldInterface or a StackedColumnInterface.
-     *
-     * @return list<FieldInterface|StackedColumnInterface>
-     */
+    /** @return list<\Sensiolabs\LumineAdminBundle\Field\FieldInterface|\Sensiolabs\LumineAdminBundle\Field\StackedColumnInterface> */
     public function getColumnLayout(): array
     {
         return $this->getResource()->configureFields()->getColumnLayout($this->security);
@@ -751,6 +847,8 @@ final class ResourceListComponent
         $this->page = 1;
         $this->showDeleted = false;
         $this->tab = '';
+        $this->groupBy = '';
+        $this->groupDir = 'asc';
         $this->total = null;
     }
 
@@ -758,6 +856,19 @@ final class ResourceListComponent
     public function switchTab(string $tab): void
     {
         $this->tab = $tab;
+        $this->page = 1;
+        $this->total = null;
+    }
+
+    #[LiveAction]
+    public function setGroup(string $field): void
+    {
+        if ($this->groupBy === $field) {
+            $this->groupDir = $this->groupDir === 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->groupBy = $field;
+            $this->groupDir = 'asc';
+        }
         $this->page = 1;
         $this->total = null;
     }
