@@ -1749,11 +1749,13 @@ Corrigé :
 
 ### BKL-135 - [bug/P2] relationNew() — add($child) exécuté sur GET
 
+Statut : ✅ Livré — PR #172
+
 Source : `test-fable/05-code-review.md` — AdminController.
 
 Dans `relationNew()`, `$parentCollection->add($child)` est appelé dès la requête GET afin de rattacher l'enfant au parent pour la validation. Cette mutation de l'entité parente sur GET peut déclencher une mise à jour Doctrine involontaire si l'UnitOfWork est flushé ailleurs dans la même requête.
 
-Attendu : déplacer l'`add()` après validation réussie (POST uniquement), ou utiliser une entité parente détachée pour le rendu du formulaire.
+Livré : `add($child)` déplacé dans la branche `isSubmitted && isValid` de `relationNew()`. Test `testRelationNewGetDoesNotMutateParentCollection` ajouté.
 
 ---
 
