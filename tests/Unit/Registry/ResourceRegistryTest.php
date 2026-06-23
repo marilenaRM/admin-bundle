@@ -36,6 +36,27 @@ final class ResourceRegistryTest extends TestCase
 
         $registry->all();
     }
+
+    /**
+     * @dataProvider reservedSlugsProvider
+     */
+    public function testReservedSlugThrowsInvalidArgumentException(string $reservedSlug): void
+    {
+        $registry = new ResourceRegistry([new OrderedResource($reservedSlug, 1)]);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage(sprintf('Slug "%s" is reserved and cannot be used as resource slug.', $reservedSlug));
+
+        $registry->all();
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function reservedSlugsProvider(): iterable
+    {
+        foreach (ResourceRegistry::RESERVED_SLUGS as $slug) {
+            yield $slug => [$slug];
+        }
+    }
 }
 
 final class OrderedResource extends AbstractResource

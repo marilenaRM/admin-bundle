@@ -8,6 +8,8 @@ use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
 final class ResourceRegistry
 {
+    public const RESERVED_SLUGS = ['new', 'bulk', 'import', 'export'];
+
     /** @var AbstractResource[] */
     private array $resources = [];
     private bool $initialized = false;
@@ -25,6 +27,14 @@ final class ResourceRegistry
 
         foreach ($this->tagged as $resource) {
             $slug = $resource->getSlug();
+
+            if (\in_array($slug, self::RESERVED_SLUGS, true)) {
+                throw new \InvalidArgumentException(sprintf(
+                    'Slug "%s" is reserved and cannot be used as resource slug.',
+                    $slug,
+                ));
+            }
+
             if (isset($this->resources[$slug])) {
                 throw new \LogicException(sprintf(
                     'Duplicate admin resource slug "%s" for "%s" and "%s". Configure a unique slug with the AsAdminResource attribute.',
