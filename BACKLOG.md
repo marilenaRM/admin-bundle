@@ -20,10 +20,10 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | ~~review-debt~~ ✅ | [BKL-129](#bkl-129---review-debt-builderfield-evaluer-passage-a-un-pattern-clone-based-pour-withblockwithallowreorder) | BuilderField — `withBlock` → `addBlock`, `withAllowReorder` → `allowReorder` |
 | debt P1 | [BKL-132](#bkl-132---debtp1-admincontroller--extraction-exportservice--importservice) | AdminController god class — extraction ExportService/ImportService |
 | bug P1 | [BKL-136](#bkl-136---bugp1-denyunauthorizedaction--match-sans-branche-default--unhandledmatcherror-500) | `denyUnauthorizedAction()` — match sans default → 500 |
-| bug P1 | [BKL-152](#bkl-152---bugp2-boutons-modalbulkrow-actions--requiredrole-non-vérifiée-côté-template) | Boutons actions — `requiredRole` non vérifiée côté template |
+| bug P1 ✅ | [BKL-152](#bkl-152---bugp2-boutons-modalbulkrow-actions--requiredrole-non-vérifiée-côté-template) | Boutons actions — `requiredRole` non vérifiée côté template |
 | feature P1 | [BKL-157](#bkl-157---featurep1-recherche-et-tri-sur-les-relations-jointures-dql) | Recherche et tri sur les relations |
 | bug P2 | [BKL-133](#bkl-133---bugp2-sanitizeexportcellvalue--tabulation-et-cr-non-échappés) | `sanitizeExportCellValue` — `\t`/`\r` non échappés |
-| bug P2 | [BKL-134](#bkl-134---bugp2-import--validation-du-type-mime-réel-absente-fgetcsv-sans-longueur-max) | `import()` — MIME non validé, `fgetcsv()` sans longueur |
+| bug P2 ✅ | [BKL-134](#bkl-134---bugp2-import--validation-du-type-mime-réel-absente-fgetcsv-sans-longueur-max) | `import()` — MIME non validé, `fgetcsv()` sans longueur |
 | bug P2 | [BKL-135](#bkl-135---bugp2-relationnew--addchild-exécuté-sur-get) | `relationNew()` — `add($child)` sur GET |
 | bug P2 | [BKL-137](#bkl-137---bugp2-soft-delete-par-duck-typing--toute-propriété-deletedat-active-la-feature) | Soft-delete duck-typing — toute prop `deletedAt` active la feature |
 | bug P2 | [BKL-138](#bkl-138---bugp2-getlabel--pluralisation-naïve-produit--categorys--companys-) | `getLabel()` — pluralisation naïve |
@@ -1730,13 +1730,16 @@ Attendu : ajouter `\t` et `\r` à la liste des caractères remplacés.
 
 ### BKL-134 - [bug/P2] import() — validation du type MIME réel absente, fgetcsv() sans longueur max
 
+✅ **Livré** — PR #bkl-134
+
 Source : `test-fable/05-code-review.md` — AdminController.
 
 L'action `import()` se fie à l'extension déclarée par le client sans vérifier le type MIME réel du fichier (risque d'upload arbitraire). Par ailleurs, `fgetcsv()` est appelé sans argument `length`, ce qui peut bloquer sur des lignes très longues.
 
-Attendu :
-- Valider le type MIME réel via `$file->getMimeType()` (whitelist `text/csv`, `application/vnd.ms-excel`, etc.)
-- Passer une longueur maximale (ex. `65536`) à `fgetcsv()`
+Corrigé :
+- Whitelist MIME `['text/csv', 'text/plain', 'application/csv', 'application/vnd.ms-excel']` via `$file->getMimeType()` avant traitement
+- `fgetcsv($handle, length: 65536)` sur les deux appels (header skip + boucle)
+- Bonus : doublon `use GroupableFieldInterface` + `$groupBy`/`$groupDir` dans `ResourceListComponent` (bug BKL-125 non nettoyé)
 
 ---
 
@@ -1917,6 +1920,8 @@ Source : `test-fable/05-code-review.md` — templates / `test-fable/04-incoheren
 Les boutons d'actions row, bulk et modal sont rendus dans certains templates sans vérifier `is_granted(action.requiredRole)`, contrairement aux actions header. Un utilisateur non autorisé voit les boutons (ils échouent côté serveur mais la UI est incorrecte).
 
 Attendu : uniformiser le guard `is_granted` sur tous les types d'actions dans les templates de liste.
+
+> ✅ Implémenté : guard `is_granted(action.requiredRole)` ajouté sur les boucles row/modal/bulk dans `table.html.twig` et `ResourceList.html.twig`.
 
 ---
 
