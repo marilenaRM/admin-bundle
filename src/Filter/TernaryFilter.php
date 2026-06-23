@@ -61,6 +61,6 @@ final class TernaryFilter extends AbstractFilter
         $param = 'filter_' . $this->getName();
         $qb
             ->andWhere(sprintf('%s.%s = :%s', $this->getAlias(), $this->getField(), $param))
-            ->setParameter($param, in_array($value, ['1', true, 1], true));
+            ->setParameter($param, self::parseBooleanValue($value));
     }
 }

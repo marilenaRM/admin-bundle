@@ -136,6 +136,48 @@ final class TernaryFilterTest extends TestCase
         TernaryFilter::new('featured')->apply($qb, 'false');
     }
 
+    public function testApplyWithStringTrueIsTruthy(): void
+    {
+        $qb = $this->createMock(QueryBuilder::class);
+        $qb->expects(self::once())
+            ->method('andWhere')
+            ->willReturnSelf();
+        $qb->expects(self::once())
+            ->method('setParameter')
+            ->with('filter_featured', true)
+            ->willReturnSelf();
+
+        TernaryFilter::new('featured')->apply($qb, 'true');
+    }
+
+    public function testApplyWithStringOnIsTruthy(): void
+    {
+        $qb = $this->createMock(QueryBuilder::class);
+        $qb->expects(self::once())
+            ->method('andWhere')
+            ->willReturnSelf();
+        $qb->expects(self::once())
+            ->method('setParameter')
+            ->with('filter_featured', true)
+            ->willReturnSelf();
+
+        TernaryFilter::new('featured')->apply($qb, 'on');
+    }
+
+    public function testApplyWithStringOffIsFalsy(): void
+    {
+        $qb = $this->createMock(QueryBuilder::class);
+        $qb->expects(self::once())
+            ->method('andWhere')
+            ->willReturnSelf();
+        $qb->expects(self::once())
+            ->method('setParameter')
+            ->with('filter_featured', false)
+            ->willReturnSelf();
+
+        TernaryFilter::new('featured')->apply($qb, 'off');
+    }
+
     public function testApplyUsesCustomAlias(): void
     {
         $qb = $this->createMock(QueryBuilder::class);

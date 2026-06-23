@@ -86,6 +86,76 @@ final class BooleanFilterTest extends TestCase
         BooleanFilter::new('isActive')->apply($qb, 'false');
     }
 
+    public function testApplyWithStringTrueIsTruthy(): void
+    {
+        $qb = $this->createMock(QueryBuilder::class);
+        $qb->expects(self::once())
+            ->method('andWhere')
+            ->willReturnSelf();
+        $qb->expects(self::once())
+            ->method('setParameter')
+            ->with('filter_isActive', true)
+            ->willReturnSelf();
+
+        BooleanFilter::new('isActive')->apply($qb, 'true');
+    }
+
+    public function testApplyWithStringOnIsTruthy(): void
+    {
+        $qb = $this->createMock(QueryBuilder::class);
+        $qb->expects(self::once())
+            ->method('andWhere')
+            ->willReturnSelf();
+        $qb->expects(self::once())
+            ->method('setParameter')
+            ->with('filter_isActive', true)
+            ->willReturnSelf();
+
+        BooleanFilter::new('isActive')->apply($qb, 'on');
+    }
+
+    public function testApplyWithStringOffIsFalsy(): void
+    {
+        $qb = $this->createMock(QueryBuilder::class);
+        $qb->expects(self::once())
+            ->method('andWhere')
+            ->willReturnSelf();
+        $qb->expects(self::once())
+            ->method('setParameter')
+            ->with('filter_isActive', false)
+            ->willReturnSelf();
+
+        BooleanFilter::new('isActive')->apply($qb, 'off');
+    }
+
+    public function testApplyWithIntOneIsTruthy(): void
+    {
+        $qb = $this->createMock(QueryBuilder::class);
+        $qb->expects(self::once())
+            ->method('andWhere')
+            ->willReturnSelf();
+        $qb->expects(self::once())
+            ->method('setParameter')
+            ->with('filter_isActive', true)
+            ->willReturnSelf();
+
+        BooleanFilter::new('isActive')->apply($qb, 1);
+    }
+
+    public function testApplyWithIntZeroIsFalsy(): void
+    {
+        $qb = $this->createMock(QueryBuilder::class);
+        $qb->expects(self::once())
+            ->method('andWhere')
+            ->willReturnSelf();
+        $qb->expects(self::once())
+            ->method('setParameter')
+            ->with('filter_isActive', false)
+            ->willReturnSelf();
+
+        BooleanFilter::new('isActive')->apply($qb, 0);
+    }
+
     public function testApplyUsesCustomAlias(): void
     {
         $qb = $this->createMock(QueryBuilder::class);
