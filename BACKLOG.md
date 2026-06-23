@@ -45,9 +45,9 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | debt P3 ✅ | [BKL-154](#bkl-154---debtp3-setters-hétérogènes--minmax-vs-setminsetmax--section-sans-with) | Setters hétérogènes |
 | debt P3 ✅ | [BKL-155](#bkl-155---debtp3-moneyfieldnumber_format--format-fr-figé-non-locale-aware) | `MoneyField` — format FR figé |
 | debt P3 ✅ | [BKL-156](#bkl-156---debtp3-filtercollection--actioncollection--interfaces-countableitérable-incohérentes) | Collections — interfaces `Countable`/itérable incohérentes |
-| feature P3 🔄 | [BKL-159](#bkl-159---featurep3-import-csv--mapping-de-colonnes-séparateur-configurable-dry-run) | Import CSV — mapping, séparateur, dry-run |
+| feature P3 ✅ | [BKL-159](#bkl-159---featurep3-import-csv--mapping-de-colonnes-séparateur-configurable-dry-run) | Import CSV — mapping, séparateur, dry-run |
 | feature P3 🔄 | [BKL-160](#bkl-160---featurep3-navigation-précédentsuivant-entre-records-sur-la-page-showedit) | Navigation prev/next entre records |
-| feature P3 | [BKL-161](#bkl-161---featurep3-impersonation-switch_user-dans-le-menu-utilisateur) | Impersonation `switch_user` |
+| feature P3 🔄 | [BKL-161](#bkl-161---featurep3-impersonation-switch_user-dans-le-menu-utilisateur) | Impersonation `switch_user` |
 | feature P3 | [BKL-162](#bkl-162---featurep3-breadcrumb-généralisé--pages-import-relation-form-wizard) | Breadcrumb généralisé |
 | feature P2 | [BKL-163](#bkl-163---featurep2-audit-log--historique-des-modifications-admin) | Audit log / historique des modifications |
 | feature P3 | [BKL-164](#bkl-164---featurep3-datacollector-symfony--panneau-debug-adminbundle) | DataCollector Symfony — panneau debug |
@@ -2021,6 +2021,8 @@ Livré : `configureFormOptions(string $operation): array` sur `AbstractResource`
 Source : `test-fable/06-fonctionnalites-manquantes.md` — #9.
 
 L'import CSV suppose une correspondance exacte entête → propriété et un séparateur `,`. Aucun mode dry-run / prévisualisation n'est disponible avant le flush.
+
+Livré : `withSeparator()`, `withColumnMapping()`, `withDryRun()` sur `ImportAction`. Badge dry-run en template. 13 tests. — PR #193 ✅
 
 Attendu :
 - Permettre de configurer le séparateur via `ImportAction::withSeparator()`
