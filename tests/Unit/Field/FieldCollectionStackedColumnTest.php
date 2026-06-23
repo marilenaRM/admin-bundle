@@ -9,6 +9,8 @@ use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
 use Sensiolabs\LumineAdminBundle\Field\StackedColumn;
 use Sensiolabs\LumineAdminBundle\Field\StackedColumnInterface;
+use Sensiolabs\LumineAdminBundle\Field\Tab;
+use Sensiolabs\LumineAdminBundle\Field\Tabs;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 
 final class FieldCollectionStackedColumnTest extends TestCase
@@ -109,5 +111,26 @@ final class FieldCollectionStackedColumnTest extends TestCase
         $this->assertCount(1, $layout);
         $this->assertInstanceOf(StackedColumnInterface::class, $layout[0]);
         $this->assertCount(2, $layout[0]->getStackedFields());
+    }
+
+    public function testGetColumnLayoutExpandsTabsFieldsAsFlat(): void
+    {
+        $collection = FieldCollection::make([
+            Tabs::make()
+                ->tab('Tab A', [
+                    TextField::new('name'),
+                    TextField::new('email')->hideOnIndex(),
+                ])
+                ->tab('Tab B', [
+                    TextField::new('status'),
+                ]),
+        ]);
+
+        $layout = $collection->getColumnLayout();
+
+        $this->assertCount(2, $layout);
+        $this->assertInstanceOf(FieldInterface::class, $layout[0]);
+        $this->assertSame('name', $layout[0]->getName());
+        $this->assertSame('status', $layout[1]->getName());
     }
 }
