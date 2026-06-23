@@ -38,10 +38,10 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | feature P2 ✅ | [BKL-158](#bkl-158---featurep2-validation-groups-et-formtype-custom-par-resource) | Validation groups / FormType custom |
 | bug P3 ✅ | [BKL-140](#bkl-140---bugp3-colorfield--rejette-les-couleurs-4-et-8-chiffres-rgba-rrggbbaa) | `ColorField` — formats 4/8 chiffres rejetés |
 | bug P3 ✅ | [BKL-141](#bkl-141---bugp3-generatelabel--acronymes-mal-découpés-apikey--api-key-userid--user-i-d) | `generateLabel()` — acronymes mal découpés |
-| debt P3 🔄 | [BKL-149](#bkl-149---debtp3-slugs-réservés-non-protégés--collision-de-routes-silencieuse) | Slugs réservés — collision de routes silencieuse |
+| debt P3 ✅ | [BKL-149](#bkl-149---debtp3-slugs-réservés-non-protégés--collision-de-routes-silencieuse) | Slugs réservés — collision de routes silencieuse |
 | debt P3 ✅ | [BKL-150](#bkl-150---debtp3-lumine_xlsx_available-figé-à-la-compilation-du-conteneur) | `lumine_xlsx_available` figé à la compilation |
 | debt P3 🔄 | [BKL-151](#bkl-151---debtp3-tablehtmltwig--condition-colonne-actions-dupliquée) | `table.html.twig` — condition Actions dupliquée |
-| debt P3 | [BKL-153](#bkl-153---debtp3-conventions-de-factory-hétérogènes--new--make--forenum--forentity) | Conventions factory hétérogènes |
+| debt P3 🔄 | [BKL-153](#bkl-153---debtp3-conventions-de-factory-hétérogènes--new--make--forenum--forentity) | Conventions factory hétérogènes |
 | debt P3 | [BKL-154](#bkl-154---debtp3-setters-hétérogènes--minmax-vs-setminsetmax--section-sans-with) | Setters hétérogènes |
 | debt P3 | [BKL-155](#bkl-155---debtp3-moneyfieldnumber_format--format-fr-figé-non-locale-aware) | `MoneyField` — format FR figé |
 | debt P3 | [BKL-156](#bkl-156---debtp3-filtercollection--actioncollection--interfaces-countableitérable-incohérentes) | Collections — interfaces `Countable`/itérable incohérentes |
@@ -1913,7 +1913,7 @@ Source : `test-fable/05-code-review.md` — Routing.
 
 Les slugs `new`, `bulk`, `import`, `export` sont utilisés comme segments de route par le bundle. Une resource dont le slug correspond à l'un de ces mots écrase silencieusement la route du bundle sans erreur au boot.
 
-Attendu : détecter les slugs réservés dans `ResourceRegistry::register()` et lever une exception à la compilation du conteneur.
+Livré : `RESERVED_SLUGS` + guard `\InvalidArgumentException` dans `ResourceRegistry::initialize()`. 4 tests dataProvider. — PR #187 ✅
 
 ---
 
