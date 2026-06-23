@@ -15,7 +15,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | feature P1 | [BKL-094](#bkl-094---featurep1-ajouter-le-groupement-de-table) | Groupement de table (`groupable()`) |
 | feature P3 | [BKL-125](#bkl-125---featurep3-ajouter-des-layouts-de-colonnes-de-table) | Layouts de colonnes (multi-row, stack, split) |
 | review-debt | [BKL-103-debt-01](#bkl-103-debt-01---review-debt-edithtmltwig--entityid-vs-entityid-sur-le-bouton-delete-principal) | `entity.id` vs `entityId` sur bouton delete dans `edit.html.twig` |
-| review-debt | [BKL-103-debt-02](#bkl-103-debt-02---review-debt-relationmanager--n1-query-sur-edit-et-show) | N+1 query RelationManager sur edit/show |
+| ~~review-debt~~ | ~~[BKL-103-debt-02](#bkl-103-debt-02---review-debt-relationmanager--n1-query-sur-edit-et-show)~~ | ~~N+1 query RelationManager sur edit/show~~ ✅ |
 | review-debt | [BKL-129](#bkl-129---review-debt-builderfield-evaluer-passage-a-un-pattern-clone-based-pour-withblockwithallowreorder) | BuilderField — évaluer pattern clone-based pour `withBlock` |
 
 ## Statut actuel
@@ -1242,9 +1242,9 @@ Dans `templates/resource/edit.html.twig`, le formulaire de suppression utilise e
 
 ### BKL-103-debt-02 - [review-debt] RelationManager — N+1 query sur edit (et show)
 
-Statut : ouvert
+Statut : [x] livré 2026-06-23 — PR pending
 
-`AdminController::show()` et `AdminController::edit()` chargent chaque relation manager via une boucle `getRelatedEntities()`, déclenchant une requête lazy-load par manager. À remplacer par une stratégie de chargement eager (JOIN ou IN clause) quand plusieurs managers sont configurés.
+Implémenté : validation des associations en premier (throw LogicException si inconnue), puis `eagerLoadRelationships()` — une seule requête DQL avec N LEFT JOINs pour initialiser toutes les collections dans l'identity map Doctrine avant la boucle `getRelatedEntities()`. Plus de lazy-load par manager.
 
 ### BKL-104 - [feature/P1] Ajouter un Repeater/TableRepeater pour relations editees
 
