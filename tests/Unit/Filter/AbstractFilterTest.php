@@ -31,12 +31,18 @@ final class AbstractFilterTest extends TestCase
     public static function isEmptyProvider(): array
     {
         return [
-            'null'         => [null, true],
-            'empty string' => ['', true],
-            'empty array'  => [[], true],
-            'string value' => ['foo', false],
-            'zero'         => [0, false],
-            'false'        => [false, false],
+            'null'                      => [null, true],
+            'empty string'              => ['', true],
+            'empty array'               => [[], true],
+            'array of empty strings'    => [['', ''], true],
+            'array of nulls'            => [[null, null], true],
+            'array mixed null and empty'=> [[null, ''], true],
+            'array with zero string'    => [['0'], false],
+            'array with one value'      => [['active'], false],
+            'array mixed empty and set' => [['active', ''], false],
+            'string value'              => ['foo', false],
+            'zero'                      => [0, false],
+            'false'                     => [false, false],
         ];
     }
 

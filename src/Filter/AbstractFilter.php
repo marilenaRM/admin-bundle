@@ -80,7 +80,11 @@ abstract class AbstractFilter implements FilterInterface
 
     public function isEmpty(mixed $value): bool
     {
-        return $value === null || $value === '' || is_array($value);
+        if (is_array($value)) {
+            return array_filter($value, static fn ($v) => $v !== null && $v !== '') === [];
+        }
+
+        return $value === null || $value === '';
     }
 
     public function extractFromFilters(array $filters): mixed
