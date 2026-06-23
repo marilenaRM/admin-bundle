@@ -42,9 +42,14 @@ abstract class AbstractTableWidget implements WidgetInterface
     public function resolveRows(EntityManagerInterface $em, ResourceRegistry $registry, PropertyAccessorInterface $accessor, ?TranslatorInterface $translator = null, ?DashboardFilters $filters = null): void
     {
         $this->dashboardFilters = $filters;
-        $resource = $registry->getByClass($this->configureResource());
+        $resourceClass = $this->configureResource();
+        $resource = $registry->getByClass($resourceClass);
         if ($resource === null) {
-            return;
+            throw new \RuntimeException(sprintf(
+                'Widget "%s" references resource class "%s" which is not registered in the ResourceRegistry.',
+                static::class,
+                $resourceClass,
+            ));
         }
 
         $this->resourceSlug = $resource->getSlug();
