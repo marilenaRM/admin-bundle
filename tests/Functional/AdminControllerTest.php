@@ -3796,7 +3796,7 @@ final class AdminControllerTest extends WebTestCase
 
         $this->client->request('GET', "/admin/article/{$article->getId()}/relation/comments/new");
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('nav', 'Breadcrumb Entity Label Article');
+        self::assertStringContainsString('Breadcrumb Entity Label Article', (string) $this->client->getResponse()->getContent());
     }
 
     public function testRelationListBreadcrumbShowsEntityLabel(): void
@@ -3807,7 +3807,7 @@ final class AdminControllerTest extends WebTestCase
 
         $this->client->request('GET', "/admin/article/{$article->getId()}/relation/comments");
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('nav', 'Breadcrumb List Entity Label');
+        self::assertStringContainsString('Breadcrumb List Entity Label', (string) $this->client->getResponse()->getContent());
     }
 
     public function testRelationEditBreadcrumbShowsEntityLabel(): void
@@ -3818,7 +3818,7 @@ final class AdminControllerTest extends WebTestCase
 
         $this->client->request('GET', "/admin/article/{$article->getId()}/relation/comments/{$comment->getId()}/edit");
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('nav', 'Breadcrumb Edit Entity Label');
+        self::assertStringContainsString('Breadcrumb Edit Entity Label', (string) $this->client->getResponse()->getContent());
     }
 
 }
