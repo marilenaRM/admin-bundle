@@ -13,9 +13,13 @@ final class NavigationLink implements NavigationItemInterface
 
     public static function make(string $label, string $url): self
     {
+        if (str_starts_with($url, '/') || str_starts_with($url, '#')) {
+            return new self($label, $url);
+        }
+
         $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
         if (!in_array($scheme, ['http', 'https'], true)) {
-            throw new \InvalidArgumentException(sprintf('NavigationLink URL must use http or https scheme, "%s" given.', $url));
+            throw new \InvalidArgumentException(sprintf('NavigationLink URL must use http or https scheme, or start with "/" for relative URLs, "%s" given.', $url));
         }
 
         return new self($label, $url);

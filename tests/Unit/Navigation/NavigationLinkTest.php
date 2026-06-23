@@ -37,4 +37,39 @@ final class NavigationLinkTest extends TestCase
 
         NavigationLink::make('FTP', 'ftp://example.com');
     }
+
+    public function testRelativeUrlIsAccepted(): void
+    {
+        $link = NavigationLink::make('Reports', '/reports');
+
+        self::assertSame('/reports', $link->getUrl());
+    }
+
+    public function testRelativeUrlWithPathIsAccepted(): void
+    {
+        $link = NavigationLink::make('Dashboard', '/admin/dashboard');
+
+        self::assertSame('/admin/dashboard', $link->getUrl());
+    }
+
+    public function testAnchorUrlIsAccepted(): void
+    {
+        $link = NavigationLink::make('Section', '#section-title');
+
+        self::assertSame('#section-title', $link->getUrl());
+    }
+
+    public function testEmptyStringIsRejected(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        NavigationLink::make('Empty', '');
+    }
+
+    public function testRelativePathWithoutLeadingSlashIsRejected(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        NavigationLink::make('Relative', 'reports/list');
+    }
 }
