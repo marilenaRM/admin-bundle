@@ -40,9 +40,9 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | bug P3 ✅ | [BKL-141](#bkl-141---bugp3-generatelabel--acronymes-mal-découpés-apikey--api-key-userid--user-i-d) | `generateLabel()` — acronymes mal découpés |
 | debt P3 ✅ | [BKL-149](#bkl-149---debtp3-slugs-réservés-non-protégés--collision-de-routes-silencieuse) | Slugs réservés — collision de routes silencieuse |
 | debt P3 ✅ | [BKL-150](#bkl-150---debtp3-lumine_xlsx_available-figé-à-la-compilation-du-conteneur) | `lumine_xlsx_available` figé à la compilation |
-| debt P3 🔄 | [BKL-151](#bkl-151---debtp3-tablehtmltwig--condition-colonne-actions-dupliquée) | `table.html.twig` — condition Actions dupliquée |
+| debt P3 ✅ | [BKL-151](#bkl-151---debtp3-tablehtmltwig--condition-colonne-actions-dupliquée) | `table.html.twig` — condition Actions dupliquée |
 | debt P3 🔄 | [BKL-153](#bkl-153---debtp3-conventions-de-factory-hétérogènes--new--make--forenum--forentity) | Conventions factory hétérogènes |
-| debt P3 | [BKL-154](#bkl-154---debtp3-setters-hétérogènes--minmax-vs-setminsetmax--section-sans-with) | Setters hétérogènes |
+| debt P3 🔄 | [BKL-154](#bkl-154---debtp3-setters-hétérogènes--minmax-vs-setminsetmax--section-sans-with) | Setters hétérogènes |
 | debt P3 | [BKL-155](#bkl-155---debtp3-moneyfieldnumber_format--format-fr-figé-non-locale-aware) | `MoneyField` — format FR figé |
 | debt P3 | [BKL-156](#bkl-156---debtp3-filtercollection--actioncollection--interfaces-countableitérable-incohérentes) | Collections — interfaces `Countable`/itérable incohérentes |
 | feature P3 | [BKL-159](#bkl-159---featurep3-import-csv--mapping-de-colonnes-séparateur-configurable-dry-run) | Import CSV — mapping, séparateur, dry-run |
@@ -1933,7 +1933,7 @@ Source : `test-fable/05-code-review.md` — templates.
 
 La condition d'affichage de la colonne « Actions » dans `table.html.twig` est écrite deux fois (header et body). Toute modification doit être répercutée manuellement.
 
-Attendu : extraire la condition dans une variable Twig `{% set hasActionColumn = ... %}` utilisée aux deux endroits.
+Livré : `{% set hasActionColumn = ... %}` extrait en ligne 3, 4 occurrences (thead/colspan/tbody/tfoot) unifiées. — PR #188 ✅
 
 ---
 
