@@ -265,7 +265,7 @@ final class AdminController extends AbstractController
         ]);
     }
 
-    public function show(string $resourceSlug, int|string $id): Response
+    public function show(string $resourceSlug, int|string $id, Request $request): Response
     {
         $this->denyAccessUnlessGranted($this->security['guard_role']);
 
@@ -274,6 +274,7 @@ final class AdminController extends AbstractController
 
         $entity = $this->findEntityOrThrow($resource, $id);
         $entityId = $resource->getEntityIdentifier($entity);
+        ['prev' => $prevId, 'next' => $nextId] = $this->findAdjacentRecords($resource, $entity, $request);
         $this->denyConditionalAction($resource->configureActions()->get('show'), $entity);
         $this->denyResourcePermission(AdminPermission::View, $resource, $entity);
 
@@ -365,6 +366,8 @@ final class AdminController extends AbstractController
             'modalActions' => $modalActions,
             'modalActionDisabled' => $modalActionDisabled,
             'actionBadges' => $actionBadges,
+            'prevId' => $prevId,
+            'nextId' => $nextId,
         ]);
     }
 
@@ -386,6 +389,7 @@ final class AdminController extends AbstractController
         $hasShowAction = $resource->configureActions()->has('show');
 
         $entityId = $resource->getEntityIdentifier($entity);
+        ['prev' => $prevId, 'next' => $nextId] = $this->findAdjacentRecords($resource, $entity, $request);
         $editActions = $resource->configureActions();
         $canDelete = $editActions->has('delete')
             && (null === $editActions->get('delete')->getRequiredRole() || $this->isGranted($editActions->get('delete')->getRequiredRole()))
@@ -441,6 +445,8 @@ final class AdminController extends AbstractController
                         'canDelete' => $canDelete,
                         'canReplicate' => $canReplicate,
                         'actionBadges' => $actionBadges,
+                        'prevId' => $prevId,
+                        'nextId' => $nextId,
                     ]);
                 }
             }
@@ -472,6 +478,8 @@ final class AdminController extends AbstractController
             'canDelete' => $canDelete,
             'canReplicate' => $canReplicate,
             'actionBadges' => $actionBadges,
+            'prevId' => $prevId,
+            'nextId' => $nextId,
         ]);
     }
 
@@ -1056,6 +1064,46 @@ final class AdminController extends AbstractController
         }
 
         return $this->redirectToRoute('admin_resource_show', ['resourceSlug' => $resourceSlug, 'id' => $id]);
+    }
+
+    /**
+     * Returns the IDs of the previous and next records in the filtered/sorted list.
+     *
+     * @return array{prev: int|string|null, next: int|string|null}
+     */
+    private function findAdjacentRecords(AbstractResource $resource, object $entity, Request $request): array
+    {
+        $currentId = $resource->getEntityIdentifier($entity);
+        $fields = $resource->configureFields();
+
+        $qb = $resource->buildFilteredQueryBuilder($this->em, $fields, [
+            'q' => $request->query->getString('q'),
+            'sort' => $request->query->getString('sort'),
+            'dir' => $request->query->getString('dir', 'ASC'),
+            'filters' => $request->query->all('filters'),
+            'showDeleted' => $request->query->getBoolean('showDeleted'),
+            'tab' => $request->query->getString('tab'),
+        ]);
+
+        $alias = $qb->getRootAliases()[0];
+        $idField = $this->em->getClassMetadata($resource->getEntityClass())->getSingleIdentifierFieldName();
+
+        $ids = $qb
+            ->select($alias . '.' . $idField)
+            ->setMaxResults(1000)
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        $pos = array_search((string) $currentId, array_map('strval', $ids), true);
+
+        if ($pos === false) {
+            return ['prev' => null, 'next' => null];
+        }
+
+        return [
+            'prev' => $pos > 0 ? $ids[$pos - 1] : null,
+            'next' => $pos < \count($ids) - 1 ? $ids[$pos + 1] : null,
+        ];
     }
 
     private function getResource(string $slug): AbstractResource

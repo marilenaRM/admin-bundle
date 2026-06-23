@@ -18,6 +18,8 @@ action.import: Import CSV
 action.save_and_continue: 'Save and continue editing'
 action.save_and_new: 'Save and create another'
 action.save_and_show: 'Save and view'
+action.prev: Previous
+action.next: Next
 
 nav.dashboard: Dashboard
 nav.resources: Resources
