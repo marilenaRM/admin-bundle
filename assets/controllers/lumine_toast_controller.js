@@ -56,6 +56,12 @@ export default class extends Controller {
         }
         item.classList.add(...this.hidingClasses);
         const fallback = setTimeout(() => item.remove(), this.transitionValue + 100);
-        item.addEventListener('transitionend', () => { clearTimeout(fallback); item.remove(); }, { once: true });
+        const onTransitionEnd = (e) => {
+            if (e.target !== item) return;
+            item.removeEventListener('transitionend', onTransitionEnd);
+            clearTimeout(fallback);
+            item.remove();
+        };
+        item.addEventListener('transitionend', onTransitionEnd);
     }
 }
