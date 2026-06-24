@@ -21,9 +21,11 @@ use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\EditAction;
 use Sensiolabs\LumineAdminBundle\Action\ForceDeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\ExportAction;
+use Sensiolabs\LumineAdminBundle\Action\LinkAction;
 use Sensiolabs\LumineAdminBundle\Action\ShowAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
+use Sensiolabs\LumineAdminBundle\Field\Callout;
 use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
 use Sensiolabs\LumineAdminBundle\Field\CollectionField;
 use Sensiolabs\LumineAdminBundle\Field\TagsField;
@@ -70,6 +72,9 @@ final class ArticleResource extends AbstractResource
         return FieldCollection::make([
             Tabs::make()
                 ->tab('article.tab.content', [
+                    Callout::make('article.callout.content_guidelines')
+                        ->withTitle('article.callout.content_guidelines_title')
+                        ->withVariant('info'),
                     TextField::new('title')
                         ->setLabel('article.field.title')
                         ->setSortable()
@@ -91,6 +96,9 @@ final class ArticleResource extends AbstractResource
                         ->hideOnDetail(),
                 ])
                 ->tab('article.tab.publication', [
+                    Callout::make('article.callout.archive_warning')
+                        ->withTitle('article.callout.archive_warning_title')
+                        ->withVariant('warning'),
                     EnumField::forEnum('status', ArticleStatus::class)
                         ->setLabel('article.field.status')
                         ->setSortable()
@@ -215,6 +223,9 @@ final class ArticleResource extends AbstractResource
             DeleteAction::make(),
             ForceDeleteAction::make(),
             ExportAction::make(),
+            LinkAction::make()
+                ->withLabel('article.action.view_symfony_blog')
+                ->withUrl('https://symfony.com/blog'),
         ]);
     }
 

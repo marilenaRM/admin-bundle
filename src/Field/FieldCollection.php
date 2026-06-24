@@ -38,13 +38,17 @@ final class FieldCollection implements \IteratorAggregate, \Countable
         } elseif ($item instanceof Tabs) {
             foreach ($item->getTabs() as $tab) {
                 foreach ($tab->getFields() as $field) {
-                    $this->registerField($field);
+                    if ($field instanceof FieldInterface) {
+                        $this->registerField($field);
+                    }
                 }
             }
         } elseif ($item instanceof Wizard) {
             foreach ($item->getSteps() as $step) {
                 foreach ($step->getFields() as $field) {
-                    $this->registerField($field);
+                    if ($field instanceof FieldInterface) {
+                        $this->registerField($field);
+                    }
                 }
             }
         } elseif ($item instanceof StackedColumnInterface) {
@@ -155,21 +159,21 @@ final class FieldCollection implements \IteratorAggregate, \Countable
             } elseif ($item instanceof Tabs) {
                 foreach ($item->getTabs() as $tab) {
                     foreach ($tab->getFields() as $field) {
-                        if ($field->isShownOnIndex() && ($security === null || !$field->isHidden($security))) {
+                        if ($field instanceof FieldInterface && $field->isShownOnIndex() && ($security === null || !$field->isHidden($security))) {
                             $slots[] = $field;
                         }
                     }
                 }
             } elseif ($item instanceof Section) {
                 foreach ($item->getFields() as $field) {
-                    if ($field->isShownOnIndex() && ($security === null || !$field->isHidden($security))) {
+                    if ($field instanceof FieldInterface && $field->isShownOnIndex() && ($security === null || !$field->isHidden($security))) {
                         $slots[] = $field;
                     }
                 }
             } elseif ($item instanceof Wizard) {
                 foreach ($item->getSteps() as $step) {
                     foreach ($step->getFields() as $field) {
-                        if ($field->isShownOnIndex() && ($security === null || !$field->isHidden($security))) {
+                        if ($field instanceof FieldInterface && $field->isShownOnIndex() && ($security === null || !$field->isHidden($security))) {
                             $slots[] = $field;
                         }
                     }

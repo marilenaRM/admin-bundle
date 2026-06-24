@@ -6,13 +6,13 @@ namespace Sensiolabs\LumineAdminBundle\Field;
 
 final class Tab
 {
-    /** @param FieldInterface[] $fields */
+    /** @param FieldOrSectionInterface[] $fields */
     private function __construct(
         private readonly string $label,
         private readonly array $fields = [],
     ) {}
 
-    /** @param FieldInterface[] $fields */
+    /** @param FieldOrSectionInterface[] $fields */
     public static function make(string $label, array $fields = []): self
     {
         return new self($label, $fields);
@@ -23,7 +23,7 @@ final class Tab
         return $this->label;
     }
 
-    /** @return FieldInterface[] */
+    /** @return FieldOrSectionInterface[] */
     public function getFields(): array
     {
         return $this->fields;

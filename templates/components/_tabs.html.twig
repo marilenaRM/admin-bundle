@@ -33,7 +33,11 @@
              aria-labelledby="lumine-tab-{{ tabsKey }}-{{ loop.index0 }}"
              class="px-5 py-5 space-y-5">
             {% for field in tabEntry.fields %}
-                {{ field_row(form[field.name]) }}
+                {% if field is instanceof('Sensiolabs\\LumineAdminBundle\\Field\\Callout') %}
+                    {% include '@LumineAdmin/components/_callout.html.twig' with {callout: field} %}
+                {% else %}
+                    {{ field_row(form[field.name]) }}
+                {% endif %}
             {% endfor %}
         </div>
     {% endfor %}

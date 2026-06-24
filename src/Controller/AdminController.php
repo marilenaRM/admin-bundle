@@ -1472,7 +1472,7 @@ final class AdminController extends AbstractController
     {
         return $this->buildSections(
             $collection,
-            fn (FieldInterface $f) => $f->isShownOnForm() && !$f->isHidden($this->sfSecurity),
+            fn (mixed $f) => $f instanceof FieldInterface && $f->isShownOnForm() && !$f->isHidden($this->sfSecurity),
         );
     }
 
@@ -1480,7 +1480,7 @@ final class AdminController extends AbstractController
     {
         return $this->buildSections(
             $collection,
-            fn (FieldInterface $f) => $f->isShownOnDetail() && !$f->isHidden($this->sfSecurity),
+            fn (mixed $f) => $f instanceof FieldInterface && $f->isShownOnDetail() && !$f->isHidden($this->sfSecurity),
         );
     }
 
@@ -1607,9 +1607,16 @@ final class AdminController extends AbstractController
             } elseif ($item instanceof Tabs) {
                 $tabsData = [];
                 foreach ($item->getTabs() as $tab) {
-                    $visible = array_values(array_filter($tab->getFields(), $fieldFilter));
-                    if ($visible !== []) {
-                        $tabsData[] = ['tab' => $tab, 'fields' => $visible];
+                    $items = [];
+                    foreach ($tab->getFields() as $field) {
+                        if ($field instanceof Callout) {
+                            $items[] = $field;
+                        } elseif ($fieldFilter($field)) {
+                            $items[] = $field;
+                        }
+                    }
+                    if ($items !== []) {
+                        $tabsData[] = ['tab' => $tab, 'fields' => $items];
                     }
                 }
                 if ($tabsData !== []) {

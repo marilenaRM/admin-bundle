@@ -98,6 +98,11 @@ article.filter.featured_no: Standard
 article.filter.status: Statut
 article.filter.published_between: Publié entre
 article.action.publish: Publier
+article.action.view_symfony_blog: Voir le blog Symfony
+article.callout.content_guidelines_title: Consignes rédactionnelles
+article.callout.content_guidelines: Rédigez un contenu clair et structuré. Utilisez des titres, des paragraphes courts et des exemples pertinents.
+article.callout.archive_warning_title: Avis d'archivage
+article.callout.archive_warning: Les articles archivés sont masqués de la liste publique et ne peuvent plus être publiés sans changement de statut.
 
 # Comment
 comment.field.author: Auteur

@@ -98,6 +98,11 @@ article.filter.featured_no: Standard
 article.filter.status: Status
 article.filter.published_between: Published between
 article.action.publish: Publish
+article.action.view_symfony_blog: View Symfony Blog
+article.callout.content_guidelines_title: Content Guidelines
+article.callout.content_guidelines: Write clear, structured content. Use headings, short paragraphs, and relevant examples.
+article.callout.archive_warning_title: Archiving Notice
+article.callout.archive_warning: Archived articles are hidden from the public listing and cannot be published again without a status change.
 article.tab_scope.draft: Draft
 article.tab_scope.published: Published
 article.tab_scope.archived: Archived
