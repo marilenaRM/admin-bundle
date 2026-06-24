@@ -17,3 +17,8 @@ phpunit.xml
 node_modules/
 fixture-test-app/
 test-fable/
+e2e/.auth/
+e2e/playwright-report/
+e2e/test-results/
+playwright-report/
+test-results/
