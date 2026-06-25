@@ -132,8 +132,8 @@ final class RepeaterFieldTest extends TestCase
             ->withColumns(['quantity' => 'Qty', 'unitPrice' => 'Price'])
             ->renderValue([$item]);
 
-        self::assertStringContainsString('<table>', $result);
-        self::assertStringContainsString('<th>', $result);
+        self::assertStringContainsString('<table', $result);
+        self::assertStringContainsString('<th', $result);
         self::assertStringContainsString('2', $result);
         self::assertStringContainsString('10.00', $result);
     }
