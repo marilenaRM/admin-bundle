@@ -22,7 +22,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | debt P2 ✅ | [BKL-171](#bkl-171---debtp2-tests-playwright-edge-cases-et-flows-complexes) | Tests Playwright edge cases et flows complexes |
 | debt P3 ✅ | [BKL-172](#bkl-172---debtp3-tests-unitaires-dashboard-widgets-manquants) | Tests unitaires Dashboard widgets manquants (BarChart, LineChart, PieChart) |
 | debt P3 ✅ | [BKL-173](#bkl-173---debtp3-tests-unitaires-fields-manquants-keyvaluefield-rangefield-stackedcolumn) | Tests unitaires Fields manquants (KeyValueField, RangeField, StackedColumn) |
-| debt P3 🔄 | [BKL-174](#bkl-174---debtp3-tests-unitaires-localecontroller) | Tests unitaires LocaleController |
+| debt P3 ✅ | [BKL-174](#bkl-174---debtp3-tests-unitaires-localecontroller) | Tests unitaires LocaleController |
 | feature P3 ✅ | [BKL-125](#bkl-125---featurep3-ajouter-des-layouts-de-colonnes-de-table) | Layouts de colonnes (multi-row, stack, split) |
  ~~review-debt~~ | ~~[BKL-103-debt-02](#bkl-103-debt-02---review-debt-relationmanager--n1-query-sur-edit-et-show)~~ | ~~N+1 query RelationManager sur edit/show~~ ✅ |
 | ~~review-debt~~ ✅ | [BKL-103-debt-01](#bkl-103-debt-01---review-debt-edithtmltwig--entityid-vs-entityid-sur-le-bouton-delete-principal) | `entity.id` vs `entityId` sur bouton delete dans `edit.html.twig` |
@@ -2216,7 +2216,9 @@ Source : `docs/internal/test-coverage-gaps.md` — audit couverture 2026-06-25.
 
 `LocaleController` est le seul controller du bundle sans test fonctionnel. Il gère le changement de locale en session — un bug passerait inaperçu jusqu'à une remontée utilisateur.
 
-Attendu : un test fonctionnel couvrant : changement de locale valide, locale invalide rejetée, redirection post-changement.
+Statut : ✅ Livré — PR #208
+
+Livré : 9 tests fonctionnels (locale valide, target/referer redirect, URLs externes rejetées, locale invalide 400, CSRF 403, non-authentifié 302). Couverture 100% LocaleController.
 
 ---
 
