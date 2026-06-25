@@ -17,16 +17,12 @@ use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
 use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\AbstractTableWidget;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
-use Sensiolabs\LumineAdminBundle\Field\Callout;
 use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
 use Sensiolabs\LumineAdminBundle\Field\RepeaterField;
 use Sensiolabs\LumineAdminBundle\Field\FileField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
-use Sensiolabs\LumineAdminBundle\Field\Section;
-use Sensiolabs\LumineAdminBundle\Field\StackedColumnInterface;
-use Sensiolabs\LumineAdminBundle\Field\Tabs;
-use Sensiolabs\LumineAdminBundle\Field\Wizard;
+use Sensiolabs\LumineAdminBundle\Field\FormSectionBuilder;
 use Sensiolabs\LumineAdminBundle\Infolist\BadgeEntry;
 use Sensiolabs\LumineAdminBundle\Infolist\EntryInterface;
 use Sensiolabs\LumineAdminBundle\Infolist\IconEntry;
@@ -91,6 +87,7 @@ final class AdminController extends AbstractController
         private readonly ExportService $exportService,
         private readonly ImportService $importService,
         private readonly NavigationResolver $navigationResolver,
+        private readonly FormSectionBuilder $formSectionBuilder,
     ) {}
 
     public function page(string $pageRouteName): Response
@@ -1316,18 +1313,12 @@ final class AdminController extends AbstractController
 
     private function buildFormSections(FieldCollection $collection): array
     {
-        return $this->buildSections(
-            $collection,
-            fn (mixed $f) => $f instanceof FieldInterface && $f->isShownOnForm() && !$f->isHidden($this->sfSecurity),
-        );
+        return $this->formSectionBuilder->buildFormSections($collection);
     }
 
     private function buildDetailSections(FieldCollection $collection): array
     {
-        return $this->buildSections(
-            $collection,
-            fn (mixed $f) => $f instanceof FieldInterface && $f->isShownOnDetail() && !$f->isHidden($this->sfSecurity),
-        );
+        return $this->formSectionBuilder->buildDetailSections($collection);
     }
 
     /**
@@ -1435,64 +1426,6 @@ final class AdminController extends AbstractController
                 $entries,
             );
         }, $rows);
-    }
-
-    /**
-     * @param callable(FieldInterface): bool $fieldFilter
-     * @return list<array{type: string, section?: Section, tabs?: Tabs, wizard?: Wizard, fields?: FieldInterface[], tabsData?: array<array{tab: \Sensiolabs\LumineAdminBundle\Field\Tab, fields: FieldInterface[]}>, stepsData?: array<array{step: \Sensiolabs\LumineAdminBundle\Field\Step, fields: FieldInterface[]}>, field?: FieldInterface}>
-     */
-    private function buildSections(FieldCollection $collection, callable $fieldFilter): array
-    {
-        $sections = [];
-        foreach ($collection as $item) {
-            if ($item instanceof Section) {
-                $visible = array_values(array_filter($item->getFields(), $fieldFilter));
-                if ($visible !== []) {
-                    $sections[] = ['type' => 'section', 'section' => $item, 'fields' => $visible];
-                }
-            } elseif ($item instanceof Tabs) {
-                $tabsData = [];
-                foreach ($item->getTabs() as $tab) {
-                    $items = [];
-                    foreach ($tab->getFields() as $field) {
-                        if ($field instanceof Callout) {
-                            $items[] = $field;
-                        } elseif ($fieldFilter($field)) {
-                            $items[] = $field;
-                        }
-                    }
-                    if ($items !== []) {
-                        $tabsData[] = ['tab' => $tab, 'fields' => $items];
-                    }
-                }
-                if ($tabsData !== []) {
-                    $sections[] = ['type' => 'tabs', 'tabs' => $item, 'tabsData' => $tabsData];
-                }
-            } elseif ($item instanceof Wizard) {
-                $stepsData = [];
-                foreach ($item->getSteps() as $step) {
-                    $visible = array_values(array_filter($step->getFields(), $fieldFilter));
-                    if ($visible !== []) {
-                        $stepsData[] = ['step' => $step, 'fields' => $visible];
-                    }
-                }
-                if ($stepsData !== []) {
-                    $sections[] = ['type' => 'wizard', 'wizard' => $item, 'stepsData' => $stepsData];
-                }
-            } elseif ($item instanceof StackedColumnInterface) {
-                foreach ($item->getStackedFields() as $field) {
-                    if ($fieldFilter($field)) {
-                        $sections[] = ['type' => 'field', 'field' => $field];
-                    }
-                }
-            } elseif ($item instanceof Callout) {
-                $sections[] = ['type' => 'callout', 'callout' => $item];
-            } elseif ($item instanceof FieldInterface && $fieldFilter($item)) {
-                $sections[] = ['type' => 'field', 'field' => $item];
-            }
-        }
-
-        return $sections;
     }
 
     public function modalCrudForm(string $resourceSlug, string $action, Request $request, int|string|null $id = null): Response
