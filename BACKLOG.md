@@ -15,7 +15,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | feature P1 | [BKL-094](#bkl-094---featurep1-ajouter-le-groupement-de-table) | Groupement de table (`groupable()`) |
 | debt P1 ✅ | [BKL-165](#bkl-165---debtp1-tests-unitaires-infolist-entries-1216-sans-couverture) | Tests unitaires Infolist entries (12/16 sans couverture) |
 | debt P1 ✅ | [BKL-166](#bkl-166---debtp1-tests-unitaires-actions-crud-sans-test-unitaire-dédié) | Tests unitaires Actions CRUD (sans test unitaire dédié) |
-| debt P1 🔄 | [BKL-167](#bkl-167---debtp1-vitest-stimulus-controllers-p0-wizard-tabs-modal_action-reactive_form-autocomplete) | Vitest Stimulus P0 — wizard, tabs, modal_action, reactive_form, autocomplete |
+| debt P1 ✅ | [BKL-167](#bkl-167---debtp1-vitest-stimulus-controllers-p0-wizard-tabs-modal_action-reactive_form-autocomplete) | Vitest Stimulus P0 — wizard, tabs, modal_action, reactive_form, autocomplete |
 | debt P2 ✅ | [BKL-168](#bkl-168---debtp2-vitest-stimulus-controllers-p1-builder-bulk-collection-repeater-slug-dropdown) | Vitest Stimulus P1 — builder, bulk, collection, repeater, slug, dropdown |
 | debt P2 ✅ | [BKL-169](#bkl-169---debtp2-vitest-stimulus-controllers-p2-inline_create-modal_crud-notifications-shortcuts-toast-chart) | Vitest Stimulus P2 — inline_create, modal_crud, notifications, shortcuts, toast, chart |
 | debt P2 🔄 | [BKL-170](#bkl-170---debtp2-tests-unitaires-form-types-manquants) | Tests unitaires Form types manquants (6/11 sans couverture) |
@@ -2126,11 +2126,11 @@ Livré : 8 fichiers de test (CreateAction, EditAction, DeleteAction, ShowAction,
 
 ### BKL-167 - [debt/P1] Vitest Stimulus controllers P0 — wizard, tabs, modal_action, reactive_form, autocomplete
 
+Statut : ✅ Livré — PR #203
+
 Source : `docs/internal/test-coverage-gaps.md` — audit couverture 2026-06-25.
 
-Les 5 controllers Stimulus les plus critiques n'ont aucun test Vitest : `lumine_wizard` (multi-step form), `lumine_tabs` (tab switching + aria-selected), `lumine_modal_action` (exécution d'action modale), `lumine_reactive_form` (dépendances entre champs), `lumine_autocomplete` (AJAX + navigation clavier). Une régression JS dans ces controllers peut passer inaperçue car les tests PHPUnit ne couvrent pas le comportement côté client.
-
-Attendu : un fichier `tests/js/lumine_<name>_controller.test.js` par controller, avec Vitest + JSDOM, couvrant : mount, interactions principales, aria, edge cases. Respecter les patterns existants (requestAnimationFrame polyfill, matchMedia stub, useRealTimers).
+Livré : 5 fichiers Vitest (wizard 9 tests, tabs 6 tests, modal_action 9 tests, reactive_form 10 tests, autocomplete 16 tests). 85 tests, tous verts.
 
 ---
 
