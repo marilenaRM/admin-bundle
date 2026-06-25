@@ -36,6 +36,7 @@ abstract class AbstractResource implements LoggerAwareInterface
     private bool $reorderable = false;
     private string $reorderField = 'position';
     private ?int $pollIntervalMs = null;
+    /** @var list<string> */ private array $mercureTopics = [];
     protected bool $inlineModalEnabled = false;
     protected ?Security $security = null;
 
@@ -407,6 +408,9 @@ abstract class AbstractResource implements LoggerAwareInterface
 
     public function poll(int $intervalMs): static
     {
+        if ($this->mercureTopics !== []) {
+            throw new \LogicException('Cannot use poll() and mercure() on the same resource. Choose one refresh strategy.');
+        }
         if ($intervalMs < 5_000) {
             throw new \InvalidArgumentException('Poll interval must be at least 5000ms.');
         }
@@ -418,6 +422,28 @@ abstract class AbstractResource implements LoggerAwareInterface
     public function getPollInterval(): ?int
     {
         return $this->pollIntervalMs;
+    }
+
+    public function mercure(string ...$topics): static
+    {
+        if ([] === $topics) {
+            throw new \InvalidArgumentException('mercure() requires at least one topic.');
+        }
+        if ($this->pollIntervalMs !== null) {
+            throw new \LogicException('Cannot use mercure() and poll() on the same resource. Choose one refresh strategy.');
+        }
+        if (\class_exists(\Symfony\Component\Mercure\HubInterface::class) === false) {
+            throw new \LogicException('mercure() requires the Mercure hub. Install symfony/mercure-bundle (or symfony/ux-mercure) to use it.');
+        }
+        $this->mercureTopics = array_values($topics);
+
+        return $this;
+    }
+
+    /** @return list<string> */
+    public function getMercureTopics(): array
+    {
+        return $this->mercureTopics;
     }
 
     public function inlineModal(): static

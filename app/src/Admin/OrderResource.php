@@ -38,6 +38,7 @@ final class OrderResource extends AbstractResource
     public function __construct()
     {
         parent::__construct();
+        // BKL-182: switch to $this->mercure('order/updates') once symfony/mercure-bundle is installed.
         $this->poll(30_000);
     }
 
