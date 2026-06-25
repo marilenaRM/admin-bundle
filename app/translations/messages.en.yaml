@@ -1,6 +1,9 @@
 # Resource labels
 resource.audit_log.label: Audit Log
 resource.product.label: Products
+resource.department.label: Departments
+resource.employee.label: Employees
+resource.leave_request.label: Leave Requests
 resource.category.label: Categories
 resource.tag.label: Tags
 resource.custom_alias_product.label: Products (custom alias)
@@ -147,6 +150,7 @@ nav.group.orders: Orders
 nav.group.content: Content
 nav.group.users: Users
 nav.group.media: Media
+nav.group.hr: Human Resources
 nav.group.configuration: Configuration
 page.features.title: LumineAdminBundle features
 page.features.label: Features
@@ -206,3 +210,16 @@ login.email_label: Email address
 login.password_label: Password
 login.submit: Sign in
 login.demo_credentials: 'Demo credentials: '
+
+# Employee
+employee.tab.profile: Profile
+employee.tab.employment: Employment
+employee.tab_scope.active: Active
+employee.tab_scope.inactive: Inactive
+
+# Leave Request
+leave_request.action.approve: Approve
+leave_request.action.reject: Reject
+leave_request.tab_scope.pending: Pending
+leave_request.tab_scope.approved: Approved
+leave_request.tab_scope.rejected: Rejected

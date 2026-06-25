@@ -1,6 +1,9 @@
 # Resource labels
 resource.audit_log.label: Journal d'audit
 resource.product.label: Produits
+resource.department.label: Départements
+resource.employee.label: Employés
+resource.leave_request.label: Demandes de congé
 resource.category.label: Catégories
 resource.tag.label: Tags
 resource.custom_alias_product.label: Produits (alias custom)
@@ -148,6 +151,7 @@ nav.group.orders: Commandes
 nav.group.content: Contenu
 nav.group.users: Utilisateurs
 nav.group.media: Médias
+nav.group.hr: Ressources Humaines
 nav.group.configuration: Configuration
 page.features.title: Fonctionnalités de LumineAdminBundle
 page.features.label: Fonctionnalités
@@ -207,3 +211,16 @@ login.email_label: Adresse e-mail
 login.password_label: Mot de passe
 login.submit: Se connecter
 login.demo_credentials: 'Identifiants de démo : '
+
+# Employee
+employee.tab.profile: Profil
+employee.tab.employment: Emploi
+employee.tab_scope.active: Actifs
+employee.tab_scope.inactive: Inactifs
+
+# Leave Request
+leave_request.action.approve: Approuver
+leave_request.action.reject: Rejeter
+leave_request.tab_scope.pending: En attente
+leave_request.tab_scope.approved: Approuvées
+leave_request.tab_scope.rejected: Rejetées
