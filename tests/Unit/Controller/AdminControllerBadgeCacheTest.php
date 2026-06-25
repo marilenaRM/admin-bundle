@@ -10,6 +10,7 @@ use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Controller\AdminController;
 use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Field\FormSectionBuilder;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationResolver;
 use Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
@@ -68,6 +69,7 @@ final class AdminControllerBadgeCacheTest extends TestCase
             new ExportService($em, new PropertyAccessor(), $this->createMock(TranslatorInterface::class)),
             new ImportService($em),
             $navigationResolver,
+            new FormSectionBuilder($security),
         );
 
         $resolveNavigation = new \ReflectionMethod($controller, 'resolveNavigation');

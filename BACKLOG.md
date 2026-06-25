@@ -15,7 +15,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | bug P3 ✅ | [BKL-183](#bkl-183---bugp3-repeaterfield--assertion-table-cassée-par-les-classes-tailwind) | `RepeaterField` — assertion `<table>` cassée par les classes Tailwind |
 | feature P2 ✅ | [BKL-182](#bkl-182---featurep2-mercure-comme-alternative-au-polling-dans-resourcelistcomponent) | Mercure comme alternative au polling dans `ResourceListComponent` |
 | debt P1 🔄 | [BKL-179](#bkl-179---debtp1-admincontroller--extraction-infolistrenderer) | `AdminController` — extraction `InfolistRenderer` |
-| debt P2 🔄 | [BKL-180](#bkl-180---debtp2-admincontroller--extraction-formsectionbuilder) | `AdminController` — extraction `FormSectionBuilder` |
+| debt P2 ✅ | [BKL-180](#bkl-180---debtp2-admincontroller--extraction-formsectionbuilder) | `AdminController` — extraction `FormSectionBuilder` |
 | debt P2 ✅ | [BKL-181](#bkl-181---debtp2-admincontroller--extraction-navigationresolver) | `AdminController` — extraction `NavigationResolver` |
 | feature P1 ✅ | [BKL-094](#bkl-094---featurep1-ajouter-le-groupement-de-table) | Groupement de table (`groupable()`) |
 | bug P1 ✅ | [BKL-175](#bkl-175---bugp1-admindatacollectortest--resourceregistry-final-ne-peut-pas-être-mockée) | `AdminDataCollectorTest` — `ResourceRegistry` final, ne peut pas être mockée |
@@ -2343,6 +2343,15 @@ Attendu :
 Contraintes Symfony :
 - `FormSectionBuilder` ne doit pas étendre `AbstractController` ;
 - pas d'accès au `Request` ou au `Container` dans le service.
+
+#### Livré — 2026-06-25
+
+- `src/Field/FormSectionBuilder.php` créé : service autowired, `Security` injectée, `buildFormSections()` et `buildDetailSections()` publics, `buildSections()` privé.
+- `config/services.yaml` : entrée explicite `FormSectionBuilder` (namespace `Field/` exclu de l'autowiring global).
+- `AdminController` : injection `FormSectionBuilder`, suppression des trois méthodes locales et des imports `Section`, `Tabs`, `Wizard`, `StackedColumnInterface`, `Callout` devenus inutiles.
+- `tests/Unit/Field/FormSectionBuilderTest.php` : 15 cas couvrant section vide filtrée, section visible, tabs/callout/wizard/stacked column/field nu, `buildDetailSections`, `hideWhen` callback.
+- `tests/Unit/Controller/AdminControllerBadgeCacheTest.php` et `AdminControllerDenyUnauthorizedActionTest.php` mis à jour (nouveau paramètre constructeur).
+- Tests : 279 passants (0 échec, 0 erreur), `FormSectionBuilder` couverture 100 %.
 
 ### BKL-181 ✅ - [debt/P2] `AdminController` — extraction `NavigationResolver`
 

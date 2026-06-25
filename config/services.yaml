@@ -44,3 +44,6 @@ services:
     Sensiolabs\LumineAdminBundle\Notification\NotificationStorageInterface:
         alias: Sensiolabs\LumineAdminBundle\Notification\SessionNotificationStorage
         public: true
+
+    Sensiolabs\LumineAdminBundle\Field\FormSectionBuilder:
+        autowire: true
