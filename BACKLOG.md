@@ -16,7 +16,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | debt P1 ✅ | [BKL-165](#bkl-165---debtp1-tests-unitaires-infolist-entries-1216-sans-couverture) | Tests unitaires Infolist entries (12/16 sans couverture) |
 | debt P1 ✅ | [BKL-166](#bkl-166---debtp1-tests-unitaires-actions-crud-sans-test-unitaire-dédié) | Tests unitaires Actions CRUD (sans test unitaire dédié) |
 | debt P1 🔄 | [BKL-167](#bkl-167---debtp1-vitest-stimulus-controllers-p0-wizard-tabs-modal_action-reactive_form-autocomplete) | Vitest Stimulus P0 — wizard, tabs, modal_action, reactive_form, autocomplete |
-| debt P2 🔄 | [BKL-168](#bkl-168---debtp2-vitest-stimulus-controllers-p1-builder-bulk-collection-repeater-slug-dropdown) | Vitest Stimulus P1 — builder, bulk, collection, repeater, slug, dropdown |
+| debt P2 ✅ | [BKL-168](#bkl-168---debtp2-vitest-stimulus-controllers-p1-builder-bulk-collection-repeater-slug-dropdown) | Vitest Stimulus P1 — builder, bulk, collection, repeater, slug, dropdown |
 | debt P2 🔄 | [BKL-169](#bkl-169---debtp2-vitest-stimulus-controllers-p2-inline_create-modal_crud-notifications-shortcuts-toast-chart) | Vitest Stimulus P2 — inline_create, modal_crud, notifications, shortcuts, toast, chart |
 | debt P2 🔄 | [BKL-170](#bkl-170---debtp2-tests-unitaires-form-types-manquants) | Tests unitaires Form types manquants (6/11 sans couverture) |
 | debt P2 🔄 | [BKL-171](#bkl-171---debtp2-tests-playwright-edge-cases-et-flows-complexes) | Tests Playwright edge cases et flows complexes |
@@ -2136,11 +2136,11 @@ Attendu : un fichier `tests/js/lumine_<name>_controller.test.js` par controller,
 
 ### BKL-168 - [debt/P2] Vitest Stimulus controllers P1 — builder, bulk, collection, repeater, slug, dropdown
 
+Statut : ✅ Livré — PR #200
+
 Source : `docs/internal/test-coverage-gaps.md` — audit couverture 2026-06-25.
 
-6 controllers Stimulus de priorité P1 sans test : `lumine_builder` (ajout/suppression de blocs dynamiques), `lumine_bulk` (sélection + soumission bulk), `lumine_collection` (gestion de collection de champs), `lumine_repeater` (champs répétables), `lumine_slug` (génération slug depuis source field), `lumine_dropdown` (navigation clavier menu).
-
-Attendu : mêmes standards que BKL-167. Priorité après BKL-167.
+Livré : 6 fichiers Vitest (builder, bulk, collection, repeater, slug, dropdown). 87 tests, tous verts.
 
 ---
 
