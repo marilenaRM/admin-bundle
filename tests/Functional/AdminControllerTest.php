@@ -3863,4 +3863,46 @@ final class AdminControllerTest extends WebTestCase
         self::assertStringContainsString('Breadcrumb Edit Entity Label', (string) $this->client->getResponse()->getContent());
     }
 
+    // --- Dirty form (BKL-185) ---
+
+    public function testEditFormHasDirtyFormController(): void
+    {
+        $product = $this->createProduct('Dirty Form Product');
+        $this->client->loginUser($this->createAdminUser('DirtyAdmin', 'dirty@test.com'));
+
+        $this->client->request('GET', "/admin/product/{$product->getId()}/edit");
+
+        $this->assertResponseIsSuccessful();
+        $content = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('lumine-dirty-form', $content);
+        self::assertStringContainsString('data-lumine-dirty-form-target="submit"', $content);
+    }
+
+    public function testEditFormSubmitButtonsAreDisabledInitially(): void
+    {
+        $product = $this->createProduct('Disabled Submit Product');
+        $this->client->loginUser($this->createAdminUser('DirtyAdmin2', 'dirty2@test.com'));
+
+        $crawler = $this->client->request('GET', "/admin/product/{$product->getId()}/edit");
+
+        $this->assertResponseIsSuccessful();
+        // All submit buttons with the dirty-form target must have disabled attribute
+        $submitButtons = $crawler->filter('[data-lumine-dirty-form-target="submit"]');
+        self::assertGreaterThan(0, $submitButtons->count());
+        foreach ($submitButtons as $btn) {
+            self::assertTrue($btn->hasAttribute('disabled'), 'Submit button should be initially disabled on edit form');
+        }
+    }
+
+    public function testNewFormDoesNotHaveDirtyFormController(): void
+    {
+        $this->client->loginUser($this->createAdminUser('DirtyNewAdmin', 'dirty-new@test.com'));
+
+        $this->client->request('GET', '/admin/product/new');
+
+        $this->assertResponseIsSuccessful();
+        $content = (string) $this->client->getResponse()->getContent();
+        self::assertStringNotContainsString('lumine-dirty-form', $content);
+    }
+
 }
