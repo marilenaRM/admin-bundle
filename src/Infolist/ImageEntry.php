@@ -61,6 +61,24 @@ final class ImageEntry extends AbstractEntry
         return $this->height;
     }
 
+    /** @return array<string, mixed> */
+    public function buildRenderedData(object $record, \Symfony\Component\PropertyAccess\PropertyAccessorInterface $accessor): array
+    {
+        $state = $this->resolveState($record, $accessor);
+        $url = $this->resolveUrl($state, $record);
+
+        return [
+            'entry' => $this,
+            'state' => InfolistRenderer::normalizeState($state),
+            'empty' => null === $url,
+            'type' => 'image',
+            'url' => $url,
+            'alt' => $this->resolveAlt($state, $record),
+            'width' => $this->getWidth(),
+            'height' => $this->getHeight(),
+        ];
+    }
+
     private function validateDimension(int $dimension): int
     {
         if ($dimension < 1 || $dimension > 4096) {

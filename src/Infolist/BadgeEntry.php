@@ -42,6 +42,20 @@ final class BadgeEntry extends AbstractEntry
         return ColorPalette::normalize($color);
     }
 
+    /** @return array<string, mixed> */
+    public function buildRenderedData(object $record, \Symfony\Component\PropertyAccess\PropertyAccessorInterface $accessor): array
+    {
+        $state = $this->resolveState($record, $accessor);
+
+        return [
+            'entry' => $this,
+            'state' => InfolistRenderer::normalizeState($state),
+            'empty' => null === $state || '' === $state || [] === $state,
+            'type' => 'badge',
+            'color' => $this->resolveColor($state),
+        ];
+    }
+
     private function stateKey(mixed $state): string
     {
         return match (true) {

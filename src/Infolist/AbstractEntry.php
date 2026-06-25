@@ -128,4 +128,17 @@ abstract class AbstractEntry implements EntryInterface
     {
         return $state;
     }
+
+    /** @return array<string, mixed> */
+    public function buildRenderedData(object $record, PropertyAccessorInterface $accessor): array
+    {
+        $state = $this->resolveState($record, $accessor);
+
+        return [
+            'entry' => $this,
+            'state' => InfolistRenderer::normalizeState($state),
+            'empty' => null === $state || '' === $state || [] === $state,
+            'type' => 'text',
+        ];
+    }
 }

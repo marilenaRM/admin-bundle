@@ -16,6 +16,7 @@ use Sensiolabs\LumineAdminBundle\Navigation\NavigationResolver;
 use Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use Sensiolabs\LumineAdminBundle\Infolist\InfolistRenderer;
 use Sensiolabs\LumineAdminBundle\Service\ExportService;
 use Sensiolabs\LumineAdminBundle\Service\ImportService;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -67,6 +68,7 @@ final class AdminControllerDenyUnauthorizedActionTest extends TestCase
             new ImportService($em),
             new NavigationResolver(new DashboardRegistry([]), $registry, $em, new AdminPageRegistry([]), $security),
             new FormSectionBuilder($security),
+            new InfolistRenderer(new PropertyAccessor()),
         );
 
         $method = new \ReflectionMethod($controller, 'denyUnauthorizedAction');

@@ -40,4 +40,25 @@ final class TableEntry extends AbstractEntry
 
         return array_values($state);
     }
+
+    /**
+     * Returns partial data; the InfolistRenderer must expand '_raw_rows' and '_columns' into 'rows'.
+     *
+     * @return array<string, mixed>
+     */
+    public function buildRenderedData(object $record, \Symfony\Component\PropertyAccess\PropertyAccessorInterface $accessor): array
+    {
+        $state = $this->resolveState($record, $accessor);
+        $rawRows = $this->rows($state);
+
+        return [
+            'entry' => $this,
+            'state' => InfolistRenderer::normalizeState($state),
+            'empty' => [] === $rawRows,
+            'type' => 'table',
+            'columns' => $this->getColumns(),
+            '_raw_rows' => $rawRows,
+            '_columns' => $this->getColumns(),
+        ];
+    }
 }
