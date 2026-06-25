@@ -21,7 +21,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | debt P2 ✅ | [BKL-170](#bkl-170---debtp2-tests-unitaires-form-types-manquants) | Tests unitaires Form types manquants (6/11 sans couverture) |
 | debt P2 ✅ | [BKL-171](#bkl-171---debtp2-tests-playwright-edge-cases-et-flows-complexes) | Tests Playwright edge cases et flows complexes |
 | debt P3 ✅ | [BKL-172](#bkl-172---debtp3-tests-unitaires-dashboard-widgets-manquants) | Tests unitaires Dashboard widgets manquants (BarChart, LineChart, PieChart) |
-| debt P3 🔄 | [BKL-173](#bkl-173---debtp3-tests-unitaires-fields-manquants-keyvaluefield-rangefield-stackedcolumn) | Tests unitaires Fields manquants (KeyValueField, RangeField, StackedColumn) |
+| debt P3 ✅ | [BKL-173](#bkl-173---debtp3-tests-unitaires-fields-manquants-keyvaluefield-rangefield-stackedcolumn) | Tests unitaires Fields manquants (KeyValueField, RangeField, StackedColumn) |
 | debt P3 🔄 | [BKL-174](#bkl-174---debtp3-tests-unitaires-localecontroller) | Tests unitaires LocaleController |
 | feature P3 ✅ | [BKL-125](#bkl-125---featurep3-ajouter-des-layouts-de-colonnes-de-table) | Layouts de colonnes (multi-row, stack, split) |
  ~~review-debt~~ | ~~[BKL-103-debt-02](#bkl-103-debt-02---review-debt-relationmanager--n1-query-sur-edit-et-show)~~ | ~~N+1 query RelationManager sur edit/show~~ ✅ |
@@ -2204,7 +2204,9 @@ Source : `docs/internal/test-coverage-gaps.md` — audit couverture 2026-06-25.
 
 `KeyValueField`, `RangeField` et `StackedColumn` n'ont aucun test unitaire. Couverture globale des Fields : 37/40 (92,5%).
 
-Attendu : un test unitaire par field, couvrant construction, options fluentes, rendu de valeur.
+Statut : ✅ Livré — PR #207
+
+Livré : 3 tests (KeyValueField 11 tests, RangeField 17 tests, StackedColumn 13 tests). Couverture 100% lignes sur les 3 classes.
 
 ---
 
