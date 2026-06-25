@@ -13,8 +13,8 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | Priorité | ID | Sujet |
 |---|---|---|
 | feature P1 | [BKL-094](#bkl-094---featurep1-ajouter-le-groupement-de-table) | Groupement de table (`groupable()`) |
-| bug P1 | [BKL-175](#bkl-175---bugp1-admindatacollectortest--resourceregistry-final-ne-peut-pas-être-mockée) | `AdminDataCollectorTest` — `ResourceRegistry` final, ne peut pas être mockée |
-| bug P2 | [BKL-176](#bkl-176---bugp2-demo-app--traductions-manquantes-pour-la-section-rh) | Demo app — traductions manquantes pour la section RH |
+| bug P1 🔄 | [BKL-175](#bkl-175---bugp1-admindatacollectortest--resourceregistry-final-ne-peut-pas-être-mockée) | `AdminDataCollectorTest` — `ResourceRegistry` final, ne peut pas être mockée |
+| bug P2 🔄 | [BKL-176](#bkl-176---bugp2-demo-app--traductions-manquantes-pour-la-section-rh) | Demo app — traductions manquantes pour la section RH |
 | debt P1 ✅ | [BKL-165](#bkl-165---debtp1-tests-unitaires-infolist-entries-1216-sans-couverture) | Tests unitaires Infolist entries (12/16 sans couverture) |
 | debt P1 ✅ | [BKL-166](#bkl-166---debtp1-tests-unitaires-actions-crud-sans-test-unitaire-dédié) | Tests unitaires Actions CRUD (sans test unitaire dédié) |
 | debt P1 ✅ | [BKL-167](#bkl-167---debtp1-vitest-stimulus-controllers-p0-wizard-tabs-modal_action-reactive_form-autocomplete) | Vitest Stimulus P0 — wizard, tabs, modal_action, reactive_form, autocomplete |
