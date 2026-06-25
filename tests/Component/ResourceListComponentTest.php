@@ -761,6 +761,67 @@ final class ResourceListComponentTest extends KernelTestCase
         $this->assertStringNotContainsString('aria-selected="true"', $html);
     }
 
+    public function testSwitchTabActionFiltersResults(): void
+    {
+        $this->createArticleWithStatus('DraftSwitchTab', ArticleStatus::Draft);
+        $this->createArticleWithStatus('PublishedSwitchTab', ArticleStatus::Published);
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'article-tabbed'],
+        )->actingAs($this->createAdminUser());
+
+        $component->call('switchTab', ['tab' => 'published']);
+        $html = $component->render()->toString();
+
+        $this->assertStringContainsString('PublishedSwitchTab', $html);
+        $this->assertStringNotContainsString('DraftSwitchTab', $html);
+    }
+
+    public function testSwitchTabActionResetsPageToOne(): void
+    {
+        $this->createArticleWithStatus('DraftResetPage', ArticleStatus::Draft);
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'article-tabbed', 'page' => 3],
+        )->actingAs($this->createAdminUser());
+
+        $component->call('switchTab', ['tab' => 'draft']);
+        $component->render();
+
+        $this->assertSame(1, $component->component()->page);
+    }
+
+    public function testSetGroupActionGroupsByField(): void
+    {
+        $this->createArticleWithStatus('GroupedDraft', ArticleStatus::Draft);
+        $this->createArticleWithStatus('GroupedPublished', ArticleStatus::Published);
+
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'article-grouping'],
+        )->actingAs($this->createAdminUser());
+
+        $component->call('setGroup', ['field' => 'status']);
+
+        $this->assertSame('status', $component->component()->groupBy);
+        $this->assertSame('asc', $component->component()->groupDir);
+    }
+
+    public function testSetGroupActionTogglesDirectionOnSameField(): void
+    {
+        $component = $this->createLiveComponent(
+            name: 'Admin:ResourceList',
+            data: ['resourceSlug' => 'article-grouping', 'groupBy' => 'status', 'groupDir' => 'asc'],
+        )->actingAs($this->createAdminUser());
+
+        $component->call('setGroup', ['field' => 'status']);
+
+        $this->assertSame('status', $component->component()->groupBy);
+        $this->assertSame('desc', $component->component()->groupDir);
+    }
+
     private function createArticleWithStatus(string $title, ArticleStatus $status): Article
     {
         $article = (new Article())->setTitle($title)->setStatus($status);
