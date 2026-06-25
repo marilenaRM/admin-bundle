@@ -13,14 +13,14 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | Priorité | ID | Sujet |
 |---|---|---|
 | feature P1 | [BKL-094](#bkl-094---featurep1-ajouter-le-groupement-de-table) | Groupement de table (`groupable()`) |
-| debt P1 🔄 | [BKL-165](#bkl-165---debtp1-tests-unitaires-infolist-entries-1216-sans-couverture) | Tests unitaires Infolist entries (12/16 sans couverture) |
+| debt P1 ✅ | [BKL-165](#bkl-165---debtp1-tests-unitaires-infolist-entries-1216-sans-couverture) | Tests unitaires Infolist entries (12/16 sans couverture) |
 | debt P1 🔄 | [BKL-166](#bkl-166---debtp1-tests-unitaires-actions-crud-sans-test-unitaire-dédié) | Tests unitaires Actions CRUD (sans test unitaire dédié) |
 | debt P1 🔄 | [BKL-167](#bkl-167---debtp1-vitest-stimulus-controllers-p0-wizard-tabs-modal_action-reactive_form-autocomplete) | Vitest Stimulus P0 — wizard, tabs, modal_action, reactive_form, autocomplete |
 | debt P2 🔄 | [BKL-168](#bkl-168---debtp2-vitest-stimulus-controllers-p1-builder-bulk-collection-repeater-slug-dropdown) | Vitest Stimulus P1 — builder, bulk, collection, repeater, slug, dropdown |
 | debt P2 🔄 | [BKL-169](#bkl-169---debtp2-vitest-stimulus-controllers-p2-inline_create-modal_crud-notifications-shortcuts-toast-chart) | Vitest Stimulus P2 — inline_create, modal_crud, notifications, shortcuts, toast, chart |
-| debt P2 | [BKL-170](#bkl-170---debtp2-tests-unitaires-form-types-manquants) | Tests unitaires Form types manquants (6/11 sans couverture) |
-| debt P2 | [BKL-171](#bkl-171---debtp2-tests-playwright-edge-cases-et-flows-complexes) | Tests Playwright edge cases et flows complexes |
-| debt P3 | [BKL-172](#bkl-172---debtp3-tests-unitaires-dashboard-widgets-manquants) | Tests unitaires Dashboard widgets manquants (BarChart, LineChart, PieChart) |
+| debt P2 🔄 | [BKL-170](#bkl-170---debtp2-tests-unitaires-form-types-manquants) | Tests unitaires Form types manquants (6/11 sans couverture) |
+| debt P2 🔄 | [BKL-171](#bkl-171---debtp2-tests-playwright-edge-cases-et-flows-complexes) | Tests Playwright edge cases et flows complexes |
+| debt P3 🔄 | [BKL-172](#bkl-172---debtp3-tests-unitaires-dashboard-widgets-manquants) | Tests unitaires Dashboard widgets manquants (BarChart, LineChart, PieChart) |
 | debt P3 | [BKL-173](#bkl-173---debtp3-tests-unitaires-fields-manquants-keyvaluefield-rangefield-stackedcolumn) | Tests unitaires Fields manquants (KeyValueField, RangeField, StackedColumn) |
 | debt P3 | [BKL-174](#bkl-174---debtp3-tests-unitaires-localecontroller) | Tests unitaires LocaleController |
 | feature P3 ✅ | [BKL-125](#bkl-125---featurep3-ajouter-des-layouts-de-colonnes-de-table) | Layouts de colonnes (multi-row, stack, split) |
@@ -2104,11 +2104,11 @@ Livré : `AdminDataCollector` + template WebProfiler · enregistrement condition
 
 ### BKL-165 - [debt/P1] Tests unitaires Infolist entries (12/16 sans couverture)
 
+Statut : ✅ Livré — PR #199
+
 Source : `docs/internal/test-coverage-gaps.md` — audit couverture 2026-06-25.
 
-12 des 16 entries de l'Infolist n'ont aucun test unitaire : `TextEntry`, `BadgeEntry`, `IconEntry`, `ImageEntry`, `MediaEntry`, `RichTextEntry`, `KeyValueEntry`, `TableEntry`, `RepeatableEntry`, `Section`, `ColorPalette`, `SafeUrl`. Seuls `AbstractEntry`, `StructuredEntry`, `VisualEntry` et `Infolist` sont couverts. Un affichage silencieusement cassé (mauvais rendu de valeur, attributs perdus) ne serait pas détecté.
-
-Attendu : un test unitaire par entry couvrant construction, `getValue()`, `getLabel()`, options spécifiques, et cas limites (valeur null, empty).
+Livré : 12 fichiers de test créés (TextEntry, BadgeEntry, IconEntry, ImageEntry, MediaEntry, RichTextEntry, KeyValueEntry, TableEntry, RepeatableEntry, Section, ColorPalette, SafeUrl). 166 tests, 245 assertions, couverture 100% lignes.
 
 ---
 
