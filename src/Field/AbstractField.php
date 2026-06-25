@@ -26,6 +26,7 @@ abstract class AbstractField implements FieldInterface, ToggleableFieldInterface
     private array $badgeColorMap = [];
     private ?\Closure $badgeColorCallback = null;
     private ?string $help = null;
+    private bool $fieldRequired = false;
 
     final public function __construct(protected readonly string $name) {}
 
@@ -168,9 +169,20 @@ abstract class AbstractField implements FieldInterface, ToggleableFieldInterface
         return $this->help;
     }
 
+    public function required(): static
+    {
+        $this->fieldRequired = true;
+        return $this;
+    }
+
+    public function isRequired(): bool
+    {
+        return $this->fieldRequired;
+    }
+
     public function getFormOptions(): array
     {
-        $opts = ['label' => $this->getLabel(), 'required' => false];
+        $opts = ['label' => $this->getLabel(), 'required' => $this->fieldRequired];
 
         $reactiveAttr = $this->buildReactiveAttr();
         if ($reactiveAttr !== []) {

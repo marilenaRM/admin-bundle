@@ -116,6 +116,7 @@ final class RelationField extends AbstractField
 
         if (!$this->multiple && !$this->nullable) {
             $options['placeholder'] = '';
+            $options['required'] = true;
             $options['constraints'] = [new NotBlank()];
         }
 

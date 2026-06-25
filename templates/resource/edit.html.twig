@@ -138,7 +138,7 @@
 
     <div class="mx-auto max-w-2xl">
         <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
-            {{ form_start(form, {attr: {class: 'divide-y divide-gray-100 dark:divide-gray-700', 'data-controller': 'lumine-reactive-form', 'data-lumine-reactive-form-compute-url-value': path('admin_reactive_compute'), 'data-lumine-reactive-form-resource-slug-value': resource.slug}}) }}
+            {{ form_start(form, {attr: {class: 'divide-y divide-gray-100 dark:divide-gray-700', 'data-controller': 'lumine-reactive-form lumine-form-guard', 'data-lumine-reactive-form-compute-url-value': path('admin_reactive_compute'), 'data-lumine-reactive-form-resource-slug-value': resource.slug}}) }}
 
             {{ form_errors(form) }}
 
@@ -151,24 +151,33 @@
                    class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
                     {{ 'action.cancel'|trans({}, 'LumineAdminBundle') }}
                 </a>
+                {% set formInvalid = form.vars.submitted and not form.vars.valid %}
                 <button type="submit" name="_redirect" value="list"
-                        class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition">
+                        data-lumine-form-guard-target="submit"
+                        {% if formInvalid %}disabled aria-disabled="true"{% endif %}
+                        class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition disabled:opacity-50 disabled:cursor-not-allowed">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
                     </svg>
                     {{ 'action.save'|trans({}, 'LumineAdminBundle') }}
                 </button>
                 <button type="submit" name="_redirect" value="edit"
-                        class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                        data-lumine-form-guard-target="submit"
+                        {% if formInvalid %}disabled aria-disabled="true"{% endif %}
+                        class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
                     {{ 'action.save_and_continue'|trans({}, 'LumineAdminBundle') }}
                 </button>
                 <button type="submit" name="_redirect" value="new"
-                        class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                        data-lumine-form-guard-target="submit"
+                        {% if formInvalid %}disabled aria-disabled="true"{% endif %}
+                        class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
                     {{ 'action.save_and_new'|trans({}, 'LumineAdminBundle') }}
                 </button>
                 {% if hasShowAction %}
                 <button type="submit" name="_redirect" value="show"
-                        class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                        data-lumine-form-guard-target="submit"
+                        {% if formInvalid %}disabled aria-disabled="true"{% endif %}
+                        class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
                     {{ 'action.save_and_show'|trans({}, 'LumineAdminBundle') }}
                 </button>
                 {% endif %}

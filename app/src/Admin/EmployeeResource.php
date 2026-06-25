@@ -43,18 +43,23 @@ final class EmployeeResource extends AbstractResource
                 ->tab('employee.tab.profile', [
                     TextField::new('firstName')
                         ->setSortable()
-                        ->setSearchable(),
+                        ->setSearchable()
+                        ->required(),
                     TextField::new('lastName')
                         ->setSortable()
-                        ->setSearchable(),
+                        ->setSearchable()
+                        ->required(),
                     EmailField::new('email')
-                        ->copyable(),
+                        ->copyable()
+                        ->required(),
                 ])
                 ->tab('employee.tab.employment', [
                     RelationField::forEntity('department', Department::class, 'name'),
                     DateField::new('hireDate')
-                        ->setSortable(),
-                    MoneyField::new('salary'),
+                        ->setSortable()
+                        ->required(),
+                    MoneyField::new('salary')
+                        ->required(),
                     BooleanField::new('isActive')
                         ->withSwitch(),
                 ]),
