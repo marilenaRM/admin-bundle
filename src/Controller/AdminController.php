@@ -19,6 +19,7 @@ use Sensiolabs\LumineAdminBundle\Dashboard\Widget\AbstractTableWidget;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\Callout;
 use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
+use Sensiolabs\LumineAdminBundle\Field\RepeaterField;
 use Sensiolabs\LumineAdminBundle\Field\FileField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
@@ -538,7 +539,7 @@ final class AdminController extends AbstractController
     private function wireFieldTranslator(iterable $fields): void
     {
         foreach ($fields as $field) {
-            if ($field instanceof BooleanField || $field instanceof ChoiceField) {
+            if ($field instanceof BooleanField || $field instanceof ChoiceField || $field instanceof RepeaterField) {
                 $field->withTranslator($this->translator);
             }
         }

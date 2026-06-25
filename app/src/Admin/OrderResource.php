@@ -75,9 +75,9 @@ final class OrderResource extends AbstractResource
                         ->allowDelete()
                         ->withReorder()
                         ->withColumns([
-                            'product' => 'Product',
-                            'quantity' => 'Qty',
-                            'unitPrice' => 'Unit Price',
+                            'product' => 'order_item.field.product',
+                            'quantity' => 'order_item.field.quantity',
+                            'unitPrice' => 'order_item.field.unit_price',
                         ])
                         ->withTotal(),
                 ]),
@@ -89,7 +89,7 @@ final class OrderResource extends AbstractResource
         return FilterCollection::make([
             TextFilter::new('customerName')
                 ->withField('customer.name')
-                ->setLabel('Customer name'),
+                ->setLabel('order.filter.customer_name'),
         ]);
     }
 
@@ -125,8 +125,8 @@ final class OrderResource extends AbstractResource
     public function configureTableGroups(): TableGroupCollection
     {
         return TableGroupCollection::make([
-            TableGroup::make('createdAt')->withLabel('Order date'),
-            TableGroup::make('status')->withLabel('Status'),
+            TableGroup::make('createdAt')->withLabel('order.group.order_date'),
+            TableGroup::make('status')->withLabel('order.group.status'),
         ]);
     }
 

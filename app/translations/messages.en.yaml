@@ -60,6 +60,9 @@ order.action.cancel_order: Cancel order
 order.field.customer: Customer
 order.field.total: Total
 order.field.status: Status
+order.filter.customer_name: Customer name
+order.group.order_date: Order date
+order.group.status: Status
 
 # Order item (relation manager)
 order_item.field.image: Image

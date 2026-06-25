@@ -6,9 +6,19 @@ namespace Sensiolabs\LumineAdminBundle\Field;
 
 use Sensiolabs\LumineAdminBundle\Form\Type\RepeaterType;
 use Symfony\Component\PropertyAccess\PropertyAccess;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class RepeaterField extends AbstractField
 {
+    private ?TranslatorInterface $translator = null;
+
+    public function withTranslator(TranslatorInterface $translator): static
+    {
+        $this->translator = $translator;
+
+        return $this;
+    }
+
     /** @var class-string */
     private string $entryType;
     /** @var array<string, mixed> */
@@ -133,7 +143,7 @@ final class RepeaterField extends AbstractField
         $accessor = PropertyAccess::createPropertyAccessor();
 
         $thead = '<thead><tr>' . implode('', array_map(
-            static fn (string $label): string => '<th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">' . htmlspecialchars($label, ENT_QUOTES) . '</th>',
+            fn (string $label): string => '<th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">' . htmlspecialchars($this->translator !== null ? $this->translator->trans($label) : $label, ENT_QUOTES) . '</th>',
             array_values($this->columns),
         )) . '</tr></thead>';
 

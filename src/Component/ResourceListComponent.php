@@ -16,6 +16,7 @@ use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
 use Sensiolabs\LumineAdminBundle\Field\GroupableFieldInterface;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
+use Sensiolabs\LumineAdminBundle\Field\RepeaterField;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
 use Sensiolabs\LumineAdminBundle\Field\MoneyField;
 use Sensiolabs\LumineAdminBundle\Field\NumberField;
@@ -451,7 +452,7 @@ final class ResourceListComponent
 
         $fields = $this->getFields();
         foreach ($fields as $field) {
-            if ($field instanceof BooleanField || $field instanceof ChoiceField) {
+            if ($field instanceof BooleanField || $field instanceof ChoiceField || $field instanceof RepeaterField) {
                 $field->withTranslator($this->translator);
             }
         }
