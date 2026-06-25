@@ -6,7 +6,7 @@ namespace Sensiolabs\LumineAdminBundle\Registry;
 
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
-final class ResourceRegistry
+final class ResourceRegistry implements ResourceRegistryInterface
 {
     public const RESERVED_SLUGS = ['new', 'bulk', 'import', 'export'];
 
