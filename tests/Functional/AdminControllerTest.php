@@ -290,6 +290,18 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSame('Updated Name', $updated->getName());
     }
 
+    public function testProductEditFormLoadsWhenMediaFilesSet(): void
+    {
+        $product = $this->createProduct('Media Product');
+        $product->setMediaFiles(['photo1.jpg', 'photo2.png']);
+        $this->em->flush();
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', "/admin/product/{$product->getId()}/edit");
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('form');
+    }
+
     public function testProductListRendersCoverImageThumbnail(): void
     {
         $product = $this->createProduct('Product With Cover');
