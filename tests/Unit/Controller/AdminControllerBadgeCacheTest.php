@@ -15,6 +15,7 @@ use Sensiolabs\LumineAdminBundle\Navigation\NavigationResolver;
 use Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use Sensiolabs\LumineAdminBundle\Infolist\InfolistRenderer;
 use Sensiolabs\LumineAdminBundle\Service\ExportService;
 use Sensiolabs\LumineAdminBundle\Service\ImportService;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -70,6 +71,7 @@ final class AdminControllerBadgeCacheTest extends TestCase
             new ImportService($em),
             $navigationResolver,
             new FormSectionBuilder($security),
+            new InfolistRenderer(new PropertyAccessor()),
         );
 
         $resolveNavigation = new \ReflectionMethod($controller, 'resolveNavigation');

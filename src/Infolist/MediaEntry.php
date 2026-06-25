@@ -38,4 +38,20 @@ final class MediaEntry extends AbstractEntry
     {
         return SafeUrl::normalize(null !== $this->urlCallback ? ($this->urlCallback)($state, $record) : $state);
     }
+
+    /** @return array<string, mixed> */
+    public function buildRenderedData(object $record, \Symfony\Component\PropertyAccess\PropertyAccessorInterface $accessor): array
+    {
+        $state = $this->resolveState($record, $accessor);
+        $url = $this->resolveUrl($state, $record);
+
+        return [
+            'entry' => $this,
+            'state' => InfolistRenderer::normalizeState($state),
+            'empty' => null === $url,
+            'type' => 'media',
+            'url' => $url,
+            'mediaType' => $this->getType(),
+        ];
+    }
 }

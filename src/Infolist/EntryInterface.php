@@ -17,4 +17,7 @@ interface EntryInterface extends InfolistItemInterface
     public function getColumnSpan(): int;
 
     public function resolveState(object $record, PropertyAccessorInterface $accessor): mixed;
+
+    /** @return array<string, mixed> */
+    public function buildRenderedData(object $record, PropertyAccessorInterface $accessor): array;
 }

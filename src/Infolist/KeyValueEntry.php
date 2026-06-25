@@ -23,4 +23,19 @@ final class KeyValueEntry extends AbstractEntry
 
         return $state;
     }
+
+    /** @return array<string, mixed> */
+    public function buildRenderedData(object $record, \Symfony\Component\PropertyAccess\PropertyAccessorInterface $accessor): array
+    {
+        $state = $this->resolveState($record, $accessor);
+        $pairs = $this->pairs($state);
+
+        return [
+            'entry' => $this,
+            'state' => InfolistRenderer::normalizeState($state),
+            'empty' => [] === $pairs,
+            'type' => 'key_value',
+            'pairs' => $pairs,
+        ];
+    }
 }
