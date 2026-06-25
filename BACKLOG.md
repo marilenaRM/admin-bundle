@@ -20,7 +20,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | feature P1 ✅ | [BKL-094](#bkl-094---featurep1-ajouter-le-groupement-de-table) | Groupement de table (`groupable()`) |
 | bug P1 ✅ | [BKL-175](#bkl-175---bugp1-admindatacollectortest--resourceregistry-final-ne-peut-pas-être-mockée) | `AdminDataCollectorTest` — `ResourceRegistry` final, ne peut pas être mockée |
 | bug P2 ✅ | [BKL-176](#bkl-176---bugp2-demo-app--traductions-manquantes-pour-la-section-rh) | Demo app — traductions manquantes pour la section RH |
-| bug P2 | [BKL-178](#bkl-178---bugp2-productresource-demo--sections-et-autocomplete-absents) | `ProductResource` demo — sections et autocomplete absents (régression test) |
+| bug P2 ✅ | [BKL-178](#bkl-178---bugp2-productresource-demo--sections-et-autocomplete-absents) | `ProductResource` demo — sections et autocomplete absents (régression test) |
 | debt P2 ✅ | [BKL-177](#bkl-177---debtp2-test-fonctionnel-pour-switchtab-et-setgroup-dans-resourcelistcomponent) | Test fonctionnel `switchTab` / `setGroup` — régression `#[LiveArg]` |
 | debt P1 ✅ | [BKL-165](#bkl-165---debtp1-tests-unitaires-infolist-entries-1216-sans-couverture) | Tests unitaires Infolist entries (12/16 sans couverture) |
 | debt P1 ✅ | [BKL-166](#bkl-166---debtp1-tests-unitaires-actions-crud-sans-test-unitaire-dédié) | Tests unitaires Actions CRUD (sans test unitaire dédié) |
@@ -2294,6 +2294,10 @@ Attendu :
 - ajouter `Section::make('product.section.pricing', [...])->withDescription('product.section.pricing_description')` et `Section::make('product.section.classification', [...])->withDescription('product.section.classification_description')` dans `ProductResource::configureFields()` ;
 - passer `RelationField::forEntity('category', Category::class)->searchable('category')` pour activer l'autocomplete ;
 - vérifier que le test passe.
+
+Statut : ✅ livré feat/bkl-178-productresource-demo
+
+Livré : ajout de `.searchable('category')` sur `RelationField::forEntity('category', ...)` dans `ProductResource::configureFields()` — active l'autocomplete et rend `testProductFormRendersSectionDescriptionsAndRelationAutocomplete` vert (35 tests Product OK).
 
 ### BKL-177 - [debt/P2] Test fonctionnel pour `switchTab` et `setGroup` dans `ResourceListComponent`
 
