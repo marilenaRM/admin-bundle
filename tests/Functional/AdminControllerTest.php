@@ -477,6 +477,36 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseStatusCodeSame(403);
     }
 
+    public function testListRowIsClickableWhenShowActionIsEnabled(): void
+    {
+        $product = $this->createProduct('Clickable Row Product');
+        $this->client->loginUser($this->createAdminUser('Admin', 'row-click-admin@test.com'));
+        $crawler = $this->client->request('GET', '/admin/product');
+        $this->assertResponseIsSuccessful();
+
+        $row = $crawler->filter("#row-{$product->getId()}");
+        $this->assertCount(1, $row);
+        $this->assertSame('lumine-row-link', $row->attr('data-controller'));
+        $this->assertSame(
+            "/admin/product/{$product->getId()}",
+            $row->attr('data-lumine-row-link-url-value'),
+        );
+        $this->assertStringContainsString('cursor-pointer', $row->attr('class'));
+    }
+
+    public function testListRowIsNotClickableWhenShowActionIsAbsent(): void
+    {
+        $product = $this->createProduct('Non-clickable Row Product');
+        $this->client->loginUser($this->createAdminUser('Admin', 'row-noclick-admin@test.com'));
+        $crawler = $this->client->request('GET', '/admin/product-instock');
+        $this->assertResponseIsSuccessful();
+
+        $row = $crawler->filter("#row-{$product->getId()}");
+        $this->assertCount(1, $row);
+        $this->assertNull($row->attr('data-controller'));
+        $this->assertStringNotContainsString('cursor-pointer', (string) $row->attr('class'));
+    }
+
     // --- Edge cases ---
 
     public function testUnknownResourceSlugReturns404(): void
