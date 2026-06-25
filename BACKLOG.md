@@ -37,11 +37,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | ~~review-debt~~ ✅ | [BKL-103-debt-01](#bkl-103-debt-01---review-debt-edithtmltwig--entityid-vs-entityid-sur-le-bouton-delete-principal) | `entity.id` vs `entityId` sur bouton delete dans `edit.html.twig` |
 | ~~review-debt~~ ✅ | [BKL-119-debt-01](#bkl-119-debt-01---review-debt-double-appel-configureconfigureactions-sur-la-page-liste) | Double appel `configureActions()` sur page liste |
 | ~~review-debt~~ ✅ | [BKL-129](#bkl-129---review-debt-builderfield-evaluer-passage-a-un-pattern-clone-based-pour-withblockwithallowreorder) | BuilderField — `withBlock` → `addBlock`, `withAllowReorder` → `allowReorder` |
-<<<<<<< Updated upstream
 | ~~debt P1~~ ✅ | [BKL-132](#bkl-132---debtp1-admincontroller--extraction-exportservice--importservice) | AdminController god class — extraction ExportService/ImportService |
-=======
-| debt P1 | [BKL-132](#bkl-132---debtp1-admincontroller--extraction-exportservice--importservice) | AdminController god class — extraction ExportService/ImportService |
->>>>>>> Stashed changes
 | bug P1 ✅ | [BKL-136](#bkl-136---bugp1-denyunauthorizedaction--match-sans-branche-default--unhandledmatcherror-500) | `denyUnauthorizedAction()` — match sans default → 500 |
 | bug P1 ✅ | [BKL-152](#bkl-152---bugp2-boutons-modalbulkrow-actions--requiredrole-non-vérifiée-côté-template) | Boutons actions — `requiredRole` non vérifiée côté template |
 | ~~feature P1~~ ✅ | [BKL-157](#bkl-157---featurep1-recherche-et-tri-sur-les-relations-jointures-dql) | Recherche et tri sur les relations |
@@ -1792,11 +1788,7 @@ L'expression `match` dans `denyUnauthorizedAction()` ne couvre pas tous les cas 
 
 Attendu : ajouter une branche `default => null` (ou logguer + lever une exception métier explicite).
 
-<<<<<<< Updated upstream
 Livré : branche `default => throw new \LogicException(...)` dans `denyUnauthorizedAction()` — message explicite incluant le nom de l'action inconnue. Test unitaire via réflexion vérifie que `\LogicException` (catchable) remplace `UnhandledMatchError` (uncatchable). Correction annexe : doublons de `use`/propriétés/méthodes dans `ResourceListComponent` introduits par BKL-125 supprimés pour débloquer la suite de tests.
-=======
-Livré : `denyUnauthorizedAction()` — branche `default => throw new \LogicException(...)` ajoutée avec message explicite listant l'action inconnue. Test unitaire via réflexion vérifie que `\LogicException` remplace `UnhandledMatchError`. Correction annexe : doublons de `use`/propriétés/méthodes dans `ResourceListComponent` (régression BKL-125) supprimés pour débloquer la suite de tests.
->>>>>>> Stashed changes
 
 ---
 
