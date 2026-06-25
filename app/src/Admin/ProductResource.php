@@ -103,6 +103,7 @@ final class ProductResource extends AbstractResource
                         ->setLabel('product.field.category')
                         ->toggleable()
                         ->nullable()
+                        ->searchable('category')
                         ->setQueryBuilder(fn ($repo) => $repo->createQueryBuilder('c')->orderBy('c.name', 'ASC')),
                     RelationField::forEntity('tags', Tag::class, 'name')
                         ->setLabel('product.field.tags')
