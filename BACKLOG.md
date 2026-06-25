@@ -14,7 +14,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 |---|---|---|
 | feature P1 | [BKL-094](#bkl-094---featurep1-ajouter-le-groupement-de-table) | Groupement de table (`groupable()`) |
 | debt P1 ✅ | [BKL-165](#bkl-165---debtp1-tests-unitaires-infolist-entries-1216-sans-couverture) | Tests unitaires Infolist entries (12/16 sans couverture) |
-| debt P1 🔄 | [BKL-166](#bkl-166---debtp1-tests-unitaires-actions-crud-sans-test-unitaire-dédié) | Tests unitaires Actions CRUD (sans test unitaire dédié) |
+| debt P1 ✅ | [BKL-166](#bkl-166---debtp1-tests-unitaires-actions-crud-sans-test-unitaire-dédié) | Tests unitaires Actions CRUD (sans test unitaire dédié) |
 | debt P1 🔄 | [BKL-167](#bkl-167---debtp1-vitest-stimulus-controllers-p0-wizard-tabs-modal_action-reactive_form-autocomplete) | Vitest Stimulus P0 — wizard, tabs, modal_action, reactive_form, autocomplete |
 | debt P2 🔄 | [BKL-168](#bkl-168---debtp2-vitest-stimulus-controllers-p1-builder-bulk-collection-repeater-slug-dropdown) | Vitest Stimulus P1 — builder, bulk, collection, repeater, slug, dropdown |
 | debt P2 🔄 | [BKL-169](#bkl-169---debtp2-vitest-stimulus-controllers-p2-inline_create-modal_crud-notifications-shortcuts-toast-chart) | Vitest Stimulus P2 — inline_create, modal_crud, notifications, shortcuts, toast, chart |
@@ -1624,7 +1624,7 @@ Attendu :
 
 ### BKL-126 - [feature/P3] Ajouter le live polling des listes
 
-Statut : terminé
+Statut : ✅ livré — fix inclus (commit 83a17bf)
 
 Objectif : rafraichir automatiquement une table, comme Expenses toutes les 30 secondes.
 
@@ -1634,6 +1634,8 @@ Attendu :
 - preserver selection bulk, pagination, filtres et modales ouvertes ;
 - ajouter garde-fous de performance ;
 - documenter les usages recommandes.
+
+Fix : syntaxe `data-poll` inversee dans `ResourceList.html.twig` — `$render|delay(N)` → `delay(N)|$render` (le modificateur doit preceder l'action). Provoquait un 500 en boucle sur toute resource utilisant `poll()`.
 
 ### BKL-127 - [feature/P3] Enrichir le maker par introspection Doctrine
 
@@ -2114,11 +2116,11 @@ Livré : 12 fichiers de test créés (TextEntry, BadgeEntry, IconEntry, ImageEnt
 
 ### BKL-166 - [debt/P1] Tests unitaires Actions CRUD (sans test unitaire dédié)
 
+Statut : ✅ Livré — PR #201
+
 Source : `docs/internal/test-coverage-gaps.md` — audit couverture 2026-06-25.
 
-`CreateAction`, `EditAction`, `DeleteAction`, `ShowAction`, `ForceDeleteAction`, `ReplicateAction`, `ModalAction`, `ModalSecondaryAction` n'ont pas de tests unitaires dédiés. Ils sont partiellement exercés via `AdminControllerTest` (fonctionnel) mais la logique de configuration (fluent builder, callbacks, autorisation, guards) n'est pas validée en isolation. Toute régression de configuration passe inaperçue jusqu'aux tests d'intégration.
-
-Attendu : un test unitaire par action couvrant construction via `make()`, options fluentes, guards d'autorisation, callbacks (`before`/`after`/`condition`).
+Livré : 8 fichiers de test (CreateAction, EditAction, DeleteAction, ShowAction, ForceDeleteAction, ReplicateAction, ModalAction, ModalSecondaryAction). 101 tests, 225 assertions, couverture 100% sur AbstractAction + ModalAction.
 
 ---
 
