@@ -144,6 +144,52 @@ final class HrResourceTest extends WebTestCase
         $this->assertResponseIsSuccessful();
     }
 
+    // --- Form guard (submit buttons disabled on invalid form) ---
+
+    public function testEmployeeNewFormHasFormGuardController(): void
+    {
+        $this->loginAdmin();
+        $this->client->request('GET', '/admin/employee/new');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('form[data-controller~="lumine-form-guard"]');
+        $this->assertSelectorExists('button[type="submit"][data-lumine-form-guard-target="submit"]');
+    }
+
+    public function testEmployeeInvalidSubmitDisablesSubmitButtons(): void
+    {
+        $this->loginAdmin();
+        $crawler = $this->client->request('GET', '/admin/employee/new');
+
+        $form = $crawler->selectButton('Create')->form([
+            'form[firstName]' => '',
+            'form[lastName]'  => '',
+            'form[email]'     => '',
+        ]);
+        $this->client->submit($form);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSelectorExists('button[type="submit"][disabled]');
+    }
+
+    public function testEmployeeValidSubmitDoesNotDisableButtons(): void
+    {
+        $dept = $this->createDepartment();
+        $this->loginAdmin();
+        $crawler = $this->client->request('GET', '/admin/employee/new');
+
+        $form = $crawler->selectButton('Create')->form([
+            'form[firstName]'          => 'Jean',
+            'form[lastName]'           => 'Dupont',
+            'form[email]'              => 'jean.unique-guard@test.com',
+            'form[hireDate]'           => '2024-01-15',
+            'form[salary]'             => '45000',
+            'form[department]'         => (string) $dept->getId(),
+        ]);
+        $this->client->submit($form);
+
+        $this->assertResponseRedirects('/admin/employee');
+    }
+
     // --- Helpers ---
 
     private function loginAdmin(): void

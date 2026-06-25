@@ -23,6 +23,7 @@ use Sensiolabs\LumineAdminBundle\Field\FileField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
 use Sensiolabs\LumineAdminBundle\Field\Section;
+use Sensiolabs\LumineAdminBundle\Field\StackedColumnInterface;
 use Sensiolabs\LumineAdminBundle\Field\Tabs;
 use Sensiolabs\LumineAdminBundle\Field\Wizard;
 use Sensiolabs\LumineAdminBundle\Infolist\BadgeEntry;
@@ -1632,6 +1633,12 @@ final class AdminController extends AbstractController
                 }
                 if ($stepsData !== []) {
                     $sections[] = ['type' => 'wizard', 'wizard' => $item, 'stepsData' => $stepsData];
+                }
+            } elseif ($item instanceof StackedColumnInterface) {
+                foreach ($item->getStackedFields() as $field) {
+                    if ($fieldFilter($field)) {
+                        $sections[] = ['type' => 'field', 'field' => $field];
+                    }
                 }
             } elseif ($item instanceof Callout) {
                 $sections[] = ['type' => 'callout', 'callout' => $item];

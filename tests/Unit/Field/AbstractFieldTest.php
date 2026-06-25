@@ -300,4 +300,23 @@ final class AbstractFieldTest extends TestCase
     {
         self::assertArrayNotHasKey('help', TextField::new('name')->getFormOptions());
     }
+
+    public function testRequiredDefaultsFalse(): void
+    {
+        self::assertFalse(TextField::new('name')->isRequired());
+        self::assertFalse(TextField::new('name')->getFormOptions()['required']);
+    }
+
+    public function testRequiredSetsTrue(): void
+    {
+        $field = TextField::new('name')->required();
+        self::assertTrue($field->isRequired());
+        self::assertTrue($field->getFormOptions()['required']);
+    }
+
+    public function testRequiredReturnsSelf(): void
+    {
+        $field = TextField::new('name');
+        self::assertSame($field, $field->required());
+    }
 }
