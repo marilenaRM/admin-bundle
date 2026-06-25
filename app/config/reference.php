@@ -1285,6 +1285,13 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         delete?: bool|Param, // Default: true
  *         replicate?: bool|Param, // Default: true
  *     },
+ *     impersonation?: array{
+ *         enabled?: bool|Param, // Default: false
+ *     },
+ *     audit_log?: array{
+ *         enabled?: bool|Param, // Default: false
+ *         entity_class?: scalar|Param|null, // Default: null
+ *     },
  * }
  * @psalm-type SymfonycastsTailwindConfig = array{
  *     input_css?: list<scalar|Param|null>,
