@@ -38,7 +38,8 @@
                                     {% if slot.name in toggleableFieldNames %}data-lumine-table-columns-target="column" data-column-name="{{ slot.name }}"{% endif %}
                                     class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                     {% if slot.sortable %}
-                                        {% set nextDir = (sort == slot.name and dir == 'ASC') ? 'DESC' : 'ASC' %}
+                                        {% set defaultDir = slot.defaultSortDirection ?? 'ASC' %}
+                                        {% set nextDir = (sort == slot.name) ? (dir == 'ASC' ? 'DESC' : 'ASC') : defaultDir %}
                                         <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, sort: slot.name, dir: nextDir, q: q, filters: filters, showDeleted: showDeleted, groupBy: groupBy ?? '', groupDir: groupDir ?? 'asc'}) }}"
                                            class="group inline-flex items-center gap-1 hover:text-gray-700 dark:hover:text-gray-200 transition">
                                             {{ slot.label|trans }}

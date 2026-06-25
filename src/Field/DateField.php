@@ -19,6 +19,11 @@ final class DateField extends AbstractField implements GroupableFieldInterface
         return $this;
     }
 
+    public function getDefaultSortDirection(): string
+    {
+        return 'DESC';
+    }
+
     public function getFormType(): string
     {
         return DateType::class;

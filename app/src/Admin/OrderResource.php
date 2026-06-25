@@ -67,6 +67,7 @@ final class OrderResource extends AbstractResource
                 ->step('order.step.information', [
                     DateTimeField::new('createdAt')
                         ->setLabel('order.field.date')
+                        ->setSortable()
                         ->readOnlyWhen(fn() => true)
                         ->groupable(),
                 ])

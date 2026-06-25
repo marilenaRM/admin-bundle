@@ -180,6 +180,11 @@ abstract class AbstractField implements FieldInterface, ToggleableFieldInterface
         return $this->fieldRequired;
     }
 
+    public function getDefaultSortDirection(): string
+    {
+        return 'ASC';
+    }
+
     public function getFormOptions(): array
     {
         $opts = ['label' => $this->getLabel(), 'required' => $this->fieldRequired];

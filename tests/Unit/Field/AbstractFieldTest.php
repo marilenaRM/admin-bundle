@@ -319,4 +319,9 @@ final class AbstractFieldTest extends TestCase
         $field = TextField::new('name');
         self::assertSame($field, $field->required());
     }
+
+    public function testGetDefaultSortDirectionIsAscForTextField(): void
+    {
+        self::assertSame('ASC', TextField::make('name')->getDefaultSortDirection());
+    }
 }
