@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'employee')]
@@ -16,18 +17,27 @@ class Employee
     private ?int $id = null;
 
     #[ORM\Column(length: 80)]
+    #[Assert\NotBlank]
+    #[Assert\Length(max: 80)]
     private string $firstName = '';
 
     #[ORM\Column(length: 80)]
+    #[Assert\NotBlank]
+    #[Assert\Length(max: 80)]
     private string $lastName = '';
 
     #[ORM\Column(length: 180, unique: true)]
+    #[Assert\NotBlank]
+    #[Assert\Email]
     private string $email = '';
 
     #[ORM\Column(type: 'date_immutable')]
+    #[Assert\NotNull]
     private \DateTimeImmutable $hireDate;
 
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2)]
+    #[Assert\NotBlank]
+    #[Assert\GreaterThan(0)]
     private string $salary = '0.00';
 
     #[ORM\Column]
