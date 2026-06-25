@@ -13,7 +13,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | Priorité | ID | Sujet |
 |---|---|---|
 | feature P1 | [BKL-094](#bkl-094---featurep1-ajouter-le-groupement-de-table) | Groupement de table (`groupable()`) |
-| bug P1 🔄 | [BKL-175](#bkl-175---bugp1-admindatacollectortest--resourceregistry-final-ne-peut-pas-être-mockée) | `AdminDataCollectorTest` — `ResourceRegistry` final, ne peut pas être mockée |
+| bug P1 ✅ | [BKL-175](#bkl-175---bugp1-admindatacollectortest--resourceregistry-final-ne-peut-pas-être-mockée) | `AdminDataCollectorTest` — `ResourceRegistry` final, ne peut pas être mockée |
 | bug P2 ✅ | [BKL-176](#bkl-176---bugp2-demo-app--traductions-manquantes-pour-la-section-rh) | Demo app — traductions manquantes pour la section RH |
 | debt P2 | [BKL-177](#bkl-177---debtp2-test-fonctionnel-pour-switchtab-et-setgroup-dans-resourcelistcomponent) | Test fonctionnel `switchTab` / `setGroup` — régression `#[LiveArg]` |
 | debt P1 ✅ | [BKL-165](#bkl-165---debtp1-tests-unitaires-infolist-entries-1216-sans-couverture) | Tests unitaires Infolist entries (12/16 sans couverture) |
@@ -2249,7 +2249,9 @@ Deux options :
 - **A (recommandée)** : extraire une interface `ResourceRegistryInterface` et la typer dans `AdminDataCollector` — les tests mockent l'interface, pas la classe concrète.
 - **B** : utiliser un vrai `ResourceRegistry` in-memory dans les tests (pas de mock).
 
-Attendu : les 8 tests `AdminDataCollectorTest` passent sans erreur. `ResourceRegistry` reste `final`.
+Statut : ✅ Livré — PR #210
+
+Livré : `ResourceRegistryInterface` créée (all, getBySlug, has, getByClass) · `ResourceRegistry implements ResourceRegistryInterface` · `AdminDataCollector` typé sur l'interface · tests mockent l'interface. Les 8 erreurs sont corrigées.
 
 ---
 
