@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Dashboard;
 
+use Sensiolabs\LumineAdminBundle\Attribute\AsDashboard;
 use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilter;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationItemInterface;
@@ -23,5 +24,42 @@ abstract class AbstractDashboard
     public function configureFilters(): array
     {
         return [];
+    }
+
+    final public function getDashboardAttribute(): ?AsDashboard
+    {
+        $reflection = new \ReflectionClass($this);
+        $attributes = $reflection->getAttributes(AsDashboard::class);
+
+        if ($attributes === []) {
+            return null;
+        }
+
+        return $attributes[0]->newInstance();
+    }
+
+    final public function getSlug(): string
+    {
+        return $this->getDashboardAttribute()?->slug ?? '';
+    }
+
+    final public function getLabel(): string
+    {
+        return $this->getDashboardAttribute()?->label ?? '';
+    }
+
+    final public function getIcon(): string
+    {
+        return $this->getDashboardAttribute()?->icon ?? 'heroicons:squares-2x2';
+    }
+
+    final public function getRequiredRole(): ?string
+    {
+        return $this->getDashboardAttribute()?->requiredRole;
+    }
+
+    final public function isDefault(): bool
+    {
+        return $this->getDashboardAttribute()?->default ?? false;
     }
 }

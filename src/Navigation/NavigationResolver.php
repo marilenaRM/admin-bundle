@@ -15,6 +15,7 @@ use Sensiolabs\LumineAdminBundle\Security\AdminAuthorizationSubject;
 use Sensiolabs\LumineAdminBundle\Security\AdminPermission;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Lazy;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 #[Lazy]
 final class NavigationResolver
@@ -27,6 +28,7 @@ final class NavigationResolver
         private readonly EntityManagerInterface $em,
         private readonly AdminPageRegistry $pageRegistry,
         private readonly Security $security,
+        private readonly UrlGeneratorInterface $urlGenerator,
     ) {}
 
     /** @return list<array<string, mixed>> */
@@ -76,6 +78,7 @@ final class NavigationResolver
             true,
         );
 
+        $navigation = $this->buildDashboardsNavigation();
         $dashboard = $this->dashboardRegistry->get();
         if ($dashboard !== null) {
             $items = $dashboard->configureNavigation();
@@ -138,14 +141,54 @@ final class NavigationResolver
                     }
                 }
 
-                return $this->addPagesToNavigation($resolved);
+                return $this->addPagesToNavigation(array_merge($navigation, $resolved));
             }
         }
 
-        return $this->addPagesToNavigation([['type' => 'group', 'label' => '', 'icon' => '', 'resources' => array_map(
+        return $this->addPagesToNavigation(array_merge($navigation, [['type' => 'group', 'label' => '', 'icon' => '', 'resources' => array_map(
             fn (AbstractResource $r) => ['resource' => $r, 'badge' => $r->resolveBadge($this->em), 'badgeColor' => $r->resolveBadgeColor()],
             $navigableResources,
-        )]]);
+        )]]));
+    }
+
+    /**
+     * Returns dashboard navigation entries when multiple dashboards are declared.
+     * When there is only one dashboard (or none), returns an empty array so the
+     * single-dashboard behaviour is preserved (no "Dashboards" section in the sidebar).
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function buildDashboardsNavigation(): array
+    {
+        if ($this->dashboardRegistry->count() <= 1) {
+            return [];
+        }
+
+        $entries = [];
+        foreach ($this->dashboardRegistry->all() as $dashboard) {
+            $requiredRole = $dashboard->getRequiredRole();
+            if ($requiredRole !== null && !$this->security->isGranted($requiredRole)) {
+                continue;
+            }
+
+            $slug = $dashboard->getSlug();
+            $url = $slug !== ''
+                ? $this->urlGenerator->generate('admin_dashboard_slug', ['slug' => $slug])
+                : $this->urlGenerator->generate('admin_dashboard');
+
+            $entries[] = [
+                'slug' => $slug,
+                'label' => $dashboard->getLabel(),
+                'icon' => $dashboard->getIcon(),
+                'url' => $url,
+            ];
+        }
+
+        if ($entries === []) {
+            return [];
+        }
+
+        return [['type' => 'dashboards', 'entries' => $entries]];
     }
 
     /**

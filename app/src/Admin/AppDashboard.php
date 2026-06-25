@@ -25,7 +25,9 @@ use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
 use App\Admin\DepartmentResource;
 use App\Admin\EmployeeResource;
 use App\Admin\LeaveRequestResource;
+use Sensiolabs\LumineAdminBundle\Attribute\AsDashboard;
 
+#[AsDashboard(slug: 'ecommerce', label: 'dashboard.ecommerce.label', icon: 'heroicons:shopping-cart', default: true)]
 final class AppDashboard extends AbstractDashboard
 {
     public function configureFilters(): array

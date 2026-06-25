@@ -21,6 +21,7 @@ use Sensiolabs\LumineAdminBundle\Service\ImportService;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\PropertyAccess\PropertyAccessor;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class AdminControllerBadgeCacheTest extends TestCase
@@ -53,7 +54,10 @@ final class AdminControllerBadgeCacheTest extends TestCase
         $security = $this->createMock(Security::class);
         $security->method('isGranted')->willReturn(true);
 
-        $navigationResolver = new NavigationResolver($dashboardRegistry, $registry, $em, $pageRegistry, $security);
+        $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
+        $urlGenerator->method('generate')->willReturn('/admin');
+
+        $navigationResolver = new NavigationResolver($dashboardRegistry, $registry, $em, $pageRegistry, $security, $urlGenerator);
 
         $controller = new AdminController(
             $registry,

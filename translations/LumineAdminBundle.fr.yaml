@@ -22,6 +22,7 @@ action.prev: Précédent
 action.next: Suivant
 
 nav.dashboard: 'Tableau de bord'
+nav.dashboards: 'Tableaux de bord'
 nav.resources: Ressources
 nav.logout: Déconnexion
 
