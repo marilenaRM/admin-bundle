@@ -75,8 +75,15 @@
                             {% endif %}
                             {% set _prevGroupKey = row.groupKey %}
                         {% endif %}
+                        {% set showState = row.actionStates.show ?? {visible: true, disabled: false} %}
+                        {% set isRowClickable = actions.has('show') and row.canShow is defined and row.canShow and showState.visible and not showState.disabled %}
                         <tr id="row-{{ row.id }}"
-                            class="group hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors {{ row.isDeleted is defined and row.isDeleted ? 'opacity-60' : '' }}"
+                            class="group hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors {{ row.isDeleted is defined and row.isDeleted ? 'opacity-60' : '' }}{{ isRowClickable ? ' cursor-pointer' : '' }}"
+                            {% if isRowClickable %}
+                                data-controller="lumine-row-link"
+                                data-lumine-row-link-url-value="{{ path('admin_resource_show', {resourceSlug: resourceSlug, id: row.id}) }}"
+                                data-action="click->lumine-row-link#navigate"
+                            {% endif %}
                             {% if isReorderable is defined and isReorderable %}data-id="{{ row.id }}" data-lumine-reorder-target="row"{% endif %}>
                             {% if bulkActions is defined and not bulkActions.isEmpty %}
                                 <td class="w-10 px-4 py-3">
@@ -275,8 +282,7 @@
                                                 {% endif %}
                                             {% endfor %}
                                         {% endif %}
-                                        {% set showState = row.actionStates.show ?? {visible: true, disabled: false} %}
-                                        {% if actions.has('show') and row.canShow and showState.visible and not showState.disabled %}
+                                        {% if isRowClickable %}
                                             <a href="{{ path('admin_resource_show', {resourceSlug: resourceSlug, id: row.id}) }}"
                                                class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
                                                 {{ 'action.show'|trans({}, 'LumineAdminBundle') }}
