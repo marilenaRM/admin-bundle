@@ -16,6 +16,11 @@ final class DateTimeField extends AbstractField
         return $this;
     }
 
+    public function getDefaultSortDirection(): string
+    {
+        return 'DESC';
+    }
+
     public function getFormType(): string
     {
         return DateTimeType::class;

@@ -72,4 +72,9 @@ final class DateTimeFieldTest extends TestCase
         self::assertStringContainsString('badge', $html);
         self::assertStringContainsString('15/06/2024', $html);
     }
+
+    public function testGetDefaultSortDirectionIsDesc(): void
+    {
+        self::assertSame('DESC', DateTimeField::make('createdAt')->getDefaultSortDirection());
+    }
 }
