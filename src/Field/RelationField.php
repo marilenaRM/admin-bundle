@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Field;
 
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Symfony\Component\Validator\Constraints\NotBlank;
 
 final class RelationField extends AbstractField
 {
@@ -20,6 +21,7 @@ final class RelationField extends AbstractField
     private string $autocompleteSearchField = 'name';
     private bool $inlineCreate = false;
     private string $inlineCreateResourceSlug = '';
+    private bool $nullable = false;
 
     public static function forEntity(string $name, string $entityClass, string|\Closure $choiceLabel = '__toString'): static
     {
@@ -45,6 +47,12 @@ final class RelationField extends AbstractField
     public function multiple(): static
     {
         $this->multiple = true;
+        return $this;
+    }
+
+    public function nullable(): static
+    {
+        $this->nullable = true;
         return $this;
     }
 
@@ -105,6 +113,11 @@ final class RelationField extends AbstractField
             'class' => $this->entityClass,
             'choice_label' => $this->choiceLabel,
         ]);
+
+        if (!$this->multiple && !$this->nullable) {
+            $options['placeholder'] = '';
+            $options['constraints'] = [new NotBlank()];
+        }
 
         if ($this->queryBuilder !== null) {
             $options['query_builder'] = $this->queryBuilder;

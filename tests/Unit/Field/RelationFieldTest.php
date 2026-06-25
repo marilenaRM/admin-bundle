@@ -34,6 +34,17 @@ final class RelationFieldTest extends TestCase
         self::assertSame(\stdClass::class, $options['class']);
         self::assertSame('name', $options['choice_label']);
         self::assertFalse($options['required']);
+        self::assertSame('', $options['placeholder']);
+        self::assertCount(1, $options['constraints']);
+        self::assertInstanceOf(\Symfony\Component\Validator\Constraints\NotBlank::class, $options['constraints'][0]);
+    }
+
+    public function testNullableRemovesNotBlankConstraint(): void
+    {
+        $options = $this->field->nullable()->getFormOptions();
+
+        self::assertArrayNotHasKey('placeholder', $options);
+        self::assertArrayNotHasKey('constraints', $options);
     }
 
     public function testGetFormOptionsWithClosureChoiceLabel(): void
