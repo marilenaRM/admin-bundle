@@ -8,10 +8,15 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-25
 
-56 items ouverts — ajout BKL-175/176/177/178 (2026-06-25), BKL-179/180/181 (2026-06-25), BKL-182/183 (2026-06-25).
+61 items ouverts — ajout BKL-175/176/177/178 (2026-06-25), BKL-179/180/181 (2026-06-25), BKL-182/183 (2026-06-25), BKL-184/185/186/187/188 (2026-06-25).
 
 | Priorité | ID | Sujet |
 |---|---|---|
+| bug P1 ✅ | [BKL-188](#bkl-188---bugp1-colonnes-button--le-clic-ne-fonctionne-pas-sur-la-liste-produits) | Bouton « Colonnes » inopérant sur la liste produits |
+| bug P2 ✅ | [BKL-187](#bkl-187---bugp2-traductions-manquantes-et-tri-par-défaut-incorrect-sur-les-champs-date) | Traductions manquantes et tri par défaut incorrect sur les champs date |
+| feature P1 ✅ | [BKL-186](#bkl-186---featurep1-dashboards-multiples--un-dashboard-par-domaine-métier) | Dashboards multiples — un dashboard par domaine métier |
+| feature P2 ✅ | [BKL-185](#bkl-185---featurep2-edit-form--bouton-submit-désactivé-si-aucun-champ-modifié) | Edit form — bouton Submit désactivé si aucun champ modifié |
+| feature P2 ✅ | [BKL-184](#bkl-184---featurep2-row-link--clic-sur-une-ligne-de-liste-redirige-vers-la-page-show) | Row link — clic sur une ligne de liste redirige vers la page Show |
 | bug P3 ✅ | [BKL-183](#bkl-183---bugp3-repeaterfield--assertion-table-cassée-par-les-classes-tailwind) | `RepeaterField` — assertion `<table>` cassée par les classes Tailwind |
 | feature P2 ✅ | [BKL-182](#bkl-182---featurep2-mercure-comme-alternative-au-polling-dans-resourcelistcomponent) | Mercure comme alternative au polling dans `ResourceListComponent` |
 | debt P1 ✅ | [BKL-179](#bkl-179---debtp1-admincontroller--extraction-infolistrenderer) | `AdminController` — extraction `InfolistRenderer` |
@@ -2413,5 +2418,65 @@ Le template de `RepeaterField::renderValue()` a reçu des classes Tailwind (`min
 Attendu :
 - remplacer `assertStringContainsString('<table>', $result)` par `assertStringContainsString('<table', $result)` (sans `>`) dans `testRenderValueWithColumnsRendersTable` ;
 - vérifier les assertions `<th>` et `<td>` de la même façon si elles présentent le même problème.
+
+---
+
+### BKL-188 - [bug/P1] Colonnes button — le clic ne fonctionne pas sur la liste produits
+
+Statut : ✅ Livré — PR #223
+
+**Symptôme :** Sur `/admin/product`, cliquer sur le bouton « Colonnes » ne provoquait aucun effet visible. Le controller Stimulus `lumine-table-columns` était déclaré sur un div wrapper interne au LiveComponent, écrasé par morphdom lors de chaque re-render.
+
+**Fix :** Déplacement du controller sur le div racine du LiveComponent via `attributes.defaults(rootDefaults)` — cette méthode fusionne correctement `data-controller` (résultat : `data-controller="lumine-table-columns live"`). Le div dropdown colonnes reçoit `data-live-ignore` pour préserver son état ouvert/fermé lors des morphs.
+
+Livré : `ResourceList.html.twig` corrigé ; `ToggleableProductResource` fixture test ; 4 tests fonctionnels WebTestCase.
+
+---
+
+### BKL-187 - [bug/P2] Traductions manquantes et tri par défaut incorrect sur les champs date
+
+Statut : ✅ Livré — PR #224
+
+**Problème 1 — Tri par défaut :** `DateField` et `DateTimeField` imposaient `ASC` comme première direction de tri comme tous les autres champs. Pour des champs date, `DESC` (du plus récent au plus ancien) est plus naturel.
+
+**Fix :** `getDefaultSortDirection(): string` ajouté sur `FieldInterface` et `AbstractField` (retourne `'ASC'`). `DateField` et `DateTimeField` surchargent pour retourner `'DESC'`. `table.html.twig` utilise `slot.defaultSortDirection ?? 'ASC'` comme direction initiale.
+
+**Problème 2 — Traductions :** Clé `order.field.date` affichée brute dans certains contextes. Vérification et ajout des clés manquantes dans `app/translations/messages.en.yaml` et `messages.fr.yaml`.
+
+Livré : `AbstractField`, `FieldInterface`, `DateField`, `DateTimeField`, `table.html.twig` modifiés ; 3 tests unitaires + 3 tests fonctionnels.
+
+---
+
+### BKL-186 - [feature/P1] Dashboards multiples — un dashboard par domaine métier
+
+Statut : ✅ Livré — PR #222
+
+Permet la déclaration de N dashboards indépendants, chacun accessible via `/admin/dashboard/{slug}` et soumis à un contrôle de rôle optionnel.
+
+**API publique :** Attribut `#[AsDashboard(slug, label, icon, requiredRole, default)]` sur toute classe étendant `AbstractDashboard`. Collision de slug → exception au boot. Dashboard `default: true` (ou premier enregistré) servi sur `/admin/dashboard`.
+
+**Navigation :** Section « Dashboards » dans la sidebar uniquement si >1 dashboard déclaré (comportement actuel préservé pour les app mono-dashboard). `is_granted(requiredRole)` filtré côté Twig.
+
+Livré : `AsDashboard` attribut, `DashboardRegistry` N-dashboards, route `admin_dashboard_slug`, `NavigationResolver` étendu, sidebar template, `HrDashboard` démo, traductions EN/FR ; 3 tests unitaires + 4 tests fonctionnels.
+
+---
+
+### BKL-185 - [feature/P2] Edit form — bouton Submit désactivé si aucun champ modifié
+
+Statut : ✅ Livré — PR #220
+
+Controller Stimulus `lumine-dirty-form` attaché sur le `<form>` en mode édition. À `connect()`, snapshot `FormData` initial (hors `_token` CSRF et champs `file`). Sur `input`/`change`, compare le FormData courant au snapshot — active/désactive les boutons Submit (`disabled` + `aria-disabled` + classes `opacity-50 cursor-not-allowed`). Formulaire `new` non concerné.
+
+Livré : `lumine_dirty_form_controller.js` (Stimulus) ; `edit.html.twig` câblé (4 boutons submit) ; 8 tests Vitest + 3 tests WebTestCase.
+
+---
+
+### BKL-184 - [feature/P2] Row link — clic sur une ligne de liste redirige vers la page Show
+
+Statut : ✅ Livré — PR #221
+
+Controller Stimulus `lumine-row-link` sur chaque `<tr>` portant l'URL Show en `data-lumine-row-link-url-value`. Guard `closest('a, button, [data-action]')` empêche la navigation lors de clics sur éléments interactifs. `tabindex="0"` + `role="link"` + `aria-label` pour accessibilité clavier (`Enter` déclenche la navigation). `isRowClickable` calculé côté Twig (action Show existante + `canShowRecord()` vrai).
+
+Livré : `table.html.twig` modifié ; `lumine_row_link_controller.js` enrichi (handleKeydown) ; 7 tests Vitest + 5 tests WebTestCase.
 
 ---
