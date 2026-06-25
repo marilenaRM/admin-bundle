@@ -113,7 +113,7 @@ final class AdminController extends AbstractController
         $this->denyAccessUnlessGranted($this->security['guard_role']);
 
         $dashboard = $this->dashboardRegistry->get();
-        $resources = $this->getNavigableResources();
+        $resources = $this->navigationResolver->getNavigableResources();
         $navigationGroups = $this->resolveNavigation();
 
         if ($dashboard !== null) {

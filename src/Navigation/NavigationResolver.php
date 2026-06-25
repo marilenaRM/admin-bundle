@@ -192,7 +192,7 @@ final class NavigationResolver
     }
 
     /** @return list<AbstractResource> */
-    private function getNavigableResources(): array
+    public function getNavigableResources(): array
     {
         return array_values(array_filter(
             $this->registry->all(),
