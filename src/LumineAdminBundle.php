@@ -134,6 +134,16 @@ class LumineAdminBundle extends AbstractBundle
                 ->arg('$auditLogEntityClass', $config['audit_log']['entity_class']);
         }
 
+        if (class_exists(\Symfony\Component\Mercure\HubInterface::class)) {
+            $container->services()
+                ->set(\Sensiolabs\LumineAdminBundle\EventSubscriber\MercureResourceSubscriber::class)
+                ->autowire()
+                ->autoconfigure()
+                ->tag('doctrine.event_listener', ['event' => 'postPersist', 'lazy' => true])
+                ->tag('doctrine.event_listener', ['event' => 'postUpdate', 'lazy' => true])
+                ->tag('doctrine.event_listener', ['event' => 'postRemove', 'lazy' => true]);
+        }
+
         if (interface_exists(DataCollectorInterface::class)) {
             $container->services()
                 ->set(AdminDataCollector::class)
