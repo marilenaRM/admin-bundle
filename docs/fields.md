@@ -607,6 +607,7 @@ Tabs::make()
 - Validation errors on inactive tabs show a red badge on the tab label.
 - The active tab persists via the URL hash (`#tabs-1-N`) — survives page reload.
 - Tabs with all fields hidden (security or `hideOnForm()`) are not rendered.
+- A `Callout` can be placed alongside fields inside a tab; it renders as a styled notice block and is not submitted with the form.
 
 ---
 
@@ -650,3 +651,36 @@ Wizard::make()
 - On the show (detail) page, each step is rendered as a separate labeled card.
 - Wizard steps with all fields hidden (security or `hideOnForm()`) are not rendered.
 - The stepper header allows free navigation between steps (not strictly sequential).
+
+---
+
+## Callout — Contextual Notice
+
+`Callout` inserts a contextual notice block on the `new` and `edit` pages.  
+It implements `FieldOrSectionInterface`, **not** `FieldInterface` — it is not submitted with the form and has no database column.
+
+```php
+use Sensiolabs\LumineAdminBundle\Field\Callout;
+
+Callout::make('my_callout')
+    ->withTitle('Content Guidelines')
+    ->withMessage('Write clear, structured content. Use headings, short paragraphs, and relevant examples.')
+    ->withVariant('info')
+```
+
+### API
+
+| Method | Description |
+|---|---|
+| `Callout::make(string $name)` | Named constructor |
+| `->withTitle(string $title)` | Sets the callout heading (translation key or raw string) |
+| `->withMessage(string $message)` | Sets the callout body (translation key or raw string) |
+| `->withVariant(string $variant)` | Visual style: `info` (default), `warning`, `danger`, `success` |
+| `->withIcon(string $icon)` | Overrides the default UX Icon for the variant |
+
+### Notes
+
+- Variants map to ARIA roles: `warning`/`danger` → `role="alert"`, `info`/`success` → `role="note"`.
+- `Callout` can be placed at the top level of `configureFields()` or inside a `Tab` alongside regular fields.
+- Translation keys are resolved through the bundle translation domain.
+- Because `Callout` is not a `FieldInterface`, it is ignored by `getFormFields()`, `getListFields()` and all filter/sort logic.
