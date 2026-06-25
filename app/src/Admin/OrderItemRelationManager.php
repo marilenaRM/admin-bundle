@@ -30,9 +30,12 @@ final class OrderItemRelationManager extends AbstractRelationManager
                 ->setThumbnailHeight(56)
                 ->hideOnForm()
                 ->hideOnDetail(),
-            RelationField::forEntity('product', Product::class),
-            NumberField::new('quantity'),
-            MoneyField::new('unitPrice'),
+            RelationField::forEntity('product', Product::class)
+                ->setLabel('order_item.field.product'),
+            NumberField::new('quantity')
+                ->setLabel('order_item.field.quantity'),
+            MoneyField::new('unitPrice')
+                ->setLabel('order_item.field.unit_price'),
         ]);
     }
 

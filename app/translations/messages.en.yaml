@@ -63,6 +63,9 @@ order.field.status: Status
 
 # Order item (relation manager)
 order_item.field.image: Image
+order_item.field.product: Product
+order_item.field.quantity: Quantity
+order_item.field.unit_price: Unit price
 
 # Article
 article.tab.content: Content

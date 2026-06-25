@@ -133,8 +133,8 @@ final class RepeaterField extends AbstractField
         $accessor = PropertyAccess::createPropertyAccessor();
 
         $thead = '<thead><tr>' . implode('', array_map(
-            static fn (string $col): string => '<th>' . htmlspecialchars($col, ENT_QUOTES) . '</th>',
-            $columnKeys,
+            static fn (string $label): string => '<th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">' . htmlspecialchars($label, ENT_QUOTES) . '</th>',
+            array_values($this->columns),
         )) . '</tr></thead>';
 
         $rows = '';
@@ -147,11 +147,11 @@ final class RepeaterField extends AbstractField
                 } catch (\Exception) {
                     $escaped = '';
                 }
-                $cells .= '<td>' . $escaped . '</td>';
+                $cells .= '<td class="px-2 py-1 text-sm text-gray-900">' . $escaped . '</td>';
             }
-            $rows .= '<tr>' . $cells . '</tr>';
+            $rows .= '<tr class="border-t border-gray-100">' . $cells . '</tr>';
         }
 
-        return '<table>' . $thead . '<tbody>' . $rows . '</tbody></table>';
+        return '<table class="min-w-full text-left">' . $thead . '<tbody>' . $rows . '</tbody></table>';
     }
 }
