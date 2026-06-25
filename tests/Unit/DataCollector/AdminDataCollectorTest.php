@@ -7,19 +7,19 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Unit\DataCollector;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Sensiolabs\LumineAdminBundle\DataCollector\AdminDataCollector;
-use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
+use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistryInterface;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 final class AdminDataCollectorTest extends TestCase
 {
-    private ResourceRegistry&MockObject $registry;
+    private ResourceRegistryInterface&MockObject $registry;
     private AdminDataCollector $collector;
 
     protected function setUp(): void
     {
-        $this->registry = $this->createMock(ResourceRegistry::class);
+        $this->registry = $this->createMock(ResourceRegistryInterface::class);
         $this->collector = new AdminDataCollector($this->registry);
     }
 
