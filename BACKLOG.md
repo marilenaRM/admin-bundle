@@ -17,7 +17,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | debt P1 ✅ | [BKL-166](#bkl-166---debtp1-tests-unitaires-actions-crud-sans-test-unitaire-dédié) | Tests unitaires Actions CRUD (sans test unitaire dédié) |
 | debt P1 🔄 | [BKL-167](#bkl-167---debtp1-vitest-stimulus-controllers-p0-wizard-tabs-modal_action-reactive_form-autocomplete) | Vitest Stimulus P0 — wizard, tabs, modal_action, reactive_form, autocomplete |
 | debt P2 ✅ | [BKL-168](#bkl-168---debtp2-vitest-stimulus-controllers-p1-builder-bulk-collection-repeater-slug-dropdown) | Vitest Stimulus P1 — builder, bulk, collection, repeater, slug, dropdown |
-| debt P2 🔄 | [BKL-169](#bkl-169---debtp2-vitest-stimulus-controllers-p2-inline_create-modal_crud-notifications-shortcuts-toast-chart) | Vitest Stimulus P2 — inline_create, modal_crud, notifications, shortcuts, toast, chart |
+| debt P2 ✅ | [BKL-169](#bkl-169---debtp2-vitest-stimulus-controllers-p2-inline_create-modal_crud-notifications-shortcuts-toast-chart) | Vitest Stimulus P2 — inline_create, modal_crud, notifications, shortcuts, toast, chart |
 | debt P2 🔄 | [BKL-170](#bkl-170---debtp2-tests-unitaires-form-types-manquants) | Tests unitaires Form types manquants (6/11 sans couverture) |
 | debt P2 🔄 | [BKL-171](#bkl-171---debtp2-tests-playwright-edge-cases-et-flows-complexes) | Tests Playwright edge cases et flows complexes |
 | debt P3 🔄 | [BKL-172](#bkl-172---debtp3-tests-unitaires-dashboard-widgets-manquants) | Tests unitaires Dashboard widgets manquants (BarChart, LineChart, PieChart) |
@@ -2146,11 +2146,11 @@ Livré : 6 fichiers Vitest (builder, bulk, collection, repeater, slug, dropdown)
 
 ### BKL-169 - [debt/P2] Vitest Stimulus controllers P2 — inline_create, modal_crud, notifications, shortcuts, toast, chart
 
+Statut : ✅ Livré — PR #202
+
 Source : `docs/internal/test-coverage-gaps.md` — audit couverture 2026-06-25.
 
-6 controllers Stimulus de priorité P2 sans test : `lumine_inline_create`, `lumine_modal_crud`, `lumine_notifications`, `lumine_shortcuts`, `lumine_toast`, `chart`.
-
-Attendu : mêmes standards que BKL-167/168. Priorité après BKL-168.
+Livré : 6 fichiers Vitest (inline_create, modal_crud, notifications, shortcuts, toast, chart). 85 tests, tous verts. chart.js ajouté en dépendance.
 
 ---
 
