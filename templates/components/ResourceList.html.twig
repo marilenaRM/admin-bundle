@@ -24,7 +24,7 @@
 {% set rowGroups    = this.rowGroups %}
 {% set reorderDisabled = (page > 1) or (q != '') or (this.activeFiltersCount > 0) %}
 <div {{ attributes }}
-     {% if pollInterval and not pollPaused %}data-poll="{{ '$render|delay(' ~ pollInterval ~ ')' }}"{% endif %}
+     {% if pollInterval and not pollPaused %}data-poll="{{ 'delay(' ~ pollInterval ~ ')|$render' }}"{% endif %}
      {% if isReorderable %}
          data-controller="lumine-reorder"
          data-lumine-reorder-reorder-url-value="{{ path('admin_resource_reorder', {resourceSlug: resourceSlug}) }}"
