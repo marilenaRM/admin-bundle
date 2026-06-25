@@ -6,13 +6,23 @@ Ce fichier est la source de suivi operationnelle courante. Il liste les travaux 
 
 Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `docs/internal/archive/BACKLOG-DEMO.md`, `docs/internal/archive/Backlog.html`) sont conserves pour comprendre l'origine des fonctionnalites, mais ils ne doivent plus etre utilises comme source de verite de l'etat courant.
 
-## À faire — 2026-06-23
+## À faire — 2026-06-25
 
-38 items ouverts après reconciliation avec le git log + ajout findings Fable non tracés (BKL-132→164).
+48 items ouverts — ajout audit couverture de tests BKL-165→174 (2026-06-25).
 
 | Priorité | ID | Sujet |
 |---|---|---|
 | feature P1 | [BKL-094](#bkl-094---featurep1-ajouter-le-groupement-de-table) | Groupement de table (`groupable()`) |
+| debt P1 🔄 | [BKL-165](#bkl-165---debtp1-tests-unitaires-infolist-entries-1216-sans-couverture) | Tests unitaires Infolist entries (12/16 sans couverture) |
+| debt P1 🔄 | [BKL-166](#bkl-166---debtp1-tests-unitaires-actions-crud-sans-test-unitaire-dédié) | Tests unitaires Actions CRUD (sans test unitaire dédié) |
+| debt P1 🔄 | [BKL-167](#bkl-167---debtp1-vitest-stimulus-controllers-p0-wizard-tabs-modal_action-reactive_form-autocomplete) | Vitest Stimulus P0 — wizard, tabs, modal_action, reactive_form, autocomplete |
+| debt P2 🔄 | [BKL-168](#bkl-168---debtp2-vitest-stimulus-controllers-p1-builder-bulk-collection-repeater-slug-dropdown) | Vitest Stimulus P1 — builder, bulk, collection, repeater, slug, dropdown |
+| debt P2 🔄 | [BKL-169](#bkl-169---debtp2-vitest-stimulus-controllers-p2-inline_create-modal_crud-notifications-shortcuts-toast-chart) | Vitest Stimulus P2 — inline_create, modal_crud, notifications, shortcuts, toast, chart |
+| debt P2 | [BKL-170](#bkl-170---debtp2-tests-unitaires-form-types-manquants) | Tests unitaires Form types manquants (6/11 sans couverture) |
+| debt P2 | [BKL-171](#bkl-171---debtp2-tests-playwright-edge-cases-et-flows-complexes) | Tests Playwright edge cases et flows complexes |
+| debt P3 | [BKL-172](#bkl-172---debtp3-tests-unitaires-dashboard-widgets-manquants) | Tests unitaires Dashboard widgets manquants (BarChart, LineChart, PieChart) |
+| debt P3 | [BKL-173](#bkl-173---debtp3-tests-unitaires-fields-manquants-keyvaluefield-rangefield-stackedcolumn) | Tests unitaires Fields manquants (KeyValueField, RangeField, StackedColumn) |
+| debt P3 | [BKL-174](#bkl-174---debtp3-tests-unitaires-localecontroller) | Tests unitaires LocaleController |
 | feature P3 ✅ | [BKL-125](#bkl-125---featurep3-ajouter-des-layouts-de-colonnes-de-table) | Layouts de colonnes (multi-row, stack, split) |
  ~~review-debt~~ | ~~[BKL-103-debt-02](#bkl-103-debt-02---review-debt-relationmanager--n1-query-sur-edit-et-show)~~ | ~~N+1 query RelationManager sur edit/show~~ ✅ |
 | ~~review-debt~~ ✅ | [BKL-103-debt-01](#bkl-103-debt-01---review-debt-edithtmltwig--entityid-vs-entityid-sur-le-bouton-delete-principal) | `entity.id` vs `entityId` sur bouton delete dans `edit.html.twig` |
@@ -2089,6 +2099,106 @@ Aucun DataCollector n'est enregistré pour le bundle. En mode debug, il est impo
 Livré : `AdminDataCollector` + template WebProfiler · enregistrement conditionnel via `interface_exists` · 7 tests unitaires. — PR #198 ✅
 - Implémenter `DataCollectorInterface` avec : resource active, nombre de résultats, requête DQL, filtres appliqués
 - Enregistrer comme service `data_collector` avec template Profiler
+
+---
+
+### BKL-165 - [debt/P1] Tests unitaires Infolist entries (12/16 sans couverture)
+
+Source : `docs/internal/test-coverage-gaps.md` — audit couverture 2026-06-25.
+
+12 des 16 entries de l'Infolist n'ont aucun test unitaire : `TextEntry`, `BadgeEntry`, `IconEntry`, `ImageEntry`, `MediaEntry`, `RichTextEntry`, `KeyValueEntry`, `TableEntry`, `RepeatableEntry`, `Section`, `ColorPalette`, `SafeUrl`. Seuls `AbstractEntry`, `StructuredEntry`, `VisualEntry` et `Infolist` sont couverts. Un affichage silencieusement cassé (mauvais rendu de valeur, attributs perdus) ne serait pas détecté.
+
+Attendu : un test unitaire par entry couvrant construction, `getValue()`, `getLabel()`, options spécifiques, et cas limites (valeur null, empty).
+
+---
+
+### BKL-166 - [debt/P1] Tests unitaires Actions CRUD (sans test unitaire dédié)
+
+Source : `docs/internal/test-coverage-gaps.md` — audit couverture 2026-06-25.
+
+`CreateAction`, `EditAction`, `DeleteAction`, `ShowAction`, `ForceDeleteAction`, `ReplicateAction`, `ModalAction`, `ModalSecondaryAction` n'ont pas de tests unitaires dédiés. Ils sont partiellement exercés via `AdminControllerTest` (fonctionnel) mais la logique de configuration (fluent builder, callbacks, autorisation, guards) n'est pas validée en isolation. Toute régression de configuration passe inaperçue jusqu'aux tests d'intégration.
+
+Attendu : un test unitaire par action couvrant construction via `make()`, options fluentes, guards d'autorisation, callbacks (`before`/`after`/`condition`).
+
+---
+
+### BKL-167 - [debt/P1] Vitest Stimulus controllers P0 — wizard, tabs, modal_action, reactive_form, autocomplete
+
+Source : `docs/internal/test-coverage-gaps.md` — audit couverture 2026-06-25.
+
+Les 5 controllers Stimulus les plus critiques n'ont aucun test Vitest : `lumine_wizard` (multi-step form), `lumine_tabs` (tab switching + aria-selected), `lumine_modal_action` (exécution d'action modale), `lumine_reactive_form` (dépendances entre champs), `lumine_autocomplete` (AJAX + navigation clavier). Une régression JS dans ces controllers peut passer inaperçue car les tests PHPUnit ne couvrent pas le comportement côté client.
+
+Attendu : un fichier `tests/js/lumine_<name>_controller.test.js` par controller, avec Vitest + JSDOM, couvrant : mount, interactions principales, aria, edge cases. Respecter les patterns existants (requestAnimationFrame polyfill, matchMedia stub, useRealTimers).
+
+---
+
+### BKL-168 - [debt/P2] Vitest Stimulus controllers P1 — builder, bulk, collection, repeater, slug, dropdown
+
+Source : `docs/internal/test-coverage-gaps.md` — audit couverture 2026-06-25.
+
+6 controllers Stimulus de priorité P1 sans test : `lumine_builder` (ajout/suppression de blocs dynamiques), `lumine_bulk` (sélection + soumission bulk), `lumine_collection` (gestion de collection de champs), `lumine_repeater` (champs répétables), `lumine_slug` (génération slug depuis source field), `lumine_dropdown` (navigation clavier menu).
+
+Attendu : mêmes standards que BKL-167. Priorité après BKL-167.
+
+---
+
+### BKL-169 - [debt/P2] Vitest Stimulus controllers P2 — inline_create, modal_crud, notifications, shortcuts, toast, chart
+
+Source : `docs/internal/test-coverage-gaps.md` — audit couverture 2026-06-25.
+
+6 controllers Stimulus de priorité P2 sans test : `lumine_inline_create`, `lumine_modal_crud`, `lumine_notifications`, `lumine_shortcuts`, `lumine_toast`, `chart`.
+
+Attendu : mêmes standards que BKL-167/168. Priorité après BKL-168.
+
+---
+
+### BKL-170 - [debt/P2] Tests unitaires Form types manquants
+
+Source : `docs/internal/test-coverage-gaps.md` — audit couverture 2026-06-25.
+
+6 des 11 Form types n'ont aucun test : `RichTextType`, `RepeaterType`, `SlugType`, `PasswordType`, `RepeatedPasswordType`, `KeyValueType`. Les logiques de transformation (`transform()`/`reverseTransform()`) et les options Symfony Form ne sont pas validées. Risque : régressions silencieuses identiques à `TagsType::reverseTransform` (BKL-145).
+
+Attendu : un test Symfony `TypeTestCase` par type, couvrant : options, `transform()`, `reverseTransform()`, cas limites (null, empty, invalid).
+
+---
+
+### BKL-171 - [debt/P2] Tests Playwright edge cases et flows complexes
+
+Source : `docs/internal/test-coverage-gaps.md` — audit couverture 2026-06-25.
+
+Les 6 specs Playwright actuelles couvrent uniquement le happy path CRUD. Manquent : états d'erreur et validations de formulaire, flow Wizard complet (multi-step), actions bulk, page show / Infolist, export et import, filtres avancés (`DateRangeFilter`, `NumberRangeFilter`), impersonation, notifications.
+
+Attendu : étendre les specs existantes ou créer de nouvelles specs pour couvrir : erreurs de validation, flow wizard complet, sélection bulk + action, rendu infolist (page show), export CSV/XLSX, import CSV, filtres date/nombre, impersonation switch_user.
+
+---
+
+### BKL-172 - [debt/P3] Tests unitaires Dashboard widgets manquants
+
+Source : `docs/internal/test-coverage-gaps.md` — audit couverture 2026-06-25.
+
+`BarChart`, `LineChart`, `PieChart` et `AbstractTableWidget` n'ont aucun test unitaire. La logique de requête (DQL, paramètres de période) et la structure de données retournée (labels/datasets) ne sont pas validées.
+
+Attendu : tests unitaires couvrant construction, options, structure de sortie `getData()`, cas limites (dataset vide, période nulle).
+
+---
+
+### BKL-173 - [debt/P3] Tests unitaires Fields manquants — KeyValueField, RangeField, StackedColumn
+
+Source : `docs/internal/test-coverage-gaps.md` — audit couverture 2026-06-25.
+
+`KeyValueField`, `RangeField` et `StackedColumn` n'ont aucun test unitaire. Couverture globale des Fields : 37/40 (92,5%).
+
+Attendu : un test unitaire par field, couvrant construction, options fluentes, rendu de valeur.
+
+---
+
+### BKL-174 - [debt/P3] Tests unitaires LocaleController
+
+Source : `docs/internal/test-coverage-gaps.md` — audit couverture 2026-06-25.
+
+`LocaleController` est le seul controller du bundle sans test fonctionnel. Il gère le changement de locale en session — un bug passerait inaperçu jusqu'à une remontée utilisateur.
+
+Attendu : un test fonctionnel couvrant : changement de locale valide, locale invalide rejetée, redirection post-changement.
 
 ---
 
