@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-06-23 (reconciliation statuts vs git log)
+Derniere mise a jour : 2026-06-25 (ajout BKL-183)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,10 +8,15 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-25
 
-52 items ouverts — ajout BKL-175/176/177/178 (2026-06-25).
+57 items ouverts — ajout BKL-175/176/177/178 (2026-06-25), BKL-179/180/181 (2026-06-25), BKL-182/183 (2026-06-25).
 
 | Priorité | ID | Sujet |
 |---|---|---|
+| bug P3 | [BKL-183](#bkl-183---bugp3-repeaterfield--assertion-table-cassée-par-les-classes-tailwind) | `RepeaterField` — assertion `<table>` cassée par les classes Tailwind |
+| feature P2 | [BKL-182](#bkl-182---featurep2-mercure-comme-alternative-au-polling-dans-resourcelistcomponent) | Mercure comme alternative au polling dans `ResourceListComponent` |
+| debt P1 | [BKL-179](#bkl-179---debtp1-admincontroller--extraction-infolistrenderer) | `AdminController` — extraction `InfolistRenderer` |
+| debt P2 | [BKL-180](#bkl-180---debtp2-admincontroller--extraction-formsectionbuilder) | `AdminController` — extraction `FormSectionBuilder` |
+| debt P2 | [BKL-181](#bkl-181---debtp2-admincontroller--extraction-navigationresolver) | `AdminController` — extraction `NavigationResolver` |
 | feature P1 | [BKL-094](#bkl-094---featurep1-ajouter-le-groupement-de-table) | Groupement de table (`groupable()`) |
 | bug P1 ✅ | [BKL-175](#bkl-175---bugp1-admindatacollectortest--resourceregistry-final-ne-peut-pas-être-mockée) | `AdminDataCollectorTest` — `ResourceRegistry` final, ne peut pas être mockée |
 | bug P2 ✅ | [BKL-176](#bkl-176---bugp2-demo-app--traductions-manquantes-pour-la-section-rh) | Demo app — traductions manquantes pour la section RH |
@@ -2306,5 +2311,100 @@ Attendu :
 - test fonctionnel qui déclenche `switchTab` via POST `/_components/Admin:ResourceList/switchTab` avec `data-live-tab-param` et vérifie HTTP 200 ;
 - idem pour `setGroup` ;
 - ajouter ces cas dans la suite existante des tests LiveComponent de `ResourceListComponent`.
+
+---
+
+### BKL-179 - [debt/P1] `AdminController` — extraction `InfolistRenderer`
+
+Source : `AdminController` (~2 042 lignes) concentre des responsabilités de rendu qui n'appartiennent pas à un contrôleur Symfony. Les méthodes `buildInfolistEntry()`, `buildInfolistSections()`, `buildInfolistRows()` et `normalizeInfolistState()` constituent un sous-système autonome avec une chaîne `elseif instanceof` croissante : chaque nouveau type d'`EntryInterface` oblige à modifier le contrôleur (violation OCP).
+
+Attendu :
+- créer `src/Infolist/InfolistRenderer.php` (service autowired, tag implicite via `autoconfigure: true`) ;
+- y déplacer les quatre méthodes privées concernées, sans en changer le comportement ;
+- `AdminController` reçoit `InfolistRenderer` par injection constructeur et délègue les appels ;
+- appliquer le **pattern Visitor** sur `EntryInterface` : ajouter `buildRenderedData(object $record, PropertyAccessorInterface $accessor): array` à l'interface et implémenter dans chaque `*Entry` existant — `InfolistRenderer` appelle `$entry->buildRenderedData(...)` et supprime la chaîne `elseif instanceof` ;
+- tests unitaires `InfolistRendererTest` : un cas par type d'entry (BadgeEntry, IconEntry, ImageEntry, MediaEntry, RichTextEntry, KeyValueEntry, RepeatableEntry, TableEntry) + `normalizeInfolistState` sur tous les types scalaires ;
+- test fonctionnel vérifiant que la page `show` rend correctement une resource utilisant `configureInfolist()`.
+
+Contraintes Symfony :
+- le service doit être déclaré via autowiring uniquement (pas d'entrée manuelle dans `services.yaml`) ;
+- ne pas injecter `AdminController` dans le service (dépendance circulaire) ;
+- `PropertyAccessorInterface` injecté dans `InfolistRenderer`, pas récupéré via le conteneur.
+
+### BKL-180 - [debt/P2] `AdminController` — extraction `FormSectionBuilder`
+
+Source : `buildSections()`, `buildFormSections()` et `buildDetailSections()` dans `AdminController` gèrent la mise en page des champs de formulaire/détail. La chaîne `elseif instanceof` (Section, Tabs, Wizard, StackedColumnInterface, Callout, FieldInterface) grandira à chaque nouveau layout, et le contrôleur ne devrait pas connaître ces types.
+
+Attendu :
+- créer `src/Field/FormSectionBuilder.php` (service autowired) ;
+- y déplacer `buildSections()`, `buildFormSections()` et `buildDetailSections()` ;
+- `buildFormSections()` et `buildDetailSections()` restent des méthodes publiques, `buildSections()` devient privée dans le service ;
+- `AdminController` injecte `FormSectionBuilder` et délègue les trois appels ;
+- `Security` de Symfony doit être injectée dans `FormSectionBuilder` (nécessaire pour `isHidden($security)`) ;
+- tests unitaires `FormSectionBuilderTest` : un cas par type de layout (section vide filtrée, section visible, tabs avec onglet vide droppé, wizard, stacked column, callout, field nu) ;
+- s'assurer que les tests fonctionnels CRUD existants (new/edit/show) passent sans régression.
+
+Contraintes Symfony :
+- `FormSectionBuilder` ne doit pas étendre `AbstractController` ;
+- pas d'accès au `Request` ou au `Container` dans le service.
+
+### BKL-181 - [debt/P2] `AdminController` — extraction `NavigationResolver`
+
+Source : `computeNavigation()`, `addPagesToNavigation()`, `resolveFilterOptions()`, `getNavigableResources()` et `isPageGranted()` représentent ~120 lignes de logique métier navigation/dashboard dans `AdminController`. Cette logique n'a rien à faire dans un contrôleur HTTP.
+
+Attendu :
+- créer `src/Navigation/NavigationResolver.php` (service autowired) ;
+- y déplacer les cinq méthodes privées concernées ;
+- remplacer le cache `$resolvedNavigation` (propriété nullable) par un mécanisme `private ?array $cache = null` dans le service — le service est `shared` (scope request), le cache reste valide sur la durée d'une requête ;
+- `AdminController` garde `resolveNavigation()` comme proxy d'une ligne vers `$this->navigationResolver->resolve()` ;
+- `resolveFilterOptions()` devient `NavigationResolver::resolveFilterOptions()` ou un service `DashboardFilterOptionsResolver` dédié si la logique grandit ;
+- injecter `DashboardRegistry`, `ResourceRegistry`, `EntityManagerInterface`, `AdminPageRegistry` et `Security` dans `NavigationResolver` ;
+- tests unitaires `NavigationResolverTest` : navigation sans dashboard (groupe catch-all), avec `NavigationGroup`/`NavigationLink`/`NavigationSeparator`, resources non-visibles filtrées, pages ajoutées au bon groupe, `resolveFilterOptions` sur enum/Closure/array ;
+- test fonctionnel vérifiant que la sidebar affiche les groupes de navigation configurés.
+
+Contraintes Symfony :
+- le service doit être `lazy: true` (ou `#[Lazy]`) pour ne pas résoudre la navigation sur les routes qui ne rendent pas de layout (API JSON, export, import) ;
+- ne pas injecter `AdminController` ou tout autre contrôleur.
+
+---
+
+### BKL-182 - [feature/P2] Mercure comme alternative au polling dans `ResourceListComponent`
+
+Source : `AbstractResource::poll()` déclenche un re-render LiveComponent toutes les N secondes via `data-poll`. Pour les cas métier temps-critique (gestion de commandes en temps réel, supervision live), le polling génère des requêtes inutiles. Mercure (SSE) permet au serveur de pousser un rafraîchissement uniquement quand la donnée change.
+
+Attendu :
+- ajouter `AbstractResource::mercure(string ...$topics): static` — mutexe avec `poll()` (lever `\LogicException` si les deux sont configurés) ;
+- ajouter `AbstractResource::getMercureTopics(): array` ;
+- dans `ResourceListComponent`, si `getMercureTopics()` est non-vide, injecter `data-mercure-topics="[...]"` sur le wrapper du composant au lieu de `data-poll` — utiliser le composant `<twig:ux:mercure-sync>` ou l'attribut natif Symfony UX Mercure ;
+- créer `src/EventSubscriber/MercureResourceSubscriber.php` : écoute `postPersist`, `postUpdate`, `postRemove` Doctrine → publie un `Symfony\Component\Mercure\Update` sur tous les topics configurés pour la resource concernée — la recherche de la resource se fait via `ResourceRegistry` (matching `getEntityClass()`) ;
+- la dépendance `symfony/mercure-bundle` (ou `symfony/ux-mercure`) est **optionnelle** : le subscriber et le composant sont chargés conditionnellement via `class_exists(\Symfony\Component\Mercure\HubInterface::class)` ; si `mercure()` est appelé sans le hub disponible, lever une `\LogicException` claire au boot ;
+- mettre à jour `ResourceList.html.twig` : bloc `{% if mercureTopics %}...{% elseif pollInterval %}...{% endif %}` ;
+- mettre à jour `OrderResource` de la démo : remplacer `$this->poll(30_000)` par `$this->mercure('order/updates')` (ou laisser le poll si Mercure non installé dans la démo) ;
+- **tests unitaires** :
+  - `AbstractResourceTest` : `mercure()` configure les topics, `poll()` + `mercure()` simultanés lèvent `\LogicException` ;
+  - `MercureResourceSubscriberTest` : mock `HubInterface`, vérifier que `postPersist`/`postUpdate`/`postRemove` publient sur les bons topics, et que les entités sans resource Mercure configurée n'émettent rien ;
+- **test fonctionnel** :
+  - `ResourceListComponentMercureTest` (WebTestCase) : vérifier que le rendu HTML contient `data-mercure-topics` quand `mercure()` est configuré, et `data-poll` quand `poll()` est configuré, et aucun des deux sinon.
+
+Contraintes :
+- ne pas casser les resources existantes utilisant `poll()` ;
+- `MercureResourceSubscriber` ne doit pas être enregistré si `HubInterface` n'est pas disponible dans le container (utiliser un `CompilerPass` ou un tag conditionnel) ;
+- pas d'entrée manuelle dans `services.yaml` — autowiring + `autoconfigure: true`.
+
+---
+
+### BKL-183 - [bug/P3] `RepeaterField` — assertion `<table>` cassée par les classes Tailwind
+
+Source : `tests/Unit/Field/RepeaterFieldTest.php:135` — `testRenderValueWithColumnsRendersTable` échoue :
+
+```
+Failed asserting that '<table class="min-w-full text-left">...' contains '<table>'.
+```
+
+Le template de `RepeaterField::renderValue()` a reçu des classes Tailwind (`min-w-full text-left`) lors d'un refactor CSS, mais le test unitaire cherche encore la balise nue `<table>`.
+
+Attendu :
+- remplacer `assertStringContainsString('<table>', $result)` par `assertStringContainsString('<table', $result)` (sans `>`) dans `testRenderValueWithColumnsRendersTable` ;
+- vérifier les assertions `<th>` et `<td>` de la même façon si elles présentent le même problème.
 
 ---
