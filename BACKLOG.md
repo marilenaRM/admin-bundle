@@ -14,7 +14,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 |---|---|---|
 | bug P3 ✅ | [BKL-183](#bkl-183---bugp3-repeaterfield--assertion-table-cassée-par-les-classes-tailwind) | `RepeaterField` — assertion `<table>` cassée par les classes Tailwind |
 | feature P2 ✅ | [BKL-182](#bkl-182---featurep2-mercure-comme-alternative-au-polling-dans-resourcelistcomponent) | Mercure comme alternative au polling dans `ResourceListComponent` |
-| debt P1 🔄 | [BKL-179](#bkl-179---debtp1-admincontroller--extraction-infolistrenderer) | `AdminController` — extraction `InfolistRenderer` |
+| debt P1 ✅ | [BKL-179](#bkl-179---debtp1-admincontroller--extraction-infolistrenderer) | `AdminController` — extraction `InfolistRenderer` |
 | debt P2 ✅ | [BKL-180](#bkl-180---debtp2-admincontroller--extraction-formsectionbuilder) | `AdminController` — extraction `FormSectionBuilder` |
 | debt P2 ✅ | [BKL-181](#bkl-181---debtp2-admincontroller--extraction-navigationresolver) | `AdminController` — extraction `NavigationResolver` |
 | feature P1 ✅ | [BKL-094](#bkl-094---featurep1-ajouter-le-groupement-de-table) | Groupement de table (`groupable()`) |
