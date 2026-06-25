@@ -8,11 +8,13 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-25
 
-48 items ouverts — ajout audit couverture de tests BKL-165→174 (2026-06-25).
+50 items ouverts — ajout BKL-175/176 (2026-06-25).
 
 | Priorité | ID | Sujet |
 |---|---|---|
 | feature P1 | [BKL-094](#bkl-094---featurep1-ajouter-le-groupement-de-table) | Groupement de table (`groupable()`) |
+| bug P1 | [BKL-175](#bkl-175---bugp1-admindatacollectortest--resourceregistry-final-ne-peut-pas-être-mockée) | `AdminDataCollectorTest` — `ResourceRegistry` final, ne peut pas être mockée |
+| bug P2 | [BKL-176](#bkl-176---bugp2-demo-app--traductions-manquantes-pour-la-section-rh) | Demo app — traductions manquantes pour la section RH |
 | debt P1 ✅ | [BKL-165](#bkl-165---debtp1-tests-unitaires-infolist-entries-1216-sans-couverture) | Tests unitaires Infolist entries (12/16 sans couverture) |
 | debt P1 ✅ | [BKL-166](#bkl-166---debtp1-tests-unitaires-actions-crud-sans-test-unitaire-dédié) | Tests unitaires Actions CRUD (sans test unitaire dédié) |
 | debt P1 ✅ | [BKL-167](#bkl-167---debtp1-vitest-stimulus-controllers-p0-wizard-tabs-modal_action-reactive_form-autocomplete) | Vitest Stimulus P0 — wizard, tabs, modal_action, reactive_form, autocomplete |
@@ -2235,3 +2237,50 @@ Livré : 9 tests fonctionnels (locale valide, target/referer redirect, URLs exte
 - Dashboard widgets dynamiques.
 - Demo app riche.
 - Suite de tests existante avec 50 fichiers.
+
+### BKL-175 - [bug/P1] `AdminDataCollectorTest` — `ResourceRegistry` final, ne peut pas être mockée
+
+Source : régression détectée lors de l'audit de couverture BKL-165→174 (2026-06-25).
+
+`AdminDataCollectorTest` génère 8 erreurs `ClassIsFinalException` : `ResourceRegistry` est déclarée `final`, PHPUnit ne peut donc pas créer de mock. Les 8 tests du DataCollector (BKL-164, PR #198) sont en échec depuis le merge.
+
+Deux options :
+- **A (recommandée)** : extraire une interface `ResourceRegistryInterface` et la typer dans `AdminDataCollector` — les tests mockent l'interface, pas la classe concrète.
+- **B** : utiliser un vrai `ResourceRegistry` in-memory dans les tests (pas de mock).
+
+Attendu : les 8 tests `AdminDataCollectorTest` passent sans erreur. `ResourceRegistry` reste `final`.
+
+---
+
+### BKL-176 - [bug/P2] Demo app — traductions manquantes pour la section RH
+
+Source : signalement utilisateur — seules les clés s'affichent dans la section RH de l'app de démo (2026-06-25).
+
+Les resources `DepartmentResource`, `EmployeeResource` et `LeaveRequestResource` utilisent des clés de traduction absentes de `app/translations/messages.en.yaml` (et `messages.fr.yaml`).
+
+**Clés manquantes identifiées :**
+
+Navigation :
+- `nav.group.hr`
+
+DepartmentResource :
+- `resource.department.label`
+
+EmployeeResource :
+- `resource.employee.label`
+- `employee.tab.profile`
+- `employee.tab.employment`
+- `employee.tab_scope.active`
+- `employee.tab_scope.inactive`
+
+LeaveRequestResource :
+- `resource.leave_request.label`
+- `leave_request.action.approve`
+- `leave_request.action.reject`
+- `leave_request.tab_scope.pending`
+- `leave_request.tab_scope.approved`
+- `leave_request.tab_scope.rejected`
+
+Attendu : ajouter toutes ces clés dans `messages.en.yaml` et `messages.fr.yaml`. Vérifier aussi que les labels auto-générés des champs (`firstName`, `lastName`, `hireDate`, `startDate`, `endDate`, etc.) sont acceptables ou à surcharger explicitement.
+
+---
