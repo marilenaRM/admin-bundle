@@ -633,8 +633,6 @@ final class ResourceListComponent
         return $this->page;
     }
 
-
-
     public function isSoftDeletable(): bool
     {
         return $this->getResource()->isSoftDeletable();
@@ -855,7 +853,7 @@ final class ResourceListComponent
     }
 
     #[LiveAction]
-    public function switchTab(#[LiveArg] string $tab): void
+    public function switchTab(string $tab): void
     {
         $this->tab = $tab;
         $this->page = 1;
@@ -863,7 +861,7 @@ final class ResourceListComponent
     }
 
     #[LiveAction]
-    public function setGroup(#[LiveArg] string $field): void
+    public function setGroup(string $field): void
     {
         if ($this->groupBy === $field) {
             $this->groupDir = $this->groupDir === 'asc' ? 'desc' : 'asc';

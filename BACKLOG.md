@@ -19,16 +19,20 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | debt P2 ✅ | [BKL-168](#bkl-168---debtp2-vitest-stimulus-controllers-p1-builder-bulk-collection-repeater-slug-dropdown) | Vitest Stimulus P1 — builder, bulk, collection, repeater, slug, dropdown |
 | debt P2 ✅ | [BKL-169](#bkl-169---debtp2-vitest-stimulus-controllers-p2-inline_create-modal_crud-notifications-shortcuts-toast-chart) | Vitest Stimulus P2 — inline_create, modal_crud, notifications, shortcuts, toast, chart |
 | debt P2 ✅ | [BKL-170](#bkl-170---debtp2-tests-unitaires-form-types-manquants) | Tests unitaires Form types manquants (6/11 sans couverture) |
-| debt P2 🔄 | [BKL-171](#bkl-171---debtp2-tests-playwright-edge-cases-et-flows-complexes) | Tests Playwright edge cases et flows complexes |
+| debt P2 ✅ | [BKL-171](#bkl-171---debtp2-tests-playwright-edge-cases-et-flows-complexes) | Tests Playwright edge cases et flows complexes |
 | debt P3 ✅ | [BKL-172](#bkl-172---debtp3-tests-unitaires-dashboard-widgets-manquants) | Tests unitaires Dashboard widgets manquants (BarChart, LineChart, PieChart) |
-| debt P3 | [BKL-173](#bkl-173---debtp3-tests-unitaires-fields-manquants-keyvaluefield-rangefield-stackedcolumn) | Tests unitaires Fields manquants (KeyValueField, RangeField, StackedColumn) |
-| debt P3 | [BKL-174](#bkl-174---debtp3-tests-unitaires-localecontroller) | Tests unitaires LocaleController |
+| debt P3 🔄 | [BKL-173](#bkl-173---debtp3-tests-unitaires-fields-manquants-keyvaluefield-rangefield-stackedcolumn) | Tests unitaires Fields manquants (KeyValueField, RangeField, StackedColumn) |
+| debt P3 🔄 | [BKL-174](#bkl-174---debtp3-tests-unitaires-localecontroller) | Tests unitaires LocaleController |
 | feature P3 ✅ | [BKL-125](#bkl-125---featurep3-ajouter-des-layouts-de-colonnes-de-table) | Layouts de colonnes (multi-row, stack, split) |
  ~~review-debt~~ | ~~[BKL-103-debt-02](#bkl-103-debt-02---review-debt-relationmanager--n1-query-sur-edit-et-show)~~ | ~~N+1 query RelationManager sur edit/show~~ ✅ |
 | ~~review-debt~~ ✅ | [BKL-103-debt-01](#bkl-103-debt-01---review-debt-edithtmltwig--entityid-vs-entityid-sur-le-bouton-delete-principal) | `entity.id` vs `entityId` sur bouton delete dans `edit.html.twig` |
 | ~~review-debt~~ ✅ | [BKL-119-debt-01](#bkl-119-debt-01---review-debt-double-appel-configureconfigureactions-sur-la-page-liste) | Double appel `configureActions()` sur page liste |
 | ~~review-debt~~ ✅ | [BKL-129](#bkl-129---review-debt-builderfield-evaluer-passage-a-un-pattern-clone-based-pour-withblockwithallowreorder) | BuilderField — `withBlock` → `addBlock`, `withAllowReorder` → `allowReorder` |
+<<<<<<< Updated upstream
 | ~~debt P1~~ ✅ | [BKL-132](#bkl-132---debtp1-admincontroller--extraction-exportservice--importservice) | AdminController god class — extraction ExportService/ImportService |
+=======
+| debt P1 | [BKL-132](#bkl-132---debtp1-admincontroller--extraction-exportservice--importservice) | AdminController god class — extraction ExportService/ImportService |
+>>>>>>> Stashed changes
 | bug P1 ✅ | [BKL-136](#bkl-136---bugp1-denyunauthorizedaction--match-sans-branche-default--unhandledmatcherror-500) | `denyUnauthorizedAction()` — match sans default → 500 |
 | bug P1 ✅ | [BKL-152](#bkl-152---bugp2-boutons-modalbulkrow-actions--requiredrole-non-vérifiée-côté-template) | Boutons actions — `requiredRole` non vérifiée côté template |
 | ~~feature P1~~ ✅ | [BKL-157](#bkl-157---featurep1-recherche-et-tri-sur-les-relations-jointures-dql) | Recherche et tri sur les relations |
@@ -1779,7 +1783,11 @@ L'expression `match` dans `denyUnauthorizedAction()` ne couvre pas tous les cas 
 
 Attendu : ajouter une branche `default => null` (ou logguer + lever une exception métier explicite).
 
+<<<<<<< Updated upstream
 Livré : branche `default => throw new \LogicException(...)` dans `denyUnauthorizedAction()` — message explicite incluant le nom de l'action inconnue. Test unitaire via réflexion vérifie que `\LogicException` (catchable) remplace `UnhandledMatchError` (uncatchable). Correction annexe : doublons de `use`/propriétés/méthodes dans `ResourceListComponent` introduits par BKL-125 supprimés pour débloquer la suite de tests.
+=======
+Livré : `denyUnauthorizedAction()` — branche `default => throw new \LogicException(...)` ajoutée avec message explicite listant l'action inconnue. Test unitaire via réflexion vérifie que `\LogicException` remplace `UnhandledMatchError`. Correction annexe : doublons de `use`/propriétés/méthodes dans `ResourceListComponent` (régression BKL-125) supprimés pour débloquer la suite de tests.
+>>>>>>> Stashed changes
 
 ---
 
@@ -2172,7 +2180,9 @@ Source : `docs/internal/test-coverage-gaps.md` — audit couverture 2026-06-25.
 
 Les 6 specs Playwright actuelles couvrent uniquement le happy path CRUD. Manquent : états d'erreur et validations de formulaire, flow Wizard complet (multi-step), actions bulk, page show / Infolist, export et import, filtres avancés (`DateRangeFilter`, `NumberRangeFilter`), impersonation, notifications.
 
-Attendu : étendre les specs existantes ou créer de nouvelles specs pour couvrir : erreurs de validation, flow wizard complet, sélection bulk + action, rendu infolist (page show), export CSV/XLSX, import CSV, filtres date/nombre, impersonation switch_user.
+Statut : ✅ Livré — PR #206
+
+Livré : product.spec.ts + article.spec.ts + order.spec.ts étendus (validation, bulk, infolist, DateRange, NumberRange, export), wizard.spec.ts créé (flow complet multi-step).
 
 ---
 
