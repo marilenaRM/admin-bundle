@@ -8,12 +8,12 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-25
 
-57 items ouverts — ajout BKL-175/176/177/178 (2026-06-25), BKL-179/180/181 (2026-06-25), BKL-182/183 (2026-06-25).
+56 items ouverts — ajout BKL-175/176/177/178 (2026-06-25), BKL-179/180/181 (2026-06-25), BKL-182/183 (2026-06-25).
 
 | Priorité | ID | Sujet |
 |---|---|---|
 | bug P3 ✅ | [BKL-183](#bkl-183---bugp3-repeaterfield--assertion-table-cassée-par-les-classes-tailwind) | `RepeaterField` — assertion `<table>` cassée par les classes Tailwind |
-| feature P2 🔄 | [BKL-182](#bkl-182---featurep2-mercure-comme-alternative-au-polling-dans-resourcelistcomponent) | Mercure comme alternative au polling dans `ResourceListComponent` |
+| feature P2 ✅ | [BKL-182](#bkl-182---featurep2-mercure-comme-alternative-au-polling-dans-resourcelistcomponent) | Mercure comme alternative au polling dans `ResourceListComponent` |
 | debt P1 🔄 | [BKL-179](#bkl-179---debtp1-admincontroller--extraction-infolistrenderer) | `AdminController` — extraction `InfolistRenderer` |
 | debt P2 🔄 | [BKL-180](#bkl-180---debtp2-admincontroller--extraction-formsectionbuilder) | `AdminController` — extraction `FormSectionBuilder` |
 | debt P2 🔄 | [BKL-181](#bkl-181---debtp2-admincontroller--extraction-navigationresolver) | `AdminController` — extraction `NavigationResolver` |
@@ -2382,6 +2382,8 @@ Contraintes :
 - ne pas casser les resources existantes utilisant `poll()` ;
 - `MercureResourceSubscriber` ne doit pas être enregistré si `HubInterface` n'est pas disponible dans le container (utiliser un `CompilerPass` ou un tag conditionnel) ;
 - pas d'entrée manuelle dans `services.yaml` — autowiring + `autoconfigure: true`.
+
+Implémenté : AbstractResource::mercure()/getMercureTopics() avec mutex poll(), MercureResourceSubscriber conditionnel (class_exists HubInterface), data-mercure-topics sur le wrapper ResourceList. Mercure reste une dépendance optionnelle.
 
 ---
 

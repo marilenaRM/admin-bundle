@@ -654,6 +654,12 @@ final class ResourceListComponent
         return $this->getResource()->getPollInterval();
     }
 
+    /** @return list<string> */
+    public function getMercureTopics(): array
+    {
+        return $this->getResource()->getMercureTopics();
+    }
+
     /** @return FilterInterface[] */
     public function getFilterDefinitions(): array
     {

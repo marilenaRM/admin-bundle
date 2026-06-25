@@ -19,12 +19,13 @@
 {% set summaries      = this.summaries %}
 {% set isReorderable = this.reorderable %}
 {% set pollInterval = this.pollInterval %}
+{% set mercureTopics = this.mercureTopics %}
 {% set isInlineModal = this.inlineModal is defined ? this.inlineModal : false %}
 {% set activeGroup  = this.activeGroup %}
 {% set rowGroups    = this.rowGroups %}
 {% set reorderDisabled = (page > 1) or (q != '') or (this.activeFiltersCount > 0) %}
 <div {{ attributes }}
-     {% if pollInterval and not pollPaused %}data-poll="{{ 'delay(' ~ pollInterval ~ ')|$render' }}"{% endif %}
+     {% if mercureTopics is not empty %}data-mercure-topics="{{ mercureTopics|json_encode|e('html_attr') }}"{% elseif pollInterval and not pollPaused %}data-poll="{{ 'delay(' ~ pollInterval ~ ')|$render' }}"{% endif %}
      {% if isReorderable %}
          data-controller="lumine-reorder"
          data-lumine-reorder-reorder-url-value="{{ path('admin_resource_reorder', {resourceSlug: resourceSlug}) }}"
