@@ -97,11 +97,26 @@ final class AdminController extends AbstractController
         ]));
     }
 
-    public function dashboard(Request $request): Response
+    public function dashboard(Request $request, ?string $slug = null): Response
     {
         $this->denyAccessUnlessGranted($this->security['guard_role']);
 
-        $dashboard = $this->dashboardRegistry->get();
+        if ($slug !== null) {
+            $dashboard = $this->dashboardRegistry->getBySlug($slug);
+            if (null === $dashboard) {
+                throw $this->createNotFoundException(sprintf('Dashboard "%s" not found.', $slug));
+            }
+        } else {
+            $dashboard = $this->dashboardRegistry->get();
+        }
+
+        if ($dashboard !== null) {
+            $requiredRole = $dashboard->getRequiredRole();
+            if ($requiredRole !== null) {
+                $this->denyAccessUnlessGranted($requiredRole);
+            }
+        }
+
         $resources = $this->navigationResolver->getNavigableResources();
         $navigationGroups = $this->resolveNavigation();
 
@@ -128,6 +143,7 @@ final class AdminController extends AbstractController
                 'activeFilters' => $filters,
                 'resources' => $resources,
                 'navigationGroups' => $navigationGroups,
+                'currentDashboard' => $dashboard,
             ]);
         }
 

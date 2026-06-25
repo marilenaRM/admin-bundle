@@ -39,6 +39,19 @@
                         </svg>
                         {{ item.label|trans }}
                     </a>
+                {% elseif item.type == 'dashboards' %}
+                    <div class="mt-4 mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        {{ 'nav.dashboards'|trans({}, 'LumineAdminBundle') }}
+                    </div>
+                    {% for entry in item.entries %}
+                        {% set isActiveDashboard = (app.request.attributes.get('_route') == 'admin_dashboard_slug' and app.request.attributes.get('slug') == entry.slug) or (app.request.attributes.get('_route') == 'admin_dashboard' and loop.first) %}
+                        <a href="{{ entry.url }}"
+                           class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors
+                                  {{ isActiveDashboard ? 'bg-primary-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                            {{ ux_icon(entry.icon ?: 'heroicons:squares-2x2', {class: 'h-5 w-5 shrink-0'}) }}
+                            {{ entry.label|trans }}
+                        </a>
+                    {% endfor %}
                 {% elseif item.type == 'group' %}
                     {% if item.label %}
                     <div class="mt-4 mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">

@@ -22,6 +22,7 @@ use Sensiolabs\LumineAdminBundle\Service\ImportService;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\PropertyAccess\PropertyAccessor;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class AdminControllerDenyUnauthorizedActionTest extends TestCase
@@ -66,7 +67,7 @@ final class AdminControllerDenyUnauthorizedActionTest extends TestCase
             new AdminPageRegistry([]),
             new ExportService($em, new PropertyAccessor(), $this->createMock(TranslatorInterface::class)),
             new ImportService($em),
-            new NavigationResolver(new DashboardRegistry([]), $registry, $em, new AdminPageRegistry([]), $security),
+            new NavigationResolver(new DashboardRegistry([]), $registry, $em, new AdminPageRegistry([]), $security, $this->createStub(UrlGeneratorInterface::class)),
             new FormSectionBuilder($security),
             new InfolistRenderer(new PropertyAccessor()),
         );

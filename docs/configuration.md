@@ -255,6 +255,7 @@ Routes are generated automatically from `route_prefix`:
 | Name | Path | Route methods | Action |
 |---|---|---|---|
 | `admin_dashboard` | `/admin` | ANY | Dashboard |
+| `admin_dashboard_slug` | `/admin/dashboard/{slug}` | GET | Dashboard by slug (multiple dashboards) |
 | `admin_locale_switch` | `/admin/_locale` | POST | Persist the selected admin locale in the session |
 | `admin_notifications_mark_read` | `/admin/_notifications/mark-read` | POST | Mark one or all notifications as read |
 | `admin_notifications_clear` | `/admin/_notifications/clear` | POST | Clear all notifications |

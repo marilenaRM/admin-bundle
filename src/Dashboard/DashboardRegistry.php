@@ -6,26 +6,79 @@ namespace Sensiolabs\LumineAdminBundle\Dashboard;
 
 final class DashboardRegistry
 {
-    private ?AbstractDashboard $dashboard = null;
+    /** @var list<AbstractDashboard> */
+    private readonly array $dashboards;
 
     public function __construct(iterable $dashboards)
     {
+        $all = [];
+        $slugs = [];
+
         foreach ($dashboards as $dashboard) {
-            if (null !== $this->dashboard) {
+            $slug = $dashboard->getSlug();
+
+            if ($slug !== '' && isset($slugs[$slug])) {
                 throw new \LogicException(sprintf(
-                    'Multiple dashboards registered: "%s" and "%s". Only one class may extend "%s".',
-                    $this->dashboard::class,
+                    'Duplicate dashboard slug "%s": declared by "%s" and "%s". Each dashboard must have a unique slug.',
+                    $slug,
+                    $slugs[$slug],
                     $dashboard::class,
-                    AbstractDashboard::class,
                 ));
             }
 
-            $this->dashboard = $dashboard;
+            if ($slug !== '') {
+                $slugs[$slug] = $dashboard::class;
+            }
+
+            $all[] = $dashboard;
         }
+
+        $this->dashboards = $all;
     }
 
+    /**
+     * Returns the default dashboard (first with default:true, or the first registered one).
+     * Returns null when no dashboard is registered.
+     */
     public function get(): ?AbstractDashboard
     {
-        return $this->dashboard;
+        if ($this->dashboards === []) {
+            return null;
+        }
+
+        foreach ($this->dashboards as $dashboard) {
+            if ($dashboard->isDefault()) {
+                return $dashboard;
+            }
+        }
+
+        return $this->dashboards[0];
+    }
+
+    /**
+     * Returns the dashboard matching the given slug, or null if not found.
+     */
+    public function getBySlug(string $slug): ?AbstractDashboard
+    {
+        foreach ($this->dashboards as $dashboard) {
+            if ($dashboard->getSlug() === $slug) {
+                return $dashboard;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return list<AbstractDashboard>
+     */
+    public function all(): array
+    {
+        return $this->dashboards;
+    }
+
+    public function count(): int
+    {
+        return \count($this->dashboards);
     }
 }

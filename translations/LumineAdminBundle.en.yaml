@@ -22,6 +22,7 @@ action.prev: Previous
 action.next: Next
 
 nav.dashboard: Dashboard
+nav.dashboards: Dashboards
 nav.resources: Resources
 nav.logout: Logout
 

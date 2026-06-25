@@ -127,6 +127,11 @@ note.field.title: Titre
 note.field.content: Contenu
 
 # Dashboard
+dashboard.ecommerce.label: 'E-commerce'
+dashboard.hr.label: 'Ressources humaines'
+dashboard.widget.departments: Départements
+dashboard.widget.employees: Employés
+dashboard.widget.leave_requests: 'Demandes de congé'
 dashboard.widget.users: Utilisateurs
 dashboard.widget.published_articles: Articles publiés
 dashboard.widget.products: Produits

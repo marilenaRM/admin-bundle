@@ -128,6 +128,11 @@ note.field.title: Title
 note.field.content: Content
 
 # Dashboard
+dashboard.ecommerce.label: E-commerce
+dashboard.hr.label: 'Human Resources'
+dashboard.widget.departments: Departments
+dashboard.widget.employees: Employees
+dashboard.widget.leave_requests: 'Leave requests'
 dashboard.widget.users: Users
 dashboard.widget.published_articles: Published articles
 dashboard.widget.products: Products

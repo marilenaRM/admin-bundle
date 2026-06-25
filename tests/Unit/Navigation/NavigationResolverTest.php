@@ -22,6 +22,7 @@ use Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 final class NavigationResolverTest extends TestCase
 {
@@ -40,12 +41,18 @@ final class NavigationResolverTest extends TestCase
         ?AbstractDashboard $dashboard = null,
         array $pages = [],
         ?Security $security = null,
+        ?UrlGeneratorInterface $urlGenerator = null,
     ): NavigationResolver {
         $registry = new ResourceRegistry($resources);
         $dashboardRegistry = new DashboardRegistry($dashboard !== null ? [$dashboard] : []);
         $pageRegistry = new AdminPageRegistry($pages);
 
-        return new NavigationResolver($dashboardRegistry, $registry, $this->em, $pageRegistry, $security ?? $this->security);
+        if ($urlGenerator === null) {
+            $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
+            $urlGenerator->method('generate')->willReturn('/admin');
+        }
+
+        return new NavigationResolver($dashboardRegistry, $registry, $this->em, $pageRegistry, $security ?? $this->security, $urlGenerator);
     }
 
     // --- Catch-all group (no dashboard configured) ---
@@ -222,12 +229,16 @@ final class NavigationResolverTest extends TestCase
 
         $page = new NavResolverAdminOnlyPage();
 
+        $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
+        $urlGenerator->method('generate')->willReturn('/admin');
+
         $resolver = new NavigationResolver(
             new DashboardRegistry([]),
             new ResourceRegistry([]),
             $this->em,
             new AdminPageRegistry([$page]),
             $security,
+            $urlGenerator,
         );
 
         $result = $resolver->resolve();

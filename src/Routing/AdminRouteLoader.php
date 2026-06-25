@@ -28,6 +28,12 @@ final class AdminRouteLoader
             $prefix ?: '/',
             ['_controller' => $ctrl . '::dashboard'],
         ));
+        $routes->add('admin_dashboard_slug', new Route(
+            $prefix . '/dashboard/{slug}',
+            ['_controller' => $ctrl . '::dashboard'],
+            requirements: ['slug' => '[a-z0-9-]+'],
+            methods: ['GET'],
+        ));
         $routes->add('admin_locale_switch', new Route(
             $prefix . '/_locale',
             ['_controller' => 'Sensiolabs\LumineAdminBundle\Controller\LocaleController::switch'],
