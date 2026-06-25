@@ -10,6 +10,7 @@ use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Controller\AdminController;
 use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Navigation\NavigationResolver;
 use Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
@@ -45,9 +46,12 @@ final class AdminControllerBadgeCacheTest extends TestCase
 
         $registry = new ResourceRegistry([$resource]);
         $dashboardRegistry = new DashboardRegistry([]);
+        $pageRegistry = new AdminPageRegistry([]);
 
         $security = $this->createMock(Security::class);
         $security->method('isGranted')->willReturn(true);
+
+        $navigationResolver = new NavigationResolver($dashboardRegistry, $registry, $em, $pageRegistry, $security);
 
         $controller = new AdminController(
             $registry,
@@ -60,9 +64,10 @@ final class AdminControllerBadgeCacheTest extends TestCase
             \dirname(__DIR__, 3) . '/app',
             $this->createMock(EventDispatcherInterface::class),
             ['enabled' => true, 'create' => true, 'update' => true, 'delete' => true],
-            new AdminPageRegistry([]),
+            $pageRegistry,
             new ExportService($em, new PropertyAccessor(), $this->createMock(TranslatorInterface::class)),
             new ImportService($em),
+            $navigationResolver,
         );
 
         $resolveNavigation = new \ReflectionMethod($controller, 'resolveNavigation');
