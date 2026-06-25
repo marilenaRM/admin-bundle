@@ -66,6 +66,11 @@ services:
         autowire: true
         autoconfigure: true
 
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\ToggleableColumns\:
+        resource: '../../tests/Fixtures/Admin/ToggleableColumns/'
+        autowire: true
+        autoconfigure: true
+
     Sensiolabs\LumineAdminBundle\Tests\Functional\TestCrudEventListener:
         public: true
         autoconfigure: true
