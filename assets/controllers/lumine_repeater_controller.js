@@ -71,6 +71,10 @@ export default class extends Controller {
         }
     }
 
+    totalTargetConnected() {
+        this.#recalculate();
+    }
+
     #recalculate() {
         let total = 0;
 

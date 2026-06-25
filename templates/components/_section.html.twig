@@ -103,7 +103,7 @@
                             <thead class="bg-gray-50 dark:bg-gray-800 text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">
                                 <tr>
                                     {% for colLabel in formField.vars.columns %}
-                                        <th class="px-3 py-2 text-left font-medium">{{ colLabel }}</th>
+                                        <th class="px-3 py-2 text-left font-medium">{{ colLabel|trans }}</th>
                                     {% endfor %}
                                     {% if formField.vars.allow_delete %}<th class="px-3 py-2"></th>{% endif %}
                                 </tr>

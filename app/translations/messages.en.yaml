@@ -54,6 +54,7 @@ tag.field.name: Name
 # Order
 order.step.customer: Customer
 order.step.information: Information
+order.step.items: Items
 order.field.date: Date
 order.field.cancel_reason: Reason
 order.action.cancel_order: Cancel order
