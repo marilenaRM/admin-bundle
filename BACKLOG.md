@@ -18,9 +18,9 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | debt P1 ✅ | [BKL-167](#bkl-167---debtp1-vitest-stimulus-controllers-p0-wizard-tabs-modal_action-reactive_form-autocomplete) | Vitest Stimulus P0 — wizard, tabs, modal_action, reactive_form, autocomplete |
 | debt P2 ✅ | [BKL-168](#bkl-168---debtp2-vitest-stimulus-controllers-p1-builder-bulk-collection-repeater-slug-dropdown) | Vitest Stimulus P1 — builder, bulk, collection, repeater, slug, dropdown |
 | debt P2 ✅ | [BKL-169](#bkl-169---debtp2-vitest-stimulus-controllers-p2-inline_create-modal_crud-notifications-shortcuts-toast-chart) | Vitest Stimulus P2 — inline_create, modal_crud, notifications, shortcuts, toast, chart |
-| debt P2 🔄 | [BKL-170](#bkl-170---debtp2-tests-unitaires-form-types-manquants) | Tests unitaires Form types manquants (6/11 sans couverture) |
+| debt P2 ✅ | [BKL-170](#bkl-170---debtp2-tests-unitaires-form-types-manquants) | Tests unitaires Form types manquants (6/11 sans couverture) |
 | debt P2 🔄 | [BKL-171](#bkl-171---debtp2-tests-playwright-edge-cases-et-flows-complexes) | Tests Playwright edge cases et flows complexes |
-| debt P3 🔄 | [BKL-172](#bkl-172---debtp3-tests-unitaires-dashboard-widgets-manquants) | Tests unitaires Dashboard widgets manquants (BarChart, LineChart, PieChart) |
+| debt P3 ✅ | [BKL-172](#bkl-172---debtp3-tests-unitaires-dashboard-widgets-manquants) | Tests unitaires Dashboard widgets manquants (BarChart, LineChart, PieChart) |
 | debt P3 | [BKL-173](#bkl-173---debtp3-tests-unitaires-fields-manquants-keyvaluefield-rangefield-stackedcolumn) | Tests unitaires Fields manquants (KeyValueField, RangeField, StackedColumn) |
 | debt P3 | [BKL-174](#bkl-174---debtp3-tests-unitaires-localecontroller) | Tests unitaires LocaleController |
 | feature P3 ✅ | [BKL-125](#bkl-125---featurep3-ajouter-des-layouts-de-colonnes-de-table) | Layouts de colonnes (multi-row, stack, split) |
@@ -2160,7 +2160,9 @@ Source : `docs/internal/test-coverage-gaps.md` — audit couverture 2026-06-25.
 
 6 des 11 Form types n'ont aucun test : `RichTextType`, `RepeaterType`, `SlugType`, `PasswordType`, `RepeatedPasswordType`, `KeyValueType`. Les logiques de transformation (`transform()`/`reverseTransform()`) et les options Symfony Form ne sont pas validées. Risque : régressions silencieuses identiques à `TagsType::reverseTransform` (BKL-145).
 
-Attendu : un test Symfony `TypeTestCase` par type, couvrant : options, `transform()`, `reverseTransform()`, cas limites (null, empty, invalid).
+Statut : ✅ Livré — PR #204
+
+Livré : 6 tests TypeTestCase (RichTextType, RepeaterType, SlugType, PasswordType, RepeatedPasswordType, KeyValueType). 44 tests, tous verts.
 
 ---
 
@@ -2180,7 +2182,9 @@ Source : `docs/internal/test-coverage-gaps.md` — audit couverture 2026-06-25.
 
 `BarChart`, `LineChart`, `PieChart` et `AbstractTableWidget` n'ont aucun test unitaire. La logique de requête (DQL, paramètres de période) et la structure de données retournée (labels/datasets) ne sont pas validées.
 
-Attendu : tests unitaires couvrant construction, options, structure de sortie `getData()`, cas limites (dataset vide, période nulle).
+Statut : ✅ Livré — PR #205
+
+Livré : 4 tests (BarChart, LineChart, PieChart, AbstractTableWidget). 45 tests, tous verts.
 
 ---
 
