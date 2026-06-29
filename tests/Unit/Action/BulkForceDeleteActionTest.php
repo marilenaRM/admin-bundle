@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
 
-use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Action\BulkForceDeleteAction;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
@@ -34,13 +34,13 @@ final class BulkForceDeleteActionTest extends TestCase
         $entity2 = new \stdClass();
 
         $removed = [];
-        $em = $this->createMock(EntityManagerInterface::class);
-        $em->method('find')
+        $dataProvider = $this->createMock(DataProviderInterface::class);
+        $dataProvider->method('findOne')
             ->willReturnMap([
                 ['App\Entity\Article', '1', $entity1],
                 ['App\Entity\Article', '2', $entity2],
             ]);
-        $em->method('remove')
+        $dataProvider->method('remove')
             ->willReturnCallback(function (object $e) use (&$removed): void {
                 $removed[] = $e;
             });
@@ -49,36 +49,36 @@ final class BulkForceDeleteActionTest extends TestCase
         $resource->method('getEntityClass')->willReturn('App\Entity\Article');
         $resource->method('isSoftDeletable')->willReturn(true);
 
-        BulkForceDeleteAction::make()->execute(['1', '2'], $em, $resource);
+        BulkForceDeleteAction::make()->execute(['1', '2'], $dataProvider, $resource);
 
         $this->assertSame([$entity1, $entity2], $removed);
     }
 
     public function testExecuteSkipsMissingEntities(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
-        $em->expects($this->once())
-            ->method('find')
+        $dataProvider = $this->createMock(DataProviderInterface::class);
+        $dataProvider->expects($this->once())
+            ->method('findOne')
             ->with('App\Entity\Article', '99999')
             ->willReturn(null);
-        $em->expects($this->never())->method('remove');
+        $dataProvider->expects($this->never())->method('remove');
 
         $resource = $this->createMock(AbstractResource::class);
         $resource->method('getEntityClass')->willReturn('App\Entity\Article');
         $resource->method('isSoftDeletable')->willReturn(true);
 
-        BulkForceDeleteAction::make()->execute(['99999'], $em, $resource);
+        BulkForceDeleteAction::make()->execute(['99999'], $dataProvider, $resource);
     }
 
     public function testExecuteThrowsLogicExceptionForNonSoftDeletableResource(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
+        $dataProvider = $this->createMock(DataProviderInterface::class);
 
         $resource = $this->createMock(AbstractResource::class);
         $resource->method('isSoftDeletable')->willReturn(false);
 
         $this->expectException(\LogicException::class);
 
-        BulkForceDeleteAction::make()->execute(['1'], $em, $resource);
+        BulkForceDeleteAction::make()->execute(['1'], $dataProvider, $resource);
     }
 }

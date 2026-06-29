@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
 
-use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Action\BadgeCapableInterface;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
 use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
@@ -32,37 +32,37 @@ final class BadgeCapableTest extends TestCase
 
     public function testCreateActionWithBadgeIntIsFluentAndResolves(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
+        $dataProvider = $this->createMock(DataProviderInterface::class);
         $action = CreateAction::make();
         $same = $action->withBadge(7);
 
         self::assertSame($action, $same);
         self::assertTrue($action->hasBadge());
-        self::assertSame(7, $action->resolveBadge($em));
+        self::assertSame(7, $action->resolveBadge($dataProvider));
     }
 
     public function testCreateActionWithBadgeCallableCallsCallableWithEmAndReturns42(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
+        $dataProvider = $this->createMock(DataProviderInterface::class);
         $called = false;
 
-        $action = CreateAction::make()->withBadge(static function (EntityManagerInterface $passedEm) use ($em, &$called): int {
-            self::assertSame($em, $passedEm);
+        $action = CreateAction::make()->withBadge(static function (DataProviderInterface $passedDataProvider) use ($dataProvider, &$called): int {
+            self::assertSame($dataProvider, $passedDataProvider);
             $called = true;
 
             return 42;
         });
 
-        self::assertSame(42, $action->resolveBadge($em));
+        self::assertSame(42, $action->resolveBadge($dataProvider));
         self::assertTrue($called);
     }
 
     public function testCreateActionResolveBadgeReturnsZeroOnCallableException(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
-        $action = CreateAction::make()->withBadge(static fn (EntityManagerInterface $em): never => throw new \RuntimeException('DB down'));
+        $dataProvider = $this->createMock(DataProviderInterface::class);
+        $action = CreateAction::make()->withBadge(static fn (DataProviderInterface $dataProvider): never => throw new \RuntimeException('DB down'));
 
-        self::assertSame(0, $action->resolveBadge($em));
+        self::assertSame(0, $action->resolveBadge($dataProvider));
     }
 
     public function testCreateActionWithBadgeColorStoresAndReturnsColor(): void
@@ -93,37 +93,37 @@ final class BadgeCapableTest extends TestCase
 
     public function testRowActionWithBadgeIntIsFluentAndResolves(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
+        $dataProvider = $this->createMock(DataProviderInterface::class);
         $action = RowAction::make('test');
         $same = $action->withBadge(3);
 
         self::assertSame($action, $same);
         self::assertTrue($action->hasBadge());
-        self::assertSame(3, $action->resolveBadge($em));
+        self::assertSame(3, $action->resolveBadge($dataProvider));
     }
 
     public function testRowActionWithBadgeCallableCallsCallableWithEmAndReturns42(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
+        $dataProvider = $this->createMock(DataProviderInterface::class);
         $called = false;
 
-        $action = RowAction::make('test')->withBadge(static function (EntityManagerInterface $passedEm) use ($em, &$called): int {
-            self::assertSame($em, $passedEm);
+        $action = RowAction::make('test')->withBadge(static function (DataProviderInterface $passedDataProvider) use ($dataProvider, &$called): int {
+            self::assertSame($dataProvider, $passedDataProvider);
             $called = true;
 
             return 42;
         });
 
-        self::assertSame(42, $action->resolveBadge($em));
+        self::assertSame(42, $action->resolveBadge($dataProvider));
         self::assertTrue($called);
     }
 
     public function testRowActionResolveBadgeReturnsZeroOnCallableException(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
-        $action = RowAction::make('test')->withBadge(static fn (EntityManagerInterface $em): never => throw new \RuntimeException('DB down'));
+        $dataProvider = $this->createMock(DataProviderInterface::class);
+        $action = RowAction::make('test')->withBadge(static fn (DataProviderInterface $dataProvider): never => throw new \RuntimeException('DB down'));
 
-        self::assertSame(0, $action->resolveBadge($em));
+        self::assertSame(0, $action->resolveBadge($dataProvider));
     }
 
     public function testRowActionWithBadgeColorStoresAndReturnsColor(): void
@@ -154,37 +154,37 @@ final class BadgeCapableTest extends TestCase
 
     public function testModalActionWithBadgeIntIsFluentAndResolves(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
+        $dataProvider = $this->createMock(DataProviderInterface::class);
         $action = ModalAction::make('test');
         $same = $action->withBadge(5);
 
         self::assertSame($action, $same);
         self::assertTrue($action->hasBadge());
-        self::assertSame(5, $action->resolveBadge($em));
+        self::assertSame(5, $action->resolveBadge($dataProvider));
     }
 
     public function testModalActionWithBadgeCallableCallsCallableWithEmAndReturns42(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
+        $dataProvider = $this->createMock(DataProviderInterface::class);
         $called = false;
 
-        $action = ModalAction::make('test')->withBadge(static function (EntityManagerInterface $passedEm) use ($em, &$called): int {
-            self::assertSame($em, $passedEm);
+        $action = ModalAction::make('test')->withBadge(static function (DataProviderInterface $passedDataProvider) use ($dataProvider, &$called): int {
+            self::assertSame($dataProvider, $passedDataProvider);
             $called = true;
 
             return 42;
         });
 
-        self::assertSame(42, $action->resolveBadge($em));
+        self::assertSame(42, $action->resolveBadge($dataProvider));
         self::assertTrue($called);
     }
 
     public function testModalActionResolveBadgeReturnsZeroOnCallableException(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
-        $action = ModalAction::make('test')->withBadge(static fn (EntityManagerInterface $em): never => throw new \RuntimeException('DB down'));
+        $dataProvider = $this->createMock(DataProviderInterface::class);
+        $action = ModalAction::make('test')->withBadge(static fn (DataProviderInterface $dataProvider): never => throw new \RuntimeException('DB down'));
 
-        self::assertSame(0, $action->resolveBadge($em));
+        self::assertSame(0, $action->resolveBadge($dataProvider));
     }
 
     public function testModalActionWithBadgeColorStoresAndReturnsColor(): void

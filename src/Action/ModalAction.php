@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Action;
 
-use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
 
 final class ModalAction implements BadgeCapableInterface, ConditionalActionInterface, LifecycleActionInterface, ShortcutCapableInterface
@@ -191,19 +191,19 @@ final class ModalAction implements BadgeCapableInterface, ConditionalActionInter
         return $this->secondaryActions;
     }
 
-    public function execute(object $record, array $data, EntityManagerInterface $em, string $secondaryActionName = ''): void
+    public function execute(object $record, array $data, DataProviderInterface $dataProvider, string $secondaryActionName = ''): void
     {
         if ($secondaryActionName !== '' && isset($this->secondaryActions[$secondaryActionName])) {
-            $this->secondaryActions[$secondaryActionName]->execute($record, $data, $em);
+            $this->secondaryActions[$secondaryActionName]->execute($record, $data, $dataProvider);
 
             return;
         }
 
         $this->executeWithLifecycle(
-            fn () => ($this->handler)($record, $data, $em),
+            fn () => ($this->handler)($record, $data, $dataProvider),
             $record,
             $data,
-            $em,
+            $dataProvider,
         );
     }
 }
