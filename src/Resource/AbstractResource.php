@@ -409,7 +409,7 @@ abstract class AbstractResource implements LoggerAwareInterface
 
     public function poll(int $intervalMs): static
     {
-        if ($this->mercureTopics !== []) {
+        if ($this->mercureTopics !== [] || ($this->readAttribute()?->mercureTopics ?? []) !== []) {
             throw new \LogicException('Cannot use poll() and mercure() on the same resource. Choose one refresh strategy.');
         }
         if ($intervalMs < 5_000) {
@@ -444,7 +444,23 @@ abstract class AbstractResource implements LoggerAwareInterface
     /** @return list<string> */
     public function getMercureTopics(): array
     {
-        return $this->mercureTopics;
+        if ($this->mercureTopics !== []) {
+            return $this->mercureTopics;
+        }
+
+        $attrTopics = $this->readAttribute()?->mercureTopics ?? [];
+        if ($attrTopics === []) {
+            return [];
+        }
+
+        if (\class_exists(\Symfony\Component\Mercure\HubInterface::class) === false) {
+            throw new \LogicException('mercureTopics in #[AsAdminResource] requires the Mercure hub. Install symfony/mercure-bundle (or symfony/ux-mercure) to use it.');
+        }
+        if ($this->pollIntervalMs !== null) {
+            throw new \LogicException('Cannot use mercureTopics and poll() on the same resource. Choose one refresh strategy.');
+        }
+
+        return $attrTopics;
     }
 
     public function inlineModal(): static
