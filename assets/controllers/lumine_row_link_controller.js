@@ -1,3 +1,4 @@
+/* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
 
 const INTERACTIVE_SELECTOR = 'a, button, input, select, textarea, label, form';
