@@ -7,6 +7,7 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Filter;
 use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
 use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
 
 final class EntityFilterTest extends TestCase
@@ -23,8 +24,7 @@ final class EntityFilterTest extends TestCase
             ->with('filter_category', 3)
             ->willReturnSelf();
 
-        EntityFilter::new('category')->apply($qb, 3);
-
+        EntityFilter::new('category')->apply(new DoctrineDataQuery($qb), 3);
     }
 
     public function testApplyPassesValueAsIs(): void
@@ -39,7 +39,7 @@ final class EntityFilterTest extends TestCase
             ->with('filter_category', '5')
             ->willReturnSelf();
 
-        EntityFilter::new('category')->apply($qb, '5');
+        EntityFilter::new('category')->apply(new DoctrineDataQuery($qb), '5');
     }
 
     public function testApplyPassesUuidAsIs(): void
@@ -55,7 +55,7 @@ final class EntityFilterTest extends TestCase
             ->with('filter_owner', $uuid)
             ->willReturnSelf();
 
-        EntityFilter::new('owner')->apply($qb, $uuid);
+        EntityFilter::new('owner')->apply(new DoctrineDataQuery($qb), $uuid);
     }
 
     public function testApplyUsesCustomAlias(): void
@@ -67,7 +67,7 @@ final class EntityFilterTest extends TestCase
             ->willReturnSelf();
         $qb->method('setParameter')->willReturnSelf();
 
-        EntityFilter::new('author')->setAlias('p')->apply($qb, 1);
+        EntityFilter::new('author')->setAlias('p')->apply(new DoctrineDataQuery($qb), 1);
     }
 
     public function testGetChoiceLabelDefaultsToToString(): void

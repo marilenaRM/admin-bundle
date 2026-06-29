@@ -8,6 +8,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
 use Sensiolabs\LumineAdminBundle\Filter\NumberRangeFilter;
 
 final class NumberRangeFilterTest extends TestCase
@@ -28,7 +29,7 @@ final class NumberRangeFilterTest extends TestCase
                 return $qb;
             });
 
-        NumberRangeFilter::new('price')->apply($qb, ['min' => '10', 'max' => '200']);
+        NumberRangeFilter::new('price')->apply(new DoctrineDataQuery($qb), ['min' => '10', 'max' => '200']);
 
         self::assertCount(2, $calls);
         self::assertSame('filter_price_min', $calls[0][0]);
@@ -55,7 +56,7 @@ final class NumberRangeFilterTest extends TestCase
                 return $qb;
             });
 
-        NumberRangeFilter::new('price')->apply($qb, ['min' => '500', 'max' => '10']);
+        NumberRangeFilter::new('price')->apply(new DoctrineDataQuery($qb), ['min' => '500', 'max' => '10']);
 
         self::assertSame('filter_price_min', $calls[0][0]);
         self::assertSame('10', $calls[0][1]);
@@ -82,7 +83,7 @@ final class NumberRangeFilterTest extends TestCase
         NumberRangeFilter::new('price')
             ->withMin(0)
             ->withMax(100)
-            ->apply($qb, ['min' => '-10', 'max' => '120']);
+            ->apply(new DoctrineDataQuery($qb), ['min' => '-10', 'max' => '120']);
 
         self::assertSame('filter_price_min', $calls[0][0]);
         self::assertSame('0', $calls[0][1]);
@@ -112,7 +113,7 @@ final class NumberRangeFilterTest extends TestCase
             ->with('filter_price_min', '50', Types::DECIMAL)
             ->willReturnSelf();
 
-        NumberRangeFilter::new('price')->apply($qb, ['min' => '50', 'max' => '']);
+        NumberRangeFilter::new('price')->apply(new DoctrineDataQuery($qb), ['min' => '50', 'max' => '']);
     }
 
     public function testApplyMaxOnly(): void
@@ -127,7 +128,7 @@ final class NumberRangeFilterTest extends TestCase
             ->with('filter_price_max', '100', Types::DECIMAL)
             ->willReturnSelf();
 
-        NumberRangeFilter::new('price')->apply($qb, ['min' => '', 'max' => '100']);
+        NumberRangeFilter::new('price')->apply(new DoctrineDataQuery($qb), ['min' => '', 'max' => '100']);
     }
 
     public function testApplyUsesCustomAlias(): void
@@ -139,7 +140,7 @@ final class NumberRangeFilterTest extends TestCase
             ->willReturnSelf();
         $qb->method('setParameter')->willReturnSelf();
 
-        NumberRangeFilter::new('amount')->setAlias('p')->apply($qb, ['min' => '1', 'max' => '9']);
+        NumberRangeFilter::new('amount')->setAlias('p')->apply(new DoctrineDataQuery($qb), ['min' => '1', 'max' => '9']);
     }
 
     public function testApplyWithNonArrayDoesNothing(): void
@@ -147,7 +148,7 @@ final class NumberRangeFilterTest extends TestCase
         $qb = $this->createMock(QueryBuilder::class);
         $qb->expects(self::never())->method('andWhere');
 
-        NumberRangeFilter::new('price')->apply($qb, 'not-an-array');
+        NumberRangeFilter::new('price')->apply(new DoctrineDataQuery($qb), 'not-an-array');
     }
 
     public function testApplyWithBothEmptyDoesNothing(): void
@@ -155,7 +156,7 @@ final class NumberRangeFilterTest extends TestCase
         $qb = $this->createMock(QueryBuilder::class);
         $qb->expects(self::never())->method('andWhere');
 
-        NumberRangeFilter::new('price')->apply($qb, ['min' => '', 'max' => '']);
+        NumberRangeFilter::new('price')->apply(new DoctrineDataQuery($qb), ['min' => '', 'max' => '']);
     }
 
     /** @return array<string, array{mixed, bool}> */

@@ -7,6 +7,7 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Filter;
 use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
 use Sensiolabs\LumineAdminBundle\Filter\TernaryFilter;
 
 final class TernaryFilterTest extends TestCase
@@ -73,7 +74,7 @@ final class TernaryFilterTest extends TestCase
             ->with('filter_featured', true)
             ->willReturnSelf();
 
-        TernaryFilter::new('featured')->apply($qb, '1');
+        TernaryFilter::new('featured')->apply(new DoctrineDataQuery($qb), '1');
     }
 
     public function testApplyWithFalsyStringValue(): void
@@ -88,7 +89,7 @@ final class TernaryFilterTest extends TestCase
             ->with('filter_featured', false)
             ->willReturnSelf();
 
-        TernaryFilter::new('featured')->apply($qb, '0');
+        TernaryFilter::new('featured')->apply(new DoctrineDataQuery($qb), '0');
     }
 
     public function testApplyWithBoolTrue(): void
@@ -103,7 +104,7 @@ final class TernaryFilterTest extends TestCase
             ->with('filter_featured', true)
             ->willReturnSelf();
 
-        TernaryFilter::new('featured')->apply($qb, true);
+        TernaryFilter::new('featured')->apply(new DoctrineDataQuery($qb), true);
     }
 
     public function testApplyWithBoolFalse(): void
@@ -118,7 +119,7 @@ final class TernaryFilterTest extends TestCase
             ->with('filter_featured', false)
             ->willReturnSelf();
 
-        TernaryFilter::new('featured')->apply($qb, false);
+        TernaryFilter::new('featured')->apply(new DoctrineDataQuery($qb), false);
     }
 
     public function testApplyWithStringFalseIsInterpretedAsFalsy(): void
@@ -133,7 +134,7 @@ final class TernaryFilterTest extends TestCase
             ->with('filter_featured', false)
             ->willReturnSelf();
 
-        TernaryFilter::new('featured')->apply($qb, 'false');
+        TernaryFilter::new('featured')->apply(new DoctrineDataQuery($qb), 'false');
     }
 
     public function testApplyWithStringTrueIsTruthy(): void
@@ -147,7 +148,7 @@ final class TernaryFilterTest extends TestCase
             ->with('filter_featured', true)
             ->willReturnSelf();
 
-        TernaryFilter::new('featured')->apply($qb, 'true');
+        TernaryFilter::new('featured')->apply(new DoctrineDataQuery($qb), 'true');
     }
 
     public function testApplyWithStringOnIsTruthy(): void
@@ -161,7 +162,7 @@ final class TernaryFilterTest extends TestCase
             ->with('filter_featured', true)
             ->willReturnSelf();
 
-        TernaryFilter::new('featured')->apply($qb, 'on');
+        TernaryFilter::new('featured')->apply(new DoctrineDataQuery($qb), 'on');
     }
 
     public function testApplyWithStringOffIsFalsy(): void
@@ -175,7 +176,7 @@ final class TernaryFilterTest extends TestCase
             ->with('filter_featured', false)
             ->willReturnSelf();
 
-        TernaryFilter::new('featured')->apply($qb, 'off');
+        TernaryFilter::new('featured')->apply(new DoctrineDataQuery($qb), 'off');
     }
 
     public function testApplyUsesCustomAlias(): void
@@ -187,7 +188,7 @@ final class TernaryFilterTest extends TestCase
             ->willReturnSelf();
         $qb->method('setParameter')->willReturnSelf();
 
-        TernaryFilter::new('published')->withAlias('p')->apply($qb, '1');
+        TernaryFilter::new('published')->withAlias('p')->apply(new DoctrineDataQuery($qb), '1');
     }
 
     /** @return array<string, array{mixed, bool}> */

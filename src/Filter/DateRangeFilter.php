@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Filter;
 
-use Doctrine\ORM\QueryBuilder;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
 
 final class DateRangeFilter extends AbstractFilter
 {
@@ -13,8 +14,10 @@ final class DateRangeFilter extends AbstractFilter
         return 'date_range';
     }
 
-    public function apply(QueryBuilder $qb, mixed $value): void
+    public function apply(DataQueryInterface $query, mixed $value): void
     {
+        assert($query instanceof DoctrineDataQuery);
+        $qb = $query->getQueryBuilder();
         if (!\is_array($value)) {
             return;
         }

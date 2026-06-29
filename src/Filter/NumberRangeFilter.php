@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Filter;
 
 use Doctrine\DBAL\Types\Types;
-use Doctrine\ORM\QueryBuilder;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
 
 final class NumberRangeFilter extends AbstractFilter
 {
@@ -57,8 +58,11 @@ final class NumberRangeFilter extends AbstractFilter
         return 'number_range';
     }
 
-    public function apply(QueryBuilder $qb, mixed $value): void
+    public function apply(DataQueryInterface $query, mixed $value): void
     {
+        assert($query instanceof DoctrineDataQuery);
+        $qb = $query->getQueryBuilder();
+
         if (!\is_array($value)) {
             return;
         }

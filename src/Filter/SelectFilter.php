@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Filter;
 
 use Doctrine\ORM\QueryBuilder;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
 
 final class SelectFilter extends AbstractFilter
 {
@@ -66,8 +68,10 @@ final class SelectFilter extends AbstractFilter
         return 'select';
     }
 
-    public function apply(QueryBuilder $qb, mixed $value): void
+    public function apply(DataQueryInterface $query, mixed $value): void
     {
+        assert($query instanceof DoctrineDataQuery);
+        $qb = $query->getQueryBuilder();
         $param = 'filter_' . $this->getName();
         $field = $this->getFilterFieldExpression($qb);
 

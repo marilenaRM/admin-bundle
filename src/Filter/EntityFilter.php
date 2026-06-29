@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Filter;
 
-use Doctrine\ORM\QueryBuilder;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
 
 final class EntityFilter extends AbstractFilter
 {
@@ -45,8 +46,10 @@ final class EntityFilter extends AbstractFilter
         return 'entity';
     }
 
-    public function apply(QueryBuilder $qb, mixed $value): void
+    public function apply(DataQueryInterface $query, mixed $value): void
     {
+        assert($query instanceof DoctrineDataQuery);
+        $qb = $query->getQueryBuilder();
         $param = 'filter_' . $this->getName();
         $qb
             ->andWhere(sprintf('IDENTITY(%s.%s) = :%s', $this->getAlias(), $this->getField(), $param))

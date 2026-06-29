@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Filter;
 
-use Doctrine\ORM\QueryBuilder;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
 
 final class TernaryFilter extends AbstractFilter
 {
@@ -56,8 +57,10 @@ final class TernaryFilter extends AbstractFilter
         return $this->nullLabel;
     }
 
-    public function apply(QueryBuilder $qb, mixed $value): void
+    public function apply(DataQueryInterface $query, mixed $value): void
     {
+        assert($query instanceof DoctrineDataQuery);
+        $qb = $query->getQueryBuilder();
         $param = 'filter_' . $this->getName();
         $qb
             ->andWhere(sprintf('%s.%s = :%s', $this->getAlias(), $this->getField(), $param))
