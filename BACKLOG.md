@@ -24,17 +24,17 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | debt P2 ✅ | [BKL-202](#bkl-202---debtp2-e2e-order-resource--show--edit--filters--relation-manager) | E2E : Order resource — show, edit, filters, relation manager OrderItems |
 | debt P2 ✅ | [BKL-201](#bkl-201---debtp2-e2e-user-resource--show--edit--delete-rolerole_super_admin--import-csv) | E2E : User resource — show, edit, delete (ROLE_SUPER_ADMIN), import CSV |
 | debt P2 ✅ | [BKL-200](#bkl-200---debtp2-e2e-articlebuilder-resource--list--edit-avec-builderfield) | E2E : ArticleBuilder resource — list, edit avec BuilderField |
-| debt P3 | [BKL-199](#bkl-199---debtp3-e2e-comment-resource--list--show-read-only) | E2E : Comment resource — list, show (read-only) |
-| debt P3 | [BKL-198](#bkl-198---debtp3-e2e-auditlog-resource--list--show-read-only) | E2E : AuditLog resource — list, show (read-only) |
+| debt P3 ✅ | [BKL-199](#bkl-199---debtp3-e2e-comment-resource--list--show-read-only) | E2E : Comment resource — list, show (read-only) |
+| debt P3 ✅ | [BKL-198](#bkl-198---debtp3-e2e-auditlog-resource--list--show-read-only) | E2E : AuditLog resource — list, show (read-only) |
 | debt P2 ✅ | [BKL-197](#bkl-197---debtp2-e2e-settings-resource--show--edit-singleton-colorfield-rangefield-keyvaluefield) | E2E : Settings resource — show/edit singleton (ColorField, RangeField, KeyValueField) |
 | debt P2 ✅ | [BKL-196](#bkl-196---debtp2-e2e-quote-resource--reactive-form-billingtype--computed-fields) | E2E : Quote resource — reactive form (billingType, champs calculés) |
 | debt P2 ✅ | [BKL-195](#bkl-195---debtp2-e2e-leaverequest-resource--list--tabs--crud--modal-actions--filters) | E2E : LeaveRequest resource — list, tabs, CRUD, modal actions, filters |
 | debt P2 ✅ | [BKL-194](#bkl-194---debtp2-e2e-employee-resource--list--tabs--crud-complet--filters) | E2E : Employee resource — list, tabs, CRUD complet, filters |
 | debt P2 ✅ | [BKL-193](#bkl-193---debtp2-e2e-department-resource--list--crud--textfilter) | E2E : Department resource — list, CRUD, TextFilter |
 | debt P2 ✅ | [BKL-192](#bkl-192---debtp2-e2e-media-resource--list--crud--upload-image--bulk-actions) | E2E : Media resource — list, CRUD, upload image, bulk actions |
-| debt P2 🔄 | [BKL-191](#bkl-191---debtp2-e2e-note-resource--list--crud--soft-delete-duck-typing) | E2E : Note resource — list, CRUD, soft-delete duck-typing |
-| debt P2 🔄 | [BKL-190](#bkl-190---debtp2-e2e-tag-resource--list--crud--reorder--export) | E2E : Tag resource — list, CRUD, reorder drag-and-drop, export |
-| debt P2 🔄 | [BKL-189](#bkl-189---debtp2-e2e-category-resource--list--crud--onetomany-display) | E2E : Category resource — list, CRUD, OneToMany display |
+| debt P2 ✅ | [BKL-191](#bkl-191---debtp2-e2e-note-resource--list--crud--soft-delete-duck-typing) | E2E : Note resource — list, CRUD, soft-delete duck-typing |
+| debt P2 ✅ | [BKL-190](#bkl-190---debtp2-e2e-tag-resource--list--crud--reorder--export) | E2E : Tag resource — list, CRUD, reorder drag-and-drop, export |
+| debt P2 ✅ | [BKL-189](#bkl-189---debtp2-e2e-category-resource--list--crud--onetomany-display) | E2E : Category resource — list, CRUD, OneToMany display |
 | bug P1 ✅ | [BKL-188](#bkl-188---bugp1-colonnes-button--le-clic-ne-fonctionne-pas-sur-la-liste-produits) | Bouton « Colonnes » inopérant sur la liste produits |
 | bug P2 ✅ | [BKL-187](#bkl-187---bugp2-traductions-manquantes-et-tri-par-défaut-incorrect-sur-les-champs-date) | Traductions manquantes et tri par défaut incorrect sur les champs date |
 | feature P1 ✅ | [BKL-186](#bkl-186---featurep1-dashboards-multiples--un-dashboard-par-domaine-métier) | Dashboards multiples — un dashboard par domaine métier |
@@ -2512,7 +2512,7 @@ Livré : `table.html.twig` modifié ; `lumine_row_link_controller.js` enrichi (h
 
 ### BKL-189 - [debt/P2] E2E : Category resource — list, CRUD, OneToMany display
 
-Statut : ouvert
+Statut : ✅ Livré
 
 **Périmètre :** `CategoryResource` — slug `/admin/category`.
 
@@ -2529,7 +2529,7 @@ Fichier cible : `e2e/tests/category.spec.ts` (nouveau).
 
 ### BKL-190 - [debt/P2] E2E : Tag resource — list, CRUD, reorder drag-and-drop, export
 
-Statut : ouvert
+Statut : ✅ Livré
 
 **Périmètre :** `TagResource` — slug `/admin/tag`.
 
@@ -2546,7 +2546,7 @@ Fichier cible : `e2e/tests/tag.spec.ts` (nouveau).
 
 ### BKL-191 - [debt/P2] E2E : Note resource — list, CRUD, soft-delete duck-typing
 
-Statut : ouvert
+Statut : ✅ Livré
 
 **Périmètre :** `NoteResource` — slug `/admin/note`. Entity `Note` possède `deletedAt` sans implémenter `SoftDeletableInterface` (duck-typing).
 
@@ -2671,7 +2671,7 @@ Fichier cible : `e2e/tests/settings.spec.ts` (nouveau).
 
 ### BKL-198 - [debt/P3] E2E : AuditLog resource — list, show (read-only)
 
-Statut : ouvert
+Statut : ✅ Livré
 
 **Périmètre :** `AuditLogResource` — slug `/admin/auditlog`. Resource read-only (ShowAction uniquement).
 
@@ -2687,7 +2687,7 @@ Fichier cible : `e2e/tests/auditLog.spec.ts` (nouveau).
 
 ### BKL-199 - [debt/P3] E2E : Comment resource — list, show (read-only)
 
-Statut : ouvert
+Statut : ✅ Livré
 
 **Périmètre :** `CommentResource` — slug auto-dérivé (`/admin/comment`). ShowAction uniquement.
 
