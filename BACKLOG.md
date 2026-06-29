@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-06-29 (BKL-218 ✅ livré PR #259 — chantier DEC-017 ORM-agnostique clos)
+Derniere mise a jour : 2026-06-29 (ajout BKL-219 — widgets extensibles DEC-018 · BKL-220 ✅ livré PR #256)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,10 +8,11 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-25
 
-68 items — 68 ✅ · 0 ouvert
+69 items — 68 ✅ · 1 ouvert
 
 | Priorité | ID | Sujet |
 |---|---|---|
+| feature P2 | [BKL-219](#bkl-219---featurep2-widgets-extensibles--gettemplate--resolvablewidgetinterface) | Widgets extensibles — `getTemplate()` + `ResolvableWidgetInterface` |
 | arch P1 ✅ | [BKL-213](#bkl-213---archp1-agnosticisme-orm--adr--définition-des-trois-interfaces) | Agnosticisme ORM — ADR + définition des trois interfaces |
 | arch P1 ✅ | [BKL-214](#bkl-214---archp1-agnosticisme-orm--migrer-filterinterface-vers-dataqueryinterface) | Agnosticisme ORM — migrer `FilterInterface` vers `DataQueryInterface` |
 | arch P1 ✅ | [BKL-215](#bkl-215---archp1-agnosticisme-orm--migrer-abstractresource--resourcelistcomponent--admincontroller) | Agnosticisme ORM — migrer `AbstractResource` + `ResourceListComponent` + `AdminController` |
@@ -2916,6 +2917,94 @@ Statut : ✅ livré
 - `testEditFormSubmitButtonsAreDisabledInitially` doit passer (voit `disabled` dans le HTML).
 - `testNewFormDoesNotHaveDirtyFormController` doit rester vert.
 - E2E `dirtyForm.spec.ts` doit rester vert (JS retire `disabled` au changement de champ).
+
+---
+
+## Widgets extensibles (DEC-018)
+
+Voir `DECISIONS.md#DEC-018` pour le contexte et les conséquences.
+
+**Séquence recommandée :** BKL-219 (contrat d'interface + dispatch template) → BKL-220 (injection de services, optionnel).
+
+---
+
+### BKL-219 - [feature/P2] Widgets extensibles — `getTemplate()` + `ResolvableWidgetInterface`
+
+Statut : ouvert
+
+**Contexte :** point d'entrée du chantier widgets extensibles (DEC-018). Actuellement, `dashboard.html.twig` résout le template d'un widget par convention hardcodée (`@LumineAdmin/components/widgets/{{ widget.type }}.html.twig`) et le contrôleur utilise `method_exists($widget, 'resolveCallable')` pour déclencher la résolution des données. Un widget applicatif custom ne peut pas déclarer son propre template sans surcharger un template bundle.
+
+**Attendu :**
+
+1. Ajouter `getTemplate(): string` à `WidgetInterface` :
+   ```php
+   interface WidgetInterface
+   {
+       public function getType(): string;
+       public function getLabel(): string;
+       public function getTemplate(): string;
+   }
+   ```
+
+2. Implémenter `getTemplate()` sur tous les widgets built-in :
+   - `StatsCard` → `@LumineAdmin/components/widgets/stats_card.html.twig`
+   - `BarChart` → `@LumineAdmin/components/widgets/bar_chart.html.twig`
+   - `LineChart` → `@LumineAdmin/components/widgets/line_chart.html.twig`
+   - `PieChart` → `@LumineAdmin/components/widgets/pie_chart.html.twig`
+   - `AbstractTableWidget` → `@LumineAdmin/components/widgets/table_widget.html.twig`
+
+3. Modifier `dashboard.html.twig` ligne 59 :
+   ```twig
+   {# avant #}
+   {% include '@LumineAdmin/components/widgets/' ~ widget.type ~ '.html.twig' with { widget: widget } %}
+   {# après #}
+   {{ include(widget.template, { widget: widget }) }}
+   ```
+
+4. Introduire `ResolvableWidgetInterface` :
+   ```php
+   interface ResolvableWidgetInterface extends WidgetInterface
+   {
+       public function resolve(EntityManagerInterface $em, ?DashboardFilters $filters): void;
+   }
+   ```
+   Faire implémenter cette interface à `StatsCard`, `AbstractChartWidget` (remplace `resolveCallable()`), et conserver `AbstractTableWidget::resolveRows()` via `instanceof AbstractTableWidget` (inchangé pour l'instant).
+
+5. Mettre à jour `AdminController::dashboard()` : remplacer `method_exists($widget, 'resolveCallable')` par `instanceof ResolvableWidgetInterface`.
+
+6. Ajouter un test unitaire vérifiant qu'un `WidgetInterface` custom avec `getTemplate()` pointant vers un template applicatif est dispatché correctement (mock Twig ou assert sur `getTemplate()`).
+
+**Breaking change :** toute implémentation externe de `WidgetInterface` doit ajouter `getTemplate()`. Le bundle n'étant pas encore releasé publiquement, aucune dépréciation n'est requise.
+
+**Fichiers concernés :** `WidgetInterface.php`, `ResolvableWidgetInterface.php` (nouveau), `StatsCard.php`, `AbstractChartWidget.php`, `AbstractTableWidget.php`, `BarChart.php`, `LineChart.php`, `PieChart.php`, `AdminController.php`, `dashboard.html.twig`.
+
+---
+
+### BKL-220 - [feature/P3] Widgets extensibles — injection de services dans `configureWidgets()`
+
+Statut : ouvert
+
+**Contexte :** suite de BKL-219. Aujourd'hui `configureWidgets()` retourne des instances de widgets déjà construites. Un widget custom qui a besoin de services Symfony (un repository, une API externe, un client HTTP) ne peut pas bénéficier de l'autowiring — il doit recevoir les dépendances depuis le dashboard, ce qui fait fuir la logique dans `AbstractDashboard`.
+
+**Dépend de :** BKL-219.
+
+**Attendu :**
+
+1. Permettre à `configureWidgets()` de retourner des `class-string<WidgetInterface>` en plus d'instances :
+   ```php
+   /** @return array<WidgetInterface|class-string<WidgetInterface>> */
+   public function configureWidgets(): array;
+   ```
+
+2. Dans `AdminController::dashboard()`, résoudre les class-strings via le container Symfony (`$this->container->get($widgetClass)`) après avoir enregistré les widgets comme services publics via `registerForAutoconfiguration(WidgetInterface::class)`.
+
+3. Ajouter `registerForAutoconfiguration(WidgetInterface::class)` dans `LumineAdminBundle::build()` avec tag `lumine_admin.widget` (sans tag automatique sur le registry — les widgets sont résolus à la demande par le dashboard, pas collectés globalement).
+
+4. Documenter dans `docs/dashboard.md` les deux patterns : widget plain object (sans DI) et widget service (avec DI via class-string).
+
+5. Ajouter un test fonctionnel vérifiant qu'un widget enregistré comme service Symfony avec une dépendance autowirée est correctement instancié depuis `configureWidgets()`.
+
+**Note :** si BKL-213→218 (DEC-017) introduit `DataProviderInterface`, les widgets qui accèdent à des données devront à terme utiliser `DataProviderInterface` au lieu de `EntityManagerInterface` dans `resolve()`. Ce point est hors scope de BKL-220 mais devra être adressé lors de la migration DEC-017.
 
 ---
 

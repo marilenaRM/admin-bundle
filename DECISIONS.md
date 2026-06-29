@@ -269,3 +269,24 @@ Consequences :
 - les applications avec une autre source de données fournissent leurs propres implémentations des trois interfaces via l'autoconfiguration Symfony;
 - le bundle n'étant pas encore releasé, la nouvelle signature `FilterInterface::apply(DataQueryInterface $query)` est directement le contrat public stable — aucune période de dépréciation requise;
 - les tests existants restent sur Doctrine (implémentation de référence) et couvrent implicitement `DoctrineOrmDataProvider`.
+
+## DEC-018 - Rendre les widgets du dashboard extensibles via `getTemplate()`
+
+Statut : accepted
+
+Contexte : aujourd'hui `dashboard.html.twig` résout le template d'un widget par convention de nommage hardcodée (`@LumineAdmin/components/widgets/{{ widget.type }}.html.twig`). Implémenter un widget custom oblige l'application à surcharger un template du bundle. De plus, la résolution des données se fait via `method_exists($widget, 'resolveCallable')` (duck typing), ce qui est fragile et non documenté.
+
+Decision :
+
+1. Ajouter `getTemplate(): string` à `WidgetInterface` — chaque widget déclare son propre chemin de template Twig. Les widgets built-in retournent `@LumineAdmin/components/widgets/<type>.html.twig`. Un widget applicatif retourne n'importe quel chemin valide.
+2. Modifier `dashboard.html.twig` pour utiliser `{{ include(widget.template) }}` au lieu de la convention de nommage actuelle.
+3. Introduire `ResolvableWidgetInterface extends WidgetInterface` avec `resolve(EntityManagerInterface $em, ?DashboardFilters $filters): void` — remplace le duck typing `method_exists()` dans `AdminController`.
+
+Note (scope BKL-220) : l'injection de services dans les widgets via le container est intentionnellement exclue de BKL-219 — les widgets restent des plain objects instanciés dans `configureWidgets()`. L'injection de services (class-string + factory) est traitée séparément en BKL-220.
+
+Consequences :
+
+- BKL-219 est un breaking change mineur : toute implémentation de `WidgetInterface` hors du bundle devra ajouter `getTemplate()`. Le bundle n'étant pas encore releasé publiquement, aucune dépréciation n'est requise.
+- Les widgets built-in (`StatsCard`, `BarChart`, `LineChart`, `PieChart`, `AbstractTableWidget`) gagnent `getTemplate()` et restent rétrocompatibles en comportement.
+- Un widget applicatif peut pointer vers `templates/widgets/my_custom.html.twig` sans surcharge de template bundle.
+- `ResolvableWidgetInterface` remplace `method_exists` et rend le contrat d'extension explicite dans la PHPDoc.
