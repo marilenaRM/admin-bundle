@@ -28,10 +28,10 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | debt P3 | [BKL-198](#bkl-198---debtp3-e2e-auditlog-resource--list--show-read-only) | E2E : AuditLog resource — list, show (read-only) |
 | debt P2 ✅ | [BKL-197](#bkl-197---debtp2-e2e-settings-resource--show--edit-singleton-colorfield-rangefield-keyvaluefield) | E2E : Settings resource — show/edit singleton (ColorField, RangeField, KeyValueField) |
 | debt P2 🔄 | [BKL-196](#bkl-196---debtp2-e2e-quote-resource--reactive-form-billingtype--computed-fields) | E2E : Quote resource — reactive form (billingType, champs calculés) |
-| debt P2 | [BKL-195](#bkl-195---debtp2-e2e-leaverequest-resource--list--tabs--crud--modal-actions--filters) | E2E : LeaveRequest resource — list, tabs, CRUD, modal actions, filters |
+| debt P2 ✅ | [BKL-195](#bkl-195---debtp2-e2e-leaverequest-resource--list--tabs--crud--modal-actions--filters) | E2E : LeaveRequest resource — list, tabs, CRUD, modal actions, filters |
 | debt P2 🔄 | [BKL-194](#bkl-194---debtp2-e2e-employee-resource--list--tabs--crud-complet--filters) | E2E : Employee resource — list, tabs, CRUD complet, filters |
 | debt P2 🔄 | [BKL-193](#bkl-193---debtp2-e2e-department-resource--list--crud--textfilter) | E2E : Department resource — list, CRUD, TextFilter |
-| debt P2 | [BKL-192](#bkl-192---debtp2-e2e-media-resource--list--crud--upload-image--bulk-actions) | E2E : Media resource — list, CRUD, upload image, bulk actions |
+| debt P2 🔄 | [BKL-192](#bkl-192---debtp2-e2e-media-resource--list--crud--upload-image--bulk-actions) | E2E : Media resource — list, CRUD, upload image, bulk actions |
 | debt P2 | [BKL-191](#bkl-191---debtp2-e2e-note-resource--list--crud--soft-delete-duck-typing) | E2E : Note resource — list, CRUD, soft-delete duck-typing |
 | debt P2 | [BKL-190](#bkl-190---debtp2-e2e-tag-resource--list--crud--reorder--export) | E2E : Tag resource — list, CRUD, reorder drag-and-drop, export |
 | debt P2 | [BKL-189](#bkl-189---debtp2-e2e-category-resource--list--crud--onetomany-display) | E2E : Category resource — list, CRUD, OneToMany display |
@@ -2617,7 +2617,7 @@ Fichier cible : `e2e/tests/employee.spec.ts` (compléter/réécrire).
 
 ### BKL-195 - [debt/P2] E2E : LeaveRequest resource — list, tabs, CRUD, modal actions, filters
 
-Statut : ouvert
+Statut : ✅ Livré
 
 **Périmètre :** `LeaveRequestResource` — slug `/admin/leave-request`.
 
