@@ -160,4 +160,124 @@ test.describe('Article resource', () => {
         const download = await downloadPromise;
         expect(download.suggestedFilename()).toMatch(/\.(csv|xlsx)$/i);
     });
+
+    // --- Edit ---
+
+    test('edit article updates title reflected in list', async ({ page }) => {
+        await page.goto('/admin/article');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+        const editLink = page.locator('table tbody tr').first().getByRole('link', { name: /^edit$/i });
+        await editLink.first().click();
+        await page.waitForURL(/\/admin\/article\/[^/]+\/edit/);
+
+        // Ensure the Content tab is active (or click it)
+        const contentTab = page.getByRole('tab', { name: /content/i });
+        if (await contentTab.isVisible()) {
+            await contentTab.click();
+        }
+
+        const titleInput = page.locator('input[name*="[title]"]');
+        await expect(titleInput).toBeVisible({ timeout: 5000 });
+        const updatedTitle = `E2E Edited ${Date.now()}`;
+        await titleInput.fill(updatedTitle);
+
+        await page.getByRole('button', { name: /^save$/i }).click();
+        // After save, we are on the show or list page — verify title is present
+        await expect(page.locator('main').getByText(updatedTitle).first()).toBeVisible({ timeout: 8000 });
+    });
+
+    // --- Delete ---
+
+    test('delete article removes it from the list', async ({ page }) => {
+        // Create a dedicated article to delete
+        const title = `E2E Delete ${Date.now()}`;
+        await page.goto('/admin/article/new');
+        const contentTab = page.getByRole('tab', { name: /content/i });
+        if (await contentTab.isVisible()) {
+            await contentTab.click();
+        }
+        await page.locator('input[name*="[title]"]').fill(title);
+        await page.getByRole('button', { name: 'Create', exact: true }).click();
+        // After create, navigate to list
+        await page.goto('/admin/article');
+        // Wait for list to load and find the created article row
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+
+        // Find the row containing the created title
+        const articleRow = page.locator('table tbody tr').filter({ hasText: title }).first();
+        await expect(articleRow).toBeVisible({ timeout: 8000 });
+
+        // Click the Delete button in that row (opens confirm modal)
+        await articleRow.getByRole('button', { name: /delete/i }).click();
+
+        // Confirm deletion in the confirm dialog (aria-labelledby="confirm-delete-title")
+        const dialog = page.getByRole('dialog', { name: /confirm deletion/i });
+        await expect(dialog).toBeVisible({ timeout: 5000 });
+        await dialog.getByRole('button', { name: /delete/i }).click();
+
+        // Article should no longer appear in the list
+        await expect(page.locator('table tbody tr').filter({ hasText: title })).toHaveCount(0, { timeout: 8000 });
+    });
+
+    // --- Row link ---
+
+    test('clicking a plain data cell navigates to Show page', async ({ page }) => {
+        await page.goto('/admin/article');
+        const firstRow = page.locator('table tbody tr[data-controller~="lumine-row-link"]').first();
+        await expect(firstRow).toBeVisible();
+        const showUrl = await firstRow.getAttribute('data-lumine-row-link-url-value');
+        expect(showUrl).toBeTruthy();
+
+        // Click a non-interactive cell (not checkbox, not action buttons)
+        const cell = firstRow.locator('td:not(:has(a, button, input, select, textarea, label))').first();
+        await cell.click();
+        await page.waitForURL(showUrl!);
+        expect(page.url()).toContain(showUrl!);
+    });
+
+    // --- Show page — relation manager Comments ---
+
+    test('show page renders relation manager Comments section', async ({ page }) => {
+        await page.goto('/admin/article');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+        await page.locator('table tbody tr').first().getByRole('link', { name: /view/i }).first().click();
+        await page.waitForURL(/\/admin\/article\//);
+
+        // Relation manager section is rendered with id="relation-comments"
+        const relationSection = page.locator('#relation-comments');
+        await expect(relationSection).toBeVisible({ timeout: 8000 });
+
+        // Table headers: Author, Content (from comment.field.author / comment.field.content)
+        await expect(relationSection.getByText(/author/i).first()).toBeVisible();
+        await expect(relationSection.getByText(/content/i).first()).toBeVisible();
+    });
+
+    test('show page relation manager Comments has View all and Add links', async ({ page }) => {
+        await page.goto('/admin/article');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+        await page.locator('table tbody tr').first().getByRole('link', { name: /view/i }).first().click();
+        await page.waitForURL(/\/admin\/article\//);
+
+        const relationSection = page.locator('#relation-comments');
+        await expect(relationSection).toBeVisible({ timeout: 8000 });
+
+        // "View all" link to dedicated relation list page
+        await expect(relationSection.getByRole('link', { name: /view all/i })).toBeVisible();
+        // "Add" link to create a new comment
+        await expect(relationSection.getByRole('link', { name: /add/i })).toBeVisible();
+    });
+
+    // --- Show page — infolist completeness ---
+
+    test('show page infolist renders Overview and Structured Data sections', async ({ page }) => {
+        await page.goto('/admin/article');
+        await expect(page.locator('table tbody tr').first()).toBeVisible();
+        await page.locator('table tbody tr').first().getByRole('link', { name: /view/i }).first().click();
+        await page.waitForURL(/\/admin\/article\//);
+
+        // Overview section
+        await expect(page.locator('main').getByText(/overview/i).first()).toBeVisible();
+        // Structured Data section
+        await expect(page.locator('main').getByText(/structured data/i).first()).toBeVisible();
+    });
 });
