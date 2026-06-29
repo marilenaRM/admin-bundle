@@ -13,8 +13,8 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | Priorité | ID | Sujet |
 |---|---|---|
 | arch P1 ✅ | [BKL-213](#bkl-213---archp1-agnosticisme-orm--adr--définition-des-trois-interfaces) | Agnosticisme ORM — ADR + définition des trois interfaces |
-| arch P1 | [BKL-214](#bkl-214---archp1-agnosticisme-orm--migrer-filterinterface-vers-dataqueryinterface) | Agnosticisme ORM — migrer `FilterInterface` vers `DataQueryInterface` |
-| arch P1 | [BKL-215](#bkl-215---archp1-agnosticisme-orm--migrer-abstractresource--resourcelistcomponent--admincontroller) | Agnosticisme ORM — migrer `AbstractResource` + `ResourceListComponent` + `AdminController` |
+| arch P1 ✅ | [BKL-214](#bkl-214---archp1-agnosticisme-orm--migrer-filterinterface-vers-dataqueryinterface) | Agnosticisme ORM — migrer `FilterInterface` vers `DataQueryInterface` |
+| arch P1 ✅ | [BKL-215](#bkl-215---archp1-agnosticisme-orm--migrer-abstractresource--resourcelistcomponent--admincontroller) | Agnosticisme ORM — migrer `AbstractResource` + `ResourceListComponent` + `AdminController` |
 | arch P2 | [BKL-216](#bkl-216---archp2-agnosticisme-orm--migrer-widgets--bulkaction--modalaction--relationmanager) | Agnosticisme ORM — migrer widgets, `BulkAction`, `ModalAction`, `RelationManager` |
 | arch P2 | [BKL-217](#bkl-217---archp2-agnosticisme-orm--rendre-doctrineorm-optionnel-dans-composerjson) | Agnosticisme ORM — rendre `doctrine/orm` optionnel dans `composer.json` |
 | arch P2 | [BKL-218](#bkl-218---archp2-agnosticisme-orm--tests--documentation) | Agnosticisme ORM — tests + documentation |
@@ -2995,7 +2995,9 @@ Statut : ouvert
 
 ### BKL-215 - [arch/P1] Agnosticisme ORM — migrer `AbstractResource` + `ResourceListComponent` + `AdminController`
 
-Statut : ouvert
+Statut : ✅ livré PR #255
+
+**Implémentation :** `DoctrineOrmDataProvider` créé ; `findDataCollection/findDataItem/countDataCollection/resolveBadge` dans `AbstractResource` libérés du param `$em` ; `AdminController` et `AutocompleteController` utilisent `DataProviderInterface` pour persist/remove/flush/find ; `ResourceListComponent.getTotal/getPageEntities` délèguent au provider ; alias `DataProviderInterface` enregistré dans `services.yaml` ; ressources démo et tests mis à jour.
 
 **Contexte :** c'est la pièce la plus dense du chantier. `AbstractResource` (6 appels Doctrine), `ResourceListComponent` (~10 appels) et `AdminController` (7 appels) centralisent la quasi-totalité de la logique de récupération et persistance.
 

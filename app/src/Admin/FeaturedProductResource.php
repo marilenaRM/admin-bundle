@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Admin;
 
 use App\Entity\Product;
-use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\EditAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
@@ -21,9 +20,9 @@ final class FeaturedProductResource extends AbstractResource
         return Product::class;
     }
 
-    public function findDataItem(EntityManagerInterface $em, int|string $id): ?object
+    public function findDataItem(int|string $id): ?object
     {
-        $product = $em->getRepository($this->getEntityClass())->find($id);
+        $product = $this->em->getRepository($this->getEntityClass())->find($id);
         if (!$product instanceof Product || !$product->isInStock()) {
             return null;
         }

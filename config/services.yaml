@@ -47,3 +47,6 @@ services:
 
     Sensiolabs\LumineAdminBundle\Field\FormSectionBuilder:
         autowire: true
+
+    Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface:
+        alias: Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider
