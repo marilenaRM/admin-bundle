@@ -27,14 +27,14 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | debt P3 | [BKL-199](#bkl-199---debtp3-e2e-comment-resource--list--show-read-only) | E2E : Comment resource — list, show (read-only) |
 | debt P3 | [BKL-198](#bkl-198---debtp3-e2e-auditlog-resource--list--show-read-only) | E2E : AuditLog resource — list, show (read-only) |
 | debt P2 ✅ | [BKL-197](#bkl-197---debtp2-e2e-settings-resource--show--edit-singleton-colorfield-rangefield-keyvaluefield) | E2E : Settings resource — show/edit singleton (ColorField, RangeField, KeyValueField) |
-| debt P2 🔄 | [BKL-196](#bkl-196---debtp2-e2e-quote-resource--reactive-form-billingtype--computed-fields) | E2E : Quote resource — reactive form (billingType, champs calculés) |
+| debt P2 ✅ | [BKL-196](#bkl-196---debtp2-e2e-quote-resource--reactive-form-billingtype--computed-fields) | E2E : Quote resource — reactive form (billingType, champs calculés) |
 | debt P2 ✅ | [BKL-195](#bkl-195---debtp2-e2e-leaverequest-resource--list--tabs--crud--modal-actions--filters) | E2E : LeaveRequest resource — list, tabs, CRUD, modal actions, filters |
-| debt P2 🔄 | [BKL-194](#bkl-194---debtp2-e2e-employee-resource--list--tabs--crud-complet--filters) | E2E : Employee resource — list, tabs, CRUD complet, filters |
-| debt P2 🔄 | [BKL-193](#bkl-193---debtp2-e2e-department-resource--list--crud--textfilter) | E2E : Department resource — list, CRUD, TextFilter |
-| debt P2 🔄 | [BKL-192](#bkl-192---debtp2-e2e-media-resource--list--crud--upload-image--bulk-actions) | E2E : Media resource — list, CRUD, upload image, bulk actions |
-| debt P2 | [BKL-191](#bkl-191---debtp2-e2e-note-resource--list--crud--soft-delete-duck-typing) | E2E : Note resource — list, CRUD, soft-delete duck-typing |
-| debt P2 | [BKL-190](#bkl-190---debtp2-e2e-tag-resource--list--crud--reorder--export) | E2E : Tag resource — list, CRUD, reorder drag-and-drop, export |
-| debt P2 | [BKL-189](#bkl-189---debtp2-e2e-category-resource--list--crud--onetomany-display) | E2E : Category resource — list, CRUD, OneToMany display |
+| debt P2 ✅ | [BKL-194](#bkl-194---debtp2-e2e-employee-resource--list--tabs--crud-complet--filters) | E2E : Employee resource — list, tabs, CRUD complet, filters |
+| debt P2 ✅ | [BKL-193](#bkl-193---debtp2-e2e-department-resource--list--crud--textfilter) | E2E : Department resource — list, CRUD, TextFilter |
+| debt P2 ✅ | [BKL-192](#bkl-192---debtp2-e2e-media-resource--list--crud--upload-image--bulk-actions) | E2E : Media resource — list, CRUD, upload image, bulk actions |
+| debt P2 🔄 | [BKL-191](#bkl-191---debtp2-e2e-note-resource--list--crud--soft-delete-duck-typing) | E2E : Note resource — list, CRUD, soft-delete duck-typing |
+| debt P2 🔄 | [BKL-190](#bkl-190---debtp2-e2e-tag-resource--list--crud--reorder--export) | E2E : Tag resource — list, CRUD, reorder drag-and-drop, export |
+| debt P2 🔄 | [BKL-189](#bkl-189---debtp2-e2e-category-resource--list--crud--onetomany-display) | E2E : Category resource — list, CRUD, OneToMany display |
 | bug P1 ✅ | [BKL-188](#bkl-188---bugp1-colonnes-button--le-clic-ne-fonctionne-pas-sur-la-liste-produits) | Bouton « Colonnes » inopérant sur la liste produits |
 | bug P2 ✅ | [BKL-187](#bkl-187---bugp2-traductions-manquantes-et-tri-par-défaut-incorrect-sur-les-champs-date) | Traductions manquantes et tri par défaut incorrect sur les champs date |
 | feature P1 ✅ | [BKL-186](#bkl-186---featurep1-dashboards-multiples--un-dashboard-par-domaine-métier) | Dashboards multiples — un dashboard par domaine métier |
@@ -2563,7 +2563,7 @@ Fichier cible : `e2e/tests/note.spec.ts` (nouveau).
 
 ### BKL-192 - [debt/P2] E2E : Media resource — list, CRUD, upload image, bulk actions
 
-Statut : ouvert
+Statut : ✅ Livré
 
 **Périmètre :** `MediaResource` — slug `/admin/media`.
 
@@ -2581,7 +2581,7 @@ Fichier cible : `e2e/tests/media.spec.ts` (nouveau).
 
 ### BKL-193 - [debt/P2] E2E : Department resource — list, CRUD, TextFilter
 
-Statut : ouvert
+Statut : ✅ Livré
 
 **Périmètre :** `DepartmentResource` — slug `/admin/department`.
 
@@ -2599,7 +2599,7 @@ Fichier cible : `e2e/tests/department.spec.ts` (nouveau).
 
 ### BKL-194 - [debt/P2] E2E : Employee resource — list, tabs, CRUD complet, filters
 
-Statut : ouvert
+Statut : ✅ Livré
 
 **Périmètre :** `EmployeeResource` — slug `/admin/employee`. Complète le spec existant (3 tests très superficiels).
 
@@ -2637,7 +2637,7 @@ Fichier cible : `e2e/tests/leaveRequest.spec.ts` (nouveau).
 
 ### BKL-196 - [debt/P2] E2E : Quote resource — reactive form (billingType, champs calculés)
 
-Statut : ouvert
+Statut : ✅ Livré
 
 **Périmètre :** `QuoteResource` — slug `/admin/quote`. Démontre `withVisibleWhen`, `withRequiredWhen`, `withDisabledWhen`, `withComputedFrom`.
 
