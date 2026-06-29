@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-06-25 (ajout BKL-183)
+Derniere mise a jour : 2026-06-29 (ajout BKL-189→BKL-211 — couverture e2e démo app)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,10 +8,33 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-25
 
-61 items ouverts — ajout BKL-175/176/177/178 (2026-06-25), BKL-179/180/181 (2026-06-25), BKL-182/183 (2026-06-25), BKL-184/185/186/187/188 (2026-06-25).
+61 items ouverts (tous ✅) — ajout BKL-189→BKL-211 (2026-06-29) : 23 tickets e2e démo app.
 
 | Priorité | ID | Sujet |
 |---|---|---|
+| debt P2 | [BKL-211](#bkl-211---debtp2-e2e-private--locked-product--access-control) | E2E : PrivateProduct / LockedProduct — contrôle d'accès et rôles |
+| debt P2 | [BKL-210](#bkl-210---debtp2-e2e-inline-create--autocomplete) | E2E : Inline create — autocomplete avec création à la volée |
+| debt P2 | [BKL-209](#bkl-209---debtp2-e2e-global-search--navigation-cross-resource) | E2E : Global search — résultats cross-resource et navigation |
+| debt P2 | [BKL-208](#bkl-208---debtp2-e2e-notifications--polling-et-mark-as-read) | E2E : Notifications — polling, compteur non-lu, mark-as-read |
+| debt P2 | [BKL-207](#bkl-207---debtp2-e2e-locale-switcher--toggle-enfr-et-persistance) | E2E : Locale switcher — toggle EN/FR et persistance |
+| debt P2 | [BKL-206](#bkl-206---debtp2-e2e-dirty-form--submit-désactivé-sans-modification) | E2E : Dirty form — submit désactivé sans modification |
+| debt P2 | [BKL-205](#bkl-205---debtp2-e2e-row-link--clic-ligne-navigue-vers-show) | E2E : Row link — clic sur la ligne navigue vers Show |
+| debt P2 | [BKL-204](#bkl-204---debtp2-e2e-dashboards--appdashboard--hrdashboard--widgets) | E2E : Dashboards — AppDashboard + HrDashboard, widgets, rôles |
+| debt P2 | [BKL-203](#bkl-203---debtp2-e2e-article-resource--show--edit--delete--relations) | E2E : Article resource — show, edit, delete, relation manager Comments |
+| debt P2 | [BKL-202](#bkl-202---debtp2-e2e-order-resource--show--edit--filters--relation-manager) | E2E : Order resource — show, edit, filters, relation manager OrderItems |
+| debt P2 | [BKL-201](#bkl-201---debtp2-e2e-user-resource--show--edit--delete-rolerole_super_admin--import-csv) | E2E : User resource — show, edit, delete (ROLE_SUPER_ADMIN), import CSV |
+| debt P2 | [BKL-200](#bkl-200---debtp2-e2e-articlebuilder-resource--list--edit-avec-builderfield) | E2E : ArticleBuilder resource — list, edit avec BuilderField |
+| debt P3 | [BKL-199](#bkl-199---debtp3-e2e-comment-resource--list--show-read-only) | E2E : Comment resource — list, show (read-only) |
+| debt P3 | [BKL-198](#bkl-198---debtp3-e2e-auditlog-resource--list--show-read-only) | E2E : AuditLog resource — list, show (read-only) |
+| debt P2 | [BKL-197](#bkl-197---debtp2-e2e-settings-resource--show--edit-singleton-colorfield-rangefield-keyvaluefield) | E2E : Settings resource — show/edit singleton (ColorField, RangeField, KeyValueField) |
+| debt P2 | [BKL-196](#bkl-196---debtp2-e2e-quote-resource--reactive-form-billingtype--computed-fields) | E2E : Quote resource — reactive form (billingType, champs calculés) |
+| debt P2 | [BKL-195](#bkl-195---debtp2-e2e-leaverequest-resource--list--tabs--crud--modal-actions--filters) | E2E : LeaveRequest resource — list, tabs, CRUD, modal actions, filters |
+| debt P2 | [BKL-194](#bkl-194---debtp2-e2e-employee-resource--list--tabs--crud-complet--filters) | E2E : Employee resource — list, tabs, CRUD complet, filters |
+| debt P2 | [BKL-193](#bkl-193---debtp2-e2e-department-resource--list--crud--textfilter) | E2E : Department resource — list, CRUD, TextFilter |
+| debt P2 | [BKL-192](#bkl-192---debtp2-e2e-media-resource--list--crud--upload-image--bulk-actions) | E2E : Media resource — list, CRUD, upload image, bulk actions |
+| debt P2 | [BKL-191](#bkl-191---debtp2-e2e-note-resource--list--crud--soft-delete-duck-typing) | E2E : Note resource — list, CRUD, soft-delete duck-typing |
+| debt P2 | [BKL-190](#bkl-190---debtp2-e2e-tag-resource--list--crud--reorder--export) | E2E : Tag resource — list, CRUD, reorder drag-and-drop, export |
+| debt P2 | [BKL-189](#bkl-189---debtp2-e2e-category-resource--list--crud--onetomany-display) | E2E : Category resource — list, CRUD, OneToMany display |
 | bug P1 ✅ | [BKL-188](#bkl-188---bugp1-colonnes-button--le-clic-ne-fonctionne-pas-sur-la-liste-produits) | Bouton « Colonnes » inopérant sur la liste produits |
 | bug P2 ✅ | [BKL-187](#bkl-187---bugp2-traductions-manquantes-et-tri-par-défaut-incorrect-sur-les-champs-date) | Traductions manquantes et tri par défaut incorrect sur les champs date |
 | feature P1 ✅ | [BKL-186](#bkl-186---featurep1-dashboards-multiples--un-dashboard-par-domaine-métier) | Dashboards multiples — un dashboard par domaine métier |
@@ -2478,5 +2501,385 @@ Statut : ✅ Livré — PR #221
 Controller Stimulus `lumine-row-link` sur chaque `<tr>` portant l'URL Show en `data-lumine-row-link-url-value`. Guard `closest('a, button, [data-action]')` empêche la navigation lors de clics sur éléments interactifs. `tabindex="0"` + `role="link"` + `aria-label` pour accessibilité clavier (`Enter` déclenche la navigation). `isRowClickable` calculé côté Twig (action Show existante + `canShowRecord()` vrai).
 
 Livré : `table.html.twig` modifié ; `lumine_row_link_controller.js` enrichi (handleKeydown) ; 7 tests Vitest + 5 tests WebTestCase.
+
+---
+
+## Couverture E2E démo app — ajout 2026-06-29
+
+> Contexte : l'app de démo expose ~20 resources et plusieurs features transversales. Les specs Playwright existantes couvrent product, article, order, user, employee, navigation et wizard. Les 23 tickets ci-dessous complètent la couverture par resource puis par feature transversale.
+
+---
+
+### BKL-189 - [debt/P2] E2E : Category resource — list, CRUD, OneToMany display
+
+Statut : ouvert
+
+**Périmètre :** `CategoryResource` — slug `/admin/category`.
+
+- **List :** table avec colonne `name` + colonne `products` (OneToManyField) ; pas de filtres ; actions Show / Edit / Delete en ligne.
+- **Créer :** formulaire avec champ `name` requis → submit → apparaît dans la liste.
+- **Voir (Show) :** infolist affiche `name` et liste des produits liés (colonnes `name`, `price`).
+- **Modifier (Edit) :** changer le nom → sauvegarder → liste mise à jour.
+- **Supprimer :** bouton Delete → confirmation → entrée disparaît de la liste.
+- **Validation :** submit sans `name` → message d'erreur inline.
+
+Fichier cible : `e2e/tests/category.spec.ts` (nouveau).
+
+---
+
+### BKL-190 - [debt/P2] E2E : Tag resource — list, CRUD, reorder drag-and-drop, export
+
+Statut : ouvert
+
+**Périmètre :** `TagResource` — slug `/admin/tag`.
+
+- **List :** table avec colonne `name` ; bouton « Export tags » dans le header (ExportAction primaire).
+- **Créer :** formulaire `name` requis → submit → visible en liste.
+- **Modifier :** changer le nom → sauvegarder → reflet en liste. Pas de Show (action absente).
+- **Supprimer :** bouton Delete → confirmation → entrée disparaît.
+- **Reorder :** présence du handle de drag-and-drop sur chaque ligne ; déplacer une ligne (drag API Playwright) → persiste après rechargement.
+- **Export :** clic « Export tags » → téléchargement déclenché (`.csv` ou `.xlsx`).
+
+Fichier cible : `e2e/tests/tag.spec.ts` (nouveau).
+
+---
+
+### BKL-191 - [debt/P2] E2E : Note resource — list, CRUD, soft-delete duck-typing
+
+Statut : ouvert
+
+**Périmètre :** `NoteResource` — slug `/admin/note`. Entity `Note` possède `deletedAt` sans implémenter `SoftDeletableInterface` (duck-typing).
+
+- **List :** table `title` ; onglet « Trash » visible (soft-delete activé par duck-typing).
+- **Créer :** champ `title` + `content` (hideOnIndex) → submit → apparaît dans la liste.
+- **Voir :** infolist affiche `title` et `content`.
+- **Modifier :** changer `title` → sauvegarder.
+- **Supprimer (soft) :** Delete → note disparaît de la liste principale et apparaît dans l'onglet Trash.
+- **Restaurer :** depuis Trash → clic Restore → note revient dans la liste principale.
+
+Fichier cible : `e2e/tests/note.spec.ts` (nouveau).
+
+---
+
+### BKL-192 - [debt/P2] E2E : Media resource — list, CRUD, upload image, bulk actions
+
+Statut : ouvert
+
+**Périmètre :** `MediaResource` — slug `/admin/media`.
+
+- **List :** table `name`, `type` (enum coloré : image/document/video), `createdAt` ; thumbnail miniature pour les images.
+- **Créer (image) :** uploader un fichier JPEG via `ImageField` → submit → vignette visible en list.
+- **Voir :** infolist affiche `name`, type, image preview, `createdAt`.
+- **Modifier :** changer `name` → sauvegarder.
+- **Supprimer :** Delete → confirmation → entrée disparaît.
+- **Bulk delete :** sélectionner N lignes → BulkDeleteAction → confirmation → entrées supprimées.
+- **Bulk delete_files (ROLE_SUPER_ADMIN) :** action `delete_files` visible uniquement pour super admin ; efface les fichiers physiques et vide les colonnes.
+
+Fichier cible : `e2e/tests/media.spec.ts` (nouveau).
+
+---
+
+### BKL-193 - [debt/P2] E2E : Department resource — list, CRUD, TextFilter
+
+Statut : ouvert
+
+**Périmètre :** `DepartmentResource` — slug `/admin/department`.
+
+- **List :** colonnes `code`, `name` ; `description` masquée sur index (hideOnIndex).
+- **Filtres :** `TextFilter` sur `name` — saisir « Eng » → seules les lignes correspondantes s'affichent.
+- **Créer :** `code` + `name` requis, `description` textaera → submit → visible en liste.
+- **Voir :** infolist affiche `code`, `name`, `description`.
+- **Modifier :** changer `name` → sauvegarder.
+- **Supprimer :** Delete → confirmation → disparu.
+- **Recherche globale :** `isGloballySearchable(): true` — taper le nom d'un département dans la recherche globale → résultat affiché.
+
+Fichier cible : `e2e/tests/department.spec.ts` (nouveau).
+
+---
+
+### BKL-194 - [debt/P2] E2E : Employee resource — list, tabs, CRUD complet, filters
+
+Statut : ouvert
+
+**Périmètre :** `EmployeeResource` — slug `/admin/employee`. Complète le spec existant (3 tests très superficiels).
+
+- **List :** colonnes visibles ; onglets de table (Active / Inactive) avec compteurs.
+- **Filtres :** vérifier les filtres configurés (SelectFilter ou TextFilter selon resource).
+- **Créer :** formulaire tabulé ; renseigner tous les champs requis → submit → apparaît en liste.
+- **Voir :** infolist complète avec champ département lié.
+- **Modifier :** changer `lastName` → sauvegarder → reflet en liste.
+- **Supprimer :** Delete → confirmation → entrée disparaît.
+- **Onglet Inactive :** créer un employee inactif → vérifier qu'il apparaît uniquement dans l'onglet Inactive.
+
+Fichier cible : `e2e/tests/employee.spec.ts` (compléter/réécrire).
+
+---
+
+### BKL-195 - [debt/P2] E2E : LeaveRequest resource — list, tabs, CRUD, modal actions, filters
+
+Statut : ouvert
+
+**Périmètre :** `LeaveRequestResource` — slug `/admin/leave-request`.
+
+- **List :** colonnes `employee`, `startDate`, `endDate`, `status` (enum coloré).
+- **Onglets :** Pending / Approved / Rejected avec compteurs.
+- **Filtres :** `SelectFilter` sur `status` → filtre les lignes.
+- **Créer :** RelationField `employee` (autocomplete) + `startDate` + `endDate` + `reason` + `status`.
+- **Voir :** infolist avec `reason` masqué sur index.
+- **Modifier :** changer `endDate` → sauvegarder.
+- **Supprimer :** Delete → confirmation.
+- **Modal action Approve :** bouton « Approve » dans la ligne → modal → confirmer → statut passe à `approved` (ligne migre vers onglet Approved).
+- **Modal action Reject :** idem → statut `rejected`.
+
+Fichier cible : `e2e/tests/leaveRequest.spec.ts` (nouveau).
+
+---
+
+### BKL-196 - [debt/P2] E2E : Quote resource — reactive form (billingType, champs calculés)
+
+Statut : ouvert
+
+**Périmètre :** `QuoteResource` — slug `/admin/quote`. Démontre `withVisibleWhen`, `withRequiredWhen`, `withDisabledWhen`, `withComputedFrom`.
+
+- **List :** table Quote vide ou avec fixtures.
+- **Créer (mode salary) :** sélectionner `billingType = Salary` → `monthlySalary` apparaît et `dailyRate` disparaît → `taxRate` désactivé → renseigner `monthlySalary` + `daysRequested` → `amount` calculé automatiquement → submit.
+- **Créer (mode hourly) :** sélectionner `Hourly` → `dailyRate` apparaît → `taxRate` requis et actif → `totalAmount` calculé avec taxe → submit.
+- **Validation réactive :** tenter de submit sans le champ requis selon le mode → erreur inline.
+- **Voir :** infolist affiche `amount` et `totalAmount`.
+
+Fichier cible : `e2e/tests/quote.spec.ts` (nouveau).
+
+---
+
+### BKL-197 - [debt/P2] E2E : Settings resource — show/edit singleton (ColorField, RangeField, KeyValueField)
+
+Statut : ouvert
+
+**Périmètre :** `SettingsResource` — slug `/admin/settings`. Resource singleton (Show + Edit uniquement, pas de Create ni Delete).
+
+- **List :** table avec une seule ligne (singleton) ; actions Show et Edit seulement (pas de New, pas de Delete).
+- **Voir :** infolist affiche `id`, `brandColor` (ColorField), `itemsPerPage` (RangeField), `metadata` masqué sur index.
+- **Modifier :** 
+  - `ColorField` : saisir un code hex → sauvegarder → couleur reflétée.
+  - `RangeField` : déplacer le slider ou saisir une valeur entre 5 et 100 → sauvegarder.
+  - `KeyValueField` : ajouter une paire clé/valeur → sauvegarder → visible dans l'infolist.
+- **Pas de bouton New dans le header :** vérifier l'absence de l'action Create.
+
+Fichier cible : `e2e/tests/settings.spec.ts` (nouveau).
+
+---
+
+### BKL-198 - [debt/P3] E2E : AuditLog resource — list, show (read-only)
+
+Statut : ouvert
+
+**Périmètre :** `AuditLogResource` — slug `/admin/auditlog`. Resource read-only (ShowAction uniquement).
+
+- **List :** colonnes `action`, `resource`, `entityClass`, `entityId`, `user`, `createdAt` (triable DESC par défaut).
+- **Tri par date :** tri par `createdAt` DESC vérifié (DateTimeField default direction).
+- **Pas d'actions New / Edit / Delete :** vérifier l'absence de ces boutons.
+- **Voir :** clic Show → infolist complète.
+- **Recherche :** `resource` et `user` searchables → taper dans la recherche globale de liste.
+
+Fichier cible : `e2e/tests/auditLog.spec.ts` (nouveau).
+
+---
+
+### BKL-199 - [debt/P3] E2E : Comment resource — list, show (read-only)
+
+Statut : ouvert
+
+**Périmètre :** `CommentResource` — slug auto-dérivé (`/admin/comment`). ShowAction uniquement.
+
+- **List :** colonnes `author`, `createdAt` (format `d M Y H:i`) ; `content` masqué sur index.
+- **Tri :** `createdAt` triable (DESC par défaut DateTimeField).
+- **Pas de New / Edit / Delete :** vérifier l'absence.
+- **Voir :** infolist affiche `author`, `content`, `createdAt` formaté.
+
+Fichier cible : `e2e/tests/comment.spec.ts` (nouveau).
+
+---
+
+### BKL-200 - [debt/P2] E2E : ArticleBuilder resource — list, edit avec BuilderField
+
+Statut : ouvert
+
+**Périmètre :** `ArticleBuilderResource` — slug `/admin/article-builder`. EditAction uniquement (pas de Create).
+
+- **List :** table des articles avec `title` ; pas de bouton New.
+- **Modifier :** clic Edit → formulaire avec `title` + `BuilderField` (content) ; ajouter un bloc « Text block » → renseigner le texte → submit → retour liste.
+- **Supprimer un bloc :** ajouter deux blocs → supprimer le second → soumettre → un seul bloc persisté.
+- **Réordonner les blocs :** drag-and-drop dans le builder → ordre persisté.
+
+Fichier cible : `e2e/tests/articleBuilder.spec.ts` (nouveau).
+
+---
+
+### BKL-201 - [debt/P2] E2E : User resource — show, edit, delete (ROLE_SUPER_ADMIN), import CSV
+
+Statut : ouvert
+
+**Périmètre :** Compléter `e2e/tests/user.spec.ts` (spec existant trop superficiel).
+
+- **Voir (Show) :** clic Show → infolist avec `name`, `email`, `isActive`, `createdAt` (readOnly) ; champ `password` absent de l'infolist (`hideOnDetail`).
+- **Modifier (Edit) :** changer `name` → onglet Security → renseigner nouveau mot de passe + confirmation → sauvegarder.
+- **Dirty form :** ouvrir Edit sans modifier → bouton Submit désactivé ; modifier un champ → Submit activé.
+- **Supprimer (requiredRole) :** avec `ROLE_SUPER_ADMIN` → bouton Delete visible → confirmer → entrée disparaît. Sans ce rôle → bouton Delete absent.
+- **Import CSV :** bouton « Import users (CSV) » → uploader un CSV valide → utilisateurs importés en liste.
+- **StackedColumn :** vérifier que `name` et `email` s'affichent en colonne empilée sur la liste.
+
+---
+
+### BKL-202 - [debt/P2] E2E : Order resource — show, edit, filters, relation manager OrderItems
+
+Statut : ouvert
+
+**Périmètre :** Compléter `e2e/tests/order.spec.ts` (spec existant centré sur le wizard).
+
+- **List :** colonnes et filtres (vérifier les FilterCollection configurées).
+- **Tri par date :** `DateTimeField` sur `orderDate` triable DESC par défaut.
+- **Voir (Show) :** infolist avec les données de la commande + onglet relation manager `OrderItems` (colonnes du relation manager).
+- **Modifier (Edit) :** wizard multi-step → modifier un champ → sauvegarder.
+- **Row link :** clic sur une cellule non-interactive de la ligne → navigation vers Show.
+- **Relation manager (OrderItems) :** depuis la page Show, ajouter un OrderItem (InlineCreate ou form) → visible dans la liste des items.
+
+---
+
+### BKL-203 - [debt/P2] E2E : Article resource — show, edit, delete, relation manager Comments
+
+Statut : ouvert
+
+**Périmètre :** Compléter `e2e/tests/article.spec.ts` (happy-path déjà couvert, manquent edit, delete, relation, row link).
+
+- **Modifier (Edit) :** ouvrir un article existant → onglet Content → modifier le titre → sauvegarder → reflet en liste.
+- **Supprimer :** bouton Delete → confirmation → article disparaît.
+- **Voir (Show) :** infolist avec `title`, `status`, dates ; onglet relation manager « Comments » avec les commentaires liés.
+- **Row link :** clic sur une cellule non-interactive d'une ligne → navigation vers la page Show.
+- **Relation manager Comments :** depuis Show, vérifier la liste des commentaires liés.
+
+---
+
+### BKL-204 - [debt/P2] E2E : Dashboards — AppDashboard + HrDashboard, widgets, rôles
+
+Statut : ouvert
+
+**Périmètre :** Feature BKL-186 livrée — `AppDashboard` (défaut) et `HrDashboard` (requiredRole : `ROLE_HR`).
+
+- **AppDashboard :** `/admin/dashboard` (ou `/admin`) → widgets stats visibles (StatsWidget, chart, RecentOrdersWidget).
+- **HrDashboard :** lien « HR Dashboard » visible dans la sidebar (section Dashboards) → navigation vers `/admin/dashboard/hr` → contenu HR dashboard visible.
+- **Sidebar section Dashboards :** present uniquement si >1 dashboard déclaré (vérifier).
+- **Contrôle de rôle :** avec user sans `ROLE_HR` → lien HrDashboard absent ou accès refusé (403).
+- **Navigation :** les dashboards ne perturbent pas la navigation sidebar (resources toujours visibles).
+
+Fichier cible : `e2e/tests/dashboard.spec.ts` (nouveau).
+
+---
+
+### BKL-205 - [debt/P2] E2E : Row link — clic sur la ligne navigue vers Show
+
+Statut : ouvert
+
+**Périmètre :** Feature BKL-184 livrée — `lumine-row-link` Stimulus controller.
+
+- **Navigation via clic :** sur `/admin/product`, `/admin/article`, `/admin/order` → clic sur une cellule non-interactive → navigation vers la page Show correspondante.
+- **Guard interactifs :** clic sur un bouton d'action inline → pas de navigation (guard `closest()`).
+- **Guard checkbox :** clic sur la checkbox de sélection → pas de navigation.
+- **Accessibilité clavier :** `Tab` sur la ligne puis `Enter` → navigation.
+- **Resource sans Show :** sur `/admin/tag` (pas d'action Show) → pas de `lumine-row-link` sur les `<tr>`.
+
+Fichier cible : `e2e/tests/rowLink.spec.ts` (nouveau).
+
+---
+
+### BKL-206 - [debt/P2] E2E : Dirty form — submit désactivé sans modification
+
+Statut : ouvert
+
+**Périmètre :** Feature BKL-185 livrée — `lumine-dirty-form` Stimulus controller.
+
+- **Submit désactivé au chargement (Edit) :** ouvrir `/admin/product/{id}/edit` → boutons Submit `disabled` + `aria-disabled="true"`.
+- **Submit activé après modification :** modifier un champ texte → bouton Submit s'active immédiatement.
+- **Reset → désactivé :** remettre la valeur initiale → Submit se désactive.
+- **Submit non bloqué sur New :** `/admin/product/new` → bouton Submit actif dès le chargement.
+- **Champ file exclu :** changer uniquement un champ fichier (ImageField) → comportement correct (file exclu du snapshot).
+
+Fichier cible : `e2e/tests/dirtyForm.spec.ts` (nouveau).
+
+---
+
+### BKL-207 - [debt/P2] E2E : Locale switcher — toggle EN/FR et persistance
+
+Statut : ouvert
+
+**Périmètre :** `LocaleController` — changement de langue via le sélecteur dans l'interface.
+
+- **Sélecteur visible :** widget de langue présent dans l'interface (header ou menu utilisateur).
+- **Switcher EN → FR :** cliquer sur FR → labels de l'interface en français (ex: « Créer », « Modifier »).
+- **Persistance :** naviguer vers une autre page → locale FR maintenue.
+- **Switcher FR → EN :** retour à l'anglais.
+
+Fichier cible : `e2e/tests/locale.spec.ts` (nouveau).
+
+---
+
+### BKL-208 - [debt/P2] E2E : Notifications — polling, compteur non-lu, mark-as-read
+
+Statut : ouvert
+
+**Périmètre :** `NotificationController` + composant de notification dans le layout.
+
+- **Compteur non-lu :** badge/compteur visible dans le header si notifications présentes.
+- **Ouvrir le panneau :** clic sur l'icône notification → liste des notifications affichée.
+- **Mark-as-read :** cliquer sur une notification → marquée comme lue → compteur décrémenté.
+- **Mark all as read :** bouton « Tout marquer lu » → compteur à 0.
+- **Polling :** si Mercure indisponible, le polling SSE/LiveComponent actualise le compteur (attendre quelques secondes, compteur stable).
+
+Fichier cible : `e2e/tests/notifications.spec.ts` (nouveau).
+
+---
+
+### BKL-209 - [debt/P2] E2E : Global search — résultats cross-resource et navigation
+
+Statut : ouvert
+
+**Périmètre :** Recherche globale LiveComponent (barre de recherche dans le header).
+
+- **Résultats multi-resources :** taper « hub » → résultats de type Product ET Article (si searchable) → regroupés par resource.
+- **Navigation :** cliquer sur un résultat → navigation vers la page Show de l'entité.
+- **Debounce :** pas de requête à chaque frappe (pas d'erreur réseau visible dans la console sur frappe rapide).
+- **Résultat vide :** terme inexistant → message « No results » affiché.
+- **Effacer la recherche :** vider le champ → résultats disparaissent.
+
+Fichier cible : `e2e/tests/globalSearch.spec.ts` (nouveau).
+
+---
+
+### BKL-210 - [debt/P2] E2E : Inline create — autocomplete avec création à la volée
+
+Statut : ouvert
+
+**Périmètre :** `InlineCreateController` + `AutocompleteController` — visible sur `ArticleResource` (champs `category`, `tags`).
+
+- **Autocomplete :** sur `/admin/article/new`, taper dans le champ `category` → suggestions dynamiques chargées.
+- **Sélection :** choisir un item → valeur sélectionnée visible.
+- **Inline create :** clic sur « Créer » dans le dropdown autocomplete → modal/drawer d'inline create → renseigner le nom → sauvegarder → nouvelle valeur sélectionnée automatiquement dans le champ parent.
+- **Persistance :** soumettre l'article → la catégorie créée à la volée est bien enregistrée.
+
+Fichier cible : `e2e/tests/inlineCreate.spec.ts` (nouveau).
+
+---
+
+### BKL-211 - [debt/P2] E2E : PrivateProduct / LockedProduct — contrôle d'accès et rôles
+
+Statut : ouvert
+
+**Périmètre :** `PrivateProductResource` (slug `private-product`, icon `lock-closed`) et `LockedProductResource` (slug `product-locked`).
+
+- **PrivateProduct — accès restreint :** avec user sans rôle requis → accès `/admin/private-product` → 403 ou redirection login.
+- **PrivateProduct — accès autorisé :** avec rôle → list et CRUD normaux.
+- **LockedProduct — actions limitées :** vérifier les actions configurées (`configureActions()`) — s'assurer que les actions non configurées (ex: Delete) sont absentes des lignes.
+- **Sidebar :** selon le rôle de l'utilisateur connecté, ces resources apparaissent ou non dans la navigation.
+
+Fichier cible : `e2e/tests/accessControl.spec.ts` (nouveau).
 
 ---
