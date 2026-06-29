@@ -8,10 +8,11 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-25
 
-61 items ouverts (tous ✅) — ajout BKL-189→BKL-211 (2026-06-29) : 23 tickets e2e démo app.
+62 items — 61 ✅ · 1 ouvert — ajout BKL-212 (2026-06-29) : dirty-form disabled manquant côté serveur.
 
 | Priorité | ID | Sujet |
 |---|---|---|
+| bug P2 | [BKL-212](#bkl-212---bugp2-dirty-form--boutons-submit-non-disabled-dans-le-html-initial) | dirty-form — boutons submit non `disabled` dans le HTML initial (test fonctionnel échoue) |
 | debt P2 ✅ | [BKL-211](#bkl-211---debtp2-e2e-private--locked-product--access-control) | E2E : PrivateProduct / LockedProduct — contrôle d'accès et rôles |
 | debt P2 ✅ | [BKL-210](#bkl-210---debtp2-e2e-inline-create--autocomplete) | E2E : Inline create — autocomplete avec création à la volée |
 | debt P2 ✅ | [BKL-209](#bkl-209---debtp2-e2e-global-search--navigation-cross-resource) | E2E : Global search — résultats cross-resource et navigation |
@@ -2881,5 +2882,32 @@ Statut : ✅ Livré
 - **Sidebar :** selon le rôle de l'utilisateur connecté, ces resources apparaissent ou non dans la navigation.
 
 Fichier cible : `e2e/tests/accessControl.spec.ts` (nouveau).
+
+---
+
+### BKL-212 - [bug/P2] dirty-form — boutons submit non `disabled` dans le HTML initial
+
+Statut : ouvert
+
+**Symptôme :** `AdminControllerTest::testEditFormSubmitButtonsAreDisabledInitially` échoue car les boutons `[data-lumine-dirty-form-target="submit"]` ne portent pas l'attribut `disabled` dans le HTML rendu côté serveur.
+
+**Cause :** Le contrôleur Stimulus `lumine-dirty-form` désactive les boutons au `connect()` (JavaScript), mais le template Twig `edit.html.twig` n'ajoute `disabled` que si le formulaire a été soumis avec des erreurs (`formInvalid`). Un test fonctionnel (WebTestCase, sans JS) ne voit donc pas l'état désactivé initial.
+
+**Correction attendue :** Ajouter `disabled` par défaut sur les boutons `data-lumine-dirty-form-target="submit"` dans `templates/resource/edit.html.twig`. Le contrôleur Stimulus retire l'attribut dès que l'utilisateur modifie un champ — le comportement côté navigateur reste inchangé.
+
+```twig
+{# Avant #}
+<button ... data-lumine-dirty-form-target="submit"
+        {% if formInvalid %}disabled{% endif %}>
+
+{# Après #}
+<button ... data-lumine-dirty-form-target="submit"
+        {% if not form.vars.submitted or formInvalid %}disabled{% endif %}>
+```
+
+**Tests à vérifier :**
+- `testEditFormSubmitButtonsAreDisabledInitially` doit passer (voit `disabled` dans le HTML).
+- `testNewFormDoesNotHaveDirtyFormController` doit rester vert.
+- E2E `dirtyForm.spec.ts` doit rester vert (JS retire `disabled` au changement de champ).
 
 ---
