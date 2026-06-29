@@ -18,12 +18,12 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | debt P2 ✅ | [BKL-208](#bkl-208---debtp2-e2e-notifications--polling-et-mark-as-read) | E2E : Notifications — polling, compteur non-lu, mark-as-read |
 | debt P2 ✅ | [BKL-207](#bkl-207---debtp2-e2e-locale-switcher--toggle-enfr-et-persistance) | E2E : Locale switcher — toggle EN/FR et persistance |
 | debt P2 ✅ | [BKL-206](#bkl-206---debtp2-e2e-dirty-form--submit-désactivé-sans-modification) | E2E : Dirty form — submit désactivé sans modification |
-| debt P2 🔄 | [BKL-205](#bkl-205---debtp2-e2e-row-link--clic-ligne-navigue-vers-show) | E2E : Row link — clic sur la ligne navigue vers Show |
-| debt P2 🔄 | [BKL-204](#bkl-204---debtp2-e2e-dashboards--appdashboard--hrdashboard--widgets) | E2E : Dashboards — AppDashboard + HrDashboard, widgets, rôles |
-| debt P2 | [BKL-203](#bkl-203---debtp2-e2e-article-resource--show--edit--delete--relations) | E2E : Article resource — show, edit, delete, relation manager Comments |
-| debt P2 | [BKL-202](#bkl-202---debtp2-e2e-order-resource--show--edit--filters--relation-manager) | E2E : Order resource — show, edit, filters, relation manager OrderItems |
-| debt P2 | [BKL-201](#bkl-201---debtp2-e2e-user-resource--show--edit--delete-rolerole_super_admin--import-csv) | E2E : User resource — show, edit, delete (ROLE_SUPER_ADMIN), import CSV |
-| debt P2 | [BKL-200](#bkl-200---debtp2-e2e-articlebuilder-resource--list--edit-avec-builderfield) | E2E : ArticleBuilder resource — list, edit avec BuilderField |
+| debt P2 ✅ | [BKL-205](#bkl-205---debtp2-e2e-row-link--clic-ligne-navigue-vers-show) | E2E : Row link — clic sur la ligne navigue vers Show |
+| debt P2 ✅ | [BKL-204](#bkl-204---debtp2-e2e-dashboards--appdashboard--hrdashboard--widgets) | E2E : Dashboards — AppDashboard + HrDashboard, widgets, rôles |
+| debt P2 🔄 | [BKL-203](#bkl-203---debtp2-e2e-article-resource--show--edit--delete--relations) | E2E : Article resource — show, edit, delete, relation manager Comments |
+| debt P2 🔄 | [BKL-202](#bkl-202---debtp2-e2e-order-resource--show--edit--filters--relation-manager) | E2E : Order resource — show, edit, filters, relation manager OrderItems |
+| debt P2 🔄 | [BKL-201](#bkl-201---debtp2-e2e-user-resource--show--edit--delete-rolerole_super_admin--import-csv) | E2E : User resource — show, edit, delete (ROLE_SUPER_ADMIN), import CSV |
+| debt P2 🔄 | [BKL-200](#bkl-200---debtp2-e2e-articlebuilder-resource--list--edit-avec-builderfield) | E2E : ArticleBuilder resource — list, edit avec BuilderField |
 | debt P3 | [BKL-199](#bkl-199---debtp3-e2e-comment-resource--list--show-read-only) | E2E : Comment resource — list, show (read-only) |
 | debt P3 | [BKL-198](#bkl-198---debtp3-e2e-auditlog-resource--list--show-read-only) | E2E : AuditLog resource — list, show (read-only) |
 | debt P2 | [BKL-197](#bkl-197---debtp2-e2e-settings-resource--show--edit-singleton-colorfield-rangefield-keyvaluefield) | E2E : Settings resource — show/edit singleton (ColorField, RangeField, KeyValueField) |
@@ -2761,7 +2761,7 @@ Statut : ouvert
 
 ### BKL-204 - [debt/P2] E2E : Dashboards — AppDashboard + HrDashboard, widgets, rôles
 
-Statut : ouvert
+Statut : ✅ Livré
 
 **Périmètre :** Feature BKL-186 livrée — `AppDashboard` (défaut) et `HrDashboard` (requiredRole : `ROLE_HR`).
 
@@ -2777,7 +2777,7 @@ Fichier cible : `e2e/tests/dashboard.spec.ts` (nouveau).
 
 ### BKL-205 - [debt/P2] E2E : Row link — clic sur la ligne navigue vers Show
 
-Statut : ouvert
+Statut : ✅ Livré
 
 **Périmètre :** Feature BKL-184 livrée — `lumine-row-link` Stimulus controller.
 
