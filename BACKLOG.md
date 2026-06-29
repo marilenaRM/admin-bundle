@@ -20,7 +20,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | debt P2 ✅ | [BKL-206](#bkl-206---debtp2-e2e-dirty-form--submit-désactivé-sans-modification) | E2E : Dirty form — submit désactivé sans modification |
 | debt P2 ✅ | [BKL-205](#bkl-205---debtp2-e2e-row-link--clic-ligne-navigue-vers-show) | E2E : Row link — clic sur la ligne navigue vers Show |
 | debt P2 ✅ | [BKL-204](#bkl-204---debtp2-e2e-dashboards--appdashboard--hrdashboard--widgets) | E2E : Dashboards — AppDashboard + HrDashboard, widgets, rôles |
-| debt P2 🔄 | [BKL-203](#bkl-203---debtp2-e2e-article-resource--show--edit--delete--relations) | E2E : Article resource — show, edit, delete, relation manager Comments |
+| debt P2 ✅ | [BKL-203](#bkl-203---debtp2-e2e-article-resource--show--edit--delete--relations) | E2E : Article resource — show, edit, delete, relation manager Comments |
 | debt P2 ✅ | [BKL-202](#bkl-202---debtp2-e2e-order-resource--show--edit--filters--relation-manager) | E2E : Order resource — show, edit, filters, relation manager OrderItems |
 | debt P2 ✅ | [BKL-201](#bkl-201---debtp2-e2e-user-resource--show--edit--delete-rolerole_super_admin--import-csv) | E2E : User resource — show, edit, delete (ROLE_SUPER_ADMIN), import CSV |
 | debt P2 ✅ | [BKL-200](#bkl-200---debtp2-e2e-articlebuilder-resource--list--edit-avec-builderfield) | E2E : ArticleBuilder resource — list, edit avec BuilderField |
@@ -29,7 +29,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | debt P2 🔄 | [BKL-197](#bkl-197---debtp2-e2e-settings-resource--show--edit-singleton-colorfield-rangefield-keyvaluefield) | E2E : Settings resource — show/edit singleton (ColorField, RangeField, KeyValueField) |
 | debt P2 🔄 | [BKL-196](#bkl-196---debtp2-e2e-quote-resource--reactive-form-billingtype--computed-fields) | E2E : Quote resource — reactive form (billingType, champs calculés) |
 | debt P2 | [BKL-195](#bkl-195---debtp2-e2e-leaverequest-resource--list--tabs--crud--modal-actions--filters) | E2E : LeaveRequest resource — list, tabs, CRUD, modal actions, filters |
-| debt P2 | [BKL-194](#bkl-194---debtp2-e2e-employee-resource--list--tabs--crud-complet--filters) | E2E : Employee resource — list, tabs, CRUD complet, filters |
+| debt P2 🔄 | [BKL-194](#bkl-194---debtp2-e2e-employee-resource--list--tabs--crud-complet--filters) | E2E : Employee resource — list, tabs, CRUD complet, filters |
 | debt P2 | [BKL-193](#bkl-193---debtp2-e2e-department-resource--list--crud--textfilter) | E2E : Department resource — list, CRUD, TextFilter |
 | debt P2 | [BKL-192](#bkl-192---debtp2-e2e-media-resource--list--crud--upload-image--bulk-actions) | E2E : Media resource — list, CRUD, upload image, bulk actions |
 | debt P2 | [BKL-191](#bkl-191---debtp2-e2e-note-resource--list--crud--soft-delete-duck-typing) | E2E : Note resource — list, CRUD, soft-delete duck-typing |
@@ -2747,7 +2747,7 @@ Statut : ✅ Livré
 
 ### BKL-203 - [debt/P2] E2E : Article resource — show, edit, delete, relation manager Comments
 
-Statut : ouvert
+Statut : ✅ Livré
 
 **Périmètre :** Compléter `e2e/tests/article.spec.ts` (happy-path déjà couvert, manquent edit, delete, relation, row link).
 
