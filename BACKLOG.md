@@ -18,6 +18,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | arch P2 | [BKL-216](#bkl-216---archp2-agnosticisme-orm--migrer-widgets--bulkaction--modalaction--relationmanager) | Agnosticisme ORM — migrer widgets, `BulkAction`, `ModalAction`, `RelationManager` |
 | arch P2 | [BKL-217](#bkl-217---archp2-agnosticisme-orm--rendre-doctrineorm-optionnel-dans-composerjson) | Agnosticisme ORM — rendre `doctrine/orm` optionnel dans `composer.json` |
 | arch P2 | [BKL-218](#bkl-218---archp2-agnosticisme-orm--tests--documentation) | Agnosticisme ORM — tests + documentation |
+| perf P2 | [BKL-220](#bkl-220---perfp2-lazy-loading-des-stimulus-controllers) | Lazy-loading des Stimulus controllers (`stimulusFetch: 'lazy'`) |
 | bug P2 ✅ | [BKL-212](#bkl-212---bugp2-dirty-form--boutons-submit-non-disabled-dans-le-html-initial) | dirty-form — boutons submit non `disabled` dans le HTML initial (test fonctionnel échoue) |
 | debt P2 ✅ | [BKL-211](#bkl-211---debtp2-e2e-private--locked-product--access-control) | E2E : PrivateProduct / LockedProduct — contrôle d'accès et rôles |
 | debt P2 ✅ | [BKL-210](#bkl-210---debtp2-e2e-inline-create--autocomplete) | E2E : Inline create — autocomplete avec création à la volée |
@@ -3072,6 +3073,28 @@ Statut : ouvert
 4. Mettre à jour `composer.json` de l'app de demo pour déclarer `doctrine/orm` explicitement (il n'est plus transitif via le bundle).
 
 5. Ajouter un test d'intégration minimal qui prouve qu'une implémentation `DataProviderInterface` personnalisée peut remplacer `DoctrineOrmDataProvider`.
+
+---
+
+### BKL-220 - [perf/P2] Lazy-loading des Stimulus controllers
+
+Statut : ouvert
+
+**Contexte :** le bundle embarque plusieurs Stimulus controllers dont certains sont lourds (rich text, slug, etc.). Aujourd'hui tous sont chargés à chaque page. `stimulusFetch: 'lazy'` permet de ne charger un controller que si un `data-controller` correspondant est présent dans le DOM, réduisant le JS initial sur les pages simples.
+
+**Attendu :**
+
+1. Identifier les controllers candidats au lazy-loading : ceux qui importent des librairies tierces lourdes ou qui ne sont pas utilisés sur toutes les pages (ex. `lumine-rich-text`, `lumine-slug`, `lumine-file-upload`).
+
+2. Ajouter `stimulusFetch: 'lazy'` dans les entrées `importmap` ou dans la déclaration `controllers.json` pour chaque controller ciblé.
+
+3. Vérifier que les controllers universels (ex. `lumine-sidebar`, `lumine-modal`) restent en mode `eager` pour éviter un flash de contenu non initialisé.
+
+4. Ajouter un test fonctionnel `WebTestCase` vérifiant que la réponse HTML d'une page List ne contient pas les assets JS lazy dans le `<head>` initial (ils doivent être chargés à la demande).
+
+5. Documenter le choix eager/lazy dans `docs/stimulus-controllers.md` (créer le fichier s'il n'existe pas).
+
+**Dépend de :** aucune.
 
 ---
 
