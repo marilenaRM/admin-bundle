@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-06-29 (ajout BKL-213→BKL-218 — agnosticisme ORM)
+Derniere mise a jour : 2026-06-29 (BKL-213 ✅ livré PR #251)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -12,7 +12,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 | Priorité | ID | Sujet |
 |---|---|---|
-| arch P1 | [BKL-213](#bkl-213---archp1-agnosticisme-orm--adr--définition-des-trois-interfaces) | Agnosticisme ORM — ADR + définition des trois interfaces |
+| arch P1 ✅ | [BKL-213](#bkl-213---archp1-agnosticisme-orm--adr--définition-des-trois-interfaces) | Agnosticisme ORM — ADR + définition des trois interfaces |
 | arch P1 | [BKL-214](#bkl-214---archp1-agnosticisme-orm--migrer-filterinterface-vers-dataqueryinterface) | Agnosticisme ORM — migrer `FilterInterface` vers `DataQueryInterface` |
 | arch P1 | [BKL-215](#bkl-215---archp1-agnosticisme-orm--migrer-abstractresource--resourcelistcomponent--admincontroller) | Agnosticisme ORM — migrer `AbstractResource` + `ResourceListComponent` + `AdminController` |
 | arch P2 | [BKL-216](#bkl-216---archp2-agnosticisme-orm--migrer-widgets--bulkaction--modalaction--relationmanager) | Agnosticisme ORM — migrer widgets, `BulkAction`, `ModalAction`, `RelationManager` |
@@ -2930,7 +2930,7 @@ Voir `DECISIONS.md#DEC-017` pour le contexte et les conséquences.
 
 ### BKL-213 - [arch/P1] Agnosticisme ORM — ADR + définition des trois interfaces
 
-Statut : ouvert
+Statut : ✅ livré — PR #251 (2026-06-29)
 
 **Contexte :** point d'entrée du chantier ORM-agnostique (DEC-017). Aucun code métier ne doit changer dans ce ticket — seules les interfaces et la décision de versioning sont produites.
 
