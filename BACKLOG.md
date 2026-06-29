@@ -8,11 +8,11 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-25
 
-62 items — 61 ✅ · 1 ouvert — ajout BKL-212 (2026-06-29) : dirty-form disabled manquant côté serveur.
+62 items — 62 ✅ · 0 ouvert
 
 | Priorité | ID | Sujet |
 |---|---|---|
-| bug P2 | [BKL-212](#bkl-212---bugp2-dirty-form--boutons-submit-non-disabled-dans-le-html-initial) | dirty-form — boutons submit non `disabled` dans le HTML initial (test fonctionnel échoue) |
+| bug P2 ✅ | [BKL-212](#bkl-212---bugp2-dirty-form--boutons-submit-non-disabled-dans-le-html-initial) | dirty-form — boutons submit non `disabled` dans le HTML initial (test fonctionnel échoue) |
 | debt P2 ✅ | [BKL-211](#bkl-211---debtp2-e2e-private--locked-product--access-control) | E2E : PrivateProduct / LockedProduct — contrôle d'accès et rôles |
 | debt P2 ✅ | [BKL-210](#bkl-210---debtp2-e2e-inline-create--autocomplete) | E2E : Inline create — autocomplete avec création à la volée |
 | debt P2 ✅ | [BKL-209](#bkl-209---debtp2-e2e-global-search--navigation-cross-resource) | E2E : Global search — résultats cross-resource et navigation |
@@ -2887,7 +2887,7 @@ Fichier cible : `e2e/tests/accessControl.spec.ts` (nouveau).
 
 ### BKL-212 - [bug/P2] dirty-form — boutons submit non `disabled` dans le HTML initial
 
-Statut : ouvert
+Statut : ✅ livré
 
 **Symptôme :** `AdminControllerTest::testEditFormSubmitButtonsAreDisabledInitially` échoue car les boutons `[data-lumine-dirty-form-target="submit"]` ne portent pas l'attribut `disabled` dans le HTML rendu côté serveur.
 

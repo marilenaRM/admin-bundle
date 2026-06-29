@@ -3476,7 +3476,10 @@ final class AdminControllerTest extends WebTestCase
             'form[name]'  => 'Edit Continue Product Updated',
             'form[price]' => '20.00',
         ]);
-        $this->client->submit($form);
+        $values = $form->getPhpValues();
+        $values['_redirect'] = 'edit';
+
+        $this->client->request('POST', '/admin/product/' . $product->getId() . '/edit', $values);
         $this->assertResponseRedirects('/admin/product/' . $product->getId() . '/edit');
     }
 
@@ -3490,7 +3493,10 @@ final class AdminControllerTest extends WebTestCase
             'form[name]'  => 'Save New From Edit Product',
             'form[price]' => '30.00',
         ]);
-        $this->client->submit($form);
+        $values = $form->getPhpValues();
+        $values['_redirect'] = 'new';
+
+        $this->client->request('POST', '/admin/product/' . $product->getId() . '/edit', $values);
         $this->assertResponseRedirects('/admin/product/new');
     }
 
@@ -3500,10 +3506,11 @@ final class AdminControllerTest extends WebTestCase
         $this->client->loginUser($this->createAdminUser());
         $crawler = $this->client->request('GET', '/admin/article/show-redirect-article/edit');
 
-        $form = $crawler->selectButton('Save and view')->form([
-            'form[title]' => 'Show Redirect Article Updated',
-        ]);
-        $this->client->submit($form);
+        $form = $crawler->selectButton('Save and view')->form(['form[title]' => 'Show Redirect Article Updated']);
+        $values = $form->getPhpValues();
+        $values['_redirect'] = 'show';
+
+        $this->client->request('POST', '/admin/article/show-redirect-article/edit', $values);
         $this->assertResponseRedirects('/admin/article/show-redirect-article');
     }
 
