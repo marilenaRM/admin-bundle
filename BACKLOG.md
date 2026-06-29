@@ -21,13 +21,13 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | debt P2 ✅ | [BKL-205](#bkl-205---debtp2-e2e-row-link--clic-ligne-navigue-vers-show) | E2E : Row link — clic sur la ligne navigue vers Show |
 | debt P2 ✅ | [BKL-204](#bkl-204---debtp2-e2e-dashboards--appdashboard--hrdashboard--widgets) | E2E : Dashboards — AppDashboard + HrDashboard, widgets, rôles |
 | debt P2 🔄 | [BKL-203](#bkl-203---debtp2-e2e-article-resource--show--edit--delete--relations) | E2E : Article resource — show, edit, delete, relation manager Comments |
-| debt P2 🔄 | [BKL-202](#bkl-202---debtp2-e2e-order-resource--show--edit--filters--relation-manager) | E2E : Order resource — show, edit, filters, relation manager OrderItems |
+| debt P2 ✅ | [BKL-202](#bkl-202---debtp2-e2e-order-resource--show--edit--filters--relation-manager) | E2E : Order resource — show, edit, filters, relation manager OrderItems |
 | debt P2 ✅ | [BKL-201](#bkl-201---debtp2-e2e-user-resource--show--edit--delete-rolerole_super_admin--import-csv) | E2E : User resource — show, edit, delete (ROLE_SUPER_ADMIN), import CSV |
-| debt P2 🔄 | [BKL-200](#bkl-200---debtp2-e2e-articlebuilder-resource--list--edit-avec-builderfield) | E2E : ArticleBuilder resource — list, edit avec BuilderField |
+| debt P2 ✅ | [BKL-200](#bkl-200---debtp2-e2e-articlebuilder-resource--list--edit-avec-builderfield) | E2E : ArticleBuilder resource — list, edit avec BuilderField |
 | debt P3 | [BKL-199](#bkl-199---debtp3-e2e-comment-resource--list--show-read-only) | E2E : Comment resource — list, show (read-only) |
 | debt P3 | [BKL-198](#bkl-198---debtp3-e2e-auditlog-resource--list--show-read-only) | E2E : AuditLog resource — list, show (read-only) |
 | debt P2 🔄 | [BKL-197](#bkl-197---debtp2-e2e-settings-resource--show--edit-singleton-colorfield-rangefield-keyvaluefield) | E2E : Settings resource — show/edit singleton (ColorField, RangeField, KeyValueField) |
-| debt P2 | [BKL-196](#bkl-196---debtp2-e2e-quote-resource--reactive-form-billingtype--computed-fields) | E2E : Quote resource — reactive form (billingType, champs calculés) |
+| debt P2 🔄 | [BKL-196](#bkl-196---debtp2-e2e-quote-resource--reactive-form-billingtype--computed-fields) | E2E : Quote resource — reactive form (billingType, champs calculés) |
 | debt P2 | [BKL-195](#bkl-195---debtp2-e2e-leaverequest-resource--list--tabs--crud--modal-actions--filters) | E2E : LeaveRequest resource — list, tabs, CRUD, modal actions, filters |
 | debt P2 | [BKL-194](#bkl-194---debtp2-e2e-employee-resource--list--tabs--crud-complet--filters) | E2E : Employee resource — list, tabs, CRUD complet, filters |
 | debt P2 | [BKL-193](#bkl-193---debtp2-e2e-department-resource--list--crud--textfilter) | E2E : Department resource — list, CRUD, TextFilter |
@@ -2702,7 +2702,7 @@ Fichier cible : `e2e/tests/comment.spec.ts` (nouveau).
 
 ### BKL-200 - [debt/P2] E2E : ArticleBuilder resource — list, edit avec BuilderField
 
-Statut : ouvert
+Statut : ✅ Livré
 
 **Périmètre :** `ArticleBuilderResource` — slug `/admin/article-builder`. EditAction uniquement (pas de Create).
 
@@ -2732,7 +2732,7 @@ Statut : ✅ Livré
 
 ### BKL-202 - [debt/P2] E2E : Order resource — show, edit, filters, relation manager OrderItems
 
-Statut : ouvert
+Statut : ✅ Livré
 
 **Périmètre :** Compléter `e2e/tests/order.spec.ts` (spec existant centré sur le wizard).
 
