@@ -37,6 +37,7 @@ use Sensiolabs\LumineAdminBundle\Event\BeforeDelete;
 use Sensiolabs\LumineAdminBundle\Event\BeforeReplicate;
 use Sensiolabs\LumineAdminBundle\Event\BeforeUpdate;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineResourceMetadata;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Relation\AbstractRelationManager;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
@@ -354,7 +355,7 @@ final class AdminController extends AbstractController
         $actionBadges = [];
         foreach ($resource->configureActions()->all() as $action) {
             if ($action instanceof BadgeCapableInterface && $action->hasBadge()) {
-                $actionBadges[$action->getName()] = $action->resolveBadge($this->em);
+                $actionBadges[$action->getName()] = $action->resolveBadge($this->dataProvider);
             }
         }
 
@@ -428,7 +429,7 @@ final class AdminController extends AbstractController
         $actionBadges = [];
         foreach ($resource->configureActions()->all() as $action) {
             if ($action instanceof BadgeCapableInterface && $action->hasBadge()) {
-                $actionBadges[$action->getName()] = $action->resolveBadge($this->em);
+                $actionBadges[$action->getName()] = $action->resolveBadge($this->dataProvider);
             }
         }
 
@@ -680,7 +681,7 @@ final class AdminController extends AbstractController
             }));
         }
         try {
-            $this->executeInTransaction(fn () => $bulkAction->execute($ids, $this->em, $resource));
+            $this->executeInTransaction(fn () => $bulkAction->execute($ids, $this->dataProvider, $resource));
         } catch (ActionInterruptedException $e) {
             $this->addFlash('error', $this->translateActionInterruption($e));
 
@@ -941,7 +942,7 @@ final class AdminController extends AbstractController
         $this->denyUnauthorizedRelationAction($rm, 'create', $resource, $parent);
         $assoc = $this->getRelationAssociationMapping($resource, $rm);
 
-        $relatedClass = $rm->getRelatedEntityClass($this->em, $parent);
+        $relatedClass = $rm->getRelatedEntityClass(new DoctrineResourceMetadata($this->em->getClassMetadata($parent::class)));
         $child = new $relatedClass();
 
         $mappedBy = $this->getAssociationOption($assoc, 'mappedBy');
@@ -1005,7 +1006,7 @@ final class AdminController extends AbstractController
         $rm = $this->resolveRelationManager($resource, $relationship);
         $this->denyUnauthorizedRelationAction($rm, 'edit', $resource, $parent);
 
-        $relatedClass = $rm->getRelatedEntityClass($this->em, $parent);
+        $relatedClass = $rm->getRelatedEntityClass(new DoctrineResourceMetadata($this->em->getClassMetadata($parent::class)));
         $child = $this->em->getRepository($relatedClass)->find($relId)
             ?? throw $this->createNotFoundException();
 
@@ -1053,7 +1054,7 @@ final class AdminController extends AbstractController
         $rm = $this->resolveRelationManager($resource, $relationship);
         $this->denyUnauthorizedRelationAction($rm, 'delete', $resource, $parent);
 
-        $relatedClass = $rm->getRelatedEntityClass($this->em, $parent);
+        $relatedClass = $rm->getRelatedEntityClass(new DoctrineResourceMetadata($this->em->getClassMetadata($parent::class)));
         $child = $this->em->getRepository($relatedClass)->find($relId)
             ?? throw $this->createNotFoundException();
 
@@ -1497,7 +1498,7 @@ final class AdminController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $secondaryActionName = $request->request->getString('_secondary_action', '');
             try {
-                $this->executeInTransaction(fn () => $modalAction->execute($entity, $form->getData(), $this->em, $secondaryActionName));
+                $this->executeInTransaction(fn () => $modalAction->execute($entity, $form->getData(), $this->dataProvider, $secondaryActionName));
             } catch (ActionInterruptedException $e) {
                 $this->addFlash('error', $this->translateActionInterruption($e));
 

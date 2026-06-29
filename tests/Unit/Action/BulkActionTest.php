@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
 
-use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Action\BulkAction;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
@@ -42,77 +42,77 @@ final class BulkActionTest extends TestCase
         $this->assertSame('ROLE_SUPER_ADMIN', $action->getRequiredRole());
     }
 
-    public function testHandlerReceivesIdsAndEm(): void
+    public function testHandlerReceivesIdsAndDataProvider(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
+        $dataProvider = $this->createMock(DataProviderInterface::class);
         $resource = $this->createMock(AbstractResource::class);
 
         $receivedIds = null;
-        $receivedEm = null;
-        $action = BulkAction::make('my_action', function (array $ids, EntityManagerInterface $passedEm) use (&$receivedIds, &$receivedEm): void {
+        $receivedDataProvider = null;
+        $action = BulkAction::make('my_action', function (array $ids, DataProviderInterface $passedDataProvider) use (&$receivedIds, &$receivedDataProvider): void {
             $receivedIds = $ids;
-            $receivedEm = $passedEm;
+            $receivedDataProvider = $passedDataProvider;
         });
 
-        $action->execute(['1', '2'], $em, $resource);
+        $action->execute(['1', '2'], $dataProvider, $resource);
 
         $this->assertSame(['1', '2'], $receivedIds);
-        $this->assertSame($em, $receivedEm);
+        $this->assertSame($dataProvider, $receivedDataProvider);
     }
 
     public function testBeforeHookReceivesResource(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
+        $dataProvider = $this->createMock(DataProviderInterface::class);
         $resource = $this->createMock(AbstractResource::class);
 
         $receivedResource = null;
         $action = BulkAction::make('my_action')
-            ->before(function (array $ids, EntityManagerInterface $passedEm, AbstractResource $passedResource) use (&$receivedResource): void {
+            ->before(function (array $ids, DataProviderInterface $passedDataProvider, AbstractResource $passedResource) use (&$receivedResource): void {
                 $receivedResource = $passedResource;
             });
 
-        $action->execute(['1'], $em, $resource);
+        $action->execute(['1'], $dataProvider, $resource);
 
         $this->assertSame($resource, $receivedResource);
     }
 
     public function testAfterHookReceivesResource(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
+        $dataProvider = $this->createMock(DataProviderInterface::class);
         $resource = $this->createMock(AbstractResource::class);
 
         $receivedResource = null;
         $action = BulkAction::make('my_action')
-            ->after(function (array $ids, EntityManagerInterface $passedEm, AbstractResource $passedResource) use (&$receivedResource): void {
+            ->after(function (array $ids, DataProviderInterface $passedDataProvider, AbstractResource $passedResource) use (&$receivedResource): void {
                 $receivedResource = $passedResource;
             });
 
-        $action->execute(['1'], $em, $resource);
+        $action->execute(['1'], $dataProvider, $resource);
 
         $this->assertSame($resource, $receivedResource);
     }
 
     public function testValidatorReceivesResource(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
+        $dataProvider = $this->createMock(DataProviderInterface::class);
         $resource = $this->createMock(AbstractResource::class);
 
         $receivedResource = null;
         $action = BulkAction::make('my_action')
-            ->validateUsing(function (array $ids, EntityManagerInterface $passedEm, AbstractResource $passedResource) use (&$receivedResource): ?string {
+            ->validateUsing(function (array $ids, DataProviderInterface $passedDataProvider, AbstractResource $passedResource) use (&$receivedResource): ?string {
                 $receivedResource = $passedResource;
 
                 return null;
             });
 
-        $action->execute(['1'], $em, $resource);
+        $action->execute(['1'], $dataProvider, $resource);
 
         $this->assertSame($resource, $receivedResource);
     }
 
     public function testHandleReplacesHandler(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
+        $dataProvider = $this->createMock(DataProviderInterface::class);
         $resource = $this->createMock(AbstractResource::class);
 
         $called = false;
@@ -121,7 +121,7 @@ final class BulkActionTest extends TestCase
                 $called = true;
             });
 
-        $action->execute([], $em, $resource);
+        $action->execute([], $dataProvider, $resource);
 
         $this->assertTrue($called);
     }
