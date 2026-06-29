@@ -3081,7 +3081,7 @@ Implémentation : DataProviderPass compiler pass + class_exists(EntityManager) g
 
 ### BKL-218 - [arch/P2] Agnosticisme ORM — tests + documentation
 
-Statut : ouvert
+Statut : ✅ livré — `tests/Unit/DataProvider/InMemoryDataProviderTest.php` (10 tests), section Data Provider dans `docs/public-api.md`, mise à jour `docs/resources.md` et `RELEASE_CHECKLIST.md`. Chantier ORM-agnostique DEC-017 clos.
 
 **Contexte :** clôture du chantier ORM-agnostique. Garantit que la surface publique est documentée et que le contrat est couvert par des tests non-Doctrine.
 
