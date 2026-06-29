@@ -19,6 +19,7 @@ use App\Entity\Order;
 use App\Entity\OrderItem;
 use App\Entity\OrderStatus;
 use App\Entity\Product;
+use App\Entity\Quote;
 use App\Entity\Setting;
 use App\Entity\Tag;
 use App\Entity\User;
@@ -401,6 +402,24 @@ final class AppFixtures extends Fixture
                ->setStatus($status);
             $manager->persist($lr);
         }
+
+        $salaryQuote = new Quote();
+        $salaryQuote->setBillingType('salary')
+            ->setMonthlySalary(3000.0)
+            ->setDaysRequested(10)
+            ->setTaxRate(20.0)
+            ->setAmount(1500.0)
+            ->setTotalAmount(1800.0);
+        $manager->persist($salaryQuote);
+
+        $hourlyQuote = new Quote();
+        $hourlyQuote->setBillingType('hourly')
+            ->setDailyRate(500.0)
+            ->setDaysRequested(5)
+            ->setTaxRate(20.0)
+            ->setAmount(2500.0)
+            ->setTotalAmount(3000.0);
+        $manager->persist($hourlyQuote);
 
         $manager->flush();
     }

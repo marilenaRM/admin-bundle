@@ -77,7 +77,12 @@ export default class extends Controller {
     async #fetchComputed() {
         if (!this.computeUrlValue) return;
         const formData  = new FormData(this.element);
-        const formValues = Object.fromEntries(formData.entries());
+        // Normalize keys: strip form prefix e.g. 'form[field]' → 'field'
+        const formValues = {};
+        for (const [key, value] of formData.entries()) {
+            const match = key.match(/\[([^\]]+)\]$/);
+            formValues[match ? match[1] : key] = value;
+        }
         try {
             const resp = await fetch(this.computeUrlValue, {
                 method:  'POST',
