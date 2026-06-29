@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-06-29 (ajout BKL-189→BKL-211 — couverture e2e démo app)
+Derniere mise a jour : 2026-06-29 (ajout BKL-213→BKL-218 — agnosticisme ORM)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,10 +8,16 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-25
 
-62 items — 62 ✅ · 0 ouvert
+68 items — 62 ✅ · 6 ouvert
 
 | Priorité | ID | Sujet |
 |---|---|---|
+| arch P1 | [BKL-213](#bkl-213---archp1-agnosticisme-orm--adr--définition-des-trois-interfaces) | Agnosticisme ORM — ADR + définition des trois interfaces |
+| arch P1 | [BKL-214](#bkl-214---archp1-agnosticisme-orm--migrer-filterinterface-vers-dataqueryinterface) | Agnosticisme ORM — migrer `FilterInterface` vers `DataQueryInterface` |
+| arch P1 | [BKL-215](#bkl-215---archp1-agnosticisme-orm--migrer-abstractresource--resourcelistcomponent--admincontroller) | Agnosticisme ORM — migrer `AbstractResource` + `ResourceListComponent` + `AdminController` |
+| arch P2 | [BKL-216](#bkl-216---archp2-agnosticisme-orm--migrer-widgets--bulkaction--modalaction--relationmanager) | Agnosticisme ORM — migrer widgets, `BulkAction`, `ModalAction`, `RelationManager` |
+| arch P2 | [BKL-217](#bkl-217---archp2-agnosticisme-orm--rendre-doctrineorm-optionnel-dans-composerjson) | Agnosticisme ORM — rendre `doctrine/orm` optionnel dans `composer.json` |
+| arch P2 | [BKL-218](#bkl-218---archp2-agnosticisme-orm--tests--documentation) | Agnosticisme ORM — tests + documentation |
 | bug P2 ✅ | [BKL-212](#bkl-212---bugp2-dirty-form--boutons-submit-non-disabled-dans-le-html-initial) | dirty-form — boutons submit non `disabled` dans le HTML initial (test fonctionnel échoue) |
 | debt P2 ✅ | [BKL-211](#bkl-211---debtp2-e2e-private--locked-product--access-control) | E2E : PrivateProduct / LockedProduct — contrôle d'accès et rôles |
 | debt P2 ✅ | [BKL-210](#bkl-210---debtp2-e2e-inline-create--autocomplete) | E2E : Inline create — autocomplete avec création à la volée |
@@ -2909,5 +2915,187 @@ Statut : ✅ livré
 - `testEditFormSubmitButtonsAreDisabledInitially` doit passer (voit `disabled` dans le HTML).
 - `testNewFormDoesNotHaveDirtyFormController` doit rester vert.
 - E2E `dirtyForm.spec.ts` doit rester vert (JS retire `disabled` au changement de champ).
+
+---
+
+## Agnosticisme ORM (DEC-017)
+
+Décision acceptée le 2026-06-29. Objectif : permettre aux applications utilisant Doctrine ODM, MongoDB natif, un event stream ou tout autre source de données d'utiliser le bundle sans dépendance à Doctrine ORM.
+
+Voir `DECISIONS.md#DEC-017` pour le contexte et les conséquences.
+
+**Séquence recommandée :** BKL-213 → BKL-214 → BKL-215 → BKL-216 → BKL-217 → BKL-218.
+
+---
+
+### BKL-213 - [arch/P1] Agnosticisme ORM — ADR + définition des trois interfaces
+
+Statut : ouvert
+
+**Contexte :** point d'entrée du chantier ORM-agnostique (DEC-017). Aucun code métier ne doit changer dans ce ticket — seules les interfaces et la décision de versioning sont produites.
+
+**Attendu :**
+
+1. Créer `src/DataProvider/DataProviderInterface.php` :
+   - `findCollection(DataQueryInterface $query): iterable`
+   - `countCollection(DataQueryInterface $query): int`
+   - `findOne(string $resourceClass, mixed $id): ?object`
+   - `persist(object $record): void`
+   - `remove(object $record): void`
+   - `flush(): void`
+
+2. Créer `src/DataProvider/DataQueryInterface.php` :
+   - `getResourceClass(): string`
+   - `addCriteria(string $field, string $operator, mixed $value): static`
+   - `addSort(string $field, string $direction): static`
+   - `setPage(int $page, int $itemsPerPage): static`
+   - `getPage(): int`
+   - `getItemsPerPage(): int`
+
+3. Créer `src/DataProvider/ResourceMetadataInterface.php` :
+   - `getFieldNames(): array`
+   - `getIdentifierFieldNames(): array`
+   - `getAssociationTargetClass(string $field): string`
+   - `isAssociation(string $field): bool`
+   - `isNullable(string $field): bool`
+
+4. Aucune contrainte de BC — le bundle n'est pas encore releasé. La nouvelle signature `FilterInterface::apply(DataQueryInterface $query)` est directement le contrat public stable.
+
+5. Ajouter un test unitaire vide par interface (assure que l'interface compile et est autoloadée).
+
+6. **Obligation de couverture `ResourceMetadataInterface`** : pour chaque méthode exposée par `ResourceMetadataInterface`, créer dans `tests/Unit/DataProvider/DoctrineResourceMetadataTest.php` un test unitaire qui instancie `DoctrineResourceMetadata` sur une entité de fixture réelle et vérifie que le résultat est identique à celui de `ClassMetadata` directement. Méthodes à couvrir obligatoirement : `getFieldNames()`, `getIdentifierFieldNames()`, `getAssociationTargetClass()`, `isAssociation()`, `isNullable()`. Aucune de ces méthodes ne doit être ajoutée à l'interface sans son test de correspondance.
+
+**Hors périmètre :** toute implémentation Doctrine — traitée dans BKL-214 à BKL-217.
+
+---
+
+### BKL-214 - [arch/P1] Agnosticisme ORM — migrer `FilterInterface` vers `DataQueryInterface`
+
+Statut : ouvert
+
+**Contexte :** les 8 filtres du bundle (TextFilter, BooleanFilter, DateRangeFilter, NumberRangeFilter, EntityFilter, SelectFilter, TernaryFilter, QueryBuilderFilter) reçoivent aujourd'hui un `Doctrine\ORM\QueryBuilder` directement dans leur méthode `apply()`. C'est le changement de contrat public le plus visible.
+
+**Dépend de :** BKL-213 (interfaces définies).
+
+**Attendu :**
+
+1. Modifier `FilterInterface::apply(QueryBuilder $qb, mixed $value): void` → `apply(DataQueryInterface $query, mixed $value): void`.
+
+2. Créer `src/DataProvider/Doctrine/DoctrineDataQuery.php` — implémente `DataQueryInterface`, wrap un vrai `QueryBuilder` Doctrine, expose `getQueryBuilder(): QueryBuilder` pour les filtres internes.
+
+3. Migrer les 8 filtres : dans `apply()`, caster `$query` en `DoctrineDataQuery` via `assert($query instanceof DoctrineDataQuery)` et récupérer le `QueryBuilder`. Conserver 100 % du comportement existant.
+
+4. Migrer `AbstractFilter::withAlias()` / `withField()` : l'alias et le champ restent portés par le filtre, pas par `DataQueryInterface` (pas de changement sur ce point).
+
+5. Adapter tous les tests de filtres unitaires : remplacer le mock `QueryBuilder` par un `DoctrineDataQuery` instancié à partir d'un `QueryBuilder` réel.
+
+6. Aucune régression sur la suite existante.
+
+---
+
+### BKL-215 - [arch/P1] Agnosticisme ORM — migrer `AbstractResource` + `ResourceListComponent` + `AdminController`
+
+Statut : ouvert
+
+**Contexte :** c'est la pièce la plus dense du chantier. `AbstractResource` (6 appels Doctrine), `ResourceListComponent` (~10 appels) et `AdminController` (7 appels) centralisent la quasi-totalité de la logique de récupération et persistance.
+
+**Dépend de :** BKL-213, BKL-214.
+
+**Attendu :**
+
+1. Créer `src/DataProvider/Doctrine/DoctrineOrmDataProvider.php` — implémente `DataProviderInterface` :
+   - `findCollection()` : traduit `DataQueryInterface` en `QueryBuilder` Doctrine via l'alias racine détecté.
+   - `countCollection()` : reutilise le `QueryBuilder` avec `COUNT`.
+   - `findOne()` : `getRepository()->find($id)`.
+   - `persist()`, `remove()`, `flush()` : délèguent à l'`EntityManagerInterface`.
+
+2. Créer `src/DataProvider/Doctrine/DoctrineResourceMetadata.php` — implémente `ResourceMetadataInterface` en déléguant à `ClassMetadata`.
+
+3. Modifier `AbstractResource` :
+   - Injecter `DataProviderInterface` et `ResourceMetadataInterface` à la place de `EntityManagerInterface`.
+   - `findDataCollection()` retourne un `DataQueryInterface` au lieu d'un `QueryBuilder`.
+   - `findDataItem()` délègue à `DataProviderInterface::findOne()`.
+   - Supprimer tous les appels directs à `getRepository()`, `getClassMetadata()`, `createQueryBuilder()`.
+
+4. Modifier `ResourceListComponent` : mêmes substitutions — `DataProviderInterface` pour les requêtes, `ResourceMetadataInterface` pour les métadonnées.
+
+5. Modifier `AdminController` : remplacer les 7 appels Doctrine directs.
+
+6. Enregistrer `DoctrineOrmDataProvider` et `DoctrineResourceMetadata` dans `config/services.yaml` (ou via tag autoconfiguration dans `loadExtension()`).
+
+7. Tous les tests existants doivent rester verts.
+
+---
+
+### BKL-216 - [arch/P2] Agnosticisme ORM — migrer widgets, `BulkAction`, `ModalAction`, `RelationManager`
+
+Statut : ouvert
+
+**Contexte :** 7 fichiers secondaires injectent encore `EntityManagerInterface` directement dans leur signature de méthode ou constructeur.
+
+**Dépend de :** BKL-215.
+
+**Attendu :**
+
+1. `AbstractChartWidget`, `AbstractTableWidget`, `StatsCard` : remplacer le paramètre `EntityManagerInterface` par `DataProviderInterface`.
+
+2. `BulkAction::execute()` / `BulkDeleteAction` / `BulkForceDeleteAction` : remplacer `EntityManagerInterface` par `DataProviderInterface`.
+
+3. `ModalAction::execute()` / `ModalSecondaryAction` : idem.
+
+4. `NavigationResolver` : remplacer l'injection `EntityManagerInterface` par `DataProviderInterface` si utilisée pour les badges.
+
+5. `BadgeCapableTrait` : même substitution.
+
+6. `AbstractRelationManager` : `getClassMetadata()->getAssociationTargetClass()` → `ResourceMetadataInterface::getAssociationTargetClass()`.
+
+7. Tests : adapter les mocks dans les tests unitaires concernés.
+
+---
+
+### BKL-217 - [arch/P2] Agnosticisme ORM — rendre `doctrine/orm` optionnel dans `composer.json`
+
+Statut : ouvert
+
+**Contexte :** une fois les interfaces en place et les implémentations Doctrine isolées dans `src/DataProvider/Doctrine/`, la dépendance `doctrine/orm` peut passer de `require` à `suggest`.
+
+**Dépend de :** BKL-216.
+
+**Attendu :**
+
+1. Déplacer `doctrine/orm` et `doctrine/doctrine-bundle` de `require` vers `suggest` dans `composer.json` du bundle.
+
+2. Dans `LumineAdminBundle::loadExtension()` : enregistrer `DoctrineOrmDataProvider` et `DoctrineResourceMetadata` sous condition `class_exists(EntityManagerInterface::class)`, sinon émettre une exception claire si aucune implémentation de `DataProviderInterface` n'est trouvée dans le container.
+
+3. Vérifier que l'app de demo (qui conserve Doctrine ORM) continue de fonctionner sans changement de configuration.
+
+4. Mettre à jour `composer.json` de l'app de demo pour déclarer `doctrine/orm` explicitement (il n'est plus transitif via le bundle).
+
+5. Ajouter un test d'intégration minimal qui prouve qu'une implémentation `DataProviderInterface` personnalisée peut remplacer `DoctrineOrmDataProvider`.
+
+---
+
+### BKL-218 - [arch/P2] Agnosticisme ORM — tests + documentation
+
+Statut : ouvert
+
+**Contexte :** clôture du chantier ORM-agnostique. Garantit que la surface publique est documentée et que le contrat est couvert par des tests non-Doctrine.
+
+**Dépend de :** BKL-217.
+
+**Attendu :**
+
+1. Créer `tests/DataProvider/InMemoryDataProvider.php` — implémentation in-memory de `DataProviderInterface` et `ResourceMetadataInterface` pour les tests unitaires sans Doctrine.
+
+2. Écrire des tests unitaires sur les trois interfaces avec `InMemoryDataProvider` : `findCollection`, `countCollection`, `findOne`, `persist`, `remove`.
+
+3. Mettre à jour `docs/public-api.md` :
+   - Décrire `DataProviderInterface`, `DataQueryInterface`, `ResourceMetadataInterface` comme points d'extension stables.
+   - Documenter comment enregistrer une implémentation custom via l'autoconfiguration Symfony.
+   - Documenter la nouvelle signature `FilterInterface::apply(DataQueryInterface $query)` comme contrat public stable.
+
+4. Mettre à jour `docs/resources.md` : remplacer les mentions de `QueryBuilder` et `EntityManagerInterface` par les nouvelles interfaces.
+
+5. Ajouter une entrée dans `RELEASE_CHECKLIST.md` : vérifier qu'aucun `EntityManagerInterface` ni `QueryBuilder` n'apparaît dans les signatures publiques (hors `src/DataProvider/Doctrine/`).
 
 ---

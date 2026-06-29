@@ -247,3 +247,25 @@ Consequences :
 - les filtres integres devront recevoir ou resoudre l'alias racine detecte;
 - une exception claire devra couvrir les query builders sans alias racine exploitable;
 - `docs/public-api.md` devra etre mise a jour quand BKL-027 sera implementee.
+
+## DEC-017 - Rendre le bundle agnostique de l'ORM (DataProvider abstraction)
+
+Statut : accepted
+
+Contexte : le bundle est aujourd'hui couplé à Doctrine ORM via `EntityManagerInterface`, `QueryBuilder` et `ClassMetadata` dans ~33 fichiers (filtres, `AbstractResource`, `ResourceListComponent`, `AdminController`, widgets, bulk/modal actions, relation managers). Ce couplage empêche toute application utilisant Doctrine ODM, MongoDB natif, un event stream ou tout autre source de données de consommer le bundle.
+
+Decision :
+
+1. Introduire `DataProviderInterface` — remplace `EntityManagerInterface` pour lire, écrire et supprimer des records. Le bundle livrera une implémentation `DoctrineOrmDataProvider` par défaut, conditionnelle à `class_exists(EntityManagerInterface::class)`.
+2. Introduire `DataQueryInterface` — objet critères neutre (champs, opérateurs, valeurs, tri, pagination) transmis aux filtres et à la couche de récupération. Remplace `QueryBuilder` comme monnaie d'échange public. Les filtres passent de `apply(QueryBuilder $qb)` à `apply(DataQueryInterface $query)`. L'implémentation Doctrine wrappera un vrai `QueryBuilder`.
+3. Introduire `ResourceMetadataInterface` — abstrait les 19 appels `getClassMetadata()` (noms de champs, nullable, associations, identifiants). L'implémentation Doctrine délèguera à `ClassMetadata`.
+4. Déplacer `doctrine/orm` et `doctrine/doctrine-bundle` de `require` vers `suggest` dans `composer.json`. L'implémentation Doctrine reste livrée dans le bundle mais chargée conditionnellement.
+
+Sequence de livraison : BKL-213 (ADR + interfaces) → BKL-214 (filtres) → BKL-215 (AbstractResource + ResourceListComponent + AdminController) → BKL-216 (widgets/BulkAction/ModalAction) → BKL-217 (composer + loadExtension conditionnel) → BKL-218 (tests + doc).
+
+Consequences :
+
+- les applications Doctrine ORM existantes ne changent rien — `DoctrineOrmDataProvider` est l'implémentation par défaut et le comportement est préservé à l'identique;
+- les applications avec une autre source de données fournissent leurs propres implémentations des trois interfaces via l'autoconfiguration Symfony;
+- le bundle n'étant pas encore releasé, la nouvelle signature `FilterInterface::apply(DataQueryInterface $query)` est directement le contrat public stable — aucune période de dépréciation requise;
+- les tests existants restent sur Doctrine (implémentation de référence) et couvrent implicitement `DoctrineOrmDataProvider`.
