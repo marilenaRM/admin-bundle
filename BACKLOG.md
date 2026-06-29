@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-06-29 (BKL-213 ✅ livré PR #251)
+Derniere mise a jour : 2026-06-29 (BKL-218 ✅ livré PR #259 — chantier DEC-017 ORM-agnostique clos)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,7 +8,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-25
 
-68 items — 62 ✅ · 6 ouvert
+68 items — 68 ✅ · 0 ouvert
 
 | Priorité | ID | Sujet |
 |---|---|---|
