@@ -33,8 +33,8 @@ Stable methods to implement or override:
 - `configureRowActions(): RowActionCollection`
 - `configureModalActions(): ModalActionCollection`
 - `configureRelationManagers(): array`
-- `findDataCollection(EntityManagerInterface $em): QueryBuilder`
-- `findDataItem(EntityManagerInterface $em, int|string $id): ?object`
+- `findDataCollection(): QueryBuilder`
+- `findDataItem(int|string $id): ?object`
 - `getEntityIdentifier(object $entity): string|int`
 - `canCreate(): bool|string`
 - `getEntityLabel(object $entity): string`
@@ -55,7 +55,9 @@ Authorization extension points are also public API:
 
 Applications may register Symfony voters for these attributes and subjects. The bundle's fallback voter has priority `-255`, leaving higher-priority application voters in control when the access decision strategy is `priority`.
 
-`findDataCollection()` may return a `QueryBuilder` using any valid Doctrine root alias. The bundle detects the root alias via `QueryBuilder::getRootAliases()` and layers search, sort, filters, soft-delete conditions, list counts and exports onto the detected alias. The returned `QueryBuilder` must define a root entity; if no root alias is available the bundle throws an explicit `\LogicException`.
+`findDataCollection()` may return a `QueryBuilder` using any valid Doctrine root alias. The bundle wraps the returned `QueryBuilder` in a `DoctrineDataQuery` and delegates collection and count operations to `DoctrineOrmDataProvider`. The returned `QueryBuilder` must define a root entity; if no root alias is available the bundle throws an explicit `\LogicException`.
+
+Applications that use a persistence layer other than Doctrine ORM should register a custom `DataProviderInterface` implementation rather than overriding `findDataCollection()`. See the [Data Provider](#data-provider) section below.
 
 Generated record routes accept any non-slash identifier segment. `findDataItem()` accepts `int|string`, so resources may resolve numeric IDs, UUIDs, slugs or other string identifiers as long as the value does not contain `/`. Generated record links use `getEntityIdentifier()` so resources whose Doctrine primary key is not named `id`, or whose public admin identifier is a slug, should override it.
 
@@ -112,6 +114,8 @@ The filter classes in `Sensiolabs\LumineAdminBundle\Filter` are stable value obj
 - `FilterInterface`
 
 Applications may use `make()`, `setLabel()`, `setAlias()`, and `withField()` as documented. `new()` is deprecated in favour of `make()` and emits an `E_USER_DEPRECATED` notice. The default filter alias is `e`; when a filter keeps that default the bundle automatically rewrites it to the resource's detected root alias before applying it. Calling `setAlias()` explicitly overrides this rewrite and the provided alias is used as-is. Custom filters may implement `FilterInterface` or extend `AbstractFilter`.
+
+`FilterInterface::apply(DataQueryInterface $query, mixed $value): void` is a stable public contract. Custom filter implementations receive an ORM-agnostic `DataQueryInterface` rather than a Doctrine `QueryBuilder` directly, allowing the same filter class to be reused across different data providers.
 
 `QueryBuilderFilter` additionally exposes the documented `addTextField()`, `addBooleanField()`, `addNumberField()`, `addDateField()` and `addRelationField()` configuration methods. Its field/operator whitelist, parameterized-value behavior and flat `AND`/`OR` semantics are part of the public contract. Its internal rule rendering and LiveComponent orchestration remain internal.
 
@@ -188,7 +192,7 @@ Stable methods to implement or override:
 - `initializeNewEntity(object $entity, object $parentEntity, ?UserInterface $user): void`
 - `getRelationship(): string`
 - `getLabel(): string`
-- `getRelatedEntityClass(EntityManagerInterface $em, object $parentEntity): string`
+- `getRelatedEntityClass(ResourceMetadataInterface $metadata): string`
 
 Generated relation routes accept non-slash parent and related identifier segments.
 
@@ -203,6 +207,94 @@ The fallback convention that detects a `deletedAt` property is supported, but `S
 `AsAdminPage`, `AbstractAdminPage` and their metadata/context methods are stable application extension points. Page routes are GET-only static paths. Their generated route names use `admin_page_<normalized_path>`; changing a declared page path therefore changes both its URL and route name.
 
 See [Custom Admin Pages](pages.md) for the complete declaration, template and security contract.
+
+## Data Provider
+
+The data provider layer decouples the admin bundle from any specific persistence mechanism. Three interfaces form the stable extension surface:
+
+### `DataProviderInterface`
+
+`Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface` is the primary extension point for replacing or augmenting data access. It defines:
+
+- `findCollection(DataQueryInterface $query): iterable` — returns records matching the query, respecting pagination set via `setPage()`.
+- `countCollection(DataQueryInterface $query): int` — total count ignoring pagination, used for paginator rendering.
+- `findOne(string $resourceClass, mixed $id): ?object` — single-record lookup by identifier.
+- `persist(object $record): void` — stages a record for insertion or update.
+- `remove(object $record): void` — stages a record for deletion.
+- `flush(): void` — commits pending writes to the underlying storage.
+
+`DoctrineOrmDataProvider` is the default implementation and is only registered when `doctrine/orm` is present in the project. When `doctrine/orm` is absent the bundle expects an application-provided implementation.
+
+To register a custom data provider, implement the interface and declare the service in `config/services.yaml`, explicitly aliasing `DataProviderInterface` to your implementation:
+
+```php
+namespace App\Admin;
+
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
+
+final class MyDataProvider implements DataProviderInterface
+{
+    public function findCollection(DataQueryInterface $query): iterable
+    {
+        // return records for $query->getResourceClass()
+    }
+
+    public function countCollection(DataQueryInterface $query): int
+    {
+        // return total count
+    }
+
+    public function findOne(string $resourceClass, mixed $id): ?object
+    {
+        // return record or null
+    }
+
+    public function persist(object $record): void {}
+
+    public function remove(object $record): void {}
+
+    public function flush(): void {}
+}
+```
+
+```yaml
+# config/services.yaml
+services:
+    App\Admin\MyDataProvider:
+        autowire: true
+
+    Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface:
+        alias: App\Admin\MyDataProvider
+        public: true
+```
+
+The bundle's `DataProviderPass` compiler pass verifies that an alias or definition for `DataProviderInterface` exists at container compile time and throws a `\LogicException` if none is found.
+
+### `DataQueryInterface`
+
+`Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface` is the stable ORM-agnostic query descriptor passed to `DataProviderInterface` methods. It exposes:
+
+- `getResourceClass(): string` — the FQCN being queried.
+- `addCriteria(string $field, string $operator, mixed $value): static` — adds a filter criterion (immutable builder).
+- `addSort(string $field, string $direction): static` — adds an ordering directive (immutable builder).
+- `setPage(int $page, int $itemsPerPage): static` — configures pagination (immutable builder).
+- `getPage(): int` — current 1-based page.
+- `getItemsPerPage(): int` — maximum items per page.
+
+`DoctrineDataQuery` is the concrete Doctrine ORM implementation. It wraps a `QueryBuilder` and is only available when `doctrine/orm` is present.
+
+### `ResourceMetadataInterface`
+
+`Sensiolabs\LumineAdminBundle\DataProvider\ResourceMetadataInterface` abstracts mapping metadata so the bundle can inspect fields, identifiers and associations without depending on Doctrine `ClassMetadata`. It defines:
+
+- `getFieldNames(): array` — names of all scalar/embedded fields.
+- `getIdentifierFieldNames(): array` — names of identifier fields (primary key).
+- `getAssociationTargetClass(string $field): string` — target FQCN for an association field.
+- `isAssociation(string $field): bool` — whether a field is a mapped association.
+- `isNullable(string $field): bool` — whether a scalar field accepts null.
+
+`DoctrineResourceMetadata` is the Doctrine ORM implementation. Custom data providers that need metadata introspection should provide their own `ResourceMetadataInterface` implementation.
 
 ## Routes
 
