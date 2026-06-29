@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Component;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\ActionGroupCollection;
 use Sensiolabs\LumineAdminBundle\Action\ActionPlacement;
@@ -103,6 +105,7 @@ final class ResourceListComponent
     public function __construct(
         private readonly ResourceRegistry $registry,
         private readonly EntityManagerInterface $em,
+        private readonly DataProviderInterface $dataProvider,
         private readonly PropertyAccessorInterface $accessor,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly Security $security,
@@ -429,14 +432,9 @@ final class ResourceListComponent
             return $this->total;
         }
 
-        $countQb = clone $this->buildQueryBuilder();
-        $alias = $countQb->getRootAliases()[0];
+        $dataQuery = new DoctrineDataQuery(clone $this->buildQueryBuilder());
 
-        return $this->total = (int) $countQb
-            ->select(sprintf('COUNT(%s)', $alias))
-            ->resetDQLPart('orderBy')
-            ->getQuery()
-            ->getSingleScalarResult();
+        return $this->total = $this->dataProvider->countCollection($dataQuery);
     }
 
     public function getRows(): array
@@ -956,11 +954,12 @@ final class ResourceListComponent
 
         $this->normalizePage();
 
-        return $this->pageEntities = $this->buildQueryBuilder()
-            ->setMaxResults($this->getPerPage())
-            ->setFirstResult(($this->page - 1) * $this->getPerPage())
-            ->getQuery()
-            ->getResult();
+        $dataQuery = new DoctrineDataQuery($this->buildQueryBuilder());
+        $dataQuery->setPage($this->page, $this->getPerPage());
+
+        return $this->pageEntities = array_values(
+            iterator_to_array($this->dataProvider->findCollection($dataQuery))
+        );
     }
 
     private function normalizePage(): void

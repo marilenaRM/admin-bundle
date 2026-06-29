@@ -36,6 +36,7 @@ use Sensiolabs\LumineAdminBundle\Event\BeforeCreate;
 use Sensiolabs\LumineAdminBundle\Event\BeforeDelete;
 use Sensiolabs\LumineAdminBundle\Event\BeforeReplicate;
 use Sensiolabs\LumineAdminBundle\Event\BeforeUpdate;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Relation\AbstractRelationManager;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
@@ -64,6 +65,7 @@ final class AdminController extends AbstractController
         private readonly ResourceRegistry $registry,
         private readonly DashboardRegistry $dashboardRegistry,
         private readonly EntityManagerInterface $em,
+        private readonly DataProviderInterface $dataProvider,
         private readonly PropertyAccessorInterface $accessor,
         private readonly TranslatorInterface $translator,
         private readonly Security $sfSecurity,
@@ -149,7 +151,7 @@ final class AdminController extends AbstractController
 
         $stats = [];
         foreach ($resources as $resource) {
-            $stats[$resource->getSlug()] = $resource->countDataCollection($this->em);
+            $stats[$resource->getSlug()] = $resource->countDataCollection();
         }
 
         return $this->render('@LumineAdmin/dashboard.html.twig', [
@@ -206,7 +208,7 @@ final class AdminController extends AbstractController
         $field = $resource->getReorderField();
 
         foreach (array_values($ids) as $position => $id) {
-            $entity = $resource->findDataItem($this->em, $id);
+            $entity = $resource->findDataItem($id);
             if (null === $entity) {
                 continue;
             }
@@ -216,7 +218,7 @@ final class AdminController extends AbstractController
             $this->accessor->setValue($entity, $field, $position + 1);
         }
 
-        $this->em->flush();
+        $this->dataProvider->flush();
 
         return new JsonResponse([], 200);
     }
@@ -251,8 +253,8 @@ final class AdminController extends AbstractController
                     ]);
                 }
             }
-            $this->em->persist($entity);
-            $this->em->flush();
+            $this->dataProvider->persist($entity);
+            $this->dataProvider->flush();
             if ($dispatchCreate) {
                 $this->eventDispatcher->dispatch(new AfterCreate($entity, $resource));
             }
@@ -456,7 +458,7 @@ final class AdminController extends AbstractController
                     ]);
                 }
             }
-            $this->em->flush();
+            $this->dataProvider->flush();
             if ($dispatchUpdate) {
                 $this->eventDispatcher->dispatch(new AfterUpdate($entity, $resource));
             }
@@ -659,20 +661,20 @@ final class AdminController extends AbstractController
 
         $ids = array_filter($request->request->all('ids'));
         $records = array_values(array_filter(array_map(
-            fn (string $id): ?object => $resource->findDataItem($this->em, $id),
+            fn (string $id): ?object => $resource->findDataItem($id),
             $ids,
         )));
         $this->denyConditionalAction($bulkAction, $records);
         if ($bulkAction instanceof BulkDeleteAction) {
             $ids = array_values(array_filter($ids, function (string $id) use ($resource): bool {
-                $record = $resource->findDataItem($this->em, $id);
+                $record = $resource->findDataItem($id);
 
                 return $record !== null && $this->isResourceGranted(AdminPermission::Delete, $resource, $record);
             }));
         }
         if ($bulkAction instanceof BulkForceDeleteAction) {
             $ids = array_values(array_filter($ids, function (string $id) use ($resource): bool {
-                $record = $resource->findDataItem($this->em, $id);
+                $record = $resource->findDataItem($id);
 
                 return $record !== null && $this->isResourceGranted(AdminPermission::ForceDelete, $resource, $record);
             }));
@@ -726,18 +728,18 @@ final class AdminController extends AbstractController
 
         if ($resource->isSoftDeletable()) {
             $resource->softDelete($entity);
-            $this->em->flush();
+            $this->dataProvider->flush();
             if ($dispatchDelete) {
                 $this->eventDispatcher->dispatch(new AfterDelete($entity, $resource));
             }
             $this->addFlash('success', $this->translator->trans('flash.soft_deleted', [], 'LumineAdminBundle'));
         } else {
-            $this->em->remove($entity);
+            $this->dataProvider->remove($entity);
             if ($dispatchDelete) {
                 // Dispatch before flush so subscribers can still read the entity identifier
                 $this->eventDispatcher->dispatch(new AfterDelete($entity, $resource));
             }
-            $this->em->flush();
+            $this->dataProvider->flush();
             $this->addFlash('success', $this->translator->trans('flash.deleted', [], 'LumineAdminBundle'));
         }
 
@@ -772,7 +774,7 @@ final class AdminController extends AbstractController
         $this->denyConditionalAction($actions->get('delete'), $entity);
         $this->denyResourcePermission(AdminPermission::Restore, $resource, $entity);
         $resource->restore($entity);
-        $this->em->flush();
+        $this->dataProvider->flush();
         $this->addFlash('success', $this->translator->trans('flash.restored', [], 'LumineAdminBundle'));
 
         return $this->redirectToRoute('admin_resource_list', ['resourceSlug' => $resourceSlug]);
@@ -812,8 +814,8 @@ final class AdminController extends AbstractController
         $this->denyConditionalAction($actions->get('force_delete'), $entity);
         $this->denyResourcePermission(AdminPermission::ForceDelete, $resource, $entity);
 
-        $this->em->remove($entity);
-        $this->em->flush();
+        $this->dataProvider->remove($entity);
+        $this->dataProvider->flush();
 
         $this->addFlash('success', $this->translator->trans('flash.force_deleted', [], 'LumineAdminBundle'));
 
@@ -868,8 +870,8 @@ final class AdminController extends AbstractController
             }
         }
 
-        $this->em->persist($clone);
-        $this->em->flush();
+        $this->dataProvider->persist($clone);
+        $this->dataProvider->flush();
 
         if ($dispatchReplicate) {
             $this->eventDispatcher->dispatch(new AfterReplicate($entity, $clone, $resource));
@@ -969,8 +971,8 @@ final class AdminController extends AbstractController
             if ($parentCollection instanceof \Doctrine\Common\Collections\Collection) {
                 $parentCollection->add($child);
             }
-            $this->em->persist($child);
-            $this->em->flush();
+            $this->dataProvider->persist($child);
+            $this->dataProvider->flush();
             $this->addFlash('success', $this->translator->trans('flash.relation_created', [], 'LumineAdminBundle'));
 
             if ($returnPage === 'edit') {
@@ -1016,7 +1018,7 @@ final class AdminController extends AbstractController
         $returnPage = $request->query->getString('returnPage', 'show');
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->em->flush();
+            $this->dataProvider->flush();
             $this->addFlash('success', $this->translator->trans('flash.relation_updated', [], 'LumineAdminBundle'));
 
             if ($returnPage === 'edit') {
@@ -1061,8 +1063,8 @@ final class AdminController extends AbstractController
             throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
 
-        $this->em->remove($child);
-        $this->em->flush();
+        $this->dataProvider->remove($child);
+        $this->dataProvider->flush();
         $this->addFlash('success', $this->translator->trans('flash.relation_deleted', [], 'LumineAdminBundle'));
 
         $returnPage = $request->query->getString('returnPage', 'show');
@@ -1124,7 +1126,7 @@ final class AdminController extends AbstractController
 
     private function findEntityOrThrow(AbstractResource $resource, int|string $id): object
     {
-        return $resource->findDataItem($this->em, $id)
+        return $resource->findDataItem($id)
             ?? throw $this->createNotFoundException();
     }
 
@@ -1392,10 +1394,10 @@ final class AdminController extends AbstractController
                 $this->finalizeFileUploads($form, $fieldCollection, $entity, $oldUploadFilenames);
 
                 if ($action === 'create') {
-                    $this->em->persist($entity);
+                    $this->dataProvider->persist($entity);
                 }
 
-                $this->em->flush();
+                $this->dataProvider->flush();
             } catch (\LogicException|\InvalidArgumentException $e) {
                 $this->em->clear();
                 $this->addFlash('error', $e->getMessage());

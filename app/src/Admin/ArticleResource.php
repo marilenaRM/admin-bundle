@@ -272,10 +272,10 @@ final class ArticleResource extends AbstractResource
         return $entity->getSlug() ?? $entity->getId();
     }
 
-    public function findDataItem(EntityManagerInterface $em, int|string $id): ?object
+    public function findDataItem(int|string $id): ?object
     {
-        return $em->getRepository($this->getEntityClass())->findOneBy(['slug' => $id])
-            ?? $em->getRepository($this->getEntityClass())->find($id);
+        return $this->em->getRepository($this->getEntityClass())->findOneBy(['slug' => $id])
+            ?? $this->em->getRepository($this->getEntityClass())->find($id);
     }
 
     public function configureRelationManagers(): array

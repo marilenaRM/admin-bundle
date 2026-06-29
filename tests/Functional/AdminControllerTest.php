@@ -1572,7 +1572,9 @@ final class AdminControllerTest extends WebTestCase
         $this->em->clear();
 
         $resource = new ArticleResource();
-        $this->assertSame(1, $resource->countDataCollection($this->em), 'Dashboard stats must exclude soft-deleted entities');
+        $resource->setEntityManager($this->em);
+        $resource->setDataProvider(new \Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider($this->em));
+        $this->assertSame(1, $resource->countDataCollection(), 'Dashboard stats must exclude soft-deleted entities');
     }
 
     public function testArticleFormRendersCollectionFieldAndExpandedChoices(): void

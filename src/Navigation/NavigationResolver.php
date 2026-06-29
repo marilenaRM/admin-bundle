@@ -110,7 +110,7 @@ final class NavigationResolver
                                 'label' => $item->getLabel(),
                                 'icon' => $item->getIcon(),
                                 'resources' => array_map(
-                                    fn (AbstractResource $r) => ['resource' => $r, 'badge' => $r->resolveBadge($this->em), 'badgeColor' => $r->resolveBadgeColor()],
+                                    fn (AbstractResource $r) => ['resource' => $r, 'badge' => $r->resolveBadge(), 'badgeColor' => $r->resolveBadgeColor()],
                                     $uniqueResources,
                                 ),
                             ];
@@ -134,7 +134,7 @@ final class NavigationResolver
                             'label' => '',
                             'icon' => '',
                             'resources' => array_map(
-                                fn (AbstractResource $r) => ['resource' => $r, 'badge' => $r->resolveBadge($this->em), 'badgeColor' => $r->resolveBadgeColor()],
+                                fn (AbstractResource $r) => ['resource' => $r, 'badge' => $r->resolveBadge(), 'badgeColor' => $r->resolveBadgeColor()],
                                 $ungrouped,
                             ),
                         ];
@@ -146,7 +146,7 @@ final class NavigationResolver
         }
 
         return $this->addPagesToNavigation(array_merge($navigation, [['type' => 'group', 'label' => '', 'icon' => '', 'resources' => array_map(
-            fn (AbstractResource $r) => ['resource' => $r, 'badge' => $r->resolveBadge($this->em), 'badgeColor' => $r->resolveBadgeColor()],
+            fn (AbstractResource $r) => ['resource' => $r, 'badge' => $r->resolveBadge(), 'badgeColor' => $r->resolveBadgeColor()],
             $navigableResources,
         )]]));
     }

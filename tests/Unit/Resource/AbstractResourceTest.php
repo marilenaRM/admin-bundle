@@ -152,14 +152,12 @@ final class AbstractResourceTest extends TestCase
     public function testResolveBadgeReturnsZeroWithoutCallback(): void
     {
         $resource = $this->bareResource();
-        $em = $this->createMock(EntityManagerInterface::class);
 
-        self::assertSame(0, $resource->resolveBadge($em));
+        self::assertSame(0, $resource->resolveBadge());
     }
 
     public function testResolveBadgeCallsCallbackAndReturnsCount(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
         $resource = new class extends AbstractResource {
             public function __construct() { parent::__construct(); $this->setBadge(fn () => 7); }
             public function getEntityClass(): string { return \stdClass::class; }
@@ -167,7 +165,7 @@ final class AbstractResourceTest extends TestCase
             public function configureActions(): ActionCollection { return ActionCollection::make(); }
         };
 
-        self::assertSame(7, $resource->resolveBadge($em));
+        self::assertSame(7, $resource->resolveBadge());
     }
 
     public function testSetBadgeReturnsSelf(): void
@@ -185,7 +183,6 @@ final class AbstractResourceTest extends TestCase
 
     public function testResolveBadgeReturnsFallbackZeroOnException(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
         $resource = new class extends AbstractResource {
             public function __construct() { parent::__construct(); $this->setBadge(fn () => throw new \RuntimeException('db down')); }
             public function getEntityClass(): string { return \stdClass::class; }
@@ -193,7 +190,7 @@ final class AbstractResourceTest extends TestCase
             public function configureActions(): ActionCollection { return ActionCollection::make(); }
         };
 
-        self::assertSame(0, $resource->resolveBadge($em));
+        self::assertSame(0, $resource->resolveBadge());
     }
 
     public function testIsSoftDeletableReturnsFalseWhenDeletedAtIsString(): void
@@ -360,7 +357,7 @@ final class AbstractResourceTest extends TestCase
             public function configureFields(): FieldCollection { return FieldCollection::make(); }
             public function configureActions(): ActionCollection { return ActionCollection::make(); }
 
-            public function findDataCollection(EntityManagerInterface $em): \Doctrine\ORM\QueryBuilder
+            public function findDataCollection(): \Doctrine\ORM\QueryBuilder
             {
                 return $this->mockQb;
             }
