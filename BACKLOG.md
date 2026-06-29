@@ -12,11 +12,11 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 | Priorité | ID | Sujet |
 |---|---|---|
-| debt P2 | [BKL-211](#bkl-211---debtp2-e2e-private--locked-product--access-control) | E2E : PrivateProduct / LockedProduct — contrôle d'accès et rôles |
-| debt P2 | [BKL-210](#bkl-210---debtp2-e2e-inline-create--autocomplete) | E2E : Inline create — autocomplete avec création à la volée |
-| debt P2 | [BKL-209](#bkl-209---debtp2-e2e-global-search--navigation-cross-resource) | E2E : Global search — résultats cross-resource et navigation |
-| debt P2 | [BKL-208](#bkl-208---debtp2-e2e-notifications--polling-et-mark-as-read) | E2E : Notifications — polling, compteur non-lu, mark-as-read |
-| debt P2 | [BKL-207](#bkl-207---debtp2-e2e-locale-switcher--toggle-enfr-et-persistance) | E2E : Locale switcher — toggle EN/FR et persistance |
+| debt P2 🔄 | [BKL-211](#bkl-211---debtp2-e2e-private--locked-product--access-control) | E2E : PrivateProduct / LockedProduct — contrôle d'accès et rôles |
+| debt P2 🔄 | [BKL-210](#bkl-210---debtp2-e2e-inline-create--autocomplete) | E2E : Inline create — autocomplete avec création à la volée |
+| debt P2 🔄 | [BKL-209](#bkl-209---debtp2-e2e-global-search--navigation-cross-resource) | E2E : Global search — résultats cross-resource et navigation |
+| debt P2 🔄 | [BKL-208](#bkl-208---debtp2-e2e-notifications--polling-et-mark-as-read) | E2E : Notifications — polling, compteur non-lu, mark-as-read |
+| debt P2 🔄 | [BKL-207](#bkl-207---debtp2-e2e-locale-switcher--toggle-enfr-et-persistance) | E2E : Locale switcher — toggle EN/FR et persistance |
 | debt P2 | [BKL-206](#bkl-206---debtp2-e2e-dirty-form--submit-désactivé-sans-modification) | E2E : Dirty form — submit désactivé sans modification |
 | debt P2 | [BKL-205](#bkl-205---debtp2-e2e-row-link--clic-ligne-navigue-vers-show) | E2E : Row link — clic sur la ligne navigue vers Show |
 | debt P2 | [BKL-204](#bkl-204---debtp2-e2e-dashboards--appdashboard--hrdashboard--widgets) | E2E : Dashboards — AppDashboard + HrDashboard, widgets, rôles |
