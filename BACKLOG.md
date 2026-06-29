@@ -16,7 +16,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | arch P1 ✅ | [BKL-214](#bkl-214---archp1-agnosticisme-orm--migrer-filterinterface-vers-dataqueryinterface) | Agnosticisme ORM — migrer `FilterInterface` vers `DataQueryInterface` |
 | arch P1 ✅ | [BKL-215](#bkl-215---archp1-agnosticisme-orm--migrer-abstractresource--resourcelistcomponent--admincontroller) | Agnosticisme ORM — migrer `AbstractResource` + `ResourceListComponent` + `AdminController` |
 | arch P2 🔄 | [BKL-216](#bkl-216---archp2-agnosticisme-orm--migrer-widgets--bulkaction--modalaction--relationmanager) | Agnosticisme ORM — migrer widgets, `BulkAction`, `ModalAction`, `RelationManager` |
-| arch P2 | [BKL-217](#bkl-217---archp2-agnosticisme-orm--rendre-doctrineorm-optionnel-dans-composerjson) | Agnosticisme ORM — rendre `doctrine/orm` optionnel dans `composer.json` |
+| arch P2 ✅ | [BKL-217](#bkl-217---archp2-agnosticisme-orm--rendre-doctrineorm-optionnel-dans-composerjson) | Agnosticisme ORM — rendre `doctrine/orm` optionnel dans `composer.json` |
 | arch P2 | [BKL-218](#bkl-218---archp2-agnosticisme-orm--tests--documentation) | Agnosticisme ORM — tests + documentation |
 | bug P2 ✅ | [BKL-212](#bkl-212---bugp2-dirty-form--boutons-submit-non-disabled-dans-le-html-initial) | dirty-form — boutons submit non `disabled` dans le HTML initial (test fonctionnel échoue) |
 | debt P2 ✅ | [BKL-211](#bkl-211---debtp2-e2e-private--locked-product--access-control) | E2E : PrivateProduct / LockedProduct — contrôle d'accès et rôles |
@@ -3057,7 +3057,7 @@ Statut : ouvert
 
 ### BKL-217 - [arch/P2] Agnosticisme ORM — rendre `doctrine/orm` optionnel dans `composer.json`
 
-Statut : ouvert
+Statut : ✅ livré — PR #258
 
 **Contexte :** une fois les interfaces en place et les implémentations Doctrine isolées dans `src/DataProvider/Doctrine/`, la dépendance `doctrine/orm` peut passer de `require` à `suggest`.
 
@@ -3074,6 +3074,8 @@ Statut : ouvert
 4. Mettre à jour `composer.json` de l'app de demo pour déclarer `doctrine/orm` explicitement (il n'est plus transitif via le bundle).
 
 5. Ajouter un test d'intégration minimal qui prouve qu'une implémentation `DataProviderInterface` personnalisée peut remplacer `DoctrineOrmDataProvider`.
+
+Implémentation : DataProviderPass compiler pass + class_exists(EntityManager) guard dans loadExtension() + tests/Integration/CustomDataProviderTest.php.
 
 ---
 
