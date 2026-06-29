@@ -13,6 +13,7 @@ services:
             - '../src/Security/Voter/'
             - '../src/EventSubscriber/'
             - '../src/DataCollector/'
+            - '../src/DataProvider/Doctrine/'
         autoconfigure: true
         autowire: true
 
@@ -47,6 +48,3 @@ services:
 
     Sensiolabs\LumineAdminBundle\Field\FormSectionBuilder:
         autowire: true
-
-    Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface:
-        alias: Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider
