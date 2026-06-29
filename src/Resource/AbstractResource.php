@@ -16,6 +16,7 @@ use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
 use Sensiolabs\LumineAdminBundle\Doctrine\LikePattern;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
 use Sensiolabs\LumineAdminBundle\Filter\AbstractFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
 use Sensiolabs\LumineAdminBundle\Filter\FilterLayout;
@@ -359,7 +360,7 @@ abstract class AbstractResource implements LoggerAwareInterface
                         $filter = $filter->withAlias($alias);
                     }
                 }
-                $filter->apply($qb, $value);
+                $filter->apply(new DoctrineDataQuery($qb), $value);
             }
         }
 

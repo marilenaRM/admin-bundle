@@ -6,6 +6,8 @@ namespace Sensiolabs\LumineAdminBundle\Filter;
 
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\QueryBuilder;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
 use Sensiolabs\LumineAdminBundle\Doctrine\LikePattern;
 
 /**
@@ -117,8 +119,18 @@ final class QueryBuilderFilter extends AbstractFilter
         ];
     }
 
-    public function apply(QueryBuilder $qb, mixed $value): void
+    /**
+     * @param DataQueryInterface $query Must be a DoctrineDataQuery instance.
+     *
+     * Breaking change (BKL-214): previously accepted a raw QueryBuilder; now
+     * accepts DataQueryInterface. Internal callers receive a DoctrineDataQuery
+     * and can call getQueryBuilder() to access the underlying builder.
+     */
+    public function apply(DataQueryInterface $query, mixed $value): void
     {
+        assert($query instanceof DoctrineDataQuery);
+        $qb = $query->getQueryBuilder();
+
         if (!\is_array($value) || !isset($value['rules']) || !\is_array($value['rules'])) {
             return;
         }

@@ -7,6 +7,7 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Filter;
 use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
 use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
 
 final class DateRangeFilterTest extends TestCase
@@ -27,7 +28,7 @@ final class DateRangeFilterTest extends TestCase
                 return $qb;
             });
 
-        DateRangeFilter::new('createdAt')->apply($qb, ['from' => '2024-01-01', 'to' => '2024-12-31']);
+        DateRangeFilter::new('createdAt')->apply(new DoctrineDataQuery($qb), ['from' => '2024-01-01', 'to' => '2024-12-31']);
 
         self::assertCount(2, $calls);
         self::assertSame('filter_createdAt_from', $calls[0][0]);
@@ -48,7 +49,7 @@ final class DateRangeFilterTest extends TestCase
             ->with('filter_createdAt_from', new \DateTimeImmutable('2024-06-01'))
             ->willReturnSelf();
 
-        DateRangeFilter::new('createdAt')->apply($qb, ['from' => '2024-06-01', 'to' => '']);
+        DateRangeFilter::new('createdAt')->apply(new DoctrineDataQuery($qb), ['from' => '2024-06-01', 'to' => '']);
     }
 
     public function testApplyToOnly(): void
@@ -63,7 +64,7 @@ final class DateRangeFilterTest extends TestCase
             ->with('filter_createdAt_to', new \DateTimeImmutable('2024-12-31 23:59:59'))
             ->willReturnSelf();
 
-        DateRangeFilter::new('createdAt')->apply($qb, ['from' => '', 'to' => '2024-12-31']);
+        DateRangeFilter::new('createdAt')->apply(new DoctrineDataQuery($qb), ['from' => '', 'to' => '2024-12-31']);
     }
 
     public function testApplyUsesCustomAlias(): void
@@ -75,7 +76,7 @@ final class DateRangeFilterTest extends TestCase
             ->willReturnSelf();
         $qb->method('setParameter')->willReturnSelf();
 
-        DateRangeFilter::new('publishedAt')->setAlias('a')->apply($qb, ['from' => '2024-01-01', 'to' => '2024-12-31']);
+        DateRangeFilter::new('publishedAt')->setAlias('a')->apply(new DoctrineDataQuery($qb), ['from' => '2024-01-01', 'to' => '2024-12-31']);
     }
 
     public function testApplyWithNonArrayDoesNothing(): void
@@ -84,7 +85,7 @@ final class DateRangeFilterTest extends TestCase
         $qb->expects(self::never())->method('andWhere');
         $qb->expects(self::never())->method('setParameter');
 
-        DateRangeFilter::new('createdAt')->apply($qb, 'not-an-array');
+        DateRangeFilter::new('createdAt')->apply(new DoctrineDataQuery($qb), 'not-an-array');
     }
 
     public function testApplyWithBothEmptyDoesNothing(): void
@@ -92,7 +93,7 @@ final class DateRangeFilterTest extends TestCase
         $qb = $this->createMock(QueryBuilder::class);
         $qb->expects(self::never())->method('andWhere');
 
-        DateRangeFilter::new('createdAt')->apply($qb, ['from' => '', 'to' => '']);
+        DateRangeFilter::new('createdAt')->apply(new DoctrineDataQuery($qb), ['from' => '', 'to' => '']);
     }
 
     public function testApplyInvertedBoundsSwapped(): void
@@ -111,7 +112,7 @@ final class DateRangeFilterTest extends TestCase
                 return $qb;
             });
 
-        DateRangeFilter::new('createdAt')->apply($qb, ['from' => '2026-06-01', 'to' => '2026-01-01']);
+        DateRangeFilter::new('createdAt')->apply(new DoctrineDataQuery($qb), ['from' => '2026-06-01', 'to' => '2026-01-01']);
 
         self::assertCount(2, $calls);
         self::assertSame('filter_createdAt_from', $calls[0][0]);
@@ -132,7 +133,7 @@ final class DateRangeFilterTest extends TestCase
             ->with('filter_createdAt_to', new \DateTimeImmutable('2026-01-01 23:59:59'))
             ->willReturnSelf();
 
-        DateRangeFilter::new('createdAt')->apply($qb, ['from' => '', 'to' => '2026-01-01']);
+        DateRangeFilter::new('createdAt')->apply(new DoctrineDataQuery($qb), ['from' => '', 'to' => '2026-01-01']);
     }
 
     public function testApplyToWithTimestampUnchanged(): void
@@ -147,7 +148,7 @@ final class DateRangeFilterTest extends TestCase
             ->with('filter_createdAt_to', new \DateTimeImmutable('2026-01-01T12:00:00'))
             ->willReturnSelf();
 
-        DateRangeFilter::new('createdAt')->apply($qb, ['from' => '', 'to' => '2026-01-01T12:00:00']);
+        DateRangeFilter::new('createdAt')->apply(new DoctrineDataQuery($qb), ['from' => '', 'to' => '2026-01-01T12:00:00']);
     }
 
     /** @return array<string, array{mixed, bool}> */

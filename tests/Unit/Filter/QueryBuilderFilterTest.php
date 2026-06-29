@@ -7,6 +7,7 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Filter;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\TestCase;
+use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
 use Sensiolabs\LumineAdminBundle\Filter\QueryBuilderFilter;
 
 final class QueryBuilderFilterTest extends TestCase
@@ -47,7 +48,7 @@ final class QueryBuilderFilterTest extends TestCase
             ->addTextField('name')
             ->addNumberField('price')
             ->addRelationField('category')
-            ->apply($qb, [
+            ->apply(new DoctrineDataQuery($qb), [
                 'combinator' => 'and',
                 'rules' => [
                     ['field' => 'name', 'operator' => 'contains', 'value' => '100%'],
@@ -73,7 +74,7 @@ final class QueryBuilderFilterTest extends TestCase
         QueryBuilderFilter::new('advanced')
             ->addBooleanField('inStock')
             ->addDateField('deletedAt')
-            ->apply($qb, [
+            ->apply(new DoctrineDataQuery($qb), [
                 'combinator' => 'or',
                 'rules' => [
                     ['field' => 'inStock', 'operator' => 'is_false', 'value' => 'ignored'],
@@ -92,7 +93,7 @@ final class QueryBuilderFilterTest extends TestCase
             ->addTextField('name')
             ->addNumberField('price')
             ->addDateField('createdAt')
-            ->apply($qb, [
+            ->apply(new DoctrineDataQuery($qb), [
                 'combinator' => 'or) OR 1 = 1',
                 'rules' => [
                     ['field' => 'name) = 1 OR (1', 'operator' => 'equals', 'value' => 'attack'],

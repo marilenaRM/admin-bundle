@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Filter;
 
-use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
 use Sensiolabs\LumineAdminBundle\Filter\AbstractFilter;
 
 final class AbstractFilterTest extends TestCase
@@ -85,7 +85,7 @@ final class AbstractFilterTest extends TestCase
     private function stub(string $name): AbstractFilter
     {
         return new class ($name) extends AbstractFilter {
-            public function apply(QueryBuilder $qb, mixed $value): void {}
+            public function apply(DataQueryInterface $query, mixed $value): void {}
         };
     }
 }

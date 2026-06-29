@@ -7,6 +7,7 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Filter;
 use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
 use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
 
 final class SelectFilterTest extends TestCase
@@ -23,7 +24,7 @@ final class SelectFilterTest extends TestCase
             ->with('filter_status', 'draft')
             ->willReturnSelf();
 
-        SelectFilter::new('status')->apply($qb, 'draft');
+        SelectFilter::new('status')->apply(new DoctrineDataQuery($qb), 'draft');
     }
 
     public function testApplyMultipleValues(): void
@@ -38,7 +39,7 @@ final class SelectFilterTest extends TestCase
             ->with('filter_status', ['draft', 'published'])
             ->willReturnSelf();
 
-        SelectFilter::new('status')->multiple()->apply($qb, ['draft', 'published']);
+        SelectFilter::new('status')->multiple()->apply(new DoctrineDataQuery($qb), ['draft', 'published']);
     }
 
     public function testApplyMultipleFiltersEmptyValues(): void
@@ -46,7 +47,7 @@ final class SelectFilterTest extends TestCase
         $qb = $this->createMock(QueryBuilder::class);
         $qb->expects(self::never())->method('andWhere');
 
-        SelectFilter::new('status')->multiple()->apply($qb, ['', null]);
+        SelectFilter::new('status')->multiple()->apply(new DoctrineDataQuery($qb), ['', null]);
     }
 
     public function testApplyAsRelationSingle(): void
@@ -61,7 +62,7 @@ final class SelectFilterTest extends TestCase
             ->with('filter_category', '1')
             ->willReturnSelf();
 
-        SelectFilter::new('category')->asRelation()->apply($qb, '1');
+        SelectFilter::new('category')->asRelation()->apply(new DoctrineDataQuery($qb), '1');
     }
 
     public function testApplyAsRelationMultiple(): void
@@ -76,7 +77,7 @@ final class SelectFilterTest extends TestCase
             ->with('filter_category', ['1', '2'])
             ->willReturnSelf();
 
-        SelectFilter::new('category')->multiple()->asRelation()->apply($qb, ['1', '2']);
+        SelectFilter::new('category')->multiple()->asRelation()->apply(new DoctrineDataQuery($qb), ['1', '2']);
     }
 
     public function testApplyUsesFieldOverride(): void
@@ -92,7 +93,7 @@ final class SelectFilterTest extends TestCase
             ->withField('category')
             ->multiple()
             ->asRelation()
-            ->apply($qb, ['1', '2']);
+            ->apply(new DoctrineDataQuery($qb), ['1', '2']);
     }
 
     public function testApplyCollectionRelationMultiple(): void
@@ -117,7 +118,7 @@ final class SelectFilterTest extends TestCase
         SelectFilter::new('tags')
             ->multiple()
             ->asCollectionRelation()
-            ->apply($qb, ['1', '2']);
+            ->apply(new DoctrineDataQuery($qb), ['1', '2']);
     }
 
     public function testApplyCollectionRelationUsesFieldOverrideAndIdentifier(): void
@@ -142,7 +143,7 @@ final class SelectFilterTest extends TestCase
         SelectFilter::new('tag_filter')
             ->withField('tags')
             ->asCollectionRelation('uuid')
-            ->apply($qb, 'tag-1');
+            ->apply(new DoctrineDataQuery($qb), 'tag-1');
     }
 
     public function testApplyUsesCustomAlias(): void
@@ -154,7 +155,7 @@ final class SelectFilterTest extends TestCase
             ->willReturnSelf();
         $qb->method('setParameter')->willReturnSelf();
 
-        SelectFilter::new('status')->setAlias('a')->apply($qb, 'published');
+        SelectFilter::new('status')->setAlias('a')->apply(new DoctrineDataQuery($qb), 'published');
     }
 
     /** @return array<string, array{mixed, bool}> */

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Filter;
 
-use Doctrine\ORM\QueryBuilder;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
 
 interface FilterInterface
 {
@@ -14,7 +14,7 @@ interface FilterInterface
 
     public function getType(): string;
 
-    public function apply(QueryBuilder $qb, mixed $value): void;
+    public function apply(DataQueryInterface $query, mixed $value): void;
 
     public function isEmpty(mixed $value): bool;
 

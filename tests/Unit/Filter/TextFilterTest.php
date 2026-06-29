@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Filter;
 
-use Doctrine\ORM\Query\Parameter;
 use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\TestCase;
+use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
 use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
 
 final class TextFilterTest extends TestCase
@@ -23,7 +23,7 @@ final class TextFilterTest extends TestCase
             ->with('filter_name', '%foo%')
             ->willReturnSelf();
 
-        TextFilter::new('name')->apply($qb, 'foo');
+        TextFilter::new('name')->apply(new DoctrineDataQuery($qb), 'foo');
     }
 
     public function testApplyUsesCustomAlias(): void
@@ -38,7 +38,7 @@ final class TextFilterTest extends TestCase
             ->with('filter_title', '%bar%')
             ->willReturnSelf();
 
-        TextFilter::new('title')->setAlias('p')->apply($qb, 'bar');
+        TextFilter::new('title')->setAlias('p')->apply(new DoctrineDataQuery($qb), 'bar');
     }
 
     public function testApplyWrapsValueWithWildcards(): void
@@ -50,7 +50,7 @@ final class TextFilterTest extends TestCase
             ->with('filter_email', '%@example.com%')
             ->willReturnSelf();
 
-        TextFilter::new('email')->apply($qb, '@example.com');
+        TextFilter::new('email')->apply(new DoctrineDataQuery($qb), '@example.com');
     }
 
     public function testApplyEscapesLikeWildcards(): void
@@ -65,7 +65,7 @@ final class TextFilterTest extends TestCase
             ->with('filter_name', '%100\\%\\_ready\\\\soon%')
             ->willReturnSelf();
 
-        TextFilter::new('name')->apply($qb, '100%_ready\\soon');
+        TextFilter::new('name')->apply(new DoctrineDataQuery($qb), '100%_ready\\soon');
     }
 
     public function testApplyIsCaseInsensitive(): void
@@ -80,7 +80,7 @@ final class TextFilterTest extends TestCase
             ->with('filter_name', '%FOO%')
             ->willReturnSelf();
 
-        TextFilter::new('name')->apply($qb, 'FOO');
+        TextFilter::new('name')->apply(new DoctrineDataQuery($qb), 'FOO');
     }
 
     public function testIsEmptyReturnsTrueForEmptyString(): void
