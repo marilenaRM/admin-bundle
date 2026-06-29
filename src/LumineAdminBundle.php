@@ -7,7 +7,6 @@ namespace Sensiolabs\LumineAdminBundle;
 use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
 use Sensiolabs\LumineAdminBundle\DataCollector\AdminDataCollector;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider;
 use Sensiolabs\LumineAdminBundle\DependencyInjection\Compiler\DataProviderPass;
 use Sensiolabs\LumineAdminBundle\Page\AbstractAdminPage;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
@@ -141,12 +140,12 @@ class LumineAdminBundle extends AbstractBundle
 
         if (class_exists(\Doctrine\ORM\EntityManager::class)) {
             $container->services()
-                ->set(DoctrineOrmDataProvider::class)
+                ->set(\Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider::class)
                 ->autowire()
                 ->autoconfigure();
 
             $container->services()
-                ->alias(DataProviderInterface::class, DoctrineOrmDataProvider::class)
+                ->alias(DataProviderInterface::class, \Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider::class)
                 ->public();
         }
 
