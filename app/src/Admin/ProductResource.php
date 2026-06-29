@@ -104,12 +104,14 @@ final class ProductResource extends AbstractResource
                         ->toggleable()
                         ->nullable()
                         ->searchable('category')
+                        ->withAllowCreate('category')
                         ->setQueryBuilder(fn ($repo) => $repo->createQueryBuilder('c')->orderBy('c.name', 'ASC')),
                     RelationField::forEntity('tags', Tag::class, 'name')
                         ->setLabel('product.field.tags')
                         ->setChoiceLabel(fn (Tag $tag): string => sprintf('%s #%d', $tag->getName(), $tag->getId()))
                         ->multiple()
                         ->searchable('tag', 'name', 15)
+                        ->withAllowCreate('tag')
                         ->setQueryBuilder(fn ($repo) => $repo->createQueryBuilder('t')->orderBy('t.name', 'ASC')),
                 ]),
             DateTimeField::new('createdAt')
