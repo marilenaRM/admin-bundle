@@ -6,6 +6,8 @@ namespace Sensiolabs\LumineAdminBundle;
 
 use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
 use Sensiolabs\LumineAdminBundle\DataCollector\AdminDataCollector;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
+use Sensiolabs\LumineAdminBundle\DependencyInjection\Compiler\DataProviderPass;
 use Sensiolabs\LumineAdminBundle\Page\AbstractAdminPage;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -33,6 +35,8 @@ class LumineAdminBundle extends AbstractBundle
 
         $container->registerForAutoconfiguration(AbstractAdminPage::class)
             ->addTag('lumine_admin.page');
+
+        $container->addCompilerPass(new DataProviderPass());
     }
 
     public function configure(DefinitionConfigurator $definition): void
@@ -132,6 +136,17 @@ class LumineAdminBundle extends AbstractBundle
                 ->autowire()
                 ->autoconfigure()
                 ->arg('$auditLogEntityClass', $config['audit_log']['entity_class']);
+        }
+
+        if (class_exists(\Doctrine\ORM\EntityManager::class)) {
+            $container->services()
+                ->set(\Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider::class)
+                ->autowire()
+                ->autoconfigure();
+
+            $container->services()
+                ->alias(DataProviderInterface::class, \Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider::class)
+                ->public();
         }
 
         if (class_exists(\Symfony\Component\Mercure\HubInterface::class)) {
