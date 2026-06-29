@@ -36,8 +36,10 @@ interface DataQueryInterface
     /**
      * Sets the current page and number of items per page.
      *
-     * @param int $page         1-based page number.
-     * @param int $itemsPerPage Maximum items to return per page.
+     * @param int $page         1-based page number (must be ≥ 1).
+     * @param int $itemsPerPage Maximum items to return per page (must be ≥ 1).
+     *
+     * @throws \InvalidArgumentException When $page < 1 or $itemsPerPage < 1.
      */
     public function setPage(int $page, int $itemsPerPage): static;
 
