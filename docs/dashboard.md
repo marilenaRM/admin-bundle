@@ -301,7 +301,14 @@ The table widget resolves the resource through the bundle registry, orders rows 
 
 ## Custom Widgets
 
-Any class implementing `WidgetInterface` can be returned from `configureWidgets()` and will be rendered on the dashboard.
+`configureWidgets()` accepts two forms for each entry:
+
+- **Plain object** — any instance of `WidgetInterface` constructed directly.
+- **Class-string** — a FQCN string of a class implementing `WidgetInterface`. The bundle resolves it from the Symfony DI container, so the class is fully autowired and can declare any dependencies in its constructor.
+
+### Plain object (no DI)
+
+Use this when the widget has no Symfony service dependencies:
 
 ```php
 namespace App\Admin\Widget;
@@ -327,9 +334,61 @@ final class KpiWidget implements WidgetInterface
 }
 ```
 
+Return the instance directly from `configureWidgets()`:
+
+```php
+public function configureWidgets(): array
+{
+    return [
+        new KpiWidget(),
+    ];
+}
+```
+
+### Service widget with DI (class-string)
+
+When the widget needs Symfony services (a repository, an HTTP client, a mailer, etc.), declare them in the constructor and return the class name instead of an instance:
+
+```php
+namespace App\Admin\Widget;
+
+use App\Repository\OrderRepository;
+use Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface;
+
+final class PendingOrdersWidget implements WidgetInterface
+{
+    private int $count = 0;
+
+    public function __construct(private readonly OrderRepository $orders)
+    {
+    }
+
+    public function getCount(): int { return $this->count; }
+
+    public function getType(): string { return 'pending_orders'; }
+    public function getLabel(): string { return 'Pending orders'; }
+    public function getTemplate(): string { return 'admin/widgets/pending_orders.html.twig'; }
+}
+```
+
+Return the FQCN from `configureWidgets()`:
+
+```php
+public function configureWidgets(): array
+{
+    return [
+        PendingOrdersWidget::class,   // resolved from the container with DI
+    ];
+}
+```
+
+The bundle resolves class-strings from a tagged service locator (`lumine_admin.widget`). Any class implementing `WidgetInterface` that is registered in the Symfony service container (via autowiring or explicit definition) is eligible. The class must use its FQCN as service ID, which is the default for all autowired services.
+
 `getTemplate()` returns the Twig template path used to render the widget. Bundle widgets use the `@LumineAdmin/components/widgets/` prefix; custom widgets can point to any application template. The template receives the widget instance as `widget`.
 
-If your custom widget needs to resolve data at request time (e.g. query the database), implement `ResolvableWidgetInterface`:
+### Resolving data at request time
+
+If your custom widget needs to query the database at request time, implement `ResolvableWidgetInterface`. This works for both plain objects and class-string services:
 
 ```php
 use Doctrine\ORM\EntityManagerInterface;
@@ -449,7 +508,7 @@ The bundled sidebar currently maps these color names to CSS classes: `primary`, 
 ## Current Limitations
 
 - Only one dashboard service is used.
-- Widget closures receive only `EntityManagerInterface`; inject application services into the dashboard class when other collaborators are needed.
+- Widget closures on `StatsCard` and chart widgets receive only `EntityManagerInterface` and `DashboardFilters`. Widgets that need other services should be implemented as service widgets (class-string) with constructor injection.
 - Table widgets currently order by the resource entity identifier descending and do not expose custom query hooks.
 - Chart widgets require Chart.js to be available to the consuming application frontend.
 - Navigation links are external only; use resource groups for generated admin links.

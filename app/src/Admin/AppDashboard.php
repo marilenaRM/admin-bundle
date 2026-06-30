@@ -146,6 +146,8 @@ final class AppDashboard extends AbstractDashboard
             PieChart::new('dashboard.chart.user_roles')
                 ->withData(['Admin' => 3, 'Editor' => 12, 'Viewer' => 27]),
             new RecentOrdersWidget(),
+            // Class-string: resolved from the container with autowired dependencies (BKL-222)
+            ServiceAwareWidget::class,
         ];
     }
 

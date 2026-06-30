@@ -6,6 +6,7 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\ActionInterface;
 use Sensiolabs\LumineAdminBundle\Controller\AdminController;
@@ -72,6 +73,7 @@ final class AdminControllerDenyUnauthorizedActionTest extends TestCase
             new NavigationResolver(new DashboardRegistry([]), $registry, $em, new AdminPageRegistry([]), $security, $this->createStub(UrlGeneratorInterface::class)),
             new FormSectionBuilder($security),
             new InfolistRenderer(new PropertyAccessor()),
+            $this->createMock(ContainerInterface::class),
         );
 
         $method = new \ReflectionMethod($controller, 'denyUnauthorizedAction');

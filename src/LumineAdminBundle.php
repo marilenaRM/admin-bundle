@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle;
 
 use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
+use Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface;
 use Sensiolabs\LumineAdminBundle\DataCollector\AdminDataCollector;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\DependencyInjection\Compiler\DataProviderPass;
@@ -35,6 +36,9 @@ class LumineAdminBundle extends AbstractBundle
 
         $container->registerForAutoconfiguration(AbstractAdminPage::class)
             ->addTag('lumine_admin.page');
+
+        $container->registerForAutoconfiguration(WidgetInterface::class)
+            ->addTag('lumine_admin.widget');
 
         $container->addCompilerPass(new DataProviderPass());
     }

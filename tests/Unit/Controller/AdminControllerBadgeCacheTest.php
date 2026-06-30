@@ -6,6 +6,7 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Controller\AdminController;
 use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
@@ -78,6 +79,7 @@ final class AdminControllerBadgeCacheTest extends TestCase
             $navigationResolver,
             new FormSectionBuilder($security),
             new InfolistRenderer(new PropertyAccessor()),
+            $this->createMock(ContainerInterface::class),
         );
 
         $resolveNavigation = new \ReflectionMethod($controller, 'resolveNavigation');
