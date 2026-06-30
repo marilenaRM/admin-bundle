@@ -17,6 +17,16 @@ use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
 #[AsDashboard(slug: 'hr', label: 'dashboard.hr.label', icon: 'heroicons:users')]
 final class HrDashboard extends AbstractDashboard
 {
+    public function getTitle(): string
+    {
+        return 'Ressources Humaines';
+    }
+
+    public function getSubtitle(): string
+    {
+        return 'Gestion des collaborateurs, contrats et congés';
+    }
+
     public function configureWidgets(): array
     {
         return [

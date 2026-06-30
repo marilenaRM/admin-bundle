@@ -106,6 +106,26 @@ final class DashboardControllerTest extends WebTestCase
         self::assertStringContainsString('Human Resources', $content);
     }
 
+    // --- BKL-230: dashboard title and subtitle ---
+
+    public function testAppDashboardDisplaysCustomTitle(): void
+    {
+        $this->client->loginUser($this->createAdminUser('Admin2', 'admin2@dashboard-test.com'));
+        $this->client->request('GET', '/admin/dashboard/ecommerce');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('h1', 'E-commerce');
+    }
+
+    public function testHrDashboardDisplaysCustomTitle(): void
+    {
+        $this->client->loginUser($this->createAdminUser('Admin3', 'admin3@dashboard-test.com'));
+        $this->client->request('GET', '/admin/dashboard/hr');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('h1', 'Ressources Humaines');
+    }
+
     // --- Role-restricted dashboard ---
 
     public function testDashboardWithRequiredRoleRequiresRole(): void

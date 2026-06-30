@@ -152,6 +152,8 @@ final class AdminController extends AbstractController
                 'resources' => $resources,
                 'navigationGroups' => $navigationGroups,
                 'currentDashboard' => $dashboard,
+                'dashboard_title' => $dashboard->getTitle(),
+                'dashboard_subtitle' => $dashboard->getSubtitle(),
             ]);
         }
 
@@ -164,6 +166,8 @@ final class AdminController extends AbstractController
             'resources' => $resources,
             'stats' => $stats,
             'navigationGroups' => $navigationGroups,
+            'dashboard_title' => 'nav.dashboard',
+            'dashboard_subtitle' => 'dashboard.subtitle',
         ]);
     }
 
