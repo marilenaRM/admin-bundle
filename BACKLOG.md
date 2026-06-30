@@ -16,7 +16,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | demo P2 ✅ | [BKL-234](#bkl-234---demp2-fixtures-articles--published_at-réparti-sur-12-mois-glissants-pour-le-linechart) | Fixtures articles — `published_at` réparti sur 12 mois glissants pour le LineChart |
 | demo P2 ✅ | [BKL-233](#bkl-233---demp2-appdashboard--serviceawarewidget-métier--palette-couleurs-cohérente-des-charts) | `AppDashboard` — `ServiceAwareWidget` métier + palette couleurs cohérente |
 | demo P2 🔴 🔄 | [BKL-231](#bkl-231---demp2-hrdashboard--enrichissement-des-widgets-demandes-de-congés-et-embauches-récentes) | `HrDashboard` — enrichissement des widgets (demandes de congés + embauches récentes) |
-| feature P2 🔴 🔄 | [BKL-230](#bkl-230---featurep2-abstractdashboard--titre-et-sous-titre-personnalisables-par-dashboard) | `AbstractDashboard` — titre et sous-titre personnalisables par dashboard |
+| feature P2 ✅ | [BKL-230](#bkl-230---featurep2-abstractdashboard--titre-et-sous-titre-personnalisables-par-dashboard) | `AbstractDashboard` — titre et sous-titre personnalisables par dashboard |
 | bug P2 ✅ | [BKL-228](#bkl-228---bugp2-dashboard-e-commerce--lignes-de-la-liste-dernières-commandes-non-cliquables) | Dashboard e-commerce — lignes "Dernières commandes" non cliquables |
 | demo P2 🔴 🔄 | [BKL-229](#bkl-229---demop2-demo-dto--domaine-météo-avec-dataproviderinterface-custom-sans-doctrine) | Demo DTO — domaine "Météo" avec `DataProviderInterface` custom (sans Doctrine) |
 | feature P3 ✅ | [BKL-226](#bkl-226---featurep3-navigationdashboard--lien-vers-un-dashboard-dans-configurnavigation) | `NavigationDashboard` — lien type-safe vers un dashboard dans `configureNavigation()` |
@@ -3508,7 +3508,7 @@ Sans `->collapsible()`, le groupe reste statique (rétrocompatibilité).
 
 ### BKL-230 - [feature/P2] `AbstractDashboard` — titre et sous-titre personnalisables par dashboard
 
-**Statut :** ouvert
+**Statut :** ✅ Livré — PR #270
 
 **Constat :** Le template `dashboard.html.twig` affiche systématiquement les clés de traduction du bundle `nav.dashboard` ("Tableau de bord") en `<h1>` et `dashboard.subtitle` ("Vue d'ensemble de vos ressources") en sous-titre, quels que soient le dashboard affiché et sa configuration. Il n'existe aucune API pour surcharger ces valeurs dans une sous-classe d'`AbstractDashboard`. Dans la démo, `AppDashboard` (e-commerce) et `HrDashboard` apparaissent donc avec le même titre générique.
 
