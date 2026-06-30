@@ -3126,3 +3126,21 @@ Statut : ✅ livré — `tests/Unit/DataProvider/InMemoryDataProviderTest.php` (
 5. Ajouter une entrée dans `RELEASE_CHECKLIST.md` : vérifier qu'aucun `EntityManagerInterface` ni `QueryBuilder` n'apparaît dans les signatures publiques (hors `src/DataProvider/Doctrine/`).
 
 ---
+
+### BKL-219 - [feat/P2] `#[AsAdminResource]` — option `mercureTopics` dans l'attribut
+
+Statut : ouvert
+
+**Contexte :** Mercure est actuellement activable uniquement par chaînage de méthodes (`$this->mercure('topic1', ...)` dans la resource). L'objectif est de permettre la configuration directement dans le décorateur `#[AsAdminResource]`, à l'image de l'option `mercure:` dans API Platform.
+
+**Attendu :**
+
+1. Ajouter `public readonly array $mercureTopics = []` dans `AsAdminResource`.
+
+2. Dans `AbstractResource::getMercureTopics()` : si `$this->mercureTopics` est vide (aucun appel à `mercure()`), lire `$attr->mercureTopics` avec les mêmes gardes (`class_exists`, conflit avec `poll()`).
+
+3. Mettre à jour `AbstractResource::poll()` pour détecter le conflit avec les topics définis en attribut.
+
+4. Ajouter un test unitaire couvrant la lecture depuis l'attribut, la garde `class_exists`, et le conflit `poll`/`mercure`.
+
+---
