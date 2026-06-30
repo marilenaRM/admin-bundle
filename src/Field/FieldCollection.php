@@ -76,7 +76,9 @@ final class FieldCollection implements \IteratorAggregate, \Countable
     {
         return array_values(array_filter(
             $this->fieldMap,
-            fn (FieldInterface $f) => $f->isShownOnIndex() && ($security === null || !$f->isHidden($security)),
+            fn (FieldInterface $f) => $f->isShownOnIndex()
+                && ($security === null || !$f->isHidden($security))
+                && ($security === null || $this->isFieldPermissionGranted($f, $security)),
         ));
     }
 
@@ -85,7 +87,9 @@ final class FieldCollection implements \IteratorAggregate, \Countable
     {
         return array_values(array_filter(
             $this->fieldMap,
-            fn (FieldInterface $f) => $f->isShownOnForm() && ($security === null || !$f->isHidden($security)),
+            fn (FieldInterface $f) => $f->isShownOnForm()
+                && ($security === null || !$f->isHidden($security))
+                && ($security === null || $this->isFieldPermissionGranted($f, $security)),
         ));
     }
 
@@ -94,7 +98,9 @@ final class FieldCollection implements \IteratorAggregate, \Countable
     {
         return array_values(array_filter(
             $this->fieldMap,
-            fn (FieldInterface $f) => $f->isShownOnDetail() && ($security === null || !$f->isHidden($security)),
+            fn (FieldInterface $f) => $f->isShownOnDetail()
+                && ($security === null || !$f->isHidden($security))
+                && ($security === null || $this->isFieldPermissionGranted($f, $security)),
         ));
     }
 
@@ -103,7 +109,9 @@ final class FieldCollection implements \IteratorAggregate, \Countable
     {
         return array_values(array_filter(
             $this->fieldMap,
-            fn (FieldInterface $f) => $f->isSearchable() && ($security === null || !$f->isHidden($security)),
+            fn (FieldInterface $f) => $f->isSearchable()
+                && ($security === null || !$f->isHidden($security))
+                && ($security === null || $this->isFieldPermissionGranted($f, $security)),
         ));
     }
 
@@ -112,8 +120,24 @@ final class FieldCollection implements \IteratorAggregate, \Countable
     {
         return array_values(array_filter(
             $this->fieldMap,
-            fn (FieldInterface $f) => $f->isSortable() && ($security === null || !$f->isHidden($security)),
+            fn (FieldInterface $f) => $f->isSortable()
+                && ($security === null || !$f->isHidden($security))
+                && ($security === null || $this->isFieldPermissionGranted($f, $security)),
         ));
+    }
+
+    private function isFieldPermissionGranted(FieldInterface $field, Security $security): bool
+    {
+        if (!$field instanceof SecuredFieldInterface) {
+            return true;
+        }
+
+        $permission = $field->getPermission();
+        if ($permission === null) {
+            return true;
+        }
+
+        return $security->isGranted($permission);
     }
 
     public function has(string $name): bool

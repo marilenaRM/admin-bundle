@@ -71,6 +71,11 @@ services:
         autowire: true
         autoconfigure: true
 
+    Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\FieldPermission\:
+        resource: '../../tests/Fixtures/Admin/FieldPermission/'
+        autowire: true
+        autoconfigure: true
+
     Sensiolabs\LumineAdminBundle\Tests\Functional\TestCrudEventListener:
         public: true
         autoconfigure: true
