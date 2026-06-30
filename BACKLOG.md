@@ -17,7 +17,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | demo P2 ✅ | [BKL-233](#bkl-233---demp2-appdashboard--serviceawarewidget-métier--palette-couleurs-cohérente-des-charts) | `AppDashboard` — `ServiceAwareWidget` métier + palette couleurs cohérente |
 | demo P2 🔴 | [BKL-231](#bkl-231---demp2-hrdashboard--enrichissement-des-widgets-demandes-de-congés-et-embauches-récentes) | `HrDashboard` — enrichissement des widgets (demandes de congés + embauches récentes) |
 | feature P2 🔴 🔄 | [BKL-230](#bkl-230---featurep2-abstractdashboard--titre-et-sous-titre-personnalisables-par-dashboard) | `AbstractDashboard` — titre et sous-titre personnalisables par dashboard |
-| bug P2 🔴 🔄 | [BKL-228](#bkl-228---bugp2-dashboard-e-commerce--lignes-de-la-liste-dernières-commandes-non-cliquables) | Dashboard e-commerce — lignes "Dernières commandes" non cliquables |
+| bug P2 ✅ | [BKL-228](#bkl-228---bugp2-dashboard-e-commerce--lignes-de-la-liste-dernières-commandes-non-cliquables) | Dashboard e-commerce — lignes "Dernières commandes" non cliquables |
 | demo P2 🔴 🔄 | [BKL-229](#bkl-229---demop2-demo-dto--domaine-météo-avec-dataproviderinterface-custom-sans-doctrine) | Demo DTO — domaine "Météo" avec `DataProviderInterface` custom (sans Doctrine) |
 | feature P3 ✅ | [BKL-226](#bkl-226---featurep3-navigationdashboard--lien-vers-un-dashboard-dans-configurnavigation) | `NavigationDashboard` — lien type-safe vers un dashboard dans `configureNavigation()` |
 | feature P3 ✅ | [BKL-227](#bkl-227---featurep3-navigationgroup-collapsible--groupes-sidebar-ouvrablesformables-au-clic) | `NavigationGroup` collapsible — groupes sidebar ouvrables/fermables au clic |
@@ -3424,7 +3424,7 @@ Sans `->collapsible()`, le groupe reste statique (rétrocompatibilité).
 
 ### BKL-228 - [bug/P2] Dashboard e-commerce — lignes de la liste "Dernières commandes" non cliquables
 
-**Statut :** ouvert
+**Statut :** ✅ Livré — PR #269
 
 **Constat :** Sur le widget "Dernières commandes" du dashboard e-commerce de la démo app, les lignes du tableau ne déclenchent pas la navigation vers la page Show de la commande. Le controller Stimulus `lumine-row-link` ne semble pas appliqué (ou le guard `closest()` échoue) sur ce widget, contrairement aux list views standard des resources.
 
