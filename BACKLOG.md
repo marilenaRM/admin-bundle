@@ -13,7 +13,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | Priorité | ID | Sujet |
 |---|---|---|
 | feature P2 ✅ | [BKL-221](#bkl-221---featurep2-widgets-extensibles--gettemplate--resolvablewidgetinterface) | Widgets extensibles — `getTemplate()` + `ResolvableWidgetInterface` |
-| feature P3 | [BKL-222](#bkl-222---featurep3-widgets-extensibles--injection-de-services-dans-configurewidgets) | Widgets extensibles — injection de services dans `configureWidgets()` |
+| feature P3 🔄 | [BKL-222](#bkl-222---featurep3-widgets-extensibles--injection-de-services-dans-configurewidgets) | Widgets extensibles — injection de services dans `configureWidgets()` |
 | arch P1 ✅ | [BKL-213](#bkl-213---archp1-agnosticisme-orm--adr--définition-des-trois-interfaces) | Agnosticisme ORM — ADR + définition des trois interfaces |
 | arch P1 ✅ | [BKL-214](#bkl-214---archp1-agnosticisme-orm--migrer-filterinterface-vers-dataqueryinterface) | Agnosticisme ORM — migrer `FilterInterface` vers `DataQueryInterface` |
 | arch P1 ✅ | [BKL-215](#bkl-215---archp1-agnosticisme-orm--migrer-abstractresource--resourcelistcomponent--admincontroller) | Agnosticisme ORM — migrer `AbstractResource` + `ResourceListComponent` + `AdminController` |
