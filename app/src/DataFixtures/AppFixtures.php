@@ -97,6 +97,11 @@ final class AppFixtures extends Fixture
             foreach ($productTags as $tagName) {
                 $product->addTag($tags[$tagName]);
             }
+            if ($name === 'Webcam HD 1080p') {
+                $product->applyDiscount(20);
+            } elseif ($name === 'Casque audio') {
+                $product->applyDiscount(15);
+            }
             $manager->persist($product);
         }
 
