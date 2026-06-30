@@ -6,8 +6,8 @@ namespace App\Admin;
 
 use App\Entity\Media;
 use App\Entity\MediaType;
-use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Action\BulkAction;
 use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
@@ -95,8 +95,12 @@ final class MediaResource extends AbstractResource
             BulkDeleteAction::make(),
             BulkAction::make(
                 'delete_files',
-                function (array $ids, EntityManagerInterface $em): void {
-                    foreach ($em->getRepository(Media::class)->findBy(['id' => $ids]) as $media) {
+                function (array $ids, DataProviderInterface $dataProvider): void {
+                    foreach ($ids as $id) {
+                        $media = $dataProvider->findOne(Media::class, $id);
+                        if (!$media instanceof Media) {
+                            continue;
+                        }
                         $pairs = [
                             [$media->getFilePath(), $this->projectDir . '/public/' . self::UPLOAD_DIR_IMAGES . '/'],
                             [$media->getDocument(), $this->projectDir . '/public/' . self::UPLOAD_DIR_DOCUMENTS . '/'],
@@ -111,7 +115,7 @@ final class MediaResource extends AbstractResource
                         $media->setMimeType(null);
                         $media->setFileSize(null);
                     }
-                    $em->flush();
+                    $dataProvider->flush();
                 }
             )
                 ->setLabel('media.action.delete_files')

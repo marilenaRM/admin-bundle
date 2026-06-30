@@ -10,6 +10,7 @@ use App\Entity\Product;
 use App\Entity\Tag;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
@@ -255,7 +256,7 @@ final class ProductResource extends AbstractResource
                 ->validateUsing(static fn (object $record): ?TranslatableMessage => $record instanceof Product && (float) $record->getPrice() <= 0
                     ? new TranslatableMessage('product.action.discount_requires_positive_price')
                     : null)
-                ->action(fn (object $record, array $data, EntityManagerInterface $em) => $record->applyDiscount((int) $data['percent']))
+                ->action(fn (object $record, array $data, DataProviderInterface $dataProvider) => $record->applyDiscount((int) $data['percent']))
                 ->requireRole('ROLE_SUPER_ADMIN'),
         ]);
     }

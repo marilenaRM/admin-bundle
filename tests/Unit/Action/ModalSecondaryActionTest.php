@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
 
-use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Action\ModalSecondaryAction;
 
 final class ModalSecondaryActionTest extends TestCase
@@ -30,26 +30,26 @@ final class ModalSecondaryActionTest extends TestCase
         $called = false;
         $record = new \stdClass();
         $data = ['reason' => 'invalid'];
-        $em = $this->createMock(EntityManagerInterface::class);
+        $dataProvider = $this->createMock(DataProviderInterface::class);
 
         ModalSecondaryAction::make('reject')
-            ->action(static function (object $r, array $d, EntityManagerInterface $passedEm) use (&$called, $record, $data, $em): void {
+            ->action(static function (object $r, array $d, DataProviderInterface $passedDataProvider) use (&$called, $record, $data, $dataProvider): void {
                 self::assertSame($record, $r);
                 self::assertSame($data, $d);
-                self::assertSame($em, $passedEm);
+                self::assertSame($dataProvider, $passedDataProvider);
                 $called = true;
             })
-            ->execute($record, $data, $em);
+            ->execute($record, $data, $dataProvider);
 
         self::assertTrue($called);
     }
 
     public function testDefaultHandlerDoesNothingOnExecute(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
+        $dataProvider = $this->createMock(DataProviderInterface::class);
 
         // Should not throw
-        ModalSecondaryAction::make('reject')->execute(new \stdClass(), [], $em);
+        ModalSecondaryAction::make('reject')->execute(new \stdClass(), [], $dataProvider);
 
         self::assertTrue(true);
     }
@@ -57,7 +57,7 @@ final class ModalSecondaryActionTest extends TestCase
     public function testHandlerCanBeReplacedWithNewAction(): void
     {
         $calls = [];
-        $em = $this->createMock(EntityManagerInterface::class);
+        $dataProvider = $this->createMock(DataProviderInterface::class);
 
         $action = ModalSecondaryAction::make('reject')
             ->action(static function () use (&$calls): void {
@@ -67,7 +67,7 @@ final class ModalSecondaryActionTest extends TestCase
                 $calls[] = 'second';
             });
 
-        $action->execute(new \stdClass(), [], $em);
+        $action->execute(new \stdClass(), [], $dataProvider);
 
         self::assertSame(['second'], $calls);
     }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Action;
 
-use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 
 trait BadgeCapableTrait
 {
@@ -29,7 +29,7 @@ trait BadgeCapableTrait
         return $this;
     }
 
-    public function resolveBadge(EntityManagerInterface $em): int
+    public function resolveBadge(DataProviderInterface $dataProvider): int
     {
         if ($this->badgeValue === null) {
             return 0;
@@ -40,7 +40,7 @@ trait BadgeCapableTrait
         }
 
         try {
-            return (int) ($this->badgeValue)($em);
+            return (int) ($this->badgeValue)($dataProvider);
         } catch (\Throwable) {
             return 0;
         }

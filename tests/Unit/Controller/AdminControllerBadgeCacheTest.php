@@ -17,6 +17,7 @@ use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Sensiolabs\LumineAdminBundle\Infolist\InfolistRenderer;
 use Sensiolabs\LumineAdminBundle\Service\ExportService;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Service\ImportService;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -63,6 +64,7 @@ final class AdminControllerBadgeCacheTest extends TestCase
             $registry,
             $dashboardRegistry,
             $em,
+            $this->createMock(DataProviderInterface::class),
             new PropertyAccessor(),
             $this->createMock(TranslatorInterface::class),
             $security,

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Action;
 
-use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
 final class BulkDeleteAction implements BulkActionInterface
@@ -31,19 +31,19 @@ final class BulkDeleteAction implements BulkActionInterface
     public function getIcon(): string { return 'trash'; }
     public function getRequiredRole(): ?string { return $this->requiredRole; }
 
-    public function execute(array $ids, EntityManagerInterface $em, AbstractResource $resource): void
+    public function execute(array $ids, DataProviderInterface $dataProvider, AbstractResource $resource): void
     {
         $class = $resource->getEntityClass();
         $softDeletable = $resource->isSoftDeletable();
         foreach ($ids as $id) {
-            $entity = $em->find($class, $id);
+            $entity = $dataProvider->findOne($class, $id);
             if ($entity === null) {
                 continue;
             }
             if ($softDeletable) {
                 $resource->softDelete($entity);
             } else {
-                $em->remove($entity);
+                $dataProvider->remove($entity);
             }
         }
     }

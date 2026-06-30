@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
 
-use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionInterruptedException;
 use Sensiolabs\LumineAdminBundle\Action\BulkAction;
 use Sensiolabs\LumineAdminBundle\Action\ModalAction;
@@ -19,11 +19,11 @@ final class LifecycleActionTest extends TestCase
         $calls = [];
         $record = new \stdClass();
         $data = ['total' => 42];
-        $em = $this->createMock(EntityManagerInterface::class);
+        $dataProvider = $this->createMock(DataProviderInterface::class);
 
         ModalAction::make('approve')
-            ->validateUsing(static function (object $value, array $submitted, EntityManagerInterface $manager) use (&$calls, $record, $data, $em): null {
-                self::assertSame([$record, $data, $em], [$value, $submitted, $manager]);
+            ->validateUsing(static function (object $value, array $submitted, DataProviderInterface $dp) use (&$calls, $record, $data, $dataProvider): null {
+                self::assertSame([$record, $data, $dataProvider], [$value, $submitted, $dp]);
                 $calls[] = 'validate';
 
                 return null;
@@ -37,7 +37,7 @@ final class LifecycleActionTest extends TestCase
             ->after(static function () use (&$calls): void {
                 $calls[] = 'after';
             })
-            ->execute($record, $data, $em);
+            ->execute($record, $data, $dataProvider);
 
         self::assertSame(['validate', 'before', 'handle', 'after'], $calls);
     }
@@ -58,7 +58,7 @@ final class LifecycleActionTest extends TestCase
             });
 
         try {
-            $action->execute(new \stdClass(), [], $this->createMock(EntityManagerInterface::class));
+            $action->execute(new \stdClass(), [], $this->createMock(DataProviderInterface::class));
             self::fail('The validation should interrupt the action.');
         } catch (ActionInterruptedException $exception) {
             self::assertInstanceOf(TranslatableMessage::class, $exception->getReason());
@@ -80,7 +80,7 @@ final class LifecycleActionTest extends TestCase
         $this->expectExceptionMessage('Approval is closed.');
 
         try {
-            $action->execute(new \stdClass(), [], $this->createMock(EntityManagerInterface::class));
+            $action->execute(new \stdClass(), [], $this->createMock(DataProviderInterface::class));
         } finally {
             self::assertFalse($handled);
         }
@@ -98,7 +98,7 @@ final class LifecycleActionTest extends TestCase
         $this->expectException(\RuntimeException::class);
 
         try {
-            $action->execute(new \stdClass(), [], $this->createMock(EntityManagerInterface::class));
+            $action->execute(new \stdClass(), [], $this->createMock(DataProviderInterface::class));
         } finally {
             self::assertFalse($afterCalled);
         }
@@ -108,12 +108,12 @@ final class LifecycleActionTest extends TestCase
     {
         $calls = [];
         $ids = ['10', '20'];
-        $em = $this->createMock(EntityManagerInterface::class);
+        $dataProvider = $this->createMock(DataProviderInterface::class);
         $resource = $this->createMock(AbstractResource::class);
 
         BulkAction::make('publish')
-            ->validateUsing(static function (array $values, EntityManagerInterface $manager) use (&$calls, $ids, $em): null {
-                self::assertSame([$ids, $em], [$values, $manager]);
+            ->validateUsing(static function (array $values, DataProviderInterface $dp) use (&$calls, $ids, $dataProvider): null {
+                self::assertSame([$ids, $dataProvider], [$values, $dp]);
                 $calls[] = 'validate';
 
                 return null;
@@ -127,7 +127,7 @@ final class LifecycleActionTest extends TestCase
             ->after(static function () use (&$calls): void {
                 $calls[] = 'after';
             })
-            ->execute($ids, $em, $resource);
+            ->execute($ids, $dataProvider, $resource);
 
         self::assertSame(['validate', 'before', 'handle', 'after'], $calls);
     }
@@ -139,6 +139,6 @@ final class LifecycleActionTest extends TestCase
         $this->expectException(\UnexpectedValueException::class);
         $this->expectExceptionMessage('Action validator must return null');
 
-        $action->execute([], $this->createMock(EntityManagerInterface::class), $this->createMock(AbstractResource::class));
+        $action->execute([], $this->createMock(DataProviderInterface::class), $this->createMock(AbstractResource::class));
     }
 }

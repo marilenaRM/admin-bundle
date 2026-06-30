@@ -16,6 +16,7 @@ use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
 use Sensiolabs\LumineAdminBundle\Doctrine\LikePattern;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
 use Sensiolabs\LumineAdminBundle\Filter\AbstractFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
@@ -40,6 +41,8 @@ abstract class AbstractResource implements LoggerAwareInterface
     /** @var list<string> */ private array $mercureTopics = [];
     protected bool $inlineModalEnabled = false;
     protected ?Security $security = null;
+    protected ?EntityManagerInterface $em = null;
+    protected ?DataProviderInterface $dataProvider = null;
 
     public function __construct() {}
 
@@ -47,6 +50,18 @@ abstract class AbstractResource implements LoggerAwareInterface
     public function setSecurity(Security $security): void
     {
         $this->security = $security;
+    }
+
+    #[Required]
+    public function setEntityManager(EntityManagerInterface $em): void
+    {
+        $this->em = $em;
+    }
+
+    #[Required]
+    public function setDataProvider(DataProviderInterface $dataProvider): void
+    {
+        $this->dataProvider = $dataProvider;
     }
 
     abstract public function getEntityClass(): string;
@@ -189,14 +204,14 @@ abstract class AbstractResource implements LoggerAwareInterface
         return [];
     }
 
-    public function findDataCollection(EntityManagerInterface $em): QueryBuilder
+    public function findDataCollection(): \Doctrine\ORM\QueryBuilder
     {
-        return $em->getRepository($this->getEntityClass())->createQueryBuilder('e');
+        return $this->em->getRepository($this->getEntityClass())->createQueryBuilder('e');
     }
 
-    public function findDataItem(EntityManagerInterface $em, int|string $id): ?object
+    public function findDataItem(int|string $id): ?object
     {
-        return $em->getRepository($this->getEntityClass())->find($id);
+        return $this->dataProvider->findOne($this->getEntityClass(), $id);
     }
 
     public function getEntityIdentifier(object $entity): string|int
@@ -279,17 +294,16 @@ abstract class AbstractResource implements LoggerAwareInterface
         (new \ReflectionClass($entity))->getProperty('deletedAt')->setValue($entity, null);
     }
 
-    public function countDataCollection(EntityManagerInterface $em): int
+    public function countDataCollection(): int
     {
-        $idField = $em->getClassMetadata($this->getEntityClass())->getSingleIdentifierFieldName();
-        $qb = $this->findDataCollection($em);
+        $qb = $this->findDataCollection();
         $alias = $this->resolveRootAlias($qb);
 
         if ($this->isSoftDeletable()) {
             $qb->andWhere($alias . '.deletedAt IS NULL');
         }
 
-        return (int) $qb->select('COUNT(' . $alias . '.' . $idField . ')')->getQuery()->getSingleScalarResult();
+        return $this->dataProvider->countCollection(new DoctrineDataQuery($qb));
     }
 
     /**
@@ -301,7 +315,7 @@ abstract class AbstractResource implements LoggerAwareInterface
         array $criteria,
     ): QueryBuilder {
         $idField = $em->getClassMetadata($this->getEntityClass())->getSingleIdentifierFieldName();
-        $qb = $this->findDataCollection($em);
+        $qb = $this->findDataCollection();
         $alias = $this->resolveRootAlias($qb);
 
         /** @var array<string, string> $joinRegistry */
@@ -512,14 +526,14 @@ abstract class AbstractResource implements LoggerAwareInterface
         return $this->badgeColor;
     }
 
-    public function resolveBadge(EntityManagerInterface $em): int
+    public function resolveBadge(): int
     {
         if ($this->badgeCallback === null) {
             return 0;
         }
 
         try {
-            return (int) ($this->badgeCallback)($em);
+            return (int) ($this->badgeCallback)($this->em);
         } catch (\Throwable $e) {
             $this->logger?->warning('resolveBadge() threw an exception in resource "{resource}": {message}', [
                 'resource' => static::class,

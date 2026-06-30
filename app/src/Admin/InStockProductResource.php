@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Admin;
 
 use App\Entity\Product;
-use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\QueryBuilder;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
@@ -21,9 +19,9 @@ final class InStockProductResource extends AbstractResource
         return Product::class;
     }
 
-    public function findDataCollection(EntityManagerInterface $em): QueryBuilder
+    public function findDataCollection(): \Doctrine\ORM\QueryBuilder
     {
-        return $em->getRepository($this->getEntityClass())
+        return $this->em->getRepository($this->getEntityClass())
             ->createQueryBuilder('e')
             ->andWhere('e.inStock = true');
     }

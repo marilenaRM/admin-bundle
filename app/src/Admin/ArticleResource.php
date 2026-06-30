@@ -6,8 +6,8 @@ namespace App\Admin;
 
 use App\Entity\Article;
 use App\Entity\ArticleStatus;
-use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\ActionGroup;
 use Sensiolabs\LumineAdminBundle\Action\ActionGroupCollection;
@@ -272,10 +272,10 @@ final class ArticleResource extends AbstractResource
         return $entity->getSlug() ?? $entity->getId();
     }
 
-    public function findDataItem(EntityManagerInterface $em, int|string $id): ?object
+    public function findDataItem(int|string $id): ?object
     {
-        return $em->getRepository($this->getEntityClass())->findOneBy(['slug' => $id])
-            ?? $em->getRepository($this->getEntityClass())->find($id);
+        return $this->em->getRepository($this->getEntityClass())->findOneBy(['slug' => $id])
+            ?? $this->em->getRepository($this->getEntityClass())->find($id);
     }
 
     public function configureRelationManagers(): array
@@ -303,15 +303,19 @@ final class ArticleResource extends AbstractResource
             BulkForceDeleteAction::make(),
             BulkAction::make(
                 'publish',
-                function (array $ids, EntityManagerInterface $em): void {
+                function (array $ids, DataProviderInterface $dataProvider): void {
                     $now = new \DateTimeImmutable();
-                    foreach ($em->getRepository(Article::class)->findBy(['id' => $ids]) as $article) {
+                    foreach ($ids as $id) {
+                        $article = $dataProvider->findOne(Article::class, $id);
+                        if (!$article instanceof Article) {
+                            continue;
+                        }
                         $article->setStatus(ArticleStatus::Published);
                         if ($article->getPublishedAt() === null) {
                             $article->setPublishedAt($now);
                         }
                     }
-                    $em->flush();
+                    $dataProvider->flush();
                 }
             )
                 ->setLabel('article.action.publish')

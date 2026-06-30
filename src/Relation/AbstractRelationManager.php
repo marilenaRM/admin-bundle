@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Relation;
 
-use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\DataProvider\ResourceMetadataInterface;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Symfony\Component\Security\Core\User\UserInterface;
 
@@ -46,8 +46,8 @@ abstract class AbstractRelationManager
     {
     }
 
-    public function getRelatedEntityClass(EntityManagerInterface $em, object $parentEntity): string
+    public function getRelatedEntityClass(ResourceMetadataInterface $metadata): string
     {
-        return $em->getClassMetadata($parentEntity::class)->getAssociationTargetClass($this->relationship);
+        return $metadata->getAssociationTargetClass($this->relationship);
     }
 }

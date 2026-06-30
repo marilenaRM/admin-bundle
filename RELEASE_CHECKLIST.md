@@ -69,6 +69,8 @@ Cette checklist doit etre verte avant de tagger une release publique stabilisee.
 - [x] Les templates/blocs Twig personnalisables sont explicites.
 - [x] La convention alias Doctrine `e` pour `findDataCollection()` est documentee.
 - [x] La limite ou le support des IDs string/UUID est tranche.
+- [x] `DataProviderInterface`, `DataQueryInterface` et `ResourceMetadataInterface` sont documentes comme extension points stables (`docs/public-api.md#data-provider`).
+- [x] Aucun `EntityManagerInterface` ni `QueryBuilder` n'apparait dans les signatures publiques stables en dehors de `src/DataProvider/Doctrine/` (verifier : `grep -r "EntityManagerInterface\|QueryBuilder" src/ --include="*.php" -l | grep -v "src/DataProvider/Doctrine/"`).
 - [ ] Les duplicate resource slugs echouent avec une exception claire.
 - [ ] Les champs global search invalides echouent avec une erreur claire ou sont valides.
 - [ ] Les dependances optionnelles ont un comportement teste.

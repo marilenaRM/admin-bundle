@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Action;
 
-use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 
 final class ModalSecondaryAction
 {
@@ -46,8 +46,8 @@ final class ModalSecondaryAction
         return $this->label;
     }
 
-    public function execute(object $record, array $data, EntityManagerInterface $em): void
+    public function execute(object $record, array $data, DataProviderInterface $dataProvider): void
     {
-        ($this->handler)($record, $data, $em);
+        ($this->handler)($record, $data, $dataProvider);
     }
 }
