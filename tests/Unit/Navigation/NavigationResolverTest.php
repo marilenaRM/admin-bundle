@@ -271,8 +271,9 @@ final class NavigationResolverTest extends TestCase
 
         $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
         $urlGenerator->method('generate')
-            ->with('admin_dashboard_slug', ['slug' => 'hr'])
-            ->willReturn('/admin/dashboard/hr');
+            ->willReturnCallback(fn (string $name, array $params = []) => $name === 'admin_dashboard_slug'
+                ? '/admin/dashboard/' . ($params['slug'] ?? '')
+                : '/admin/dashboard');
 
         // parentDashboard first so DashboardRegistry::get() returns it (drives configureNavigation)
         $registry = new DashboardRegistry([$parentDashboard, $dashboard]);

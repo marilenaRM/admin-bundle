@@ -30,6 +30,7 @@ final class StimulusLazyLoadingTest extends TestCase
         'lumine_dropdown_controller.js',
         'lumine_form_guard_controller.js',
         'lumine_inline_create_controller.js',
+        'lumine_nav_group_controller.js',
         'lumine_media_upload_controller.js',
         'lumine_notifications_controller.js',
         'lumine_password_controller.js',

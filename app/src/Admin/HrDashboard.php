@@ -37,6 +37,7 @@ final class HrDashboard extends AbstractDashboard
         return [
             NavigationGroup::make('nav.group.hr')
                 ->setIcon('briefcase')
+                ->collapsible()
                 ->add(DepartmentResource::class)
                 ->add(EmployeeResource::class)
                 ->add(LeaveRequestResource::class),

@@ -13,7 +13,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | Priorité | ID | Sujet |
 |---|---|---|
 | feature P3 ✅ | [BKL-226](#bkl-226---featurep3-navigationdashboard--lien-vers-un-dashboard-dans-configurnavigation) | `NavigationDashboard` — lien type-safe vers un dashboard dans `configureNavigation()` |
-| feature P3 🔄 | [BKL-227](#bkl-227---featurep3-navigationgroup-collapsible--groupes-sidebar-ouvrablesformables-au-clic) | `NavigationGroup` collapsible — groupes sidebar ouvrables/fermables au clic |
+| feature P3 ✅ | [BKL-227](#bkl-227---featurep3-navigationgroup-collapsible--groupes-sidebar-ouvrablesformables-au-clic) | `NavigationGroup` collapsible — groupes sidebar ouvrables/fermables au clic |
 | feature P2 ✅ | [BKL-221](#bkl-221---featurep2-widgets-extensibles--gettemplate--resolvablewidgetinterface) | Widgets extensibles — `getTemplate()` + `ResolvableWidgetInterface` |
 | feature P3 ✅ | [BKL-222](#bkl-222---featurep3-widgets-extensibles--injection-de-services-dans-configurewidgets) | Widgets extensibles — injection de services dans `configureWidgets()` |
 | arch P1 ✅ | [BKL-213](#bkl-213---archp1-agnosticisme-orm--adr--définition-des-trois-interfaces) | Agnosticisme ORM — ADR + définition des trois interfaces |
@@ -3373,7 +3373,7 @@ Le `NavigationResolver` doit marquer l'item comme actif (`aria-current="page"`) 
 
 ### BKL-227 - [feature/P3] `NavigationGroup` collapsible — groupes sidebar ouvrables/fermables au clic
 
-Statut : 🔲 Ouvert
+Statut : ✅ Livré
 
 **Contexte :** Actuellement, chaque `NavigationGroup` dans la sidebar est rendu comme un label statique (`<div>`) suivi d'une liste de liens toujours visible. Quand plusieurs groupes coexistent (Catalogue, Commandes, Contenu, RH…), la sidebar devient longue et peu lisible. La demande est de rendre chaque groupe ouvrable/fermable au clic, avec une animation slide.
 

@@ -156,29 +156,36 @@ final class AppDashboard extends AbstractDashboard
         return [
             NavigationGroup::make('nav.group.catalog')
                 ->setIcon('package')
+                ->collapsible()
                 ->add(ProductResource::class)
                 ->add(CategoryResource::class)
                 ->add(TagResource::class),
             NavigationGroup::make('nav.group.orders')
                 ->setIcon('shopping-cart')
+                ->collapsible()
                 ->add(OrderResource::class),
             NavigationGroup::make('nav.group.content')
                 ->setIcon('document-text')
+                ->collapsible()
                 ->add(ArticleResource::class)
                 ->add(NoteResource::class),
             NavigationGroup::make('nav.group.users')
                 ->setIcon('users')
+                ->collapsible()
                 ->add(UserResource::class),
             NavigationGroup::make('nav.group.media')
                 ->setIcon('photo')
+                ->collapsible()
                 ->add(MediaResource::class),
             NavigationGroup::make('nav.group.hr')
                 ->setIcon('briefcase')
+                ->collapsible()
                 ->add(DepartmentResource::class)
                 ->add(EmployeeResource::class)
                 ->add(LeaveRequestResource::class),
             NavigationGroup::make('nav.group.configuration')
                 ->setIcon('cog')
+                ->collapsible()
                 ->add(SettingsResource::class),
             NavigationSeparator::make(),
             NavigationLink::make('nav.link.documentation', 'https://symfony.com/doc/current/index.html'),
