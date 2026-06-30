@@ -8,11 +8,11 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-75 items — 73 ✅ · 2 ouverts
+75 items — 74 ✅ · 1 ouvert
 
 | Priorité | ID | Sujet |
 |---|---|---|
-| feature P3 🔄 | [BKL-226](#bkl-226---featurep3-navigationdashboard--lien-vers-un-dashboard-dans-configurnavigation) | `NavigationDashboard` — lien type-safe vers un dashboard dans `configureNavigation()` |
+| feature P3 ✅ | [BKL-226](#bkl-226---featurep3-navigationdashboard--lien-vers-un-dashboard-dans-configurnavigation) | `NavigationDashboard` — lien type-safe vers un dashboard dans `configureNavigation()` |
 | feature P3 🔄 | [BKL-227](#bkl-227---featurep3-navigationgroup-collapsible--groupes-sidebar-ouvrablesformables-au-clic) | `NavigationGroup` collapsible — groupes sidebar ouvrables/fermables au clic |
 | feature P2 ✅ | [BKL-221](#bkl-221---featurep2-widgets-extensibles--gettemplate--resolvablewidgetinterface) | Widgets extensibles — `getTemplate()` + `ResolvableWidgetInterface` |
 | feature P3 ✅ | [BKL-222](#bkl-222---featurep3-widgets-extensibles--injection-de-services-dans-configurewidgets) | Widgets extensibles — injection de services dans `configureWidgets()` |
@@ -3335,7 +3335,7 @@ Statut : ✅ Livré — PR #262
 
 ### BKL-226 - [feature/P3] `NavigationDashboard` — lien type-safe vers un dashboard dans `configureNavigation()`
 
-Statut : 🔲 Ouvert
+Statut : ✅ Livré — PR #265
 
 **Contexte :** Lorsqu'un utilisateur du bundle veut afficher un lien "retour au dashboard" dans la sidebar (pattern courant : lien en tête de groupe, avant les ressources), il doit hardcoder l'URL dans un `NavigationLink` :
 
