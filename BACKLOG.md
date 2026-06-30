@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-06-30 (BKL-229 ouvert — demo DTO domaine Météo + DataProvider custom)
+Derniere mise a jour : 2026-06-30 (BKL-233→234 ouverts — ServiceAwareWidget métier + fixtures articles LineChart)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,10 +8,15 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-77 items — 75 ✅ · 2 ouverts
+82 items — 75 ✅ · 7 ouverts
 
 | Priorité | ID | Sujet |
 |---|---|---|
+| demo P3 🟡 | [BKL-232](#bkl-232---demop3-fixtures-produits--appliquer-une-remise-via-applydiscount-sur-au-moins-deux-produits) | Fixtures produits — appliquer une remise via `applyDiscount()` sur au moins deux produits |
+| demo P2 🔴 | [BKL-234](#bkl-234---demp2-fixtures-articles--published_at-réparti-sur-12-mois-glissants-pour-le-linechart) | Fixtures articles — `published_at` réparti sur 12 mois glissants pour le LineChart |
+| demo P2 🔴 | [BKL-233](#bkl-233---demp2-appdashboard--serviceawarewidget-métier--palette-couleurs-cohérente-des-charts) | `AppDashboard` — `ServiceAwareWidget` métier + palette couleurs cohérente |
+| demo P2 🔴 | [BKL-231](#bkl-231---demp2-hrdashboard--enrichissement-des-widgets-demandes-de-congés-et-embauches-récentes) | `HrDashboard` — enrichissement des widgets (demandes de congés + embauches récentes) |
+| feature P2 🔴 | [BKL-230](#bkl-230---featurep2-abstractdashboard--titre-et-sous-titre-personnalisables-par-dashboard) | `AbstractDashboard` — titre et sous-titre personnalisables par dashboard |
 | bug P2 🔴 | [BKL-228](#bkl-228---bugp2-dashboard-e-commerce--lignes-de-la-liste-dernières-commandes-non-cliquables) | Dashboard e-commerce — lignes "Dernières commandes" non cliquables |
 | demo P2 🔴 | [BKL-229](#bkl-229---demop2-demo-dto--domaine-météo-avec-dataproviderinterface-custom-sans-doctrine) | Demo DTO — domaine "Météo" avec `DataProviderInterface` custom (sans Doctrine) |
 | feature P3 ✅ | [BKL-226](#bkl-226---featurep3-navigationdashboard--lien-vers-un-dashboard-dans-configurnavigation) | `NavigationDashboard` — lien type-safe vers un dashboard dans `configureNavigation()` |
@@ -3532,5 +3537,157 @@ Sans `->collapsible()`, le groupe reste statique (rétrocompatibilité).
    - `HrDashboard::getTitle()` → `'Ressources Humaines'`, `getSubtitle()` → `'Gestion des collaborateurs, contrats et congés'`.
 
 5. **Tests** : compléter `AdminControllerTest` — vérifier que la réponse GET `/admin/` contient `'E-commerce'` dans le `<h1>`, et que GET `/admin/hr/` contient `'Ressources Humaines'`.
+
+**Dépend de :** aucune.
+
+---
+
+### BKL-231 - [demo/P2] `HrDashboard` — enrichissement des widgets (demandes de congés + embauches récentes)
+
+**Statut :** ouvert
+
+**Constat :** `HrDashboard::configureWidgets()` retourne uniquement 3 `StatsCard` génériques (total departments, total employees, total leave requests). Il n'y a aucun widget de type table ou chart, contrairement à `AppDashboard` qui expose un `RecentOrdersWidget`. Le dashboard RH est visuellement vide au-delà des compteurs.
+
+**Comportement attendu :** Le dashboard RH affiche des widgets métier contextuels permettant une lecture rapide de l'activité RH : demandes de congés en attente et dernières embauches.
+
+**Widgets à ajouter :**
+
+1. **`PendingLeaveRequestsWidget`** (`AbstractTableWidget`) — demandes de congés avec `status = Pending`, triées par `startDate ASC` (les plus imminentes en premier), limite 5 lignes.
+   - Colonnes : `employee` (nom), `startDate` (date début), `endDate` (date fin), `status` (enum `LeaveStatus`).
+   - `configureResource()` → `LeaveRequestResource::class`.
+   - Lien de ligne vers le Show de la `LeaveRequest` (row link via `lumine-row-link`).
+
+2. **`RecentHiresWidget`** (`AbstractTableWidget`) — employés embauchés récemment, triés par `hireDate DESC`, limite 5 lignes.
+   - Colonnes : `firstName` + `lastName` (ou `__toString`), `department` (nom), `hireDate` (date).
+   - `configureResource()` → `EmployeeResource::class`.
+   - Lien de ligne vers le Show de l'`Employee`.
+
+3. **StatsCards affinées** : remplacer le compteur "leave requests total" par deux cartes distinctes :
+   - Demandes en attente (`LeaveStatus::Pending`) — icône `clock`.
+   - Demandes approuvées (`LeaveStatus::Approved`) — icône `check-circle`.
+
+**Détail d'implémentation :**
+
+1. Créer `app/src/Admin/PendingLeaveRequestsWidget.php` — étend `AbstractTableWidget`, surcharge `configureColumns()` et `configureLimit()`. La restriction `status = Pending` se fait via un `QueryBuilder` custom dans `configureQueryBuilder()` si l'API le permet, sinon via `DashboardFilter` au niveau du widget.
+2. Créer `app/src/Admin/RecentHiresWidget.php` — étend `AbstractTableWidget`, `configureColumns()` + `configureLimit()` + tri `hireDate DESC`.
+3. Mettre à jour `HrDashboard::configureWidgets()` :
+   ```php
+   return [
+       StatsCard::new('dashboard.widget.departments')->withIcon('building-office')->withValue(fn ($em) => $em->getRepository(Department::class)->count([])),
+       StatsCard::new('dashboard.widget.employees')->withIcon('users')->withValue(fn ($em) => $em->getRepository(Employee::class)->count([])),
+       StatsCard::new('dashboard.widget.leave_pending')->withIcon('clock')->withValue(fn ($em) => $em->getRepository(LeaveRequest::class)->count(['status' => LeaveStatus::Pending])),
+       StatsCard::new('dashboard.widget.leave_approved')->withIcon('check-circle')->withValue(fn ($em) => $em->getRepository(LeaveRequest::class)->count(['status' => LeaveStatus::Approved])),
+       PendingLeaveRequestsWidget::class,
+       RecentHiresWidget::class,
+   ];
+   ```
+4. Ajouter les clés de traduction manquantes (`dashboard.widget.leave_pending`, `dashboard.widget.leave_approved`) dans `app/translations/messages.fr.yaml` et `messages.en.yaml`.
+5. **Tests** : ajouter dans `AdminControllerTest` (ou un test dédié `HrDashboardTest`) :
+   - GET `/admin/hr/` → 200, contient `data-controller="lumine-row-link"` (présence des table widgets avec row link).
+   - Présence des libellés des colonnes des deux widgets.
+
+**Dépend de :** BKL-228 (row link sur les table widgets de dashboard).
+
+---
+
+### BKL-232 - [demo/P3] Fixtures produits — appliquer une remise via `applyDiscount()` sur au moins deux produits
+
+**Statut :** ouvert
+
+**Constat :** `Product::applyDiscount(int $percent)` existe et renseigne `originalPrice`, `discountPercent` et recalcule `price`, mais aucun produit dans `AppFixtures.php` n'appelle cette méthode. La démo ne montre donc jamais de prix barré ni de badge de remise, alors que le rendu existe dans l'UI (via `getPriceListing()`).
+
+**Comportement attendu :** Au moins deux produits de la démo affichent dès le chargement des fixtures un prix promotionnel avec l'original barré et le pourcentage de remise.
+
+**Changements à apporter :**
+
+Dans `app/src/DataFixtures/AppFixtures.php`, après `$manager->persist($product)` (ou juste avant) pour les produits ciblés, appeler `applyDiscount()` :
+
+1. **"Webcam HD 1080p"** (déjà taggué "Promo") — remise de **20 %** (`applyDiscount(20)`) : prix original `79.99`, prix remisé `63.99`.
+2. **"Casque audio"** — remise de **15 %** (`applyDiscount(15)`) : prix original `189.00`, prix remisé `160.65`.
+
+La méthode doit être appelée **après** `setPrice()` (car `setPrice()` remet `discountPercent` et `originalPrice` à null) et **avant** `$manager->persist()`.
+
+**Exemple :**
+
+```php
+$product->setName('Webcam HD 1080p');
+$product->setPrice('79.99');
+// …autres setters…
+$product->applyDiscount(20);
+$manager->persist($product);
+```
+
+**Tests :**
+
+- Ajouter un test fonctionnel `WebTestCase` dans `tests/Functional/` (ou compléter le test existant sur `ProductResource`) qui vérifie qu'après chargement des fixtures, la liste produits contient au moins un produit avec `discountPercent` non null (ex. : `assertSelectorExists('[data-discount]')` ou vérification via le repository).
+
+**Dépend de :** rien.
+
+---
+
+### BKL-233 - [demo/P2] `AppDashboard` — `ServiceAwareWidget` métier + palette couleurs cohérente des charts
+
+**Statut :** ouvert
+
+**Constat :**
+
+1. **ServiceAwareWidget** : le widget injecte `LoggerInterface` et affiche uniquement la chaîne `"service-injected"` dans un petit bloc texte. C'est un proof-of-concept lisible dans le code mais invisible et sans valeur dans l'UI. Pour que la démo illustre concrètement l'intérêt d'un widget avec DI (BKL-222), le widget doit afficher des données métier calculées via un service injecté.
+
+2. **Couleurs des charts** : la palette actuelle est hétérogène — gris (`#6b7280`) mélangé à des verts/rouges vifs, un seul indigo sur le LineChart, et le dernier `PieChart` (user roles) sans couleurs définies. L'ensemble manque de cohérence visuelle.
+
+**Comportement attendu :**
+
+- `ServiceAwareWidget` affiche le **chiffre d'affaires total des commandes livrées** (`OrderStatus::Delivered`), calculé via `OrderRepository` injecté en DI. L'affichage comprend un titre, la valeur formatée en EUR et un sous-texte contextuel (ex. "Commandes livrées").
+- Tous les charts partagent une palette cohérente choisie dans le spectre Tailwind/indigo-violet-sky-emerald, évitant les gris neutres comme couleur primaire.
+
+**Détail d'implémentation :**
+
+1. **`ServiceAwareWidget`** — remplacer `LoggerInterface` par `OrderRepository` :
+   ```php
+   public function __construct(private readonly OrderRepository $orderRepository) {}
+
+   public function getRevenue(): string
+   {
+       return $this->orderRepository->getTotalRevenue(); // nouvelle méthode DQL
+   }
+   ```
+   Ajouter `OrderRepository::getTotalRevenue(): string` — DQL `SUM(oi.unitPrice * oi.quantity)` jointant `Order o` → `OrderItem oi` où `o.status = Delivered`, retourne une chaîne formatée `"1 234,56 €"`.
+
+2. **Template `admin/widgets/service_aware.html.twig`** — le rendre visuellement comparable à une `StatsCard` : titre "Chiffre d'affaires livré", valeur en grand, sous-texte. Utiliser les classes Tailwind du bundle.
+
+3. **Clé de traduction** `dashboard.widget.service_aware` → `"Chiffre d'affaires livré"` (fr) / `"Delivered Revenue"` (en).
+
+4. **Palette charts** — harmoniser les couleurs dans `AppDashboard::configureWidgets()` :
+   - `LineChart` articles/mois : `['#6366f1']` (indigo — conserver)
+   - `PieChart` articles/statut (Draft/Published/Archived) : `['#94a3b8', '#6366f1', '#64748b']`
+   - `PieChart` produits stock : `['#10b981', '#f43f5e']`
+   - `BarChart` commandes/statut : `['#f59e0b', '#3b82f6', '#8b5cf6', '#10b981', '#f43f5e']`
+   - `PieChart` user roles (Admin/Editor/Viewer) : `['#6366f1', '#06b6d4', '#a3e635']`
+
+5. **Tests** : vérifier dans `AdminControllerTest` que GET `/admin/` retourne 200 et que la réponse contient le texte `"dashboard.widget.service_aware"` (ou la valeur traduite) — s'assurer que le widget ne provoque pas d'exception 500.
+
+**Dépend de :** BKL-222 ✅ (widgets service-injectés résolus depuis le container).
+
+---
+
+### BKL-234 - [demo/P2] Fixtures articles — `published_at` réparti sur 12 mois glissants pour le LineChart
+
+**Statut :** ouvert
+
+**Constat :** `ArticleRepository::countByMonth(12)` filtre `published_at >= NOW() - 12 months`, soit >= 2025-06-30. Or toutes les dates de publication dans `AppFixtures` sont en 2025-01/04 — elles tombent hors de la fenêtre glissante. Le `LineChart` "Articles publiés par mois" est donc systématiquement vide à l'affichage.
+
+**Comportement attendu :** Le LineChart affiche des données non nulles couvrant 8 à 12 mois, avec une distribution réaliste (2 à 5 publications par mois).
+
+**Détail d'implémentation :**
+
+1. Dans `AppFixtures`, remplacer les 4 articles `Published` existants par un jeu étendu d'au moins **15 articles `Published`**, avec `published_at` couvrant chaque mois de **juillet 2025 à juin 2026** (1 à 3 par mois). Les articles existants (slug, contenu, relations) doivent être conservés ou remplacés proprement.
+
+2. Conserver au moins 2 articles `Draft` et 2 articles `Archived` pour que le `PieChart` "par statut" reste représentatif.
+
+3. Les nouveaux articles peuvent utiliser des données minimalistes (titre, slug auto, statut, `published_at`) — pas besoin de contenu riche sur tous.
+
+4. **Ne pas casser** les tests existants qui référencent des slugs ou IDs d'articles précis — vérifier `AdminControllerTest` avant de modifier les fixtures.
+
+5. **Tests** : ajouter une assertion dans `AdminControllerTest::testDashboardIsAccessible()` (ou équivalent) vérifiant que la réponse du dashboard ne contient pas un canvas de LineChart vide — ou plus simplement, que `ArticleRepository::countByMonth(12)` retourne au moins 3 entrées (test unitaire repository).
 
 **Dépend de :** aucune.
