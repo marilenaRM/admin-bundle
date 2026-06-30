@@ -56,6 +56,22 @@ final class DashboardRegistry
     }
 
     /**
+     * Returns the dashboard matching the given FQCN, or null if not found.
+     *
+     * @param class-string $class
+     */
+    public function getByClass(string $class): ?AbstractDashboard
+    {
+        foreach ($this->dashboards as $dashboard) {
+            if ($dashboard::class === $class) {
+                return $dashboard;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Returns the dashboard matching the given slug, or null if not found.
      */
     public function getBySlug(string $slug): ?AbstractDashboard

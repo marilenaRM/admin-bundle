@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Navigation;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
 use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
 use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilter;
 use Sensiolabs\LumineAdminBundle\Page\AbstractAdminPage;
@@ -125,6 +126,16 @@ final class NavigationResolver
                             continue;
                         }
                         $resolved[] = ['type' => 'link', 'label' => $item->getLabel(), 'url' => $item->getUrl()];
+                    } elseif ($item instanceof NavigationDashboard) {
+                        $dashPermission = $item->getPermission();
+                        if ($dashPermission !== null && !$this->security->isGranted($dashPermission)) {
+                            continue;
+                        }
+                        $dashboardEntry = $this->dashboardRegistry->getByClass($item->getDashboardClass());
+                        if ($dashboardEntry === null) {
+                            continue;
+                        }
+                        $resolved[] = $this->resolveDashboardLinkEntry($dashboardEntry, $item->getCustomLabel());
                     } elseif ($item instanceof NavigationSeparator) {
                         $resolved[] = ['type' => 'separator'];
                     }
@@ -157,6 +168,22 @@ final class NavigationResolver
             fn (AbstractResource $r) => ['resource' => $r, 'badge' => $r->resolveBadge(), 'badgeColor' => $r->resolveBadgeColor()],
             $navigableResources,
         )]]));
+    }
+
+    /** @return array<string, mixed> */
+    private function resolveDashboardLinkEntry(AbstractDashboard $dashboard, ?string $customLabel): array
+    {
+        $slug = $dashboard->getSlug();
+        $url = $slug !== ''
+            ? $this->urlGenerator->generate('admin_dashboard_slug', ['slug' => $slug])
+            : $this->urlGenerator->generate('admin_dashboard');
+
+        return [
+            'type' => 'dashboard_link',
+            'label' => $customLabel ?? $dashboard->getLabel(),
+            'url' => $url,
+            'slug' => $slug,
+        ];
     }
 
     /**

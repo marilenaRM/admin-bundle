@@ -39,6 +39,15 @@
                         </svg>
                         {{ item.label|trans }}
                     </a>
+                {% elseif item.type == 'dashboard_link' %}
+                    {% set isActive = (item.slug == '' and app.request.attributes.get('_route') == 'admin_dashboard') or (item.slug != '' and app.request.attributes.get('_route') == 'admin_dashboard_slug' and app.request.attributes.get('slug') == item.slug) %}
+                    <a href="{{ item.url }}"
+                       {{ isActive ? 'aria-current="page"' : '' }}
+                       class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors
+                              {{ isActive ? 'bg-primary-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                        {{ ux_icon('heroicons:squares-2x2', {class: 'h-5 w-5 shrink-0'}) }}
+                        {{ item.label|trans }}
+                    </a>
                 {% elseif item.type == 'dashboards' %}
                     <div class="mt-4 mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
                         {{ 'nav.dashboards'|trans({}, 'LumineAdminBundle') }}
