@@ -8,7 +8,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-25
 
-70 items — 68 ✅ · 2 ouvert
+73 items — 73 ✅ · 0 ouvert
 
 | Priorité | ID | Sujet |
 |---|---|---|
@@ -3243,7 +3243,7 @@ Gaps identifiés lors du comparatif vs EasyAdmin 5.1.0 (2026-06-30). EA5 est fon
 
 ### BKL-223 - [security/P2] Permissions field-level — `setPermission()` sur les Field
 
-Statut : ouvert
+Statut : ✅ Livré — PR #263
 
 **Contexte :** EA5 permet `IntegerField::new('salary')->setPermission('ROLE_HR')` ou `->setPermission(new Expression("is_granted('ROLE_HR') and user.isDepartmentHead()"))` sur n'importe quel field. Dans Lumine, la seule approche est de cacher le champ via `hideOnForm()` / `hideOnIndex()` en dur dans `configureFields()`, ce qui oblige à dupliquer la logique sécurité dans chaque resource et ne tire pas parti du voter Symfony existant.
 
@@ -3274,7 +3274,7 @@ Statut : ouvert
 
 ### BKL-224 - [feature/P3] `#[AdminRoute]` — intégrer n'importe quelle action controller dans le layout admin
 
-Statut : ouvert
+Statut : ✅ Livré — PR #264
 
 **Contexte :** EA5 propose `#[AdminRoute]` sur n'importe quelle méthode de n'importe quel controller Symfony pour la rendre accessible dans le layout admin (sidebar, breadcrumb, dashboard courant) sans étendre `AbstractAdminPage`. Dans Lumine, `#[AsAdminPage]` + `AbstractAdminPage` exige d'étendre une classe de base dédiée et ne permet pas d'annoter une méthode d'un controller applicatif existant. Cas d'usage concret : un controller `ReportController::salesReport()` déjà écrit dans l'app, qu'on veut exposer dans l'admin sans réécrire la classe.
 
