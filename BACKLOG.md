@@ -13,7 +13,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | Priorité | ID | Sujet |
 |---|---|---|
 | demo P3 🟡 | [BKL-232](#bkl-232---demop3-fixtures-produits--appliquer-une-remise-via-applydiscount-sur-au-moins-deux-produits) | Fixtures produits — appliquer une remise via `applyDiscount()` sur au moins deux produits |
-| demo P2 🔴 🔄 | [BKL-234](#bkl-234---demp2-fixtures-articles--published_at-réparti-sur-12-mois-glissants-pour-le-linechart) | Fixtures articles — `published_at` réparti sur 12 mois glissants pour le LineChart |
+| demo P2 ✅ | [BKL-234](#bkl-234---demp2-fixtures-articles--published_at-réparti-sur-12-mois-glissants-pour-le-linechart) | Fixtures articles — `published_at` réparti sur 12 mois glissants pour le LineChart |
 | demo P2 ✅ | [BKL-233](#bkl-233---demp2-appdashboard--serviceawarewidget-métier--palette-couleurs-cohérente-des-charts) | `AppDashboard` — `ServiceAwareWidget` métier + palette couleurs cohérente |
 | demo P2 🔴 | [BKL-231](#bkl-231---demp2-hrdashboard--enrichissement-des-widgets-demandes-de-congés-et-embauches-récentes) | `HrDashboard` — enrichissement des widgets (demandes de congés + embauches récentes) |
 | feature P2 🔴 🔄 | [BKL-230](#bkl-230---featurep2-abstractdashboard--titre-et-sous-titre-personnalisables-par-dashboard) | `AbstractDashboard` — titre et sous-titre personnalisables par dashboard |
@@ -3672,7 +3672,7 @@ $manager->persist($product);
 
 ### BKL-234 - [demo/P2] Fixtures articles — `published_at` réparti sur 12 mois glissants pour le LineChart
 
-**Statut :** ouvert
+**Statut :** ✅ Livré — PR #268
 
 **Constat :** `ArticleRepository::countByMonth(12)` filtre `published_at >= NOW() - 12 months`, soit >= 2025-06-30. Or toutes les dates de publication dans `AppFixtures` sont en 2025-01/04 — elles tombent hors de la fenêtre glissante. Le `LineChart` "Articles publiés par mois" est donc systématiquement vide à l'affichage.
 
