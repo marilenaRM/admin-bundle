@@ -11,7 +11,7 @@ final class BulkDeleteAction implements BulkActionInterface
 {
     use ConditionalActionTrait;
 
-    private ?string $requiredRole = null;
+    private string|object|null $requiredRole = null;
 
     private function __construct() {}
 
@@ -20,7 +20,7 @@ final class BulkDeleteAction implements BulkActionInterface
         return new static();
     }
 
-    public function requireRole(string $role): static
+    public function requireRole(string|object $role): static
     {
         $this->requiredRole = $role;
         return $this;
@@ -29,7 +29,7 @@ final class BulkDeleteAction implements BulkActionInterface
     public function getName(): string { return 'bulk_delete'; }
     public function getLabel(): string { return 'bulk.delete_selection'; }
     public function getIcon(): string { return 'trash'; }
-    public function getRequiredRole(): ?string { return $this->requiredRole; }
+    public function getRequiredRole(): string|object|null { return $this->requiredRole; }
 
     public function execute(array $ids, DataProviderInterface $dataProvider, AbstractResource $resource): void
     {

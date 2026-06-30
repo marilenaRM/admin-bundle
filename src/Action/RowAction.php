@@ -15,7 +15,7 @@ final class RowAction implements BadgeCapableInterface, ConditionalActionInterfa
 
     private string $label = '';
     private string $icon = 'arrow-right';
-    private ?string $requiredRole = null;
+    private string|object|null $requiredRole = null;
     private string $routeName = '';
     private \Closure $routeParams;
 
@@ -41,7 +41,7 @@ final class RowAction implements BadgeCapableInterface, ConditionalActionInterfa
         return $this;
     }
 
-    public function requireRole(string $role): static
+    public function requireRole(string|object $role): static
     {
         $this->requiredRole = $role;
         return $this;
@@ -57,7 +57,7 @@ final class RowAction implements BadgeCapableInterface, ConditionalActionInterfa
     public function getName(): string { return $this->name; }
     public function getLabel(): string { return $this->label; }
     public function getIcon(): string { return $this->icon; }
-    public function getRequiredRole(): ?string { return $this->requiredRole; }
+    public function getRequiredRole(): string|object|null { return $this->requiredRole; }
 
     public function generateUrl(object $entity, UrlGeneratorInterface $generator): string
     {

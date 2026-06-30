@@ -12,7 +12,7 @@ interface BulkActionInterface
     public function getName(): string;
     public function getLabel(): string;
     public function getIcon(): string;
-    public function getRequiredRole(): ?string;
+    public function getRequiredRole(): string|object|null;
 
     /** @param list<string> $ids */
     public function execute(array $ids, DataProviderInterface $dataProvider, AbstractResource $resource): void;

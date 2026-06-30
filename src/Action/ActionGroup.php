@@ -10,7 +10,7 @@ final class ActionGroup
     private string $icon = 'ellipsis-horizontal';
     private string $color = 'gray';
     private int $order = 0;
-    private ?string $requiredRole = null;
+    private string|object|null $requiredRole = null;
     /** @var array<int, RowAction|ModalAction> */
     private array $items = [];
 
@@ -51,7 +51,7 @@ final class ActionGroup
         return $this;
     }
 
-    public function requireRole(string $role): static
+    public function requireRole(string|object $role): static
     {
         $this->requiredRole = $role;
 
@@ -90,7 +90,7 @@ final class ActionGroup
         return $this->order;
     }
 
-    public function getRequiredRole(): ?string
+    public function getRequiredRole(): string|object|null
     {
         return $this->requiredRole;
     }

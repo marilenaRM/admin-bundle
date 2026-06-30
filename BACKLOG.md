@@ -3308,7 +3308,7 @@ Statut : ouvert
 
 ### BKL-225 - [security/P3] Symfony Security Expressions dans `requireRole()` et permissions resource
 
-Statut : ouvert
+Statut : ✅ Livré — PR #262
 
 **Contexte :** EA5 accepte `new Expression("is_granted('ROLE_ADMIN') and user.getTeam() == subject.getTeam()")` partout où une permission est attendue (fields, actions, menu items). Dans Lumine, `requireRole(string $role)` sur les actions et `canCreate()` / `canEdit()` sur les resources retournent uniquement un `bool` ou un rôle string. Cela oblige à surcharger `canEdit()` avec du code PHP alors qu'une expression inline serait plus lisible et uniforme.
 
