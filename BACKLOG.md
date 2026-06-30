@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-06-30 (ajout BKL-221→BKL-222 — widgets extensibles DEC-018)
+Derniere mise a jour : 2026-06-30 (BKL-221→BKL-222 ✅ livrés — DEC-018 CLOS)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -13,7 +13,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | Priorité | ID | Sujet |
 |---|---|---|
 | feature P2 ✅ | [BKL-221](#bkl-221---featurep2-widgets-extensibles--gettemplate--resolvablewidgetinterface) | Widgets extensibles — `getTemplate()` + `ResolvableWidgetInterface` |
-| feature P3 🔄 | [BKL-222](#bkl-222---featurep3-widgets-extensibles--injection-de-services-dans-configurewidgets) | Widgets extensibles — injection de services dans `configureWidgets()` |
+| feature P3 ✅ | [BKL-222](#bkl-222---featurep3-widgets-extensibles--injection-de-services-dans-configurewidgets) | Widgets extensibles — injection de services dans `configureWidgets()` |
 | arch P1 ✅ | [BKL-213](#bkl-213---archp1-agnosticisme-orm--adr--définition-des-trois-interfaces) | Agnosticisme ORM — ADR + définition des trois interfaces |
 | arch P1 ✅ | [BKL-214](#bkl-214---archp1-agnosticisme-orm--migrer-filterinterface-vers-dataqueryinterface) | Agnosticisme ORM — migrer `FilterInterface` vers `DataQueryInterface` |
 | arch P1 ✅ | [BKL-215](#bkl-215---archp1-agnosticisme-orm--migrer-abstractresource--resourcelistcomponent--admincontroller) | Agnosticisme ORM — migrer `AbstractResource` + `ResourceListComponent` + `AdminController` |
@@ -2983,7 +2983,7 @@ Statut : ✅ Livré — PR #260
 
 ### BKL-222 - [feature/P3] Widgets extensibles — injection de services dans `configureWidgets()`
 
-Statut : ouvert
+Statut : ✅ Livré — PR #261
 
 **Contexte :** suite de BKL-221. Aujourd'hui `configureWidgets()` retourne des instances de widgets déjà construites. Un widget custom qui a besoin de services Symfony (un repository, une API externe, un client HTTP) ne peut pas bénéficier de l'autowiring — il doit recevoir les dépendances depuis le dashboard, ce qui fait fuir la logique dans `AbstractDashboard`.
 
