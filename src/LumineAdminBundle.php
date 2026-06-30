@@ -8,6 +8,7 @@ use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface;
 use Sensiolabs\LumineAdminBundle\DataCollector\AdminDataCollector;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
+use Sensiolabs\LumineAdminBundle\DependencyInjection\Compiler\AdminActionPass;
 use Sensiolabs\LumineAdminBundle\DependencyInjection\Compiler\DataProviderPass;
 use Sensiolabs\LumineAdminBundle\Page\AbstractAdminPage;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
@@ -41,6 +42,7 @@ class LumineAdminBundle extends AbstractBundle
             ->addTag('lumine_admin.widget');
 
         $container->addCompilerPass(new DataProviderPass());
+        $container->addCompilerPass(new AdminActionPass());
     }
 
     public function configure(DefinitionConfigurator $definition): void
@@ -116,6 +118,11 @@ class LumineAdminBundle extends AbstractBundle
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         $container->import('../config/services.yaml');
+
+        $container->services()
+            ->set(\Sensiolabs\LumineAdminBundle\EventSubscriber\AdminActionSubscriber::class)
+            ->autowire()
+            ->autoconfigure();
 
         if (class_exists(\Symfony\Bundle\MakerBundle\Maker\AbstractMaker::class)) {
             $container->services()

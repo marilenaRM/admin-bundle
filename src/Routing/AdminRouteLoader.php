@@ -16,6 +16,7 @@ final class AdminRouteLoader
         #[Autowire(param: 'lumine_admin.route_prefix')]
         private readonly string $routePrefix,
         private readonly ?AdminPageRegistry $pageRegistry = null,
+        private readonly ?AdminActionRegistry $actionRegistry = null,
     ) {}
 
     public function __invoke(): RouteCollection
@@ -186,6 +187,14 @@ final class AdminRouteLoader
             requirements: ['id' => '[^/]+'],
             methods: ['POST'],
         ));
+
+        foreach ($this->actionRegistry?->all() ?? [] as $action) {
+            $routes->add($action['routeName'], new Route(
+                $prefix . '/' . ltrim($action['routePath'], '/'),
+                ['_controller' => $action['controller'], '_lumine_admin_action' => true],
+                methods: [$action['routeMethod']],
+            ));
+        }
 
         return $routes;
     }
