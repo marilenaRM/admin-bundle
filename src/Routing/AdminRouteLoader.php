@@ -77,6 +77,14 @@ final class AdminRouteLoader
             ['_controller' => 'Sensiolabs\LumineAdminBundle\Controller\ReactiveFormController::compute'],
             methods: ['POST'],
         ));
+        foreach ($this->actionRegistry?->all() ?? [] as $action) {
+            $routes->add($action['routeName'], new Route(
+                $prefix . '/' . ltrim($action['routePath'], '/'),
+                ['_controller' => $action['controller'], '_lumine_admin_action' => true],
+                methods: [$action['routeMethod']],
+            ));
+        }
+
         $routes->add('admin_resource_reorder', new Route(
             $prefix . '/{resourceSlug}/reorder',
             ['_controller' => $ctrl . '::reorder'],
@@ -187,14 +195,6 @@ final class AdminRouteLoader
             requirements: ['id' => '[^/]+'],
             methods: ['POST'],
         ));
-
-        foreach ($this->actionRegistry?->all() ?? [] as $action) {
-            $routes->add($action['routeName'], new Route(
-                $prefix . '/' . ltrim($action['routePath'], '/'),
-                ['_controller' => $action['controller'], '_lumine_admin_action' => true],
-                methods: [$action['routeMethod']],
-            ));
-        }
 
         return $routes;
     }
