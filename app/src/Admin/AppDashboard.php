@@ -127,13 +127,13 @@ final class AppDashboard extends AbstractDashboard
                 ->withColors(['#6366f1']),
             PieChart::new('dashboard.chart.articles_by_status')
                 ->withData(fn($em) => $em->getRepository(Article::class)->countByStatus())
-                ->withColors(['#6b7280', '#10b981', '#ef4444']),
+                ->withColors(['#94a3b8', '#6366f1', '#64748b']),
             PieChart::new('dashboard.chart.products_in_stock')
                 ->withData(fn($em) => [
                     'En stock' => $em->getRepository(Product::class)->count(['inStock' => true]),
                     'Hors stock' => $em->getRepository(Product::class)->count(['inStock' => false]),
                 ])
-                ->withColors(['#10b981', '#ef4444']),
+                ->withColors(['#10b981', '#f43f5e']),
             BarChart::new('dashboard.chart.orders_by_status')
                 ->withData(fn($em) => [
                     OrderStatus::Pending->label() => $em->getRepository(Order::class)->count(['status' => OrderStatus::Pending]),
@@ -142,9 +142,10 @@ final class AppDashboard extends AbstractDashboard
                     OrderStatus::Delivered->label() => $em->getRepository(Order::class)->count(['status' => OrderStatus::Delivered]),
                     OrderStatus::Cancelled->label() => $em->getRepository(Order::class)->count(['status' => OrderStatus::Cancelled]),
                 ])
-                ->withColors(['#f59e0b', '#3b82f6', '#8b5cf6', '#10b981', '#ef4444']),
+                ->withColors(['#f59e0b', '#3b82f6', '#8b5cf6', '#10b981', '#f43f5e']),
             PieChart::new('dashboard.chart.user_roles')
-                ->withData(['Admin' => 3, 'Editor' => 12, 'Viewer' => 27]),
+                ->withData(['Admin' => 3, 'Editor' => 12, 'Viewer' => 27])
+                ->withColors(['#6366f1', '#06b6d4', '#a3e635']),
             new RecentOrdersWidget(),
             // Class-string: resolved from the container with autowired dependencies (BKL-222)
             ServiceAwareWidget::class,

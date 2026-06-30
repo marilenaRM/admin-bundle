@@ -159,6 +159,29 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSame(['1', '1', '1'], array_values($values));
     }
 
+    public function testDashboardServiceAwareWidgetDisplaysDeliveredRevenue(): void
+    {
+        $customer = $this->createAdminUser('Revenue Client', 'revenue@test.com');
+        $p1 = $this->createProduct('Widget A', '50.00');
+        $p2 = $this->createProduct('Widget B', '30.00');
+
+        $deliveredOrder = $this->createOrder($customer, OrderStatus::Delivered);
+        $this->createOrderItem($deliveredOrder, 2, '50.00', $p1);
+        $this->createOrderItem($deliveredOrder, 1, '30.00', $p2);
+
+        // Pending order — must NOT be counted in revenue
+        $pendingOrder = $this->createOrder($customer, OrderStatus::Pending);
+        $this->createOrderItem($pendingOrder, 10, '99.99', $p1);
+
+        $this->client->loginUser($this->createAdminUser());
+        $this->client->request('GET', '/admin');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('body', 'Delivered Revenue');
+        // 2×50 + 1×30 = 130.00
+        $this->assertSelectorTextContains('body', '130');
+    }
+
     // --- Product list ---
 
     public function testProductList(): void
