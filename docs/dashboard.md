@@ -299,6 +299,60 @@ Custom table widgets may inspect the active dashboard filter state through the p
 
 The table widget resolves the resource through the bundle registry, orders rows by the entity identifier in descending order, and links each row to `admin_resource_show`. If the configured resource is not registered, the widget renders no rows.
 
+## Custom Widgets
+
+Any class implementing `WidgetInterface` can be returned from `configureWidgets()` and will be rendered on the dashboard.
+
+```php
+namespace App\Admin\Widget;
+
+use Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface;
+
+final class KpiWidget implements WidgetInterface
+{
+    public function getType(): string
+    {
+        return 'kpi';
+    }
+
+    public function getLabel(): string
+    {
+        return 'Key Performance Indicators';
+    }
+
+    public function getTemplate(): string
+    {
+        return 'admin/widgets/kpi.html.twig';
+    }
+}
+```
+
+`getTemplate()` returns the Twig template path used to render the widget. Bundle widgets use the `@LumineAdmin/components/widgets/` prefix; custom widgets can point to any application template. The template receives the widget instance as `widget`.
+
+If your custom widget needs to resolve data at request time (e.g. query the database), implement `ResolvableWidgetInterface`:
+
+```php
+use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
+use Sensiolabs\LumineAdminBundle\Dashboard\Widget\ResolvableWidgetInterface;
+
+final class KpiWidget implements ResolvableWidgetInterface
+{
+    private int $total = 0;
+
+    public function resolve(EntityManagerInterface $em, ?DashboardFilters $filters): void
+    {
+        $this->total = $em->getRepository(Order::class)->count([]);
+    }
+
+    public function getTotal(): int { return $this->total; }
+
+    // ... getType(), getLabel(), getTemplate()
+}
+```
+
+The controller calls `resolve()` before rendering; the template can then read resolved values from the widget.
+
 ## Navigation
 
 Override `configureNavigation()` to control the sidebar. Return navigation value objects in the order they should appear:

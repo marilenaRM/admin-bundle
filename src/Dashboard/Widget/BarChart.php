@@ -39,4 +39,9 @@ final class BarChart extends AbstractChartWidget
     {
         return 'bar_chart';
     }
+
+    public function getTemplate(): string
+    {
+        return '@LumineAdmin/components/widgets/bar_chart.html.twig';
+    }
 }

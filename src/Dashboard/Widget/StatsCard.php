@@ -8,7 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
 use Sensiolabs\LumineAdminBundle\Resource\ResourceListState;
 
-final class StatsCard implements WidgetInterface
+final class StatsCard implements ResolvableWidgetInterface
 {
     private int|float|string|\Closure $rawValue = 0;
     private int|float|string $resolvedValue = 0;
@@ -66,9 +66,14 @@ final class StatsCard implements WidgetInterface
         return $this;
     }
 
-    public function resolveCallable(EntityManagerInterface $em, ?DashboardFilters $filters = null): void
+    public function resolve(EntityManagerInterface $em, ?DashboardFilters $filters): void
     {
         $this->resolveValue($em, $filters);
+    }
+
+    public function resolveCallable(EntityManagerInterface $em, ?DashboardFilters $filters = null): void
+    {
+        $this->resolve($em, $filters);
     }
 
     public function resolveResourceCallable(EntityManagerInterface $em, ResourceListState $state): void
@@ -79,6 +84,11 @@ final class StatsCard implements WidgetInterface
     public function getType(): string
     {
         return 'stats_card';
+    }
+
+    public function getTemplate(): string
+    {
+        return '@LumineAdmin/components/widgets/stats_card.html.twig';
     }
 
     public function getLabel(): string

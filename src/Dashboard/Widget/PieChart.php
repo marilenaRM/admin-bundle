@@ -39,4 +39,9 @@ final class PieChart extends AbstractChartWidget
     {
         return 'pie_chart';
     }
+
+    public function getTemplate(): string
+    {
+        return '@LumineAdmin/components/widgets/pie_chart.html.twig';
+    }
 }

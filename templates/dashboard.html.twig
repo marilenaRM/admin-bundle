@@ -56,7 +56,7 @@
     {% if widgets is defined %}
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {% for widget in widgets %}
-                {% include '@LumineAdmin/components/widgets/' ~ widget.type ~ '.html.twig' with { widget: widget } %}
+                {{ include(widget.template, { widget: widget }) }}
             {% else %}
                 <div class="col-span-full rounded-xl border border-dashed border-gray-300 dark:border-gray-600 p-12 text-center">
                     <p class="text-sm text-gray-500 dark:text-gray-400">{{ 'dashboard.no_widget'|trans({}, 'LumineAdminBundle') }}</p>
