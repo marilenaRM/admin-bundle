@@ -2983,9 +2983,10 @@ final class AdminControllerTest extends WebTestCase
         $this->client->loginUser($this->createAdminUser());
         $this->client->request('GET', '/admin');
         $this->assertResponseIsSuccessful();
-        // 'nav.dashboard' in FR = 'Tableau de bord'
+        // The default dashboard (AppDashboard) now uses a custom title 'E-commerce', not the bundle key.
+        // Verify French translations are active via 'nav.dashboards' sidebar header and 'nav.logout'.
         $content = (string) $this->client->getResponse()->getContent();
-        $this->assertStringContainsString('Tableau de bord', $content);
+        $this->assertStringContainsString('Tableaux de bord', $content);
         // 'nav.logout' in FR = 'Déconnexion'
         $this->assertStringContainsString('Déconnexion', $content);
         // Reset to avoid polluting next tests
@@ -3007,7 +3008,8 @@ final class AdminControllerTest extends WebTestCase
 
         $this->client->followRedirect();
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('body', 'Tableau de bord');
+        // The default dashboard uses a custom title; verify FR locale via sidebar section header.
+        $this->assertSelectorTextContains('body', 'Tableaux de bord');
         $this->assertSelectorExists('html[lang="fr"]');
         $this->assertSelectorExists('select[name="locale"] option[value="fr"][selected]');
     }

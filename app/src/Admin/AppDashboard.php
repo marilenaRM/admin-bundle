@@ -30,6 +30,16 @@ use Sensiolabs\LumineAdminBundle\Attribute\AsDashboard;
 #[AsDashboard(slug: 'ecommerce', label: 'dashboard.ecommerce.label', icon: 'heroicons:shopping-cart', default: true)]
 final class AppDashboard extends AbstractDashboard
 {
+    public function getTitle(): string
+    {
+        return 'E-commerce';
+    }
+
+    public function getSubtitle(): string
+    {
+        return 'Suivi des ventes, commandes et catalogue produit';
+    }
+
     public function configureFilters(): array
     {
         return [
