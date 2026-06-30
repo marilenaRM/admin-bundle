@@ -15,7 +15,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | demo P3 🟡 🔄 | [BKL-232](#bkl-232---demop3-fixtures-produits--appliquer-une-remise-via-applydiscount-sur-au-moins-deux-produits) | Fixtures produits — appliquer une remise via `applyDiscount()` sur au moins deux produits |
 | demo P2 ✅ | [BKL-234](#bkl-234---demp2-fixtures-articles--published_at-réparti-sur-12-mois-glissants-pour-le-linechart) | Fixtures articles — `published_at` réparti sur 12 mois glissants pour le LineChart |
 | demo P2 ✅ | [BKL-233](#bkl-233---demp2-appdashboard--serviceawarewidget-métier--palette-couleurs-cohérente-des-charts) | `AppDashboard` — `ServiceAwareWidget` métier + palette couleurs cohérente |
-| demo P2 🔴 🔄 | [BKL-231](#bkl-231---demp2-hrdashboard--enrichissement-des-widgets-demandes-de-congés-et-embauches-récentes) | `HrDashboard` — enrichissement des widgets (demandes de congés + embauches récentes) |
+| demo P2 ✅ | [BKL-231](#bkl-231---demp2-hrdashboard--enrichissement-des-widgets-demandes-de-congés-et-embauches-récentes) | `HrDashboard` — enrichissement des widgets (demandes de congés + embauches récentes) |
 | feature P2 ✅ | [BKL-230](#bkl-230---featurep2-abstractdashboard--titre-et-sous-titre-personnalisables-par-dashboard) | `AbstractDashboard` — titre et sous-titre personnalisables par dashboard |
 | bug P2 ✅ | [BKL-228](#bkl-228---bugp2-dashboard-e-commerce--lignes-de-la-liste-dernières-commandes-non-cliquables) | Dashboard e-commerce — lignes "Dernières commandes" non cliquables |
 | demo P2 ✅ | [BKL-229](#bkl-229---demop2-demo-dto--domaine-météo-avec-dataproviderinterface-custom-sans-doctrine) | Demo DTO — domaine "Météo" avec `DataProviderInterface` custom (sans Doctrine) |
@@ -3544,7 +3544,7 @@ Sans `->collapsible()`, le groupe reste statique (rétrocompatibilité).
 
 ### BKL-231 - [demo/P2] `HrDashboard` — enrichissement des widgets (demandes de congés + embauches récentes)
 
-**Statut :** ouvert
+**Statut :** ✅ Livré — PR #272
 
 **Constat :** `HrDashboard::configureWidgets()` retourne uniquement 3 `StatsCard` génériques (total departments, total employees, total leave requests). Il n'y a aucun widget de type table ou chart, contrairement à `AppDashboard` qui expose un `RecentOrdersWidget`. Le dashboard RH est visuellement vide au-delà des compteurs.
 
