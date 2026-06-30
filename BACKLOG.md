@@ -18,7 +18,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | demo P2 🔴 🔄 | [BKL-231](#bkl-231---demp2-hrdashboard--enrichissement-des-widgets-demandes-de-congés-et-embauches-récentes) | `HrDashboard` — enrichissement des widgets (demandes de congés + embauches récentes) |
 | feature P2 ✅ | [BKL-230](#bkl-230---featurep2-abstractdashboard--titre-et-sous-titre-personnalisables-par-dashboard) | `AbstractDashboard` — titre et sous-titre personnalisables par dashboard |
 | bug P2 ✅ | [BKL-228](#bkl-228---bugp2-dashboard-e-commerce--lignes-de-la-liste-dernières-commandes-non-cliquables) | Dashboard e-commerce — lignes "Dernières commandes" non cliquables |
-| demo P2 🔴 🔄 | [BKL-229](#bkl-229---demop2-demo-dto--domaine-météo-avec-dataproviderinterface-custom-sans-doctrine) | Demo DTO — domaine "Météo" avec `DataProviderInterface` custom (sans Doctrine) |
+| demo P2 ✅ | [BKL-229](#bkl-229---demop2-demo-dto--domaine-météo-avec-dataproviderinterface-custom-sans-doctrine) | Demo DTO — domaine "Météo" avec `DataProviderInterface` custom (sans Doctrine) |
 | feature P3 ✅ | [BKL-226](#bkl-226---featurep3-navigationdashboard--lien-vers-un-dashboard-dans-configurnavigation) | `NavigationDashboard` — lien type-safe vers un dashboard dans `configureNavigation()` |
 | feature P3 ✅ | [BKL-227](#bkl-227---featurep3-navigationgroup-collapsible--groupes-sidebar-ouvrablesformables-au-clic) | `NavigationGroup` collapsible — groupes sidebar ouvrables/fermables au clic |
 | feature P2 ✅ | [BKL-221](#bkl-221---featurep2-widgets-extensibles--gettemplate--resolvablewidgetinterface) | Widgets extensibles — `getTemplate()` + `ResolvableWidgetInterface` |
@@ -3445,7 +3445,7 @@ Sans `->collapsible()`, le groupe reste statique (rétrocompatibilité).
 
 ### BKL-229 - [demo/P2] Demo DTO — domaine "Météo" avec `DataProviderInterface` custom (sans Doctrine)
 
-**Statut :** ouvert
+**Statut :** ✅ Livré — PR #271
 
 **Contexte :** le chantier ORM-agnostique (BKL-213→218) a livré `DataProviderInterface` et rendu `doctrine/orm` optionnel. Aucun exemple concret dans l'app de démo ne montre comment créer une resource admin dont les données ne proviennent pas de Doctrine ORM — DTO in-memory, API externe, fichier JSON, etc. Ce ticket ajoute un domaine "Météo" (weather forecast) entièrement piloté par un DTO PHP et un `DataProviderInterface` custom, sans aucune entité Doctrine.
 
