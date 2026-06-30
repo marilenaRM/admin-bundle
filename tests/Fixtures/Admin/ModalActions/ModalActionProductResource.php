@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\ModalActions;
 
 use App\Entity\Product;
-use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionInterruptedException;
 use Sensiolabs\LumineAdminBundle\Action\BulkAction;
 use Sensiolabs\LumineAdminBundle\Action\BulkActionCollection;
@@ -53,20 +53,20 @@ final class ModalActionProductResource extends AbstractResource
                 ->form([
                     TextField::new('name'),
                 ])
-                ->action(static function (object $record, array $data, EntityManagerInterface $em): void {})
+                ->action(static function (object $record, array $data, DataProviderInterface $dataProvider): void {})
                 ->requireRole('ROLE_SUPER_ADMIN'),
             ModalAction::make('permissionBlocked')
                 ->setLabel('Permission blocked')
                 ->form([
                     TextField::new('name'),
                 ])
-                ->action(static function (object $record, array $data, EntityManagerInterface $em): void {}),
+                ->action(static function (object $record, array $data, DataProviderInterface $dataProvider): void {}),
             ModalAction::make('validateRequired')
                 ->setLabel('Validate required')
                 ->form([
                     RequiredTextField::new('name'),
                 ])
-                ->action(static function (object $record, array $data, EntityManagerInterface $em): void {
+                ->action(static function (object $record, array $data, DataProviderInterface $dataProvider): void {
                     if (!$record instanceof Product) {
                         return;
                     }
@@ -79,7 +79,7 @@ final class ModalActionProductResource extends AbstractResource
                 ->form([
                     NumberField::new('percent'),
                 ])
-                ->action(static function (object $record, array $data, EntityManagerInterface $em): void {
+                ->action(static function (object $record, array $data, DataProviderInterface $dataProvider): void {
                     if (!$record instanceof Product) {
                         return;
                     }
@@ -92,7 +92,7 @@ final class ModalActionProductResource extends AbstractResource
                 ->form([
                     TextField::new('name'),
                 ])
-                ->action(static function (object $record, array $data, EntityManagerInterface $em): void {
+                ->action(static function (object $record, array $data, DataProviderInterface $dataProvider): void {
                     if (!$record instanceof Product) {
                         return;
                     }
@@ -109,7 +109,7 @@ final class ModalActionProductResource extends AbstractResource
                 ->form([
                     TextField::new('name'),
                 ])
-                ->action(static function (object $record, array $data, EntityManagerInterface $em): void {
+                ->action(static function (object $record, array $data, DataProviderInterface $dataProvider): void {
                     if (!$record instanceof Product) {
                         return;
                     }
@@ -134,7 +134,7 @@ final class ModalActionProductResource extends AbstractResource
                 ->form([
                     TextField::new('name'),
                 ])
-                ->action(static function (object $record, array $data, EntityManagerInterface $em): void {
+                ->action(static function (object $record, array $data, DataProviderInterface $dataProvider): void {
                     if (!$record instanceof Product) {
                         return;
                     }
@@ -147,7 +147,7 @@ final class ModalActionProductResource extends AbstractResource
                 ->form([
                     TextField::new('name'),
                 ])
-                ->action(static function (object $record, array $data, EntityManagerInterface $em): void {})
+                ->action(static function (object $record, array $data, DataProviderInterface $dataProvider): void {})
                 ->addSecondaryAction(
                     ModalSecondaryAction::make('throwLogic')
                         ->setLabel('Throw')
@@ -190,10 +190,10 @@ final class ModalActionProductResource extends AbstractResource
                 ->skipRecordPermissionCheck(),
             ModalAction::make('lifecycleBeforeInterrupted')
                 ->setLabel('Lifecycle before interrupted')
-                ->before(static function (object $record, array $data, EntityManagerInterface $em): void {
+                ->before(static function (object $record, array $data, DataProviderInterface $dataProvider): void {
                     if ($record instanceof Product) {
                         $record->setName('This before flush must be rolled back');
-                        $em->flush();
+                        $dataProvider->flush();
                     }
 
                     throw new ActionInterruptedException('Approval is closed.');
@@ -206,10 +206,10 @@ final class ModalActionProductResource extends AbstractResource
                 ->skipRecordPermissionCheck(),
             ModalAction::make('lifecycleException')
                 ->setLabel('Lifecycle exception')
-                ->handle(static function (object $record, array $data, EntityManagerInterface $em): void {
+                ->handle(static function (object $record, array $data, DataProviderInterface $dataProvider): void {
                     if ($record instanceof Product) {
                         $record->setName('This must be rolled back');
-                        $em->flush();
+                        $dataProvider->flush();
                     }
 
                     throw new \RuntimeException('Unsafe internal detail');
@@ -217,10 +217,10 @@ final class ModalActionProductResource extends AbstractResource
                 ->skipRecordPermissionCheck(),
             ModalAction::make('lifecycleAfterException')
                 ->setLabel('Lifecycle after exception')
-                ->handle(static function (object $record, array $data, EntityManagerInterface $em): void {
+                ->handle(static function (object $record, array $data, DataProviderInterface $dataProvider): void {
                     if ($record instanceof Product) {
                         $record->setName('This flush must be rolled back');
-                        $em->flush();
+                        $dataProvider->flush();
                     }
                 })
                 ->after(static fn () => throw new \RuntimeException('After failed'))
@@ -232,29 +232,41 @@ final class ModalActionProductResource extends AbstractResource
     {
         return BulkActionCollection::make([
             BulkAction::make('lifecycleSuccess')
-                ->handle(static function (array $ids, EntityManagerInterface $em): void {
-                    foreach ($em->getRepository(Product::class)->findBy(['id' => $ids]) as $product) {
-                        $product->setName($product->getName() . ':handle');
+                ->handle(static function (array $ids, DataProviderInterface $dataProvider): void {
+                    foreach ($ids as $id) {
+                        $product = $dataProvider->findOne(Product::class, $id);
+                        if ($product instanceof Product) {
+                            $product->setName($product->getName() . ':handle');
+                        }
                     }
                 })
-                ->after(static function (array $ids, EntityManagerInterface $em): void {
-                    foreach ($em->getRepository(Product::class)->findBy(['id' => $ids]) as $product) {
-                        $product->setName($product->getName() . ':after');
+                ->after(static function (array $ids, DataProviderInterface $dataProvider): void {
+                    foreach ($ids as $id) {
+                        $product = $dataProvider->findOne(Product::class, $id);
+                        if ($product instanceof Product) {
+                            $product->setName($product->getName() . ':after');
+                        }
                     }
                 }),
             BulkAction::make('lifecycleInterrupted')
                 ->validateUsing(static fn (): string => 'Bulk processing is closed.')
-                ->handle(static function (array $ids, EntityManagerInterface $em): void {
-                    foreach ($em->getRepository(Product::class)->findBy(['id' => $ids]) as $product) {
-                        $product->setName('This must not be persisted');
+                ->handle(static function (array $ids, DataProviderInterface $dataProvider): void {
+                    foreach ($ids as $id) {
+                        $product = $dataProvider->findOne(Product::class, $id);
+                        if ($product instanceof Product) {
+                            $product->setName('This must not be persisted');
+                        }
                     }
                 }),
             BulkAction::make('lifecycleException')
-                ->handle(static function (array $ids, EntityManagerInterface $em): void {
-                    foreach ($em->getRepository(Product::class)->findBy(['id' => $ids]) as $product) {
-                        $product->setName('This flush must be rolled back');
+                ->handle(static function (array $ids, DataProviderInterface $dataProvider): void {
+                    foreach ($ids as $id) {
+                        $product = $dataProvider->findOne(Product::class, $id);
+                        if ($product instanceof Product) {
+                            $product->setName('This flush must be rolled back');
+                        }
                     }
-                    $em->flush();
+                    $dataProvider->flush();
 
                     throw new \RuntimeException('Unsafe internal detail');
                 }),

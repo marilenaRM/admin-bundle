@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
 
-use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionInterruptedException;
 use Sensiolabs\LumineAdminBundle\Action\BadgeCapableInterface;
 use Sensiolabs\LumineAdminBundle\Action\ConditionalActionInterface;
@@ -125,7 +125,7 @@ final class ModalActionTest extends TestCase
         $called = false;
         $record = new \stdClass();
         $data = ['reason' => 'looks good'];
-        $em = $this->createMock(EntityManagerInterface::class);
+        $dataProvider = $this->createMock(DataProviderInterface::class);
 
         ModalAction::make('approve')
             ->handle(static function (object $r, array $d) use (&$called, $record, $data): void {
@@ -133,7 +133,7 @@ final class ModalActionTest extends TestCase
                 self::assertSame($data, $d);
                 $called = true;
             })
-            ->execute($record, $data, $em);
+            ->execute($record, $data, $dataProvider);
 
         self::assertTrue($called);
     }
@@ -141,13 +141,13 @@ final class ModalActionTest extends TestCase
     public function testActionAliasesHandle(): void
     {
         $called = false;
-        $em = $this->createMock(EntityManagerInterface::class);
+        $dataProvider = $this->createMock(DataProviderInterface::class);
 
         ModalAction::make('approve')
             ->action(static function () use (&$called): void {
                 $called = true;
             })
-            ->execute(new \stdClass(), [], $em);
+            ->execute(new \stdClass(), [], $dataProvider);
 
         self::assertTrue($called);
     }
@@ -157,7 +157,7 @@ final class ModalActionTest extends TestCase
         $primaryCalled = false;
         $secondaryCalled = false;
         $record = new \stdClass();
-        $em = $this->createMock(EntityManagerInterface::class);
+        $dataProvider = $this->createMock(DataProviderInterface::class);
 
         $secondary = ModalSecondaryAction::make('reject')
             ->action(static function () use (&$secondaryCalled): void {
@@ -169,7 +169,7 @@ final class ModalActionTest extends TestCase
                 $primaryCalled = true;
             })
             ->addSecondaryAction($secondary)
-            ->execute($record, [], $em, 'reject');
+            ->execute($record, [], $dataProvider, 'reject');
 
         self::assertFalse($primaryCalled);
         self::assertTrue($secondaryCalled);
@@ -178,7 +178,7 @@ final class ModalActionTest extends TestCase
     public function testPrimaryHandlerIsCalledWhenSecondaryNameDoesNotMatch(): void
     {
         $primaryCalled = false;
-        $em = $this->createMock(EntityManagerInterface::class);
+        $dataProvider = $this->createMock(DataProviderInterface::class);
 
         $secondary = ModalSecondaryAction::make('reject');
 
@@ -187,7 +187,7 @@ final class ModalActionTest extends TestCase
                 $primaryCalled = true;
             })
             ->addSecondaryAction($secondary)
-            ->execute(new \stdClass(), [], $em, 'unknown');
+            ->execute(new \stdClass(), [], $dataProvider, 'unknown');
 
         self::assertTrue($primaryCalled);
     }
@@ -195,13 +195,13 @@ final class ModalActionTest extends TestCase
     public function testPrimaryHandlerIsCalledWhenSecondaryNameIsEmpty(): void
     {
         $called = false;
-        $em = $this->createMock(EntityManagerInterface::class);
+        $dataProvider = $this->createMock(DataProviderInterface::class);
 
         ModalAction::make('approve')
             ->handle(static function () use (&$called): void {
                 $called = true;
             })
-            ->execute(new \stdClass(), [], $em, '');
+            ->execute(new \stdClass(), [], $dataProvider, '');
 
         self::assertTrue($called);
     }
@@ -221,13 +221,13 @@ final class ModalActionTest extends TestCase
 
         $this->expectException(ActionInterruptedException::class);
 
-        $action->execute(new \stdClass(), [], $this->createMock(EntityManagerInterface::class));
+        $action->execute(new \stdClass(), [], $this->createMock(DataProviderInterface::class));
     }
 
     public function testBeforeHookRunsBeforeHandler(): void
     {
         $calls = [];
-        $em = $this->createMock(EntityManagerInterface::class);
+        $dataProvider = $this->createMock(DataProviderInterface::class);
 
         ModalAction::make('approve')
             ->before(static function () use (&$calls): void {
@@ -239,7 +239,7 @@ final class ModalActionTest extends TestCase
             ->after(static function () use (&$calls): void {
                 $calls[] = 'after';
             })
-            ->execute(new \stdClass(), [], $em);
+            ->execute(new \stdClass(), [], $dataProvider);
 
         self::assertSame(['before', 'handle', 'after'], $calls);
     }

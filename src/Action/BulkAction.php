@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Action;
 
-use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
 final class BulkAction implements BulkActionInterface, LifecycleActionInterface
@@ -57,12 +57,12 @@ final class BulkAction implements BulkActionInterface, LifecycleActionInterface
         return $this;
     }
 
-    public function execute(array $ids, EntityManagerInterface $em, AbstractResource $resource): void
+    public function execute(array $ids, DataProviderInterface $dataProvider, AbstractResource $resource): void
     {
         $this->executeWithLifecycle(
-            fn () => ($this->handler)($ids, $em),
+            fn () => ($this->handler)($ids, $dataProvider),
             $ids,
-            $em,
+            $dataProvider,
             $resource,
         );
     }

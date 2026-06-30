@@ -54,7 +54,7 @@ final class AutocompleteController extends AbstractController
 
         // Single-item mode
         if ($id !== null) {
-            $item = $resource->findDataItem($this->em, $id);
+            $item = $resource->findDataItem($id);
             if ($item === null) {
                 return new JsonResponse(['results' => [], 'hasMore' => false], Response::HTTP_NOT_FOUND);
             }
@@ -82,7 +82,7 @@ final class AutocompleteController extends AbstractController
             throw $this->createNotFoundException(sprintf('Field "%s" is not a valid searchable string field.', $field));
         }
 
-        $qb = $resource->findDataCollection($this->em);
+        $qb = $resource->findDataCollection();
         $rootAliases = $qb->getRootAliases();
         $alias = $rootAliases[0] ?? 'e';
 

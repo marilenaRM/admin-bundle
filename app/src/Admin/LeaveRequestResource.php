@@ -7,8 +7,8 @@ namespace App\Admin;
 use App\Entity\Employee;
 use App\Entity\LeaveRequest;
 use App\Entity\LeaveStatus;
-use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
 use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
@@ -72,12 +72,12 @@ final class LeaveRequestResource extends AbstractResource
                 ->setLabel('leave_request.action.approve')
                 ->setIcon('check-circle')
                 ->visibleWhen(fn (LeaveRequest $record): bool => LeaveStatus::Approved !== $record->getStatus())
-                ->handle(fn (object $record, array $data, EntityManagerInterface $em) => $record->setStatus(LeaveStatus::Approved)),
+                ->handle(fn (object $record, array $data, DataProviderInterface $dataProvider) => $record->setStatus(LeaveStatus::Approved)),
             ModalAction::make('reject')
                 ->setLabel('leave_request.action.reject')
                 ->setIcon('x-circle')
                 ->visibleWhen(fn (LeaveRequest $record): bool => LeaveStatus::Rejected !== $record->getStatus())
-                ->handle(fn (object $record, array $data, EntityManagerInterface $em) => $record->setStatus(LeaveStatus::Rejected)),
+                ->handle(fn (object $record, array $data, DataProviderInterface $dataProvider) => $record->setStatus(LeaveStatus::Rejected)),
         ]);
     }
 

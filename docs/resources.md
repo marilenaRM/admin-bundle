@@ -625,15 +625,14 @@ These hooks run after the resource-level check and after the record is loaded. T
 
 ### `findDataCollection()`
 
-Override `findDataCollection()` to customize the list/export base query:
+Override `findDataCollection()` to customize the list/export base query. For Doctrine ORM resources, return a `QueryBuilder`:
 
 ```php
-use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 
-public function findDataCollection(EntityManagerInterface $em): QueryBuilder
+public function findDataCollection(): QueryBuilder
 {
-    return $em->getRepository($this->getEntityClass())
+    return $this->em->getRepository($this->getEntityClass())
         ->createQueryBuilder('e')
         ->andWhere('e.inStock = true');
 }
@@ -642,9 +641,9 @@ public function findDataCollection(EntityManagerInterface $em): QueryBuilder
 The root entity alias may be any valid Doctrine alias. The bundle detects it via `QueryBuilder::getRootAliases()` and uses the detected alias when layering search, sorting, filters, soft-delete conditions, list counts and exports. The alias `e` is used above only for illustration; any alias works:
 
 ```php
-public function findDataCollection(EntityManagerInterface $em): QueryBuilder
+public function findDataCollection(): QueryBuilder
 {
-    return $em->getRepository(Product::class)->createQueryBuilder('product');
+    return $this->em->getRepository(Product::class)->createQueryBuilder('product');
 }
 ```
 
@@ -654,14 +653,16 @@ The query should select the resource root entity. It may add joins, fixed condit
 
 The list component and export currently assume a single Doctrine identifier field for counting, row IDs and default ordering.
 
+**Non-Doctrine backends:** if you register a custom `DataProviderInterface` implementation the bundle calls `findCollection(DataQueryInterface $query)` on your provider instead of `findDataCollection()`. You do not need to override `findDataCollection()` in that case. See [Data Provider](public-api.md#data-provider) for the registration contract.
+
 ### `findDataItem()`
 
 Override `findDataItem()` to customize single-record lookup:
 
 ```php
-public function findDataItem(EntityManagerInterface $em, int|string $id): ?object
+public function findDataItem(int|string $id): ?object
 {
-    $product = $em->getRepository($this->getEntityClass())->find($id);
+    $product = $this->em->getRepository($this->getEntityClass())->find($id);
 
     return $product instanceof Product && $product->isInStock() ? $product : null;
 }

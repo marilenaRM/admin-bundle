@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Action;
 
-use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
 interface BulkActionInterface
@@ -15,5 +15,5 @@ interface BulkActionInterface
     public function getRequiredRole(): ?string;
 
     /** @param list<string> $ids */
-    public function execute(array $ids, EntityManagerInterface $em, AbstractResource $resource): void;
+    public function execute(array $ids, DataProviderInterface $dataProvider, AbstractResource $resource): void;
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Action;
 
-use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 
 interface BadgeCapableInterface
 {
@@ -12,7 +12,7 @@ interface BadgeCapableInterface
 
     public function withBadgeColor(string $color): static;
 
-    public function resolveBadge(EntityManagerInterface $em): int;
+    public function resolveBadge(DataProviderInterface $dataProvider): int;
 
     public function resolveBadgeColor(): string;
 

@@ -7,8 +7,8 @@ namespace App\Admin;
 use App\Entity\Order;
 use App\Entity\OrderStatus;
 use App\Entity\User;
-use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
 use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
@@ -119,7 +119,7 @@ final class OrderResource extends AbstractResource
                 ->visibleWhen(fn (Order $record): bool => OrderStatus::Cancelled !== $record->getStatus())
                 ->disabledWhen(fn (Order $record): bool => \in_array($record->getStatus(), [OrderStatus::Shipped, OrderStatus::Delivered], true))
                 ->requiresConfirmation()
-                ->handle(fn (object $record, array $data, EntityManagerInterface $em) => $record->cancel($data['reason']))
+                ->handle(fn (object $record, array $data, DataProviderInterface $dataProvider) => $record->cancel($data['reason']))
                 ->requireRole('ROLE_SUPER_ADMIN'),
         ]);
     }

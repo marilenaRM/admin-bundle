@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
 
-use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Action\BulkDeleteAction;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 
@@ -34,13 +34,13 @@ final class BulkDeleteActionTest extends TestCase
         $entity2 = new \stdClass();
 
         $removed = [];
-        $em = $this->createMock(EntityManagerInterface::class);
-        $em->method('find')
+        $dataProvider = $this->createMock(DataProviderInterface::class);
+        $dataProvider->method('findOne')
             ->willReturnMap([
                 ['App\Entity\Product', '1', $entity1],
                 ['App\Entity\Product', '2', $entity2],
             ]);
-        $em->method('remove')
+        $dataProvider->method('remove')
             ->willReturnCallback(function (object $e) use (&$removed): void {
                 $removed[] = $e;
             });
@@ -50,26 +50,26 @@ final class BulkDeleteActionTest extends TestCase
         $resource->method('canDeleteRecord')->willReturn(true);
         $resource->method('isSoftDeletable')->willReturn(false);
 
-        BulkDeleteAction::make()->execute(['1', '2'], $em, $resource);
+        BulkDeleteAction::make()->execute(['1', '2'], $dataProvider, $resource);
 
         $this->assertSame([$entity1, $entity2], $removed);
     }
 
     public function testExecuteSkipsMissingEntities(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
-        $em->expects($this->once())
-            ->method('find')
+        $dataProvider = $this->createMock(DataProviderInterface::class);
+        $dataProvider->expects($this->once())
+            ->method('findOne')
             ->with('App\Entity\Product', '99999')
             ->willReturn(null);
-        $em->expects($this->never())->method('remove');
+        $dataProvider->expects($this->never())->method('remove');
 
         $resource = $this->createMock(AbstractResource::class);
         $resource->method('getEntityClass')->willReturn('App\Entity\Product');
         $resource->method('canDeleteRecord')->willReturn(true);
         $resource->method('isSoftDeletable')->willReturn(false);
 
-        BulkDeleteAction::make()->execute(['99999'], $em, $resource);
+        BulkDeleteAction::make()->execute(['99999'], $dataProvider, $resource);
     }
 
     public function testExecuteDoesNotReevaluateRecordAuthorization(): void
@@ -78,13 +78,13 @@ final class BulkDeleteActionTest extends TestCase
         $denied  = new \stdClass();
 
         $removed = [];
-        $em = $this->createMock(EntityManagerInterface::class);
-        $em->method('find')
+        $dataProvider = $this->createMock(DataProviderInterface::class);
+        $dataProvider->method('findOne')
             ->willReturnMap([
                 ['App\Entity\Product', '1', $allowed],
                 ['App\Entity\Product', '2', $denied],
             ]);
-        $em->method('remove')
+        $dataProvider->method('remove')
             ->willReturnCallback(function (object $e) use (&$removed): void {
                 $removed[] = $e;
             });
@@ -93,7 +93,7 @@ final class BulkDeleteActionTest extends TestCase
         $resource->method('getEntityClass')->willReturn('App\Entity\Product');
         $resource->method('isSoftDeletable')->willReturn(false);
 
-        BulkDeleteAction::make()->execute(['1', '2'], $em, $resource);
+        BulkDeleteAction::make()->execute(['1', '2'], $dataProvider, $resource);
 
         $this->assertSame([$allowed, $denied], $removed);
     }

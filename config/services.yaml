@@ -13,6 +13,7 @@ services:
             - '../src/Security/Voter/'
             - '../src/EventSubscriber/'
             - '../src/DataCollector/'
+            - '../src/DataProvider/Doctrine/'
         autoconfigure: true
         autowire: true
 

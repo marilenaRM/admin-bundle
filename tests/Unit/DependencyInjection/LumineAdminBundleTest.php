@@ -126,7 +126,7 @@ final class LumineAdminBundleTest extends TestCase
         self::assertSame([
             'guard_role' => 'ROLE_OPS',
             'logout_route' => 'ops_logout',
-        ], $controller->getArgument(6));
+        ], $controller->getArgument(7));
     }
 
     public function testAuditLogSubscriberIsNotRegisteredWhenDisabled(): void

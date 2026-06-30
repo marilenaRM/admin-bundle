@@ -11,6 +11,7 @@ use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Sensiolabs\LumineAdminBundle\Component\ResourceListComponent;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -640,6 +641,7 @@ final class ResourceListComponentTest extends KernelTestCase
         $component = new ResourceListComponent(
             static::getContainer()->get(ResourceRegistry::class),
             $this->em,
+            $this->createMock(DataProviderInterface::class),
             static::getContainer()->get(PropertyAccessorInterface::class),
             static::getContainer()->get(UrlGeneratorInterface::class),
             $security,
@@ -660,6 +662,7 @@ final class ResourceListComponentTest extends KernelTestCase
         $component = new ResourceListComponent(
             static::getContainer()->get(ResourceRegistry::class),
             $this->em,
+            $this->createMock(DataProviderInterface::class),
             static::getContainer()->get(PropertyAccessorInterface::class),
             static::getContainer()->get(UrlGeneratorInterface::class),
             $security,
