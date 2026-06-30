@@ -7,12 +7,14 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Navigation;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Attribute\AsDashboard;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminPage;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
 use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
 use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilter;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Navigation\NavigationDashboard;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationLink;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationResolver;
@@ -252,6 +254,113 @@ final class NavigationResolverTest extends TestCase
         self::assertEmpty($allPages);
     }
 
+    // --- NavigationDashboard ---
+
+    public function testResolveWithNavigationDashboardIncludesDashboardLinkEntry(): void
+    {
+        $dashboard = new NavResolverHrDashboard();
+
+        $parentDashboard = new class extends AbstractDashboard {
+            public function configureWidgets(): array { return []; }
+
+            public function configureNavigation(): array
+            {
+                return [NavigationDashboard::make(NavResolverHrDashboard::class)];
+            }
+        };
+
+        $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
+        $urlGenerator->method('generate')
+            ->with('admin_dashboard_slug', ['slug' => 'hr'])
+            ->willReturn('/admin/dashboard/hr');
+
+        // parentDashboard first so DashboardRegistry::get() returns it (drives configureNavigation)
+        $registry = new DashboardRegistry([$parentDashboard, $dashboard]);
+        $resolver = new NavigationResolver($registry, new \Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry([]), $this->em, new \Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry([]), $this->security, $urlGenerator);
+
+        $result = $resolver->resolve();
+
+        $links = array_values(array_filter($result, fn ($item) => $item['type'] === 'dashboard_link'));
+        self::assertCount(1, $links);
+        self::assertSame('Human Resources', $links[0]['label']);
+        self::assertSame('/admin/dashboard/hr', $links[0]['url']);
+        self::assertSame('hr', $links[0]['slug']);
+    }
+
+    public function testResolveWithNavigationDashboardUsesCustomLabelWhenProvided(): void
+    {
+        $dashboard = new NavResolverHrDashboard();
+
+        $parentDashboard = new class extends AbstractDashboard {
+            public function configureWidgets(): array { return []; }
+
+            public function configureNavigation(): array
+            {
+                return [NavigationDashboard::make(NavResolverHrDashboard::class, label: 'nav.link.hr_dashboard')];
+            }
+        };
+
+        $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
+        $urlGenerator->method('generate')->willReturn('/admin/dashboard/hr');
+
+        $registry = new DashboardRegistry([$parentDashboard, $dashboard]);
+        $resolver = new NavigationResolver($registry, new \Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry([]), $this->em, new \Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry([]), $this->security, $urlGenerator);
+
+        $result = $resolver->resolve();
+
+        $links = array_values(array_filter($result, fn ($item) => $item['type'] === 'dashboard_link'));
+        self::assertCount(1, $links);
+        self::assertSame('nav.link.hr_dashboard', $links[0]['label']);
+    }
+
+    public function testResolveWithNavigationDashboardSkipsUnknownDashboardClass(): void
+    {
+        $parentDashboard = new class extends AbstractDashboard {
+            public function configureWidgets(): array { return []; }
+
+            public function configureNavigation(): array
+            {
+                return [NavigationDashboard::make(NavResolverHrDashboard::class)];
+            }
+        };
+
+        // NavResolverHrDashboard is NOT registered in the registry — only the parent is
+        $registry = new DashboardRegistry([$parentDashboard]);
+        $resolver = new NavigationResolver($registry, new \Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry([]), $this->em, new \Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry([]), $this->security, $this->createMock(UrlGeneratorInterface::class));
+
+        $result = $resolver->resolve();
+
+        $links = array_values(array_filter($result, fn ($item) => $item['type'] === 'dashboard_link'));
+        self::assertCount(0, $links);
+    }
+
+    public function testResolveWithNavigationDashboardFiltersOutWhenPermissionDenied(): void
+    {
+        $dashboard = new NavResolverHrDashboard();
+
+        $parentDashboard = new class extends AbstractDashboard {
+            public function configureWidgets(): array { return []; }
+
+            public function configureNavigation(): array
+            {
+                return [NavigationDashboard::make(NavResolverHrDashboard::class)->setPermission('ROLE_HR_ADMIN')];
+            }
+        };
+
+        $security = $this->createMock(\Symfony\Bundle\SecurityBundle\Security::class);
+        $security->method('isGranted')->willReturnCallback(
+            fn (string $attr) => $attr !== 'ROLE_HR_ADMIN',
+        );
+
+        $registry = new DashboardRegistry([$parentDashboard, $dashboard]);
+        $resolver = new NavigationResolver($registry, new \Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry([]), $this->em, new \Sensiolabs\LumineAdminBundle\Page\AdminPageRegistry([]), $security, $this->createMock(UrlGeneratorInterface::class));
+
+        $result = $resolver->resolve();
+
+        $links = array_values(array_filter($result, fn ($item) => $item['type'] === 'dashboard_link'));
+        self::assertCount(0, $links);
+    }
+
     // --- Cache ---
 
     public function testResolveCachesBadgeCallbacks(): void
@@ -364,6 +473,12 @@ final class NavResolverReportingPage extends AbstractAdminPage
 final class NavResolverAdminOnlyPage extends AbstractAdminPage
 {
     public function getTemplate(): string { return 'admin_only.html.twig'; }
+}
+
+#[AsDashboard(slug: 'hr', label: 'Human Resources', icon: 'heroicons:users')]
+final class NavResolverHrDashboard extends AbstractDashboard
+{
+    public function configureWidgets(): array { return []; }
 }
 
 enum NavResolverTestStatus: string

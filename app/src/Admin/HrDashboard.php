@@ -10,7 +10,9 @@ use App\Entity\LeaveRequest;
 use Sensiolabs\LumineAdminBundle\Attribute\AsDashboard;
 use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
+use Sensiolabs\LumineAdminBundle\Navigation\NavigationDashboard;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
+use Sensiolabs\LumineAdminBundle\Navigation\NavigationSeparator;
 
 #[AsDashboard(slug: 'hr', label: 'dashboard.hr.label', icon: 'heroicons:users')]
 final class HrDashboard extends AbstractDashboard
@@ -38,6 +40,8 @@ final class HrDashboard extends AbstractDashboard
                 ->add(DepartmentResource::class)
                 ->add(EmployeeResource::class)
                 ->add(LeaveRequestResource::class),
+            NavigationSeparator::make(),
+            NavigationDashboard::make(AppDashboard::class, label: 'nav.link.ecommerce_dashboard'),
         ];
     }
 }
