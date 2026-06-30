@@ -89,6 +89,10 @@ final class NavigationResolver
 
                 foreach ($items as $item) {
                     if ($item instanceof NavigationGroup) {
+                        $groupPermission = $item->getPermission();
+                        if ($groupPermission !== null && !$this->security->isGranted($groupPermission)) {
+                            continue;
+                        }
                         $hasGroup = true;
                         $resources = array_values(array_filter(
                             array_map(
@@ -116,6 +120,10 @@ final class NavigationResolver
                             ];
                         }
                     } elseif ($item instanceof NavigationLink) {
+                        $linkPermission = $item->getPermission();
+                        if ($linkPermission !== null && !$this->security->isGranted($linkPermission)) {
+                            continue;
+                        }
                         $resolved[] = ['type' => 'link', 'label' => $item->getLabel(), 'url' => $item->getUrl()];
                     } elseif ($item instanceof NavigationSeparator) {
                         $resolved[] = ['type' => 'separator'];

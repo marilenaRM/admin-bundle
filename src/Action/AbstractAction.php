@@ -13,7 +13,8 @@ abstract class AbstractAction implements ActionInterface, BadgeCapableInterface,
 
     private const array ALLOWED_COLORS = ['default', 'primary', 'danger', 'success', 'warning'];
 
-    private ?string $requiredRole = null;
+    /** @var string|\Symfony\Component\ExpressionLanguage\Expression|null */
+    private string|object|null $requiredRole = null;
     private ActionPlacement $placement = ActionPlacement::List;
     private string $color = 'default';
 
@@ -24,13 +25,19 @@ abstract class AbstractAction implements ActionInterface, BadgeCapableInterface,
         return new static();
     }
 
-    public function requireRole(string $role): static
+    /**
+     * @param string|\Symfony\Component\ExpressionLanguage\Expression $role
+     */
+    public function requireRole(string|object $role): static
     {
         $this->requiredRole = $role;
         return $this;
     }
 
-    public function getRequiredRole(): ?string
+    /**
+     * @return string|\Symfony\Component\ExpressionLanguage\Expression|null
+     */
+    public function getRequiredRole(): string|object|null
     {
         return $this->requiredRole;
     }

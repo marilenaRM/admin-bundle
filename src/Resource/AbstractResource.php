@@ -96,22 +96,34 @@ abstract class AbstractResource implements LoggerAwareInterface
         return [];
     }
 
-    public function canCreate(): bool|string
+    /**
+     * @return bool|string|\Symfony\Component\ExpressionLanguage\Expression
+     */
+    public function canCreate(): bool|string|object
     {
         return true;
     }
 
-    public function canEdit(): bool|string
+    /**
+     * @return bool|string|\Symfony\Component\ExpressionLanguage\Expression
+     */
+    public function canEdit(): bool|string|object
     {
         return true;
     }
 
-    public function canDelete(): bool|string
+    /**
+     * @return bool|string|\Symfony\Component\ExpressionLanguage\Expression
+     */
+    public function canDelete(): bool|string|object
     {
         return true;
     }
 
-    public function canShow(): bool|string
+    /**
+     * @return bool|string|\Symfony\Component\ExpressionLanguage\Expression
+     */
+    public function canShow(): bool|string|object
     {
         return true;
     }
@@ -126,7 +138,10 @@ abstract class AbstractResource implements LoggerAwareInterface
         return true;
     }
 
-    public function canForceDelete(): bool|string
+    /**
+     * @return bool|string|\Symfony\Component\ExpressionLanguage\Expression
+     */
+    public function canForceDelete(): bool|string|object
     {
         return true;
     }

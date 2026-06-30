@@ -6,6 +6,9 @@ namespace Sensiolabs\LumineAdminBundle\Navigation;
 
 final class NavigationLink implements NavigationItemInterface
 {
+    /** @var string|\Symfony\Component\ExpressionLanguage\Expression|null */
+    private string|object|null $permission = null;
+
     private function __construct(
         private readonly string $label,
         private readonly string $url,
@@ -23,6 +26,24 @@ final class NavigationLink implements NavigationItemInterface
         }
 
         return new self($label, $url);
+    }
+
+    /**
+     * @param string|\Symfony\Component\ExpressionLanguage\Expression $permission
+     */
+    public function setPermission(string|object $permission): self
+    {
+        $this->permission = $permission;
+
+        return $this;
+    }
+
+    /**
+     * @return string|\Symfony\Component\ExpressionLanguage\Expression|null
+     */
+    public function getPermission(): string|object|null
+    {
+        return $this->permission;
     }
 
     public function getLabel(): string

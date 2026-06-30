@@ -16,7 +16,8 @@ final class ModalAction implements BadgeCapableInterface, ConditionalActionInter
 
     private string $label = '';
     private string $icon = 'bolt';
-    private ?string $requiredRole = null;
+    /** @var string|\Symfony\Component\ExpressionLanguage\Expression|null */
+    private string|object|null $requiredRole = null;
     private bool $skipRecordPermissionCheck = false;
     /** @var FieldInterface[] */
     private array $fields = [];
@@ -73,7 +74,10 @@ final class ModalAction implements BadgeCapableInterface, ConditionalActionInter
         return $this;
     }
 
-    public function requireRole(string $role): static
+    /**
+     * @param string|\Symfony\Component\ExpressionLanguage\Expression $role
+     */
+    public function requireRole(string|object $role): static
     {
         $this->requiredRole = $role;
 
@@ -149,7 +153,10 @@ final class ModalAction implements BadgeCapableInterface, ConditionalActionInter
         return $this->icon;
     }
 
-    public function getRequiredRole(): ?string
+    /**
+     * @return string|\Symfony\Component\ExpressionLanguage\Expression|null
+     */
+    public function getRequiredRole(): string|object|null
     {
         return $this->requiredRole;
     }
