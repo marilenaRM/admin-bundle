@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-06-29 (ajout BKL-219 — widgets extensibles DEC-018 · BKL-220 ✅ livré PR #256)
+Derniere mise a jour : 2026-06-30 (ajout BKL-221→BKL-222 — widgets extensibles DEC-018)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,11 +8,12 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-25
 
-69 items — 68 ✅ · 1 ouvert
+70 items — 68 ✅ · 2 ouvert
 
 | Priorité | ID | Sujet |
 |---|---|---|
-| feature P2 | [BKL-219](#bkl-219---featurep2-widgets-extensibles--gettemplate--resolvablewidgetinterface) | Widgets extensibles — `getTemplate()` + `ResolvableWidgetInterface` |
+| feature P2 | [BKL-221](#bkl-221---featurep2-widgets-extensibles--gettemplate--resolvablewidgetinterface) | Widgets extensibles — `getTemplate()` + `ResolvableWidgetInterface` |
+| feature P3 | [BKL-222](#bkl-222---featurep3-widgets-extensibles--injection-de-services-dans-configurewidgets) | Widgets extensibles — injection de services dans `configureWidgets()` |
 | arch P1 ✅ | [BKL-213](#bkl-213---archp1-agnosticisme-orm--adr--définition-des-trois-interfaces) | Agnosticisme ORM — ADR + définition des trois interfaces |
 | arch P1 ✅ | [BKL-214](#bkl-214---archp1-agnosticisme-orm--migrer-filterinterface-vers-dataqueryinterface) | Agnosticisme ORM — migrer `FilterInterface` vers `DataQueryInterface` |
 | arch P1 ✅ | [BKL-215](#bkl-215---archp1-agnosticisme-orm--migrer-abstractresource--resourcelistcomponent--admincontroller) | Agnosticisme ORM — migrer `AbstractResource` + `ResourceListComponent` + `AdminController` |
@@ -2924,11 +2925,11 @@ Statut : ✅ livré
 
 Voir `DECISIONS.md#DEC-018` pour le contexte et les conséquences.
 
-**Séquence recommandée :** BKL-219 (contrat d'interface + dispatch template) → BKL-220 (injection de services, optionnel).
+**Séquence recommandée :** BKL-221 (contrat d'interface + dispatch template) → BKL-222 (injection de services, optionnel).
 
 ---
 
-### BKL-219 - [feature/P2] Widgets extensibles — `getTemplate()` + `ResolvableWidgetInterface`
+### BKL-221 - [feature/P2] Widgets extensibles — `getTemplate()` + `ResolvableWidgetInterface`
 
 Statut : ouvert
 
@@ -2980,13 +2981,13 @@ Statut : ouvert
 
 ---
 
-### BKL-220 - [feature/P3] Widgets extensibles — injection de services dans `configureWidgets()`
+### BKL-222 - [feature/P3] Widgets extensibles — injection de services dans `configureWidgets()`
 
 Statut : ouvert
 
-**Contexte :** suite de BKL-219. Aujourd'hui `configureWidgets()` retourne des instances de widgets déjà construites. Un widget custom qui a besoin de services Symfony (un repository, une API externe, un client HTTP) ne peut pas bénéficier de l'autowiring — il doit recevoir les dépendances depuis le dashboard, ce qui fait fuir la logique dans `AbstractDashboard`.
+**Contexte :** suite de BKL-221. Aujourd'hui `configureWidgets()` retourne des instances de widgets déjà construites. Un widget custom qui a besoin de services Symfony (un repository, une API externe, un client HTTP) ne peut pas bénéficier de l'autowiring — il doit recevoir les dépendances depuis le dashboard, ce qui fait fuir la logique dans `AbstractDashboard`.
 
-**Dépend de :** BKL-219.
+**Dépend de :** BKL-221.
 
 **Attendu :**
 
@@ -3004,7 +3005,7 @@ Statut : ouvert
 
 5. Ajouter un test fonctionnel vérifiant qu'un widget enregistré comme service Symfony avec une dépendance autowirée est correctement instancié depuis `configureWidgets()`.
 
-**Note :** si BKL-213→218 (DEC-017) introduit `DataProviderInterface`, les widgets qui accèdent à des données devront à terme utiliser `DataProviderInterface` au lieu de `EntityManagerInterface` dans `resolve()`. Ce point est hors scope de BKL-220 mais devra être adressé lors de la migration DEC-017.
+**Note :** si BKL-213→218 (DEC-017) introduit `DataProviderInterface`, les widgets qui accèdent à des données devront à terme utiliser `DataProviderInterface` au lieu de `EntityManagerInterface` dans `resolve()`. Ce point est hors scope de BKL-222 mais devra être adressé lors de la migration DEC-017.
 
 ---
 
