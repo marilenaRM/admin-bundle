@@ -686,7 +686,13 @@ final class ResourceListComponent
     {
         $result = [];
         $resource = $this->getResource();
-        $meta = $this->em->getClassMetadata($resource->getEntityClass());
+
+        try {
+            $meta = $this->em->getClassMetadata($resource->getEntityClass());
+        } catch (\Throwable) {
+            // Non-Doctrine resource: no entity filter choices available.
+            return [];
+        }
 
         foreach ($resource->configureFilters()->all() as $filter) {
             if (!$filter instanceof EntityFilter) {
@@ -751,7 +757,13 @@ final class ResourceListComponent
     public function getQueryBuilderRelationChoicesMap(): array
     {
         $result = [];
-        $meta = $this->em->getClassMetadata($this->getResource()->getEntityClass());
+
+        try {
+            $meta = $this->em->getClassMetadata($this->getResource()->getEntityClass());
+        } catch (\Throwable) {
+            // Non-Doctrine resource: no QB relation choices available.
+            return [];
+        }
 
         foreach ($this->getResource()->configureFilters()->all() as $filter) {
             if (!$filter instanceof QueryBuilderFilter) {
