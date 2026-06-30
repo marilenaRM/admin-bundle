@@ -12,7 +12,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 | Priorité | ID | Sujet |
 |---|---|---|
-| feature P2 🔄 | [BKL-221](#bkl-221---featurep2-widgets-extensibles--gettemplate--resolvablewidgetinterface) | Widgets extensibles — `getTemplate()` + `ResolvableWidgetInterface` |
+| feature P2 ✅ | [BKL-221](#bkl-221---featurep2-widgets-extensibles--gettemplate--resolvablewidgetinterface) | Widgets extensibles — `getTemplate()` + `ResolvableWidgetInterface` |
 | feature P3 | [BKL-222](#bkl-222---featurep3-widgets-extensibles--injection-de-services-dans-configurewidgets) | Widgets extensibles — injection de services dans `configureWidgets()` |
 | arch P1 ✅ | [BKL-213](#bkl-213---archp1-agnosticisme-orm--adr--définition-des-trois-interfaces) | Agnosticisme ORM — ADR + définition des trois interfaces |
 | arch P1 ✅ | [BKL-214](#bkl-214---archp1-agnosticisme-orm--migrer-filterinterface-vers-dataqueryinterface) | Agnosticisme ORM — migrer `FilterInterface` vers `DataQueryInterface` |
@@ -2931,7 +2931,7 @@ Voir `DECISIONS.md#DEC-018` pour le contexte et les conséquences.
 
 ### BKL-221 - [feature/P2] Widgets extensibles — `getTemplate()` + `ResolvableWidgetInterface`
 
-Statut : ouvert
+Statut : ✅ Livré — PR #260
 
 **Contexte :** point d'entrée du chantier widgets extensibles (DEC-018). Actuellement, `dashboard.html.twig` résout le template d'un widget par convention hardcodée (`@LumineAdmin/components/widgets/{{ widget.type }}.html.twig`) et le contrôleur utilise `method_exists($widget, 'resolveCallable')` pour déclencher la résolution des données. Un widget applicatif custom ne peut pas déclarer son propre template sans surcharger un template bundle.
 
