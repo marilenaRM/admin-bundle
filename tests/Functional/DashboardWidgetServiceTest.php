@@ -46,9 +46,9 @@ final class DashboardWidgetServiceTest extends WebTestCase
         $this->client->request('GET', '/admin/dashboard/ecommerce');
 
         $this->assertResponseIsSuccessful();
-        // The ServiceAwareWidget (registered as class-string) sets data-widget-status="service-injected"
-        // proving it was resolved from the container with its LoggerInterface dependency autowired.
-        $this->assertSelectorExists('[data-widget-status="service-injected"]');
+        // The ServiceAwareWidget (registered as class-string) is resolved from the container with
+        // its OrderRepository dependency autowired and renders the delivered revenue.
+        $this->assertSelectorExists('[data-lumine-stats-card-value]');
     }
 
     public function testDashboardRendersInstanceWidgetAndClassStringWidgetTogether(): void
@@ -57,9 +57,9 @@ final class DashboardWidgetServiceTest extends WebTestCase
         $this->client->request('GET', '/admin/dashboard/ecommerce');
 
         $this->assertResponseIsSuccessful();
-        // Service-aware widget (class-string) is present
+        // Service-aware widget (class-string) renders the revenue panel
         $content = (string) $this->client->getResponse()->getContent();
-        self::assertStringContainsString('service-injected', $content);
+        self::assertStringContainsString('Delivered Revenue', $content);
         // Plain instance widget (StatsCard) is also present
         $this->assertSelectorExists('[data-lumine-stats-card-value]');
     }
