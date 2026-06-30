@@ -19,16 +19,16 @@ use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
 public function configureFilters(): FilterCollection
 {
     return FilterCollection::make([
-        TextFilter::new('name')->setLabel('Name'),
-        BooleanFilter::new('inStock')->setLabel('In stock'),
-        NumberRangeFilter::new('price')->setLabel('Price'),
-        DateRangeFilter::new('createdAt')->setLabel('Created between'),
-        EntityFilter::new('category')->setLabel('Category'),
-        SelectFilter::new('status')
+        TextFilter::make('name')->setLabel('Name'),
+        BooleanFilter::make('inStock')->setLabel('In stock'),
+        NumberRangeFilter::make('price')->setLabel('Price'),
+        DateRangeFilter::make('createdAt')->setLabel('Created between'),
+        EntityFilter::make('category')->setLabel('Category'),
+        SelectFilter::make('status')
             ->setLabel('Status')
             ->options(ProductStatus::class)
             ->multiple(),
-        QueryBuilderFilter::new('advanced')
+        QueryBuilderFilter::make('advanced')
             ->setLabel('Advanced filters')
             ->addTextField('name', 'Name')
             ->addBooleanField('inStock', 'In stock')
@@ -43,10 +43,10 @@ The list page renders the filter bar only when `configureFilters()` returns at l
 
 ## Common Filter API
 
-All bundled filters are created with `::new(string $name)`.
+All bundled filters are created with `::make(string $name)`.
 
 ```php
-TextFilter::new('published_title')
+TextFilter::make('published_title')
     ->setLabel('Title')
     ->withField('title')
     ->setAlias('article');
@@ -67,7 +67,7 @@ Current implementation limitation: the resource list, counts, exports, search, s
 `TextFilter` renders a debounced text input and applies a case-insensitive `LIKE` condition:
 
 ```php
-TextFilter::new('name')
+TextFilter::make('name')
 ```
 
 It filters on:
@@ -86,7 +86,7 @@ Avoid using `TextFilter` on non-string Doctrine fields. Doctrine may cast some d
 `BooleanFilter` renders a select with "Any", "Yes" and "No":
 
 ```php
-BooleanFilter::new('enabled')->setLabel('Enabled')
+BooleanFilter::make('enabled')->setLabel('Enabled')
 ```
 
 It applies an equality condition on the configured field. Values `'1'`, `1` and `true` are treated as `true`; value `'0'` is treated as `false`.
@@ -98,7 +98,7 @@ When the "Yes" / "No" labels do not fit the field's domain language, use `Ternar
 `TernaryFilter` renders the same three-option select as `BooleanFilter` — "any", "yes" and "no" — but lets each filter instance supply its own option labels:
 
 ```php
-TernaryFilter::new('featured')
+TernaryFilter::make('featured')
     ->setLabel('Featured')
     ->withTrueLabel('article.filter.featured_yes')
     ->withFalseLabel('article.filter.featured_no')
@@ -121,7 +121,7 @@ Label values are passed through `|trans` without a forced translation domain. Pa
 `DateRangeFilter` renders two date inputs:
 
 ```php
-DateRangeFilter::new('publishedAt')->setLabel('Published between')
+DateRangeFilter::make('publishedAt')->setLabel('Published between')
 ```
 
 It stores URL state with two keys:
@@ -140,7 +140,7 @@ The values are converted to `DateTimeImmutable` with PHP's default parsing. Use 
 `NumberRangeFilter` renders two number inputs:
 
 ```php
-NumberRangeFilter::new('price')
+NumberRangeFilter::make('price')
     ->setLabel('Price')
     ->setMin(0)
 ```
@@ -163,7 +163,7 @@ The query parameters are bound as Doctrine `DECIMAL` values. Use this filter for
 `EntityFilter` renders a select whose choices are loaded from a Doctrine association target class:
 
 ```php
-EntityFilter::new('category')
+EntityFilter::make('category')
     ->setLabel('Category')
     ->setChoiceLabel('name')
 ```
@@ -185,7 +185,7 @@ IDENTITY(e.category) = :filter_category
 `SelectFilter` renders a select from explicit options, enum cases or a closure:
 
 ```php
-SelectFilter::new('status')
+SelectFilter::make('status')
     ->setLabel('Status')
     ->options([
         'draft' => 'Draft',
@@ -201,7 +201,7 @@ Option arrays use submitted values as keys and labels as values.
 Backed enum classes can be passed directly:
 
 ```php
-SelectFilter::new('status')
+SelectFilter::make('status')
     ->options(ArticleStatus::class)
     ->multiple();
 ```
@@ -213,7 +213,7 @@ The submitted option value is the enum backing value. The label is the case `lab
 Closures receive the entity manager:
 
 ```php
-SelectFilter::new('category_filter')
+SelectFilter::make('category_filter')
     ->withField('category')
     ->setLabel('Category')
     ->options(fn (EntityManagerInterface $em) => $em->getRepository(Category::class)->findAll())
@@ -229,7 +229,7 @@ Closure failures are swallowed and produce an empty choice list. Keep option clo
 Call `multiple()` to render a multi-select:
 
 ```php
-SelectFilter::new('status')
+SelectFilter::make('status')
     ->options(ArticleStatus::class)
     ->multiple();
 ```
@@ -241,7 +241,7 @@ Multiple values are applied with `IN (:filter_status)`. Empty values are removed
 Call `asRelation()` when the select value should compare against the identifier of a single-valued association:
 
 ```php
-SelectFilter::new('category_filter')
+SelectFilter::make('category_filter')
     ->withField('category')
     ->options(fn (EntityManagerInterface $em) => $em->getRepository(Category::class)->findAll())
     ->multiple()
@@ -257,7 +257,7 @@ IDENTITY(e.category) IN (:filter_category_filter)
 Call `asCollectionRelation()` when the select value should compare against joined collection items:
 
 ```php
-SelectFilter::new('tags_filter')
+SelectFilter::make('tags_filter')
     ->withField('tags')
     ->setLabel('Tags')
     ->options(fn (EntityManagerInterface $em) => $em->getRepository(Tag::class)->findAll())
@@ -277,7 +277,7 @@ The query is marked `DISTINCT` when a collection relation is joined, so records 
 The default joined identifier is `id`. Pass another identifier field when needed:
 
 ```php
-SelectFilter::new('tags_filter')->withField('tags')->asCollectionRelation('uuid');
+SelectFilter::make('tags_filter')->withField('tags')->asCollectionRelation('uuid');
 ```
 
 Without `asRelation()`, the filter compares the field directly:
@@ -291,7 +291,7 @@ e.status IN (:filter_status)
 `QueryBuilderFilter` is an opt-in advanced filter. It lets users add rules and choose whether all rules (`AND`) or any rule (`OR`) must match. A resource must explicitly whitelist every available Doctrine field:
 
 ```php
-QueryBuilderFilter::new('advanced')
+QueryBuilderFilter::make('advanced')
     ->setLabel('Advanced filters')
     ->addTextField('name', 'Name')
     ->addBooleanField('inStock', 'In stock')
@@ -371,9 +371,9 @@ Filters are combined with `AND` in the order returned by `configureFilters()`:
 
 ```php
 FilterCollection::make([
-    TextFilter::new('name'),
-    BooleanFilter::new('inStock'),
-    NumberRangeFilter::new('price'),
+    TextFilter::make('name'),
+    BooleanFilter::make('inStock'),
+    NumberRangeFilter::make('price'),
 ]);
 ```
 

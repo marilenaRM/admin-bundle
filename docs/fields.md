@@ -33,7 +33,7 @@
 All fields extend `AbstractField` and share these modifiers:
 
 ```php
-TextField::new('name')
+TextField::make('name')
     ->setLabel('Full name')      // override auto-generated label
     ->setSortable()               // enable column sorting on index
     ->setSearchable()             // include in full-text search
@@ -48,7 +48,7 @@ TextField::new('name')
 Calling `toggleable()` on a field shown on the index adds it to the accessible **Columns** menu:
 
 ```php
-TextField::new('internalReference')
+TextField::make('internalReference')
     ->setSearchable()
     ->toggleable();
 ```
@@ -60,7 +60,7 @@ Column preferences are stored in browser `localStorage` under a resource-specifi
 Calling `groupable()` on an index-visible field makes it available in the **Group by** selector on the list page:
 
 ```php
-DateField::new('createdAt')
+DateField::make('createdAt')
     ->setLabel('Order date')
     ->setSortable()
     ->groupable();
@@ -116,15 +116,15 @@ EnumField::forEnum('status', ArticleStatus::class)
     ])
 
 // colors()/color() auto-enable badge mode — ->badge() is implicit
-BooleanField::new('isActive')
+BooleanField::make('isActive')
     ->colors(['1' => 'green', '0' => 'red'])
 
 // Callback — receives the raw value
-TextField::new('priority')
+TextField::make('priority')
     ->color(fn ($v) => $v > 5 ? 'red' : 'green')
 
 // No map/callback — always gray
-ChoiceField::new('type')
+ChoiceField::make('type')
     ->setChoices(['Article' => 'article', 'Page' => 'page'])
     ->badge()
 ```
@@ -137,7 +137,7 @@ Calling both `->colors()` and `->color()` on the same field throws a `LogicExcep
 Attaches a short explanatory text displayed below the field widget on new/edit forms.
 
 ```php
-NumberField::new('securityStock')
+NumberField::make('securityStock')
     ->withHelp('Orders below this threshold trigger a low-stock alert.')
 ```
 
@@ -152,7 +152,7 @@ Help text only appears in **form context** (new/edit pages). It has no effect on
 ### TextField
 
 ```php
-TextField::new('name')
+TextField::make('name')
     ->setLabel('Product name')
     ->setSortable()
     ->setSearchable()
@@ -164,7 +164,7 @@ TextField::new('name')
 ### EmailField
 
 ```php
-EmailField::new('email')
+EmailField::make('email')
     ->setSortable()
     ->setSearchable()
 ```
@@ -172,7 +172,7 @@ EmailField::new('email')
 ### TextareaField
 
 ```php
-TextareaField::new('description')
+TextareaField::make('description')
     ->setLabel('Description')
     ->setRows(8)       // default: 4
     ->hideOnIndex()
@@ -181,7 +181,7 @@ TextareaField::new('description')
 ### NumberField
 
 ```php
-NumberField::new('quantity')
+NumberField::make('quantity')
     ->setLabel('Quantity')
     ->setSortable()
     ->summarize()
@@ -192,7 +192,7 @@ Renders `null` as `—`, integers and floats as-is.
 ### MoneyField
 
 ```php
-MoneyField::new('price')
+MoneyField::make('price')
     ->setLabel('Price')
     ->setCurrency('EUR')   // default; also: USD, GBP, CHF
     ->setSortable()
@@ -205,9 +205,9 @@ MoneyField::new('price')
 ```php
 use Sensiolabs\LumineAdminBundle\Table\TableSummary;
 
-NumberField::new('daysRequested')->summarize(); // sum by default
-MoneyField::new('totalPrice')->summarize(TableSummary::avg());
-MoneyField::new('shippingCost')->summarize('max');
+NumberField::make('daysRequested')->summarize(); // sum by default
+MoneyField::make('totalPrice')->summarize(TableSummary::avg());
+MoneyField::make('shippingCost')->summarize('max');
 ```
 
 Supported operations are `sum`, `avg`, `min`, `max` and `count`. Each summarized column displays two independently calculated values: the current page and the complete filtered query. Search, filters and soft-delete visibility therefore affect the filtered total; pagination affects only the page value. Both values use the source field's `renderValue()` method, including the configured currency for `MoneyField`.
@@ -219,7 +219,7 @@ Renders as `1 299,00 €` (French format, non-breaking thousands separator). Use
 ### ChoiceField
 
 ```php
-ChoiceField::new('status')
+ChoiceField::make('status')
     ->setLabel('Status')
     ->setChoices(['Active' => 'active', 'Inactive' => 'inactive'])
     ->expanded()       // renders as radio buttons instead of select
@@ -257,7 +257,7 @@ enum StatusEnum: string
 ### BooleanField
 
 ```php
-BooleanField::new('isActive')
+BooleanField::make('isActive')
     ->setLabel('Active')
 ```
 
@@ -266,7 +266,7 @@ Renders `true` as **Oui**, `false`/`null`/`0` as **Non**.
 ### DateTimeField
 
 ```php
-DateTimeField::new('createdAt')
+DateTimeField::make('createdAt')
     ->setLabel('Created at')
     ->setSortable()
     ->hideOnForm()           // audit field — no form input
@@ -277,7 +277,7 @@ Default format: `d/m/Y H:i`. Pass a custom format to `renderValue()` if needed.
 ### DateField
 
 ```php
-DateField::new('birthDate')
+DateField::make('birthDate')
     ->setLabel('Date of birth')
     ->setSortable()
     ->withFormat('d M Y')   // default: d/m/Y
@@ -290,7 +290,7 @@ Uses Symfony's `DateType` with `widget: single_text` → renders `<input type="d
 ### TimeField
 
 ```php
-TimeField::new('openingTime')
+TimeField::make('openingTime')
     ->setLabel('Opening time')
     ->withFormat('H:i:s')   // default: H:i
 ```
@@ -348,7 +348,7 @@ Supports **heterogeneous content blocks** — each block has its own Symfony for
 ```php
 // Entity: Article::$content (Doctrine type: 'text', nullable: true)
 
-BuilderField::new('content')
+BuilderField::make('content')
     ->addBlock(
         BuilderBlockDefinition::make('text', 'Text block', TextBlockType::class)
             ->withIcon('document-text')
@@ -375,7 +375,7 @@ The UI is handled by the bundled `lumine-builder` Stimulus controller: a dropdow
 
 | Method | Description |
 |---|---|
-| `BuilderField::new(string $name)` | Named constructor |
+| `BuilderField::make(string $name)` | Named constructor |
 | `->addBlock(BuilderBlockDefinition $def)` | Register a block type |
 | `->allowReorder(bool $allow = true)` | Enable up/down reorder buttons |
 | `BuilderBlockDefinition::make(string $name, string $label, string $formType)` | Immutable factory |
@@ -393,7 +393,7 @@ The UI is handled by the bundled `lumine-builder` Stimulus controller: a dropdow
 The entity property stores the **filename** (a plain string). The form handles upload and saves the file automatically.
 
 ```php
-FileField::new('document')
+FileField::make('document')
     ->setLabel('Contract')
     ->setUploadDir('uploads/contracts')       // relative to public/, default: uploads/
     ->setAllowedMimeTypes(['application/pdf'])
@@ -412,7 +412,7 @@ The index view renders a download link. The form shows the current filename and 
 To automatically delete the previous file when a new file replaces it:
 
 ```php
-FileField::new('document')
+FileField::make('document')
     ->setUploadDir('uploads/contracts')
     ->setDeleteOrphans(true)
 ```
@@ -424,7 +424,7 @@ Default is `false`. Works on both `FileField` and `ImageField`.
 Extends `FileField`. Restricts MIME types to images and renders a thumbnail on index.
 
 ```php
-ImageField::new('photo')
+ImageField::make('photo')
     ->setLabel('Photo')
     ->setUploadDir('uploads/images/products')  // default: uploads/images/
     ->setMaxSize('5M')
@@ -437,7 +437,7 @@ The form shows the current image preview + a replacement file input.
 > **Security — SVG opt-in:** `image/svg+xml` is excluded from the default MIME list because SVG files can contain embedded JavaScript (stored XSS). To allow SVG uploads, opt-in explicitly and ensure your application sanitizes SVG content before serving it:
 >
 > ```php
-> ImageField::new('logo')
+> ImageField::make('logo')
 >     ->setAllowedMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'])
 > ```
 >
@@ -449,8 +449,8 @@ If `vich/uploader-bundle` is installed, `FileField` and `ImageField` automatical
 
 ```php
 // Your entity must already declare @Vich\UploadableField — the bundle detects Vich automatically
-FileField::new('documentFile')
-ImageField::new('imageFile')
+FileField::make('documentFile')
+ImageField::make('imageFile')
 ```
 
 ---
@@ -463,9 +463,9 @@ Filters are declared in `configureFilters()` on your Resource and applied to the
 public function configureFilters(): FilterCollection
 {
     return FilterCollection::make([
-        TextFilter::new('name')->setLabel('Name'),
-        BooleanFilter::new('isActive')->setLabel('Active'),
-        DateRangeFilter::new('createdAt')->setLabel('Created between'),
+        TextFilter::make('name')->setLabel('Name'),
+        BooleanFilter::make('isActive')->setLabel('Active'),
+        DateRangeFilter::make('createdAt')->setLabel('Created between'),
     ]);
 }
 ```
@@ -475,7 +475,7 @@ public function configureFilters(): FilterCollection
 Appends `WHERE e.field LIKE :val` (case-insensitive prefix/suffix wildcard).
 
 ```php
-TextFilter::new('name')->setLabel('Name')
+TextFilter::make('name')->setLabel('Name')
 ```
 
 ### BooleanFilter
@@ -483,7 +483,7 @@ TextFilter::new('name')->setLabel('Name')
 Three-state select: **All** / **Yes** / **No**.
 
 ```php
-BooleanFilter::new('isActive')->setLabel('Active')
+BooleanFilter::make('isActive')->setLabel('Active')
 ```
 
 ### DateRangeFilter
@@ -495,7 +495,7 @@ Two date inputs (from / to). Generates:
 - To only → `WHERE e.field <= :to`
 
 ```php
-DateRangeFilter::new('createdAt')->setLabel('Created between')
+DateRangeFilter::make('createdAt')->setLabel('Created between')
 ```
 
 ### EntityFilter
@@ -503,8 +503,8 @@ DateRangeFilter::new('createdAt')->setLabel('Created between')
 Select populated with all entities of the associated class. Generates `WHERE IDENTITY(e.relation) = :id`. The choice label defaults to `__toString()`.
 
 ```php
-EntityFilter::new('category')->setLabel('Category')
-EntityFilter::new('category')->setChoiceLabel('name')
+EntityFilter::make('category')->setLabel('Category')
+EntityFilter::make('category')->setChoiceLabel('name')
 ```
 
 ---
@@ -544,8 +544,8 @@ Section::make('Contenu')
     ->collapsible()                                  // Stimulus accordion, open by default
     ->columns(2)                                     // CSS Grid — defaults to 1
     ->fields([
-        TextareaField::new('content')->setLabel('Contenu')->hideOnIndex(),
-        ImageField::new('coverImage')->setLabel('Image')->hideOnIndex(),
+        TextareaField::make('content')->setLabel('Contenu')->hideOnIndex(),
+        ImageField::make('coverImage')->setLabel('Image')->hideOnIndex(),
     ])
 ```
 
@@ -578,16 +578,16 @@ use Sensiolabs\LumineAdminBundle\Field\Tabs;
 
 Tabs::make()
     ->tab('Général', [
-        TextField::new('title')->setLabel('Titre'),
-        TextField::new('slug')->setLabel('Slug'),
+        TextField::make('title')->setLabel('Titre'),
+        TextField::make('slug')->setLabel('Slug'),
     ])
     ->tab('SEO', [
-        TextField::new('metaTitle')->setLabel('Meta titre')->hideOnIndex(),
-        TextareaField::new('metaDescription')->setLabel('Meta description')->hideOnIndex(),
+        TextField::make('metaTitle')->setLabel('Meta titre')->hideOnIndex(),
+        TextareaField::make('metaDescription')->setLabel('Meta description')->hideOnIndex(),
     ])
     ->tab('Publication', [
         EnumField::forEnum('status', ArticleStatus::class)->setLabel('Statut'),
-        DateTimeField::new('publishedAt')->setLabel('Publié le'),
+        DateTimeField::make('publishedAt')->setLabel('Publié le'),
     ])
 ```
 
@@ -621,16 +621,16 @@ use Sensiolabs\LumineAdminBundle\Field\Wizard;
 
 Wizard::make()
     ->step('Informations', [
-        TextField::new('title')->setLabel('Titre'),
-        TextField::new('slug')->setLabel('Slug'),
+        TextField::make('title')->setLabel('Titre'),
+        TextField::make('slug')->setLabel('Slug'),
     ])
     ->step('Contenu', [
-        TextareaField::new('content')->setLabel('Contenu')->hideOnIndex(),
-        ImageField::new('coverImage')->setLabel('Image')->hideOnIndex(),
+        TextareaField::make('content')->setLabel('Contenu')->hideOnIndex(),
+        ImageField::make('coverImage')->setLabel('Image')->hideOnIndex(),
     ])
     ->step('Publication', [
         EnumField::forEnum('status', ArticleStatus::class)->setLabel('Statut'),
-        DateTimeField::new('publishedAt')->setLabel('Publié le')->hideOnIndex(),
+        DateTimeField::make('publishedAt')->setLabel('Publié le')->hideOnIndex(),
     ])
 ```
 

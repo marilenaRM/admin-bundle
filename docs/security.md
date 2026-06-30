@@ -296,7 +296,7 @@ use Sensiolabs\LumineAdminBundle\Field\TextField;
 
 ModalAction::make('cancelOrder')
     ->form([
-        TextField::new('reason'),
+        TextField::make('reason'),
     ])
     ->action(static function (object $record, array $data, EntityManagerInterface $em): void {
         $record->cancel($data['reason']);
@@ -331,13 +331,13 @@ For edit and delete, the controller verifies child ownership when Doctrine metad
 Field visibility and read-only configuration control the generated UI:
 
 ```php
-DateTimeField::new('createdAt')
+DateTimeField::make('createdAt')
     ->hideOnForm();
 
-TextField::new('internalNote')
+TextField::make('internalNote')
     ->hideWhen(fn (Security $security) => !$security->isGranted('ROLE_MANAGER'));
 
-DateTimeField::new('approvedAt')
+DateTimeField::make('approvedAt')
     ->readOnlyWhen(fn () => true);
 ```
 
