@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
-use Psr\Log\LoggerInterface;
+use App\Repository\OrderRepository;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface;
 
 /**
@@ -12,13 +12,12 @@ use Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface;
  *
  * Registered as a class-string in AppDashboard::configureWidgets() to demonstrate
  * that widgets can be resolved from the container with full autowiring support (BKL-222).
+ *
+ * Displays total revenue from delivered orders via OrderRepository (BKL-233).
  */
 final class ServiceAwareWidget implements WidgetInterface
 {
-    public function __construct(private readonly LoggerInterface $logger)
-    {
-        $this->logger->debug('ServiceAwareWidget instantiated via DI container.');
-    }
+    public function __construct(private readonly OrderRepository $orderRepository) {}
 
     public function getType(): string
     {
@@ -35,8 +34,8 @@ final class ServiceAwareWidget implements WidgetInterface
         return 'admin/widgets/service_aware.html.twig';
     }
 
-    public function getStatus(): string
+    public function getRevenue(): string
     {
-        return 'service-injected';
+        return $this->orderRepository->getTotalRevenue();
     }
 }

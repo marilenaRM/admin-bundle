@@ -143,7 +143,8 @@ dashboard.widget.pending_orders: Pending orders
 dashboard.widget.products_in_catalogue: Products in catalogue
 dashboard.widget.media: Media
 dashboard.widget.recent_orders: Recent orders
-dashboard.widget.service_aware: Service-Injected Widget
+dashboard.widget.service_aware: Delivered Revenue
+dashboard.widget.service_aware.subtext: Total of orders with "Delivered" status
 dashboard.chart.articles_by_month: Published articles by month
 dashboard.chart.articles_by_status: Articles by status
 dashboard.chart.products_in_stock: Products in stock
