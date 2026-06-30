@@ -175,7 +175,9 @@ final class FieldCollection implements \IteratorAggregate, \Countable
             if ($item instanceof StackedColumnInterface && $item->isShownOnIndex()) {
                 $visibleNested = array_filter(
                     $item->getStackedFields(),
-                    fn (FieldInterface $f) => $f->isShownOnIndex() && ($security === null || !$f->isHidden($security)),
+                    fn (FieldInterface $f) => $f->isShownOnIndex()
+                        && ($security === null || !$f->isHidden($security))
+                        && ($security === null || $this->isFieldPermissionGranted($f, $security)),
                 );
                 if ($visibleNested !== []) {
                     $slots[] = $item;
@@ -183,28 +185,38 @@ final class FieldCollection implements \IteratorAggregate, \Countable
             } elseif ($item instanceof Tabs) {
                 foreach ($item->getTabs() as $tab) {
                     foreach ($tab->getFields() as $field) {
-                        if ($field instanceof FieldInterface && $field->isShownOnIndex() && ($security === null || !$field->isHidden($security))) {
+                        if ($field instanceof FieldInterface
+                            && $field->isShownOnIndex()
+                            && ($security === null || !$field->isHidden($security))
+                            && ($security === null || $this->isFieldPermissionGranted($field, $security))) {
                             $slots[] = $field;
                         }
                     }
                 }
             } elseif ($item instanceof Section) {
                 foreach ($item->getFields() as $field) {
-                    if ($field instanceof FieldInterface && $field->isShownOnIndex() && ($security === null || !$field->isHidden($security))) {
+                    if ($field instanceof FieldInterface
+                        && $field->isShownOnIndex()
+                        && ($security === null || !$field->isHidden($security))
+                        && ($security === null || $this->isFieldPermissionGranted($field, $security))) {
                         $slots[] = $field;
                     }
                 }
             } elseif ($item instanceof Wizard) {
                 foreach ($item->getSteps() as $step) {
                     foreach ($step->getFields() as $field) {
-                        if ($field instanceof FieldInterface && $field->isShownOnIndex() && ($security === null || !$field->isHidden($security))) {
+                        if ($field instanceof FieldInterface
+                            && $field->isShownOnIndex()
+                            && ($security === null || !$field->isHidden($security))
+                            && ($security === null || $this->isFieldPermissionGranted($field, $security))) {
                             $slots[] = $field;
                         }
                     }
                 }
             } elseif ($item instanceof FieldInterface
                 && $item->isShownOnIndex()
-                && ($security === null || !$item->isHidden($security))) {
+                && ($security === null || !$item->isHidden($security))
+                && ($security === null || $this->isFieldPermissionGranted($item, $security))) {
                 $slots[] = $item;
             }
         }
