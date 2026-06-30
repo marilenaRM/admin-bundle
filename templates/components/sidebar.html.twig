@@ -62,36 +62,93 @@
                         </a>
                     {% endfor %}
                 {% elseif item.type == 'group' %}
-                    {% if item.label %}
-                    <div class="mt-4 mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                        {{ item.label|trans }}
-                    </div>
-                    {% endif %}
+                    {% set currentResourceSlug = app.request.attributes.get('resourceSlug') %}
+                    {% set groupHasActiveResource = false %}
                     {% for resourceItem in item.resources %}
-                        {% set resource = resourceItem.resource %}
-                        {% set badge = resourceItem.badge %}
-                        {% set badgeColorClass = resourceItem.badgeColor == 'red' ? 'bg-red-500' : (resourceItem.badgeColor == 'green' ? 'bg-green-500' : (resourceItem.badgeColor == 'yellow' ? 'bg-yellow-500' : (resourceItem.badgeColor == 'gray' ? 'bg-gray-500' : 'bg-primary-500'))) %}
-                        {% set isActive = app.request.attributes.get('resourceSlug') == resource.slug %}
-                        <a href="{{ path('admin_resource_list', {resourceSlug: resource.slug}) }}"
-                           class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors
-                                  {{ isActive ? 'bg-primary-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
-                            {{ ux_icon(resource.icon ?: 'heroicons:rectangle-stack', {class: 'h-5 w-5 shrink-0'}) }}
-                            {{ resource.label|trans }}
-                            {% if badge > 0 %}
-                                <span class="ml-auto rounded-full {{ badgeColorClass }} px-2 py-0.5 text-xs font-semibold text-white">{{ badge }}</span>
-                            {% endif %}
-                        </a>
+                        {% if resourceItem.resource.slug == currentResourceSlug %}
+                            {% set groupHasActiveResource = true %}
+                        {% endif %}
                     {% endfor %}
-                    {% for page in item.pages|default([]) %}
-                        {% set isActive = app.request.attributes.get('_route') == page.routeName %}
-                        <a href="{{ path(page.routeName) }}"
-                           data-page-icon="{{ page.icon }}"
-                           class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors
-                                  {{ isActive ? 'bg-primary-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
-                            {{ ux_icon(page.icon ?: 'heroicons:document', {class: 'h-5 w-5 shrink-0'}) }}
-                            {{ page.label|trans }}
-                        </a>
-                    {% endfor %}
+
+                    {% if item.collapsible %}
+                        {% set dashboardSlug = app.request.attributes.get('slug') ?: 'default' %}
+                        {% set storageKey = 'lumine_nav_' ~ dashboardSlug ~ '_' ~ item.label %}
+                        <div data-controller="lumine-nav-group"
+                             data-lumine-nav-group-open-value="{{ item.openByDefault ? 'true' : 'false' }}"
+                             data-lumine-nav-group-storage-key-value="{{ storageKey }}"
+                             data-lumine-nav-group-active-value="{{ groupHasActiveResource ? 'true' : 'false' }}">
+                            <button type="button"
+                                    data-action="click->lumine-nav-group#toggle"
+                                    class="mt-4 mb-1 flex w-full items-center justify-between px-3 text-xs font-semibold uppercase tracking-wider text-slate-500 hover:text-slate-300 focus:outline-none">
+                                <span>
+                                    {% if item.label %}{{ item.label|trans }}{% endif %}
+                                </span>
+                                <svg data-lumine-nav-group-target="chevron"
+                                     class="h-4 w-4 shrink-0 transition-transform duration-200"
+                                     fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6" />
+                                </svg>
+                            </button>
+                            <div data-lumine-nav-group-target="content" class="overflow-hidden">
+                                {% for resourceItem in item.resources %}
+                                    {% set resource = resourceItem.resource %}
+                                    {% set badge = resourceItem.badge %}
+                                    {% set badgeColorClass = resourceItem.badgeColor == 'red' ? 'bg-red-500' : (resourceItem.badgeColor == 'green' ? 'bg-green-500' : (resourceItem.badgeColor == 'yellow' ? 'bg-yellow-500' : (resourceItem.badgeColor == 'gray' ? 'bg-gray-500' : 'bg-primary-500'))) %}
+                                    {% set isActive = resource.slug == currentResourceSlug %}
+                                    <a href="{{ path('admin_resource_list', {resourceSlug: resource.slug}) }}"
+                                       class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors
+                                              {{ isActive ? 'bg-primary-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                                        {{ ux_icon(resource.icon ?: 'heroicons:rectangle-stack', {class: 'h-5 w-5 shrink-0'}) }}
+                                        {{ resource.label|trans }}
+                                        {% if badge > 0 %}
+                                            <span class="ml-auto rounded-full {{ badgeColorClass }} px-2 py-0.5 text-xs font-semibold text-white">{{ badge }}</span>
+                                        {% endif %}
+                                    </a>
+                                {% endfor %}
+                                {% for page in item.pages|default([]) %}
+                                    {% set isActive = app.request.attributes.get('_route') == page.routeName %}
+                                    <a href="{{ path(page.routeName) }}"
+                                       data-page-icon="{{ page.icon }}"
+                                       class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors
+                                              {{ isActive ? 'bg-primary-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                                        {{ ux_icon(page.icon ?: 'heroicons:document', {class: 'h-5 w-5 shrink-0'}) }}
+                                        {{ page.label|trans }}
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% else %}
+                        {% if item.label %}
+                        <div class="mt-4 mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                            {{ item.label|trans }}
+                        </div>
+                        {% endif %}
+                        {% for resourceItem in item.resources %}
+                            {% set resource = resourceItem.resource %}
+                            {% set badge = resourceItem.badge %}
+                            {% set badgeColorClass = resourceItem.badgeColor == 'red' ? 'bg-red-500' : (resourceItem.badgeColor == 'green' ? 'bg-green-500' : (resourceItem.badgeColor == 'yellow' ? 'bg-yellow-500' : (resourceItem.badgeColor == 'gray' ? 'bg-gray-500' : 'bg-primary-500'))) %}
+                            {% set isActive = resource.slug == currentResourceSlug %}
+                            <a href="{{ path('admin_resource_list', {resourceSlug: resource.slug}) }}"
+                               class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors
+                                      {{ isActive ? 'bg-primary-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                                {{ ux_icon(resource.icon ?: 'heroicons:rectangle-stack', {class: 'h-5 w-5 shrink-0'}) }}
+                                {{ resource.label|trans }}
+                                {% if badge > 0 %}
+                                    <span class="ml-auto rounded-full {{ badgeColorClass }} px-2 py-0.5 text-xs font-semibold text-white">{{ badge }}</span>
+                                {% endif %}
+                            </a>
+                        {% endfor %}
+                        {% for page in item.pages|default([]) %}
+                            {% set isActive = app.request.attributes.get('_route') == page.routeName %}
+                            <a href="{{ path(page.routeName) }}"
+                               data-page-icon="{{ page.icon }}"
+                               class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors
+                                      {{ isActive ? 'bg-primary-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                                {{ ux_icon(page.icon ?: 'heroicons:document', {class: 'h-5 w-5 shrink-0'}) }}
+                                {{ page.label|trans }}
+                            </a>
+                        {% endfor %}
+                    {% endif %}
                 {% endif %}
             {% endfor %}
         {% endif %}

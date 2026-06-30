@@ -114,6 +114,8 @@ final class NavigationResolver
                                 'type' => 'group',
                                 'label' => $item->getLabel(),
                                 'icon' => $item->getIcon(),
+                                'collapsible' => $item->isCollapsible(),
+                                'openByDefault' => $item->isOpenByDefault(),
                                 'resources' => array_map(
                                     fn (AbstractResource $r) => ['resource' => $r, 'badge' => $r->resolveBadge(), 'badgeColor' => $r->resolveBadgeColor()],
                                     $uniqueResources,
@@ -152,6 +154,8 @@ final class NavigationResolver
                             'type' => 'group',
                             'label' => '',
                             'icon' => '',
+                            'collapsible' => false,
+                            'openByDefault' => true,
                             'resources' => array_map(
                                 fn (AbstractResource $r) => ['resource' => $r, 'badge' => $r->resolveBadge(), 'badgeColor' => $r->resolveBadgeColor()],
                                 $ungrouped,
@@ -164,7 +168,7 @@ final class NavigationResolver
             }
         }
 
-        return $this->addPagesToNavigation(array_merge($navigation, [['type' => 'group', 'label' => '', 'icon' => '', 'resources' => array_map(
+        return $this->addPagesToNavigation(array_merge($navigation, [['type' => 'group', 'label' => '', 'icon' => '', 'collapsible' => false, 'openByDefault' => true, 'resources' => array_map(
             fn (AbstractResource $r) => ['resource' => $r, 'badge' => $r->resolveBadge(), 'badgeColor' => $r->resolveBadgeColor()],
             $navigableResources,
         )]]));
@@ -251,6 +255,8 @@ final class NavigationResolver
                     'type' => 'group',
                     'label' => $page->getGroup(),
                     'icon' => '',
+                    'collapsible' => false,
+                    'openByDefault' => true,
                     'resources' => [],
                     'pages' => [],
                 ];

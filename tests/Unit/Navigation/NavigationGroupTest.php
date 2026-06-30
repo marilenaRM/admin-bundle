@@ -57,4 +57,42 @@ final class NavigationGroupTest extends TestCase
 
         self::assertSame([], $group->getResourceClasses());
     }
+
+    public function testIsCollapsibleReturnsFalseByDefault(): void
+    {
+        $group = NavigationGroup::make('Catalogue');
+
+        self::assertFalse($group->isCollapsible());
+    }
+
+    public function testIsOpenByDefaultReturnsTrueByDefault(): void
+    {
+        $group = NavigationGroup::make('Catalogue');
+
+        self::assertTrue($group->isOpenByDefault());
+    }
+
+    public function testCollapsibleEnablesCollapsible(): void
+    {
+        $group = NavigationGroup::make('Catalogue')->collapsible();
+
+        self::assertTrue($group->isCollapsible());
+        self::assertTrue($group->isOpenByDefault());
+    }
+
+    public function testCollapsibleWithFalseStartsClosed(): void
+    {
+        $group = NavigationGroup::make('Catalogue')->collapsible(false);
+
+        self::assertTrue($group->isCollapsible());
+        self::assertFalse($group->isOpenByDefault());
+    }
+
+    public function testCollapsibleReturnsFluently(): void
+    {
+        $group = NavigationGroup::make('Catalogue');
+        $result = $group->collapsible();
+
+        self::assertSame($group, $result);
+    }
 }
