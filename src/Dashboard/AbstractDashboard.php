@@ -11,7 +11,9 @@ use Sensiolabs\LumineAdminBundle\Navigation\NavigationItemInterface;
 
 abstract class AbstractDashboard
 {
-    /** @return WidgetInterface[] */
+    /**
+     * @return array<WidgetInterface|class-string<WidgetInterface>>
+     */
     abstract public function configureWidgets(): array;
 
     /** @return NavigationItemInterface[] */

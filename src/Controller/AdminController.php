@@ -46,9 +46,11 @@ use Sensiolabs\LumineAdminBundle\Security\AdminAuthorizationSubject;
 use Sensiolabs\LumineAdminBundle\Security\AdminPermission;
 use Sensiolabs\LumineAdminBundle\Service\ExportService;
 use Sensiolabs\LumineAdminBundle\Service\ImportService;
+use Psr\Container\ContainerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\DependencyInjection\Attribute\TaggedLocator;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -84,6 +86,8 @@ final class AdminController extends AbstractController
         private readonly NavigationResolver $navigationResolver,
         private readonly FormSectionBuilder $formSectionBuilder,
         private readonly InfolistRenderer $infolistRenderer,
+        #[TaggedLocator('lumine_admin.widget')]
+        private readonly ContainerInterface $widgetLocator,
     ) {}
 
     public function page(string $pageRouteName): Response
@@ -130,7 +134,7 @@ final class AdminController extends AbstractController
                 ? DashboardFilters::fromRequest($request->query->all(), $filterDefinitions)
                 : null;
 
-            $widgets = $dashboard->configureWidgets();
+            $widgets = $this->resolveWidgets($dashboard->configureWidgets());
             foreach ($widgets as $widget) {
                 if ($widget instanceof ResolvableWidgetInterface) {
                     $widget->resolve($this->em, $filters);
@@ -1722,5 +1726,39 @@ final class AdminController extends AbstractController
     private function shouldDispatch(string $operation): bool
     {
         return $this->eventsConfig['enabled'] && ($this->eventsConfig[$operation] ?? false);
+    }
+
+    /**
+     * Resolves a mixed list of WidgetInterface instances and class-string<WidgetInterface> into WidgetInterface instances.
+     *
+     * Class-strings are resolved from the widget service locator (services tagged lumine_admin.widget).
+     *
+     * @param array<\Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface|class-string<\Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface>> $rawWidgets
+     * @return \Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface[]
+     */
+    private function resolveWidgets(array $rawWidgets): array
+    {
+        $widgets = [];
+        foreach ($rawWidgets as $widget) {
+            if (is_string($widget)) {
+                if (!$this->widgetLocator->has($widget)) {
+                    throw new \LogicException(sprintf(
+                        'Widget class "%s" is not registered as a service. Ensure it implements WidgetInterface and is autowired.',
+                        $widget,
+                    ));
+                }
+                $resolved = $this->widgetLocator->get($widget);
+                if (!$resolved instanceof \Sensiolabs\LumineAdminBundle\Dashboard\Widget\WidgetInterface) {
+                    throw new \LogicException(sprintf(
+                        'Service "%s" is tagged as "lumine_admin.widget" but does not implement WidgetInterface.',
+                        $widget,
+                    ));
+                }
+                $widget = $resolved;
+            }
+            $widgets[] = $widget;
+        }
+
+        return $widgets;
     }
 }
