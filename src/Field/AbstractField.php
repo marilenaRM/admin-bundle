@@ -6,11 +6,12 @@ namespace Sensiolabs\LumineAdminBundle\Field;
 
 use Symfony\Bundle\SecurityBundle\Security;
 
-abstract class AbstractField implements FieldInterface, ToggleableFieldInterface, CopyableFieldInterface, GroupableFieldInterface
+abstract class AbstractField implements FieldInterface, ToggleableFieldInterface, CopyableFieldInterface, GroupableFieldInterface, SecuredFieldInterface
 {
     use CopyableFieldTrait;
     use GroupableFieldTrait;
     use ReactiveFieldTrait;
+    use SecuredFieldTrait;
 
     private const array BADGE_COLORS = ['gray', 'green', 'red', 'yellow', 'blue', 'indigo', 'purple', 'pink'];
     protected ?string $label = null;

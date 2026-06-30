@@ -25,7 +25,10 @@ final class FormSectionBuilder
     {
         return $this->buildSections(
             $collection,
-            fn (mixed $f) => $f instanceof FieldInterface && $f->isShownOnForm() && !$f->isHidden($this->security),
+            fn (mixed $f) => $f instanceof FieldInterface
+                && $f->isShownOnForm()
+                && !$f->isHidden($this->security)
+                && $this->isFieldPermissionGranted($f),
         );
     }
 
@@ -38,8 +41,25 @@ final class FormSectionBuilder
     {
         return $this->buildSections(
             $collection,
-            fn (mixed $f) => $f instanceof FieldInterface && $f->isShownOnDetail() && !$f->isHidden($this->security),
+            fn (mixed $f) => $f instanceof FieldInterface
+                && $f->isShownOnDetail()
+                && !$f->isHidden($this->security)
+                && $this->isFieldPermissionGranted($f),
         );
+    }
+
+    private function isFieldPermissionGranted(FieldInterface $field): bool
+    {
+        if (!$field instanceof SecuredFieldInterface) {
+            return true;
+        }
+
+        $permission = $field->getPermission();
+        if ($permission === null) {
+            return true;
+        }
+
+        return $this->security->isGranted($permission);
     }
 
     /**
