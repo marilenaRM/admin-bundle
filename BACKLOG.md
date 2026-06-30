@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-06-30 (BKL-226→227 ouverts — NavigationDashboard + NavigationGroup collapsible)
+Derniere mise a jour : 2026-06-30 (BKL-226→227 livres — NavigationDashboard + NavigationGroup collapsible)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,7 +8,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-75 items — 74 ✅ · 1 ouvert
+75 items — 75 ✅ · 0 ouverts
 
 | Priorité | ID | Sujet |
 |---|---|---|
