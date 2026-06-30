@@ -1,17 +1,19 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-06-30 (BKL-221→BKL-222 ✅ livrés — DEC-018 CLOS)
+Derniere mise a jour : 2026-06-30 (BKL-226→227 ouverts — NavigationDashboard + NavigationGroup collapsible)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
 Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `docs/internal/archive/BACKLOG-DEMO.md`, `docs/internal/archive/Backlog.html`) sont conserves pour comprendre l'origine des fonctionnalites, mais ils ne doivent plus etre utilises comme source de verite de l'etat courant.
 
-## À faire — 2026-06-25
+## À faire — 2026-06-30
 
-73 items — 73 ✅ · 0 ouvert
+75 items — 73 ✅ · 2 ouverts
 
 | Priorité | ID | Sujet |
 |---|---|---|
+| feature P3 🔄 | [BKL-226](#bkl-226---featurep3-navigationdashboard--lien-vers-un-dashboard-dans-configurnavigation) | `NavigationDashboard` — lien type-safe vers un dashboard dans `configureNavigation()` |
+| feature P3 🔄 | [BKL-227](#bkl-227---featurep3-navigationgroup-collapsible--groupes-sidebar-ouvrablesformables-au-clic) | `NavigationGroup` collapsible — groupes sidebar ouvrables/fermables au clic |
 | feature P2 ✅ | [BKL-221](#bkl-221---featurep2-widgets-extensibles--gettemplate--resolvablewidgetinterface) | Widgets extensibles — `getTemplate()` + `ResolvableWidgetInterface` |
 | feature P3 ✅ | [BKL-222](#bkl-222---featurep3-widgets-extensibles--injection-de-services-dans-configurewidgets) | Widgets extensibles — injection de services dans `configureWidgets()` |
 | arch P1 ✅ | [BKL-213](#bkl-213---archp1-agnosticisme-orm--adr--définition-des-trois-interfaces) | Agnosticisme ORM — ADR + définition des trois interfaces |
@@ -3330,3 +3332,83 @@ Statut : ✅ Livré — PR #262
 **Dépend de :** BKL-223 (partage le type `Expression` comme paramètre de permission).
 
 ---
+
+### BKL-226 - [feature/P3] `NavigationDashboard` — lien type-safe vers un dashboard dans `configureNavigation()`
+
+Statut : 🔲 Ouvert
+
+**Contexte :** Lorsqu'un utilisateur du bundle veut afficher un lien "retour au dashboard" dans la sidebar (pattern courant : lien en tête de groupe, avant les ressources), il doit hardcoder l'URL dans un `NavigationLink` :
+
+```php
+NavigationLink::make('Dashboard', '/admin/dashboard/hr')
+```
+
+Cela couple le code au `route_prefix` configuré et au slug du dashboard. Si l'un ou l'autre change, le lien est cassé silencieusement.
+
+**Attendu :**
+
+Créer une classe `NavigationDashboard` implémentant `NavigationItemInterface`, permettant de référencer un dashboard par sa classe FQCN :
+
+```php
+NavigationDashboard::make(HrDashboard::class)
+// ou avec un label custom
+NavigationDashboard::make(HrDashboard::class, label: 'nav.link.hr_dashboard')
+```
+
+L'URL est générée via le `UrlGeneratorInterface` à partir du slug extrait de `#[AsDashboard]`. Le label par défaut est le `label` de l'attribut `#[AsDashboard]`.
+
+Le `NavigationResolver` doit marquer l'item comme actif (`aria-current="page"`) quand la requête courante correspond à la route du dashboard référencé.
+
+**Détail d'implémentation :**
+
+1. `NavigationDashboard` : classe `final`, constructeur privé, factory `make(string $dashboardClass, ?string $label = null)`.
+2. `NavigationResolver` : résoudre le dashboard FQCN → slug via `DashboardRegistry`, générer l'URL via `UrlGeneratorInterface` (`admin_dashboard` si dashboard par défaut, `admin_dashboard_slug` sinon).
+3. Twig : réutiliser le template existant des `NavigationLink` (même rendu).
+4. `setPermission()` : supporter la même API que `NavigationLink`.
+5. Tests : unitaire sur la résolution URL + test fonctionnel vérifiant que le lien généré pointe vers la bonne route.
+
+**Dépend de :** aucune.
+
+---
+
+### BKL-227 - [feature/P3] `NavigationGroup` collapsible — groupes sidebar ouvrables/fermables au clic
+
+Statut : 🔲 Ouvert
+
+**Contexte :** Actuellement, chaque `NavigationGroup` dans la sidebar est rendu comme un label statique (`<div>`) suivi d'une liste de liens toujours visible. Quand plusieurs groupes coexistent (Catalogue, Commandes, Contenu, RH…), la sidebar devient longue et peu lisible. La demande est de rendre chaque groupe ouvrable/fermable au clic, avec une animation slide.
+
+**API PHP (opt-in) :**
+
+```php
+NavigationGroup::make('nav.group.catalog')
+    ->setIcon('package')
+    ->collapsible()               // opt-in ; ouvert par défaut
+    ->collapsible(false)          // opt-in ; fermé par défaut
+    ->add(ProductResource::class)
+```
+
+Sans `->collapsible()`, le groupe reste statique (rétrocompatibilité).
+
+**Comportement attendu :**
+
+1. Le header du groupe devient un `<button>` avec une icône chevron (rotate 90° quand ouvert).
+2. La liste des ressources s'affiche/se masque avec une animation slide (Stimulus `lumine-nav-group` controller).
+3. **Auto-expand :** si une ressource du groupe est la page active (`resourceSlug` courant), le groupe s'ouvre automatiquement, même s'il est `collapsible(false)` par défaut.
+4. **Persistance :** l'état ouvert/fermé de chaque groupe est sauvegardé en `localStorage` (clé `lumine_nav_<dashboardSlug>_<groupLabel>`), restauré au rechargement. L'auto-expand prend la priorité sur la valeur stockée.
+5. `prefers-reduced-motion` : pas d'animation, affichage/masquage immédiat.
+
+**Détail d'implémentation :**
+
+1. `NavigationGroup` : ajouter `collapsible(bool $openByDefault = true): self` + `isCollapsible(): bool` + `isOpenByDefault(): bool`.
+2. `NavigationResolver` : propager `collapsible` et `openByDefault` dans le tableau résolu passé à Twig.
+3. `sidebar.html.twig` : dans le bloc `{% elseif item.type == 'group' %}`, si `item.collapsible`, remplacer le `<div>` label par un `<button data-controller="lumine-nav-group" ...>` et wrapper la liste dans un `<div data-lumine-nav-group-target="content">`.
+4. Stimulus controller `lumine-nav-group` :
+   - Values : `open` (bool), `storageKey` (string).
+   - Targets : `content`, `chevron`.
+   - `connect()` : restaurer depuis localStorage, sauf si groupe actif → forcer ouvert.
+   - `toggle()` : inverser `open`, animer, persister.
+   - Respecter `prefers-reduced-motion`.
+5. **Demo app** : ajouter `->collapsible()` sur tous les groupes de `AppDashboard` et `HrDashboard`.
+6. Tests : test fonctionnel WebTestCase vérifiant que le HTML rendu contient `data-controller="lumine-nav-group"` quand collapsible, et l'attribut absent sinon. Test Vitest/JSDOM sur le controller Stimulus (toggle, localStorage, auto-expand).
+
+**Dépend de :** aucune.
