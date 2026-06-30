@@ -10,16 +10,16 @@ L'« AdminBundle » désigne ici **`sensiolabs/lumine-admin-bundle`** (LumineAdm
 
 ## 1. Vue d'ensemble
 
-| Catégorie | **LumineAdminBundle** | EasyAdmin 5 | API Platform 3 (Admin) | Filament 3 | React Admin 5 |
-|---|---|---|---|---|---|
-| Framework hôte | Symfony 6.4/7.x | Symfony 6.4/7.x | Symfony (API) + SPA React | Laravel | Agnostique (n'importe quelle API) |
-| Langage | PHP 8.3+ | PHP 8.2+ | PHP (back) + TS/React (front) | PHP 8.2+ | TypeScript/React |
-| Rendu UI | Server-side (Twig + Symfony UX) | Server-side (Twig + Bootstrap 5) | SPA cliente (React + MUI) | Server-side (Livewire + Alpine) | SPA cliente (React + MUI) |
+| Catégorie | **LumineAdminBundle**                      | EasyAdmin 5 | API Platform 3 (Admin) | Filament 3 | React Admin 5 |
+|---|--------------------------------------------|---|---|---|---|
+| Framework hôte | Symfony 6.4/7.x                            | Symfony 6.4/7.x | Symfony (API) + SPA React | Laravel | Agnostique (n'importe quelle API) |
+| Langage | PHP 8.2+                                   | PHP 8.2+ | PHP (back) + TS/React (front) | PHP 8.2+ | TypeScript/React |
+| Rendu UI | Server-side (Twig + Symfony UX)            | Server-side (Twig + Bootstrap 5) | SPA cliente (React + MUI) | Server-side (Livewire + Alpine) | SPA cliente (React + MUI) |
 | Stack CSS/JS | Tailwind v4 + Turbo/Stimulus/LiveComponent | Bootstrap 5 + Stimulus | Material UI | Tailwind + Alpine + Livewire | Material UI |
-| Configuration | Classes Resource PHP + attributs | Classes CRUD PHP + attributs | Annotations API Platform → guesser | Classes Resource PHP | Composants React JSX |
-| Couplage front/back | Fort (monolithe Symfony) | Fort (monolithe Symfony) | Découplé (API-first) | Fort (monolithe Laravel) | Découplé (API-first) |
-| Modèle de licence | MIT (open source) | MIT | MIT (Enterprise payant) | MIT (plugins payants) | MIT + **Enterprise payant** |
-| Maturité / écosystème | Jeune, en construction | Mature, large | Mature | Très large (marketplace) | Très large |
+| Configuration | Classes Resource PHP + attributs           | Classes CRUD PHP + attributs | Annotations API Platform → guesser | Classes Resource PHP | Composants React JSX |
+| Couplage front/back | Fort (monolithe Symfony)                   | Fort (monolithe Symfony) | Découplé (API-first) | Fort (monolithe Laravel) | Découplé (API-first) |
+| Modèle de licence | MIT (open source)                          | MIT | MIT (Enterprise payant) | MIT (plugins payants) | MIT + **Enterprise payant** |
+| Maturité / écosystème | Jeune, en construction                     | Mature, large | Mature | Très large (marketplace) | Très large |
 
 ---
 
@@ -36,6 +36,7 @@ L'« AdminBundle » désigne ici **`sensiolabs/lumine-admin-bundle`** (LumineAdm
 ### 2.2 Ressources & CRUD
 
 - `AbstractResource` : `getEntityClass()`, `configureFields()`, `configureActions()` abstraits ; ~40 hooks `configure*()` surchargeables (filtres, infolist, tabs de table, groupes de table, bulk/row/modal actions, action groups, relation managers, list widgets, form options par opération).
+- **ORM-agnosticisme** : `DataProviderInterface` / `DataQueryInterface` / `ResourceMetadataInterface` (BKL-213→218) découplent le bundle de Doctrine ORM. `doctrine/orm` est optionnel : une resource peut utiliser un provider custom (DTO, API externe, in-memory) via un service `DataProviderInterface` déclaré dans `services.yaml`. Implémentation Doctrine incluse (`DoctrineOrmDataProvider`, `DoctrineResourceMetadata`). Les widgets dashboard (`AbstractChartWidget`, `StatsCard`, `AbstractTableWidget`) restent couplés à `EntityManagerInterface` (migration partielle).
 - Génération list / new / edit / delete / show pilotée par `AdminController`.
 - `buildFilteredQueryBuilder()` : recherche LIKE multi-champs, jointures relationnelles auto (`rel_*`), tri (y compris champs relationnels `relation.field`), filtres, table-tabs query callback, exclusion soft-delete.
 - Identité d'entité personnalisable (`getEntityIdentifier()`, slug via `findDataItem()`), label intelligent (`__toString` → name/title/label/number/code/reference/email).
@@ -217,6 +218,7 @@ Lumine a une **discipline de test inhabituelle pour un bundle jeune** (front + b
 | Dark mode | ✅ | 🟡 | ✅ | ✅ | ✅ |
 | Maker / scaffolding | ✅ (interactif) | ✅ | ✅ (guesser) | ✅ (best) | 🟡 |
 | Marketplace plugins | ❌ | 🟡 | 🟡 | ✅ (massive) | ✅ |
+| Data provider ORM-agnostique | 🟡 (interface stable, widgets encore Doctrine) | ❌ | ✅ (agnostique natif) | ❌ (Eloquent) | ✅ (58+ providers) |
 | Découplage SPA (API-first) | ❌ | ❌ | ✅ | ❌ | ✅ |
 
 Légende : ✅ natif/complet · 🟡 partiel/via extension/manuel · ❌ absent.
@@ -240,7 +242,7 @@ Légende : ✅ natif/complet · 🟡 partiel/via extension/manuel · ❌ absent.
 2. **Écosystème / marketplace inexistant** — pas de plugins tiers, thèmes, ni communauté (vs Filament/React Admin).
 3. **Pas d'option SPA/API-first** — non adapté si le besoin est un back-office découplé consommant une API (terrain d'API Platform/React Admin).
 4. **Maturité & adoption** — jeune, API publique encore en stabilisation (cf. ROADMAP « avant toute stabilisation d'API »), pas de track record production large.
-5. **Couplage Doctrine ORM** — pas d'abstraction multi-sources (React Admin : 58 data providers, agnostique).
+5. **Couplage Doctrine ORM résiduel** — `DataProviderInterface` / `DataQueryInterface` / `ResourceMetadataInterface` livrées (BKL-213→218) ; `doctrine/orm` est optionnel ; une resource peut s'appuyer sur un provider custom (API externe, DTO in-memory, etc.). Reste couplé Doctrine : `AbstractChartWidget`, `AbstractTableWidget`, `StatsCard`, `ResolvableWidgetInterface` et `NavigationResolver` injectent encore `EntityManagerInterface` directement (périmètre non couvert par BKL-216).
 6. **Documentation publique** encore en cours de consolidation (jalon M2 ROADMAP).
 
 ---

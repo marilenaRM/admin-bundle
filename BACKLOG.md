@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-06-30 (BKL-226→227 livres — NavigationDashboard + NavigationGroup collapsible)
+Derniere mise a jour : 2026-06-30 (BKL-229 ouvert — demo DTO domaine Météo + DataProvider custom)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,10 +8,12 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-75 items — 75 ✅ · 0 ouverts
+77 items — 75 ✅ · 2 ouverts
 
 | Priorité | ID | Sujet |
 |---|---|---|
+| bug P2 🔴 | [BKL-228](#bkl-228---bugp2-dashboard-e-commerce--lignes-de-la-liste-dernières-commandes-non-cliquables) | Dashboard e-commerce — lignes "Dernières commandes" non cliquables |
+| demo P2 🔴 | [BKL-229](#bkl-229---demop2-demo-dto--domaine-météo-avec-dataproviderinterface-custom-sans-doctrine) | Demo DTO — domaine "Météo" avec `DataProviderInterface` custom (sans Doctrine) |
 | feature P3 ✅ | [BKL-226](#bkl-226---featurep3-navigationdashboard--lien-vers-un-dashboard-dans-configurnavigation) | `NavigationDashboard` — lien type-safe vers un dashboard dans `configureNavigation()` |
 | feature P3 ✅ | [BKL-227](#bkl-227---featurep3-navigationgroup-collapsible--groupes-sidebar-ouvrablesformables-au-clic) | `NavigationGroup` collapsible — groupes sidebar ouvrables/fermables au clic |
 | feature P2 ✅ | [BKL-221](#bkl-221---featurep2-widgets-extensibles--gettemplate--resolvablewidgetinterface) | Widgets extensibles — `getTemplate()` + `ResolvableWidgetInterface` |
@@ -3064,7 +3066,7 @@ Statut : ✅ livré — PR #251 (2026-06-29)
 
 ### BKL-214 - [arch/P1] Agnosticisme ORM — migrer `FilterInterface` vers `DataQueryInterface`
 
-Statut : ouvert
+Statut : ✅ livré — PR #253
 
 **Contexte :** les 8 filtres du bundle (TextFilter, BooleanFilter, DateRangeFilter, NumberRangeFilter, EntityFilter, SelectFilter, TernaryFilter, QueryBuilderFilter) reçoivent aujourd'hui un `Doctrine\ORM\QueryBuilder` directement dans leur méthode `apply()`. C'est le changement de contrat public le plus visible.
 
@@ -3124,7 +3126,7 @@ Statut : ✅ livré PR #255
 
 ### BKL-216 - [arch/P2] Agnosticisme ORM — migrer widgets, `BulkAction`, `ModalAction`, `RelationManager`
 
-Statut : ouvert
+Statut : ✅ livré — PR #257 · périmètre livré : `BulkAction`/`BulkDeleteAction`/`BulkForceDeleteAction`, `ModalAction`/`ModalSecondaryAction`, `BadgeCapableInterface`/`BadgeCapableTrait`, `AbstractRelationManager`. Non couvert : `AbstractChartWidget`, `AbstractTableWidget`, `StatsCard`, `ResolvableWidgetInterface`, `NavigationResolver` — ces classes injectent encore `EntityManagerInterface` directement (couplage Doctrine résiduel dans le sous-système widgets/navigation).
 
 **Contexte :** 7 fichiers secondaires injectent encore `EntityManagerInterface` directement dans leur signature de méthode ou constructeur.
 
@@ -3410,5 +3412,125 @@ Sans `->collapsible()`, le groupe reste statique (rétrocompatibilité).
    - Respecter `prefers-reduced-motion`.
 5. **Demo app** : ajouter `->collapsible()` sur tous les groupes de `AppDashboard` et `HrDashboard`.
 6. Tests : test fonctionnel WebTestCase vérifiant que le HTML rendu contient `data-controller="lumine-nav-group"` quand collapsible, et l'attribut absent sinon. Test Vitest/JSDOM sur le controller Stimulus (toggle, localStorage, auto-expand).
+
+**Dépend de :** aucune.
+
+---
+
+### BKL-228 - [bug/P2] Dashboard e-commerce — lignes de la liste "Dernières commandes" non cliquables
+
+**Statut :** ouvert
+
+**Constat :** Sur le widget "Dernières commandes" du dashboard e-commerce de la démo app, les lignes du tableau ne déclenchent pas la navigation vers la page Show de la commande. Le controller Stimulus `lumine-row-link` ne semble pas appliqué (ou le guard `closest()` échoue) sur ce widget, contrairement aux list views standard des resources.
+
+**Comportement attendu :** Cliquer sur une ligne de la liste "Dernières commandes" navigue vers la page Show de la commande correspondante, comme n'importe quelle liste resource avec `row link` activé.
+
+**Comportement observé :** Clic sans effet — pas de navigation, aucune erreur console visible.
+
+**Pistes d'investigation :**
+
+1. Vérifier que le template du widget "Dernières commandes" inclut bien `data-controller="lumine-row-link"` et `data-lumine-row-link-url-value` sur chaque `<tr>`.
+2. Vérifier que `isRowClickable` est calculé avant le `<tr>` (voir mémoire `feedback_row_link_pattern.md`).
+3. S'assurer que les permissions (`canShowRecord`) sont satisfaites pour la ressource Order dans le contexte dashboard.
+4. Ajouter un test fonctionnel WebTestCase vérifiant la présence de `data-controller="lumine-row-link"` dans le HTML rendu du widget.
+
+**Dépend de :** aucune.
+
+---
+
+### BKL-229 - [demo/P2] Demo DTO — domaine "Météo" avec `DataProviderInterface` custom (sans Doctrine)
+
+**Statut :** ouvert
+
+**Contexte :** le chantier ORM-agnostique (BKL-213→218) a livré `DataProviderInterface` et rendu `doctrine/orm` optionnel. Aucun exemple concret dans l'app de démo ne montre comment créer une resource admin dont les données ne proviennent pas de Doctrine ORM — DTO in-memory, API externe, fichier JSON, etc. Ce ticket ajoute un domaine "Météo" (weather forecast) entièrement piloté par un DTO PHP et un `DataProviderInterface` custom, sans aucune entité Doctrine.
+
+**Objectif :** prouver visuellement et par tests que le bundle fonctionne sur des données purement PHP (POPO/DTO) et servir de référence aux utilisateurs qui intègrent une source de données custom.
+
+**Attendu :**
+
+1. **DTO** : créer `app/src/Weather/WeatherForecast.php` — classe PHP 8.3+ sans attributs Doctrine :
+   - Propriétés readonly : `id: int`, `city: string`, `country: string`, `date: \DateTimeImmutable`, `minTemp: float`, `maxTemp: float`, `condition: WeatherCondition` (enum), `humidity: int`, `windSpeed: float`.
+   - `WeatherCondition` enum PHP backed string : `Sunny`, `Cloudy`, `Rainy`, `Stormy`, `Snowy`.
+
+2. **DataProvider** : créer `app/src/Weather/WeatherDataProvider.php` — implémente `DataProviderInterface` avec données in-memory (tableau de 20 prévisions sur 7 villes) :
+   - `findCollection()` : applique recherche textuelle sur `city`/`country` (`DataQueryInterface::getSearchQuery()`), tri sur les champs DTO (`DataQueryInterface::getSortField()` / `getSortDirection()`), pagination (`getPage()` / `getPageSize()`).
+   - `countCollection()` : compte sans pagination.
+   - `findOne()` : retourne le DTO par `id`.
+   - `persist()` / `remove()` / `flush()` : opèrent sur le tableau statique (`persist` upsert, `remove` supprime, `flush` no-op).
+
+3. **Resource** : créer `app/src/Admin/WeatherResource.php` — `#[AsAdminResource(label: 'Weather Forecasts', icon: 'tabler:cloud-sun', order: 90)]` :
+   - `getEntityClass()` → `WeatherForecast::class`.
+   - `configureFields()` : `TextField` city/country, `NumberField` minTemp/maxTemp/humidity/windSpeed, `EnumField` condition, `DateField` date.
+   - Activer `canCreate()`, `canEdit()`, `canDelete()` et `canShow()` (CRUD complet sur données in-memory).
+   - `configureActions()` : garder les 5 actions CRUD standard.
+   - `configureFilters()` : `SelectFilter` sur condition (valeurs de l'enum), `TextFilter` sur city.
+   - `configureSearchFields()` → `['city', 'country']`.
+
+4. **Dashboard** : créer `app/src/Admin/WeatherDashboard.php` — `#[AsDashboard(slug: 'weather', label: 'Weather', requiredRole: 'ROLE_ADMIN')]` :
+   - Un `StatsCard` "Cities monitored" (count distinct cities depuis `WeatherDataProvider`).
+   - Un `NavigationGroup` "Forecasts" contenant `WeatherResource`.
+   - `NavigationDashboard` vers `AppDashboard` pour permettre le retour au dashboard principal.
+
+5. **Enregistrement services** : dans `app/config/services.yaml`, déclarer `WeatherDataProvider` et l'aliaser sur `DataProviderInterface`. Vérifier si l'alias est global (mono-provider actuel) ; si oui, documenter la contrainte clairement et ouvrir un ticket de suivi pour le routing multi-provider par resource class.
+
+6. **Formulaire** : `WeatherForecast` n'est pas une entité Doctrine — la SymfonyForm doit fonctionner via les setters/constructeur. Vérifier que `AdminController::handleCreate()` / `handleEdit()` appellent `persist()` + `flush()` sur le `DataProvider`, pas directement sur l'EntityManager.
+
+7. **Fixtures** : pré-remplir `WeatherDataProvider::$forecasts` avec un jeu statique de 20 entrées couvrant les 5 conditions de l'enum, 7 villes et des dates futures sur 7 jours.
+
+8. **Tests fonctionnels** : ajouter `tests/Functional/WeatherResourceTest.php` :
+   - `testWeatherDashboardIsAccessible()` — GET `/admin/weather/` → 200.
+   - `testWeatherForecastListIsAccessible()` — GET liste resource → 200, contient les noms de villes.
+   - `testWeatherForecastShowIsAccessible()` — GET show id=1 → 200.
+   - `testWeatherForecastCreateIsAccessible()` — GET new form → 200.
+   - `testWeatherForecastEditIsAccessible()` — GET edit id=1 → 200.
+   - `testWeatherForecastDeleteIsAccessible()` — DELETE id=1 → redirect.
+   - `testWeatherForecastSelectFilterByCondition()` — GET liste avec `?filters[condition]=Sunny` → 200, résultats filtrés.
+
+9. **Documentation bundle** (`docs/resources.md`) : ajouter une section "Custom Data Provider — DTO example" montrant le pattern complet (DTO → DataProvider → Resource) avec des extraits de code du domaine Weather.
+
+10. **Documentation technique** (`docs/public-api.md`) : enrichir la section `DataProviderInterface` avec un renvoi vers l'exemple Weather et un paragraphe expliquant le pattern "DTO resource" (POPO sans attributs ORM).
+
+11. **Demo coverage** (`docs/demo-coverage.md`) : ajouter une ligne "Custom DataProvider (DTO resource)" dans "Represented Visually".
+
+**Contraintes :**
+- Aucune dépendance Doctrine dans `app/src/Weather/`.
+- `WeatherDataProvider` doit implémenter `ResourceMetadataInterface` (ou fournir une implémentation minimale) pour que le bundle résolve l'identifiant et les champs.
+- Si l'alias `DataProviderInterface` est global (mono-provider actuel), documenter clairement la limitation et ouvrir un ticket de suivi pour le routing multi-provider par resource class.
+
+**Dépend de :** BKL-213 ✅, BKL-215 ✅, BKL-217 ✅.
+
+---
+
+### BKL-230 - [feature/P2] `AbstractDashboard` — titre et sous-titre personnalisables par dashboard
+
+**Statut :** ouvert
+
+**Constat :** Le template `dashboard.html.twig` affiche systématiquement les clés de traduction du bundle `nav.dashboard` ("Tableau de bord") en `<h1>` et `dashboard.subtitle` ("Vue d'ensemble de vos ressources") en sous-titre, quels que soient le dashboard affiché et sa configuration. Il n'existe aucune API pour surcharger ces valeurs dans une sous-classe d'`AbstractDashboard`. Dans la démo, `AppDashboard` (e-commerce) et `HrDashboard` apparaissent donc avec le même titre générique.
+
+**Comportement attendu :**
+- `AbstractDashboard` expose `getTitle(): string` (défaut : `nav.dashboard` traduit) et `getSubtitle(): string` (défaut : `dashboard.subtitle` traduit).
+- `dashboard.html.twig` utilise ces méthodes au lieu des clés hardcodées.
+- `AppDashboard` retourne un titre contextuel (ex. "E-commerce") et un sous-titre adapté.
+- `HrDashboard` retourne un titre contextuel (ex. "Ressources Humaines") et un sous-titre adapté.
+- La balise `<title>` HTML (block `title`) reflète aussi le titre du dashboard courant.
+
+**Détail d'implémentation :**
+
+1. **`AbstractDashboard`** : ajouter deux méthodes surchargeables avec retour par défaut sur les clés de traduction du bundle :
+   ```php
+   public function getTitle(): string { return 'nav.dashboard'; }
+   public function getSubtitle(): string { return 'dashboard.subtitle'; }
+   ```
+   Le template se charge de la traduction via `|trans({}, 'LumineAdminBundle')` si la valeur est une clé, ou affiche la chaîne brute si c'est un titre libre.
+
+2. **`dashboard.html.twig`** : remplacer les appels `'nav.dashboard'|trans(…)` et `'dashboard.subtitle'|trans(…)` par les valeurs issues du dashboard résolu (passées via le contrôleur ou l'extension Twig `admin`). Gérer les deux cas : clé de traduction bundle (préfixe `nav.` / `dashboard.`) et chaîne libre.
+
+3. **Contrôleur ou `AdminExtension`** : exposer `dashboard_title` et `dashboard_subtitle` dans les variables Twig à partir du dashboard courant résolu.
+
+4. **Demo app** :
+   - `AppDashboard::getTitle()` → `'E-commerce'`, `getSubtitle()` → `'Suivi des ventes, commandes et catalogue produit'`.
+   - `HrDashboard::getTitle()` → `'Ressources Humaines'`, `getSubtitle()` → `'Gestion des collaborateurs, contrats et congés'`.
+
+5. **Tests** : compléter `AdminControllerTest` — vérifier que la réponse GET `/admin/` contient `'E-commerce'` dans le `<h1>`, et que GET `/admin/hr/` contient `'Ressources Humaines'`.
 
 **Dépend de :** aucune.

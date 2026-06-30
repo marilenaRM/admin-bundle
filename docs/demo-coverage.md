@@ -107,6 +107,7 @@ Coverage categories:
 | `RowAction` target authorization | `requireRole()`, `visibleWhen()` and `disabledWhen()` are covered by action unit/component behavior | Row actions generate links; sensitive target routes must enforce their own authorization | None |
 | String/UUID route identifiers | Route loader and resource APIs accept `int|string` | A visible proof needs a real slug/UUID-backed demo resource | `BKL-058` |
 | `deletedAt` soft-delete fallback without interface | `Note` entity without `SoftDeletableInterface` demonstrates the fallback via `deletedAt` property; `NoteResource` exposes it in CRUD; AppFixtures seed active and pre-deleted notes; `AdminControllerTest` BKL-060 section proves delete, exclusion, toggle and restore workflows | The recommended demo path remains `SoftDeletableInterface`; the fallback is now visible in the demo | None |
+| Custom `DataProviderInterface` (DTO/non-Doctrine resource) | Not yet represented — `DataProviderInterface` contract is exercised by `tests/Integration/CustomDataProviderTest.php` and `tests/Unit/DataProvider/InMemoryDataProviderTest.php` only | No demo domain uses a non-Doctrine data source yet | `BKL-229` adds a Weather forecast domain backed by an in-memory DTO provider |
 
 ## Follow-up Gaps
 
