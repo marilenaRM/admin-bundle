@@ -24,17 +24,28 @@
                 </thead>
                 <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                     {% for row in widget.rows %}
-                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                        {% set isRowClickable = widget.resourceSlug is not empty %}
+                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors{{ isRowClickable ? ' cursor-pointer' : '' }}"
+                            {% if isRowClickable %}
+                                data-controller="lumine-row-link"
+                                data-lumine-row-link-url-value="{{ path('admin_resource_show', {resourceSlug: widget.resourceSlug, id: row.id}) }}"
+                                data-action="click->lumine-row-link#navigate keydown->lumine-row-link#handleKeydown"
+                                tabindex="0"
+                                role="link"
+                                aria-label="{{ 'action.show'|trans({}, 'LumineAdminBundle') }}"
+                            {% endif %}>
                             {% for field in columns %}
                                 <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300 whitespace-nowrap">
                                     {{ row.values[field.name]|raw }}
                                 </td>
                             {% endfor %}
                             <td class="px-4 py-3 text-right whitespace-nowrap">
-                                <a href="{{ path('admin_resource_show', {resourceSlug: widget.resourceSlug, id: row.id}) }}"
-                                   class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
-                                    {{ 'action.show'|trans({}, 'LumineAdminBundle') }}
-                                </a>
+                                {% if isRowClickable %}
+                                    <a href="{{ path('admin_resource_show', {resourceSlug: widget.resourceSlug, id: row.id}) }}"
+                                       class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
+                                        {{ 'action.show'|trans({}, 'LumineAdminBundle') }}
+                                    </a>
+                                {% endif %}
                             </td>
                         </tr>
                     {% endfor %}
