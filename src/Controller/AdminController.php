@@ -16,6 +16,7 @@ use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
 use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
 use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\AbstractTableWidget;
+use Sensiolabs\LumineAdminBundle\Dashboard\Widget\ResolvableWidgetInterface;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
 use Sensiolabs\LumineAdminBundle\Field\RepeaterField;
@@ -131,8 +132,8 @@ final class AdminController extends AbstractController
 
             $widgets = $dashboard->configureWidgets();
             foreach ($widgets as $widget) {
-                if (method_exists($widget, 'resolveCallable')) {
-                    $widget->resolveCallable($this->em, $filters);
+                if ($widget instanceof ResolvableWidgetInterface) {
+                    $widget->resolve($this->em, $filters);
                 }
                 if ($widget instanceof AbstractTableWidget) {
                     $widget->resolveRows($this->em, $this->registry, $this->accessor, $this->translator, $filters);

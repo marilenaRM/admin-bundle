@@ -32,6 +32,11 @@ abstract class AbstractTableWidget implements WidgetInterface
         return 'table_widget';
     }
 
+    public function getTemplate(): string
+    {
+        return '@LumineAdmin/components/widgets/table_widget.html.twig';
+    }
+
     public function getLabel(): string
     {
         $shortName = (new \ReflectionClass($this))->getShortName();

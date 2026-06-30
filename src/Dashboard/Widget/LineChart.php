@@ -39,4 +39,9 @@ final class LineChart extends AbstractChartWidget
     {
         return 'line_chart';
     }
+
+    public function getTemplate(): string
+    {
+        return '@LumineAdmin/components/widgets/line_chart.html.twig';
+    }
 }

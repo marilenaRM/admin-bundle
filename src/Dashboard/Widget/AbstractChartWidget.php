@@ -10,7 +10,7 @@ use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
 /**
  * @internal Shared implementation for the built-in chart widgets.
  */
-abstract class AbstractChartWidget implements ChartWidgetInterface
+abstract class AbstractChartWidget implements ChartWidgetInterface, ResolvableWidgetInterface
 {
     private array|\Closure $rawData = [];
     private array $resolvedData = [];
@@ -20,11 +20,16 @@ abstract class AbstractChartWidget implements ChartWidgetInterface
         private readonly string $label,
     ) {}
 
-    final public function resolveCallable(EntityManagerInterface $em, ?DashboardFilters $filters = null): void
+    final public function resolve(EntityManagerInterface $em, ?DashboardFilters $filters): void
     {
         if ($this->rawData instanceof \Closure) {
             $this->resolvedData = ($this->rawData)($em, $filters);
         }
+    }
+
+    final public function resolveCallable(EntityManagerInterface $em, ?DashboardFilters $filters = null): void
+    {
+        $this->resolve($em, $filters);
     }
 
     final public function getLabel(): string
