@@ -15,3 +15,18 @@ services:
         resource: '../src/Admin/'
         autoconfigure: true
         autowire: true
+
+    App\Weather\:
+        resource: '../src/Weather/'
+        autoconfigure: true
+        autowire: true
+
+    # Override the bundle default (DoctrineOrmDataProvider) with the composite
+    # WeatherDataProvider which handles WeatherForecast in-memory and delegates
+    # all other resources to DoctrineOrmDataProvider.
+    #
+    # Constraint: this is a single global alias — a per-resource DataProvider
+    # registry does not exist yet. See BKL-230 for the follow-up.
+    Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface:
+        alias: App\Weather\WeatherDataProvider
+        public: true

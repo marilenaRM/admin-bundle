@@ -655,6 +655,17 @@ The list component and export currently assume a single Doctrine identifier fiel
 
 **Non-Doctrine backends:** if you register a custom `DataProviderInterface` implementation the bundle calls `findCollection(DataQueryInterface $query)` on your provider instead of `findDataCollection()`. You do not need to override `findDataCollection()` in that case. See [Data Provider](public-api.md#data-provider) for the registration contract.
 
+#### Custom Data Provider — DTO example
+
+The demo application ships a `WeatherForecast` DTO resource that stores 20 in-memory fixtures without any Doctrine dependency. It shows how to wire up a non-Doctrine data provider:
+
+1. **DTO class** — a `readonly` PHP class (`WeatherForecast`) with typed constructor properties and `getId(): int`.
+2. **DataProvider** — `WeatherDataProvider` implements `DataProviderInterface`. It detects non-Doctrine queries by checking `DoctrineDataQuery::getQueryBuilder()->getRootEntities() === []` and serves in-memory data; all other queries delegate to `DoctrineOrmDataProvider`.
+3. **Resource** — `WeatherResource` extends `AbstractResource`, overrides `buildFilteredQueryBuilder()` to return an empty `QueryBuilder` (the non-Doctrine marker), and stores the filter criteria on the provider before returning.
+4. **Services** — `config/services.yaml` replaces the default alias: `DataProviderInterface: alias: App\Weather\WeatherDataProvider`.
+
+This pattern keeps the Weather domain completely free of Doctrine imports while reusing the full admin UI (list, filters, show, create, edit, delete).
+
 ### `findDataItem()`
 
 Override `findDataItem()` to customize single-record lookup:

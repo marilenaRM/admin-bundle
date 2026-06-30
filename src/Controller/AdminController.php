@@ -1104,8 +1104,18 @@ final class AdminController extends AbstractController
             'tab' => $request->query->getString('tab'),
         ]);
 
+        // Non-Doctrine resources return an empty QB (no root entities) — no adjacent navigation.
+        if ([] === $qb->getRootAliases()) {
+            return ['prev' => null, 'next' => null];
+        }
+
         $alias = $qb->getRootAliases()[0];
-        $idField = $this->em->getClassMetadata($resource->getEntityClass())->getSingleIdentifierFieldName();
+
+        try {
+            $idField = $this->em->getClassMetadata($resource->getEntityClass())->getSingleIdentifierFieldName();
+        } catch (\Throwable) {
+            return ['prev' => null, 'next' => null];
+        }
 
         $ids = $qb
             ->select($alias . '.' . $idField)
