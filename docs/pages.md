@@ -61,3 +61,77 @@ The controller adds `page` and `navigationGroups` after calling `getContext()`. 
 Every custom page requires the global `lumine_admin.security.guard_role`. When `role` is configured on `AsAdminPage`, the same Symfony role check controls both sidebar visibility and direct route access. Hiding a link is not the security boundary: direct access is independently denied with a 403 response.
 
 Custom pages use GET-only routes. Mutating operations linked from a page remain application-owned controllers and must enforce their own authorization, CSRF and validation rules.
+
+## `#[AdminAction]` — Existing Controller Methods in the Admin Layout
+
+When you already have a controller and want to expose one of its actions inside the admin layout without rewriting the class, use `#[AdminAction]` on the method instead of creating a dedicated `AbstractAdminPage` subclass.
+
+### Declare an Admin Action
+
+Annotate any public method of an autoconfigured controller with `#[AdminAction]`:
+
+```php
+namespace App\Controller;
+
+use Sensiolabs\LumineAdminBundle\Attribute\AdminAction;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
+
+final class ReportController extends AbstractController
+{
+    #[AdminAction(
+        routePath: '/sales-report',
+        routeName: 'app_admin_sales_report',
+    )]
+    public function salesReport(): Response
+    {
+        return $this->render('admin/sales_report.html.twig', [
+            'revenue' => 142_500,
+        ]);
+    }
+}
+```
+
+The bundle automatically:
+- Generates the route `app_admin_sales_report` at `{route_prefix}/sales-report`
+- Enforces `lumine_admin.security.guard_role` on every request to this route
+- Injects the `navigationGroups` Twig variable so the admin sidebar renders correctly
+
+### Template
+
+Extend the bundle layout as you would for any custom page:
+
+```twig
+{% extends '@LumineAdmin/layout.html.twig' %}
+
+{% block title %}Sales Report — {{ admin.title }}{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{{ path('admin_dashboard') }}">{{ admin.title }}</a>
+    <span>/</span>
+    <span class="font-medium">Sales Report</span>
+{% endblock %}
+
+{% block content %}
+    <h1>Sales Report</h1>
+    <p>Revenue: ${{ revenue|number_format }}</p>
+{% endblock %}
+```
+
+### Attribute Reference
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `routePath` | `string` | — | Path relative to `route_prefix` (e.g. `/sales-report`) |
+| `routeName` | `string` | — | Symfony route name |
+| `routeMethod` | `string` | `'GET'` | HTTP method |
+| `dashboard` | `string\|null` | `null` | Reserved for future per-dashboard scoping; leave `null` for all dashboards |
+
+### Differences from `#[AsAdminPage]`
+
+| | `#[AsAdminPage]` | `#[AdminAction]` |
+|---|---|---|
+| Target | Class | Method |
+| Base class required | Yes (`AbstractAdminPage`) | No |
+| Sidebar navigation | Yes (configurable) | No — not shown in sidebar |
+| Use case | Dedicated admin screen | Existing controller action reused in admin |
