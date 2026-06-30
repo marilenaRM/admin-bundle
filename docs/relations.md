@@ -58,7 +58,7 @@ Use `OneToManyField` for read-only embedded lists on the detail page:
 ```php
 use Sensiolabs\LumineAdminBundle\Field\OneToManyField;
 
-OneToManyField::new('products')
+OneToManyField::make('products')
     ->setLabel('Products')
     ->setColumns(['name', 'price']);
 ```
@@ -67,7 +67,7 @@ OneToManyField::new('products')
 
 | Method | Description |
 |---|---|
-| `OneToManyField::new(string $name)` | Creates a read-only collection field. |
+| `OneToManyField::make(string $name)` | Creates a read-only collection field. |
 | `setColumns(array $columns)` | Renders each item as a table using Symfony PropertyAccess paths. Without columns, the field renders a simple list using `__toString()` where available. |
 
 Missing, `null` or unreadable column values render as a dash. Values are escaped before rendering.
@@ -112,9 +112,9 @@ final class ArticleCommentsRelationManager extends AbstractRelationManager
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('author')->hideOnForm(),
-            TextareaField::new('content')->setRows(4),
-            DateTimeField::new('createdAt')->hideOnForm(),
+            TextField::make('author')->hideOnForm(),
+            TextareaField::make('content')->setRows(4),
+            DateTimeField::make('createdAt')->hideOnForm(),
         ]);
     }
 

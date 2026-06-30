@@ -137,4 +137,118 @@ final class ResourcePermissionVoterTest extends TestCase
             ),
         );
     }
+
+    public function testThrowsLogicExceptionWhenExpressionUsedWithoutPackage(): void
+    {
+        if (class_exists(\Symfony\Component\ExpressionLanguage\ExpressionLanguage::class)) {
+            self::markTestSkipped('symfony/expression-language is installed; this test covers the missing-package guard.');
+        }
+
+        $resource = $this->createMock(AbstractResource::class);
+        // Return a generic object to simulate an Expression without importing the class
+        $fakeExpression = new class ('is_granted("ROLE_ADMIN")') {
+            public function __construct(public readonly string $expression) {}
+        };
+        $resource->method('canEdit')->willReturn($fakeExpression);
+
+        $voter = new ResourcePermissionVoter($this->createMock(AccessDecisionManagerInterface::class));
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessageMatches('/symfony\/expression-language/');
+
+        $voter->vote(
+            $this->createMock(TokenInterface::class),
+            new AdminAuthorizationSubject($resource),
+            [AdminPermission::Edit->value],
+        );
+    }
+
+    public function testEvaluatesSimpleExpressionGranted(): void
+    {
+        if (!class_exists(\Symfony\Component\ExpressionLanguage\ExpressionLanguage::class)) {
+            self::markTestSkipped('symfony/expression-language is not installed.');
+        }
+
+        $expression = new \Symfony\Component\ExpressionLanguage\Expression('is_granted("ROLE_ADMIN")');
+
+        $token = $this->createMock(TokenInterface::class);
+        $accessDecisionManager = $this->createMock(AccessDecisionManagerInterface::class);
+        $accessDecisionManager->expects(self::once())
+            ->method('decide')
+            ->with($token, ['ROLE_ADMIN'])
+            ->willReturn(true);
+
+        $resource = $this->createMock(AbstractResource::class);
+        $resource->method('canEdit')->willReturn($expression);
+
+        $voter = new ResourcePermissionVoter($accessDecisionManager);
+
+        self::assertSame(
+            VoterInterface::ACCESS_GRANTED,
+            $voter->vote($token, new AdminAuthorizationSubject($resource), [AdminPermission::Edit->value]),
+        );
+    }
+
+    public function testEvaluatesSimpleExpressionDenied(): void
+    {
+        if (!class_exists(\Symfony\Component\ExpressionLanguage\ExpressionLanguage::class)) {
+            self::markTestSkipped('symfony/expression-language is not installed.');
+        }
+
+        $expression = new \Symfony\Component\ExpressionLanguage\Expression('is_granted("ROLE_ADMIN")');
+
+        $token = $this->createMock(TokenInterface::class);
+        $accessDecisionManager = $this->createMock(AccessDecisionManagerInterface::class);
+        $accessDecisionManager->expects(self::once())
+            ->method('decide')
+            ->with($token, ['ROLE_ADMIN'])
+            ->willReturn(false);
+
+        $resource = $this->createMock(AbstractResource::class);
+        $resource->method('canEdit')->willReturn($expression);
+
+        $voter = new ResourcePermissionVoter($accessDecisionManager);
+
+        self::assertSame(
+            VoterInterface::ACCESS_DENIED,
+            $voter->vote($token, new AdminAuthorizationSubject($resource), [AdminPermission::Edit->value]),
+        );
+    }
+
+    public function testEvaluatesCompositeExpressionWithUserVariable(): void
+    {
+        if (!class_exists(\Symfony\Component\ExpressionLanguage\ExpressionLanguage::class)) {
+            self::markTestSkipped('symfony/expression-language is not installed.');
+        }
+
+        $expression = new \Symfony\Component\ExpressionLanguage\Expression(
+            'is_granted("ROLE_EDITOR") and user.isActive()'
+        );
+
+        $user = new class {
+            public function isActive(): bool
+            {
+                return true;
+            }
+        };
+
+        $token = $this->createMock(TokenInterface::class);
+        $token->method('getUser')->willReturn($user);
+
+        $accessDecisionManager = $this->createMock(AccessDecisionManagerInterface::class);
+        $accessDecisionManager->expects(self::once())
+            ->method('decide')
+            ->with($token, ['ROLE_EDITOR'])
+            ->willReturn(true);
+
+        $resource = $this->createMock(AbstractResource::class);
+        $resource->method('canEdit')->willReturn($expression);
+
+        $voter = new ResourcePermissionVoter($accessDecisionManager);
+
+        self::assertSame(
+            VoterInterface::ACCESS_GRANTED,
+            $voter->vote($token, new AdminAuthorizationSubject($resource), [AdminPermission::Edit->value]),
+        );
+    }
 }

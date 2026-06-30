@@ -36,8 +36,8 @@ final class ProductResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('name')->setSearchable()->setSortable(),
-            MoneyField::new('price')->setCurrency('EUR')->setSortable(),
+            TextField::make('name')->setSearchable()->setSortable(),
+            MoneyField::make('price')->setCurrency('EUR')->setSortable(),
         ]);
     }
 
@@ -173,11 +173,11 @@ Return a `FieldCollection` containing fields and optional layout objects:
 public function configureFields(): FieldCollection
 {
     return FieldCollection::make([
-        TextField::new('name')
+        TextField::make('name')
             ->setLabel('Name')
             ->setSearchable()
             ->setSortable(),
-        MoneyField::new('price')
+        MoneyField::make('price')
             ->setCurrency('EUR')
             ->setSortable(),
     ]);
@@ -266,8 +266,8 @@ public function configureInfolist(): ?Infolist
 {
     return Infolist::make([
         Section::make('Product', [
-            TextEntry::new('name'),
-            BadgeEntry::new('status')->colors([
+            TextEntry::make('name'),
+            BadgeEntry::make('status')->colors([
                 'published' => 'green',
                 'draft' => 'gray',
             ]),
@@ -294,10 +294,10 @@ use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
 public function configureFilters(): FilterCollection
 {
     return FilterCollection::make([
-        TextFilter::new('name'),
-        BooleanFilter::new('inStock'),
-        NumberRangeFilter::new('price')->setLabel('Price'),
-        QueryBuilderFilter::new('advanced')
+        TextFilter::make('name'),
+        BooleanFilter::make('inStock'),
+        NumberRangeFilter::make('price')->setLabel('Price'),
+        QueryBuilderFilter::make('advanced')
             ->addTextField('name')
             ->addBooleanField('inStock')
             ->addNumberField('price'),
@@ -321,7 +321,7 @@ use Sensiolabs\LumineAdminBundle\Resource\ResourceListState;
 public function configureListWidgets(): array
 {
     return [
-        StatsCard::new('Total products')
+        StatsCard::make('Total products')
             ->withValue(function (EntityManagerInterface $em, ResourceListState $state): int {
                 $qb = $this->buildFilteredQueryBuilder($em, $this->configureFields(), $state->toCriteria());
                 $alias = $qb->getRootAliases()[0];
@@ -360,7 +360,7 @@ A field can only be used as a group if it implements `GroupableFieldInterface` (
 
 ```php
 EnumField::forEnum('status', ArticleStatus::class)->groupable(),
-DateField::new('publishedAt')->groupable(),
+DateField::make('publishedAt')->groupable(),
 ```
 
 `TableGroup::make(string $field)` accepts the same property path as `configureFields()`. The `setLabel()` value is used as the group-selector label. Row group labels are formatted by the field itself (e.g. `DateField` renders `dd/mm/yyyy`; `EnumField` renders `->label()`). Groups can be sorted ascending or descending; the default is ascending.
@@ -372,7 +372,7 @@ Call `summarize()` on an index-visible `NumberField` or `MoneyField` to add page
 ```php
 use Sensiolabs\LumineAdminBundle\Table\TableSummary;
 
-MoneyField::new('totalPrice')
+MoneyField::make('totalPrice')
     ->setCurrency('EUR')
     ->summarize(TableSummary::sum());
 ```
@@ -391,7 +391,7 @@ use Sensiolabs\LumineAdminBundle\Field\RelationField;
 public function configureFields(): FieldCollection
 {
     return FieldCollection::make([
-        DateField::new('createdAt')->groupable(),
+        DateField::make('createdAt')->groupable(),
         EnumField::forEnum('status', OrderStatus::class)->groupable(),
         RelationField::forEntity('customer', Customer::class)->groupable(),
     ]);
@@ -475,7 +475,7 @@ public function configureModalActions(): ModalActionCollection
         ModalAction::make('applyDiscount')
             ->setLabel('Apply discount')
             ->form([
-                NumberField::new('percent')->setMin(1)->setMax(100),
+                NumberField::make('percent')->setMin(1)->setMax(100),
             ])
             ->validateUsing(static fn (object $record): ?string => $record->getPrice() <= 0
                 ? 'A discount requires a positive price.'
@@ -519,8 +519,8 @@ final class OrderItemRelationManager extends AbstractRelationManager
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('productName'),
-            NumberField::new('quantity'),
+            TextField::make('productName'),
+            NumberField::make('quantity'),
         ]);
     }
 

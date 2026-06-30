@@ -14,7 +14,8 @@ final class BulkAction implements BulkActionInterface, LifecycleActionInterface
 
     private string $label = '';
     private string $icon = 'check';
-    private ?string $requiredRole = null;
+    /** @var string|\Symfony\Component\ExpressionLanguage\Expression|null */
+    private string|object|null $requiredRole = null;
     private \Closure $handler;
 
     private function __construct(private readonly string $name, ?callable $handler)
@@ -39,7 +40,10 @@ final class BulkAction implements BulkActionInterface, LifecycleActionInterface
         return $this;
     }
 
-    public function requireRole(string $role): static
+    /**
+     * @param string|\Symfony\Component\ExpressionLanguage\Expression $role
+     */
+    public function requireRole(string|object $role): static
     {
         $this->requiredRole = $role;
         return $this;
@@ -48,7 +52,11 @@ final class BulkAction implements BulkActionInterface, LifecycleActionInterface
     public function getName(): string { return $this->name; }
     public function getLabel(): string { return $this->label; }
     public function getIcon(): string { return $this->icon; }
-    public function getRequiredRole(): ?string { return $this->requiredRole; }
+
+    /**
+     * @return string|\Symfony\Component\ExpressionLanguage\Expression|null
+     */
+    public function getRequiredRole(): string|object|null { return $this->requiredRole; }
 
     public function handle(callable $handler): static
     {

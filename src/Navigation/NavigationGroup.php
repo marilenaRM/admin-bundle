@@ -9,6 +9,8 @@ final class NavigationGroup implements NavigationItemInterface
     private string $icon = '';
     /** @var class-string[] */
     private array $resourceClasses = [];
+    /** @var string|\Symfony\Component\ExpressionLanguage\Expression|null */
+    private string|object|null $permission = null;
 
     private function __construct(private readonly string $label) {}
 
@@ -40,6 +42,24 @@ final class NavigationGroup implements NavigationItemInterface
     public function getIcon(): string
     {
         return $this->icon;
+    }
+
+    /**
+     * @param string|\Symfony\Component\ExpressionLanguage\Expression $permission
+     */
+    public function setPermission(string|object $permission): self
+    {
+        $this->permission = $permission;
+
+        return $this;
+    }
+
+    /**
+     * @return string|\Symfony\Component\ExpressionLanguage\Expression|null
+     */
+    public function getPermission(): string|object|null
+    {
+        return $this->permission;
     }
 
     /** @return class-string[] */

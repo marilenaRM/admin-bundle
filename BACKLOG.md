@@ -3234,3 +3234,99 @@ Statut : ouvert
 4. Ajouter un test unitaire couvrant la lecture depuis l'attribut, la garde `class_exists`, et le conflit `poll`/`mercure`.
 
 ---
+
+## Parité EasyAdmin 5
+
+Gaps identifiés lors du comparatif vs EasyAdmin 5.1.0 (2026-06-30). EA5 est fonctionnellement identique à 4.x mais ajoute trois fonctionnalités absentes de Lumine : permissions field-level, `#[AdminRoute]` sur tout controller, et expressions Symfony Security dans les permissions.
+
+---
+
+### BKL-223 - [security/P2] Permissions field-level — `setPermission()` sur les Field
+
+Statut : ouvert
+
+**Contexte :** EA5 permet `IntegerField::new('salary')->setPermission('ROLE_HR')` ou `->setPermission(new Expression("is_granted('ROLE_HR') and user.isDepartmentHead()"))` sur n'importe quel field. Dans Lumine, la seule approche est de cacher le champ via `hideOnForm()` / `hideOnIndex()` en dur dans `configureFields()`, ce qui oblige à dupliquer la logique sécurité dans chaque resource et ne tire pas parti du voter Symfony existant.
+
+**Attendu :**
+
+1. Créer `src/Field/Capability/SecuredFieldInterface.php` :
+   ```php
+   interface SecuredFieldInterface
+   {
+       public function setPermission(string|Expression $permission): static;
+       public function getPermission(): string|Expression|null;
+   }
+   ```
+
+2. Créer `src/Field/Capability/SecuredFieldTrait.php` implémentant `setPermission()` / `getPermission()`.
+
+3. Faire implémenter `SecuredFieldInterface` + `SecuredFieldTrait` à `AbstractField` (tous les fields héritent donc du support sans modification individuelle).
+
+4. Dans `AdminController` (et `RelationManager`), lors de la résolution de `configureFields()`, filtrer les fields dont `getPermission()` est non-null et pour lesquels `$this->isGranted($permission, $subject)` retourne `false` — avant la construction du formulaire / de la table.
+
+5. Supporter `string` (rôle Symfony) et `Expression` (composant `symfony/expression-language`, déjà présent via `symfony/security-core`). Guard `class_exists(Expression::class)` dans le trait si le composant est optionnel.
+
+6. Ajouter un test fonctionnel `WebTestCase` : resource avec un field `->setPermission('ROLE_SUPERADMIN')` — vérifier qu'un user `ROLE_ADMIN` ne voit pas le field en list ni en form, et qu'un user `ROLE_SUPERADMIN` le voit.
+
+**Dépend de :** aucune.
+
+---
+
+### BKL-224 - [feature/P3] `#[AdminRoute]` — intégrer n'importe quelle action controller dans le layout admin
+
+Statut : ouvert
+
+**Contexte :** EA5 propose `#[AdminRoute]` sur n'importe quelle méthode de n'importe quel controller Symfony pour la rendre accessible dans le layout admin (sidebar, breadcrumb, dashboard courant) sans étendre `AbstractAdminPage`. Dans Lumine, `#[AsAdminPage]` + `AbstractAdminPage` exige d'étendre une classe de base dédiée et ne permet pas d'annoter une méthode d'un controller applicatif existant. Cas d'usage concret : un controller `ReportController::salesReport()` déjà écrit dans l'app, qu'on veut exposer dans l'admin sans réécrire la classe.
+
+**Attendu :**
+
+1. Créer l'attribut `#[AdminAction]` (nom distinct de `#[AsAdminPage]` pour signifier "action dans un controller existant") :
+   ```php
+   #[\Attribute(\Attribute::TARGET_METHOD)]
+   final class AdminAction
+   {
+       public function __construct(
+           public readonly string $routePath,
+           public readonly string $routeName,
+           public readonly string $routeMethod = 'GET',
+           public readonly ?string $dashboard = null, // null = tous les dashboards
+       ) {}
+   }
+   ```
+
+2. Dans `AdminRouteLoader`, détecter les méthodes annotées `#[AdminAction]` via `AttributeReader` / reflection sur les services taggés `controller.service_arguments`, et générer les routes correspondantes préfixées par `route_prefix`.
+
+3. Dans ces actions, rendre le layout admin disponible : injecter `AdminContext` (dashboard, resource courante = null, breadcrumb) dans `Request::attributes` de la même façon que `AdminController` le fait, pour que `layout.html.twig` s'affiche correctement.
+
+4. Documenter un exemple dans `docs/custom-pages.md` : différence entre `#[AsAdminPage]` (page dédiée avec classe admin) et `#[AdminAction]` (action dans un controller existant).
+
+5. Ajouter un test fonctionnel : controller applicatif avec `#[AdminAction]`, vérifier que la route est générée, que la réponse inclut le layout admin (sidebar, breadcrumb), et que la sécurité `guard_role` est respectée.
+
+**Dépend de :** aucune.
+
+---
+
+### BKL-225 - [security/P3] Symfony Security Expressions dans `requireRole()` et permissions resource
+
+Statut : ouvert
+
+**Contexte :** EA5 accepte `new Expression("is_granted('ROLE_ADMIN') and user.getTeam() == subject.getTeam()")` partout où une permission est attendue (fields, actions, menu items). Dans Lumine, `requireRole(string $role)` sur les actions et `canCreate()` / `canEdit()` sur les resources retournent uniquement un `bool` ou un rôle string. Cela oblige à surcharger `canEdit()` avec du code PHP alors qu'une expression inline serait plus lisible et uniforme.
+
+**Attendu :**
+
+1. Modifier la signature de `requireRole()` sur `ActionInterface` pour accepter `string|Expression` :
+   ```php
+   public function requireRole(string|Expression $role): static;
+   ```
+
+2. Dans `ResourcePermissionVoter::voteOnAttribute()`, si le sujet de la permission est une `Expression`, l'évaluer via `ExpressionLanguage` avec les variables `user`, `subject` (l'entité), `object` (l'`AdminAuthorizationSubject`) — même pattern que `security.access_control` dans Symfony.
+
+3. Étendre la même capacité aux items de navigation : `NavigationGroup::setPermission(string|Expression)` et `NavigationLink::setPermission(string|Expression)` (actuellement `requiredRole(string)`).
+
+4. Guard : `symfony/expression-language` est optionnel. Si absent et qu'une `Expression` est passée, lever une `\LogicException` claire indiquant d'installer le composant.
+
+5. Ajouter des tests unitaires sur `ResourcePermissionVoter` avec des expressions simples (`is_granted('ROLE_ADMIN')`) et composées (`is_granted('ROLE_EDITOR') and user.isActive()`).
+
+**Dépend de :** BKL-223 (partage le type `Expression` comme paramètre de permission).
+
+---

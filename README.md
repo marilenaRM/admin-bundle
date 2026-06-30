@@ -19,7 +19,7 @@ Modern Symfony admin panel — auto-generated CRUD from annotated Resource class
 composer require sensiolabs/lumine-admin-bundle
 ```
 
-The bundle package requires Symfony, Doctrine ORM and Symfony UX LiveComponent. The admin UI templates also expect these packages in the consuming application:
+The bundle package requires Symfony and Symfony UX LiveComponent. Doctrine ORM is optional but required for the built-in Doctrine data providers and query features. The admin UI templates also expect these packages in the consuming application:
 
 ```bash
 composer require symfony/asset symfony/asset-mapper symfony/ux-live-component symfonycasts/tailwind-bundle
@@ -119,10 +119,10 @@ final class ProductResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('name')->setSortable()->setSearchable(),
-            NumberField::new('price')->setLabel('Price (€)'),
-            BooleanField::new('inStock')->setLabel('In stock'),
-            DateTimeField::new('createdAt')->setSortable()->hideOnForm(),
+            TextField::make('name')->setSortable()->setSearchable(),
+            NumberField::make('price')->setLabel('Price (€)'),
+            BooleanField::make('inStock')->setLabel('In stock'),
+            DateTimeField::make('createdAt')->setSortable()->hideOnForm(),
         ]);
     }
 
@@ -167,7 +167,7 @@ Open **`/admin`** — done.
 | Modal actions | ModalAction(form + callable) — row-level modal forms with CSRF protection |
 | Column filters | TextFilter, BooleanFilter, DateRangeFilter, NumberRangeFilter, EntityFilter, SelectFilter and an opt-in QueryBuilderFilter with whitelisted AND/OR rules — URL-persisted via LiveComponent |
 | Global search | Cross-resource LiveComponent search via `isGloballySearchable()` and `configureGlobalSearchFields()` |
-| Dashboard and list metrics | StatsCard, PieChart, LineChart, BarChart, shared dashboard filters, table widgets, and filter-aware resource list cards |
+| Dashboard and list metrics | StatsCard, PieChart, LineChart, BarChart, shared dashboard filters, table widgets, service-injected custom widgets (class-string DI), multiple dashboards per domain, and filter-aware resource list cards |
 | Relations | RelationField and relation managers for related-record CRUD from a detail page |
 | Navigation | `configureNavigation()` — group sidebar resources via `NavigationGroup`, add external links via `NavigationLink`, insert dividers via `NavigationSeparator`; `setBadge(callable)` adds a live counter badge on any resource link |
 | Maker | `make:admin:resource` — interactive, autocomplete entity names |
@@ -185,7 +185,7 @@ Bundle package:
 
 - PHP 8.3+
 - Symfony 6.4 | 7.x
-- Doctrine ORM 2.17+ | 3.x
+- Doctrine ORM 2.17+ | 3.x _(optional — required for Doctrine data providers and built-in query features)_
 - `symfony/ux-live-component`
 
 Consuming application UI integration:

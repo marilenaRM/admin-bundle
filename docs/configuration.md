@@ -315,16 +315,16 @@ final class AppDashboard extends AbstractDashboard
     public function configureWidgets(): array
     {
         return [
-            StatsCard::new('Users')
+            StatsCard::make('Users')
                 ->withValue(142)
                 ->withDescription('Total registered'),
-            StatsCard::new('Orders')
+            StatsCard::make('Orders')
                 ->withValue(38)
                 ->withDescription('This month'),
-            PieChart::new('Status')
+            PieChart::make('Status')
                 ->withData(['Active' => 120, 'Inactive' => 22])
                 ->withColors(['#6366f1', '#e5e7eb']),
-            LineChart::new('Revenue')
+            LineChart::make('Revenue')
                 ->withData(['Jan' => 4200, 'Feb' => 5800, 'Mar' => 7100])
                 ->withColors(['#6366f1']),
         ];

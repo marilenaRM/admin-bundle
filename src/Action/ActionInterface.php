@@ -9,5 +9,9 @@ interface ActionInterface
     public function getName(): string;
     public function getLabel(): string;
     public function getIcon(): string;
-    public function getRequiredRole(): ?string;
+
+    /**
+     * @return string|\Symfony\Component\ExpressionLanguage\Expression|null
+     */
+    public function getRequiredRole(): string|object|null;
 }

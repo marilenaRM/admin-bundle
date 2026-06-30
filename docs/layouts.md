@@ -22,16 +22,16 @@ public function configureFields(): FieldCollection
             ->description('Commercial fields shown together.')
             ->columns(2)
             ->fields([
-                MoneyField::new('price')->setCurrency('EUR'),
-                BooleanField::new('inStock')->setLabel('In stock'),
+                MoneyField::make('price')->setCurrency('EUR'),
+                BooleanField::make('inStock')->setLabel('In stock'),
             ]),
 
         Tabs::make()
             ->tab('Content', [
-                TextField::new('title')->setSearchable()->setSortable(),
+                TextField::make('title')->setSearchable()->setSortable(),
             ])
             ->tab('Publishing', [
-                DateTimeField::new('publishedAt')->hideOnIndex(),
+                DateTimeField::make('publishedAt')->hideOnIndex(),
             ]),
 
         Wizard::make()
@@ -39,7 +39,7 @@ public function configureFields(): FieldCollection
                 RelationField::forEntity('customer', User::class),
             ])
             ->step('Confirmation', [
-                DateTimeField::new('createdAt')->readOnlyWhen(fn () => true),
+                DateTimeField::make('createdAt')->readOnlyWhen(fn () => true),
             ]),
     ]);
 }
@@ -71,8 +71,8 @@ Section::make('Pricing')
     ->columns(2)
     ->collapsible()
     ->fields([
-        MoneyField::new('price')->setCurrency('EUR'),
-        BooleanField::new('inStock')->setLabel('In stock'),
+        MoneyField::make('price')->setCurrency('EUR'),
+        BooleanField::make('inStock')->setLabel('In stock'),
     ])
 ```
 
@@ -95,8 +95,8 @@ Use `Tabs` when a form has several independent categories of fields:
 ```php
 Tabs::make()
     ->tab('Content', [
-        TextField::new('title'),
-        RichTextField::new('content')->hideOnIndex(),
+        TextField::make('title'),
+        RichTextField::make('content')->hideOnIndex(),
     ])
     ->tab('Metadata', [
         SlugField::make('slug')->generatedFrom('title'),
@@ -127,7 +127,7 @@ Wizard::make()
         RelationField::forEntity('customer', User::class),
     ])
     ->step('Information', [
-        DateTimeField::new('createdAt')->readOnlyWhen(fn () => true),
+        DateTimeField::make('createdAt')->readOnlyWhen(fn () => true),
     ])
 ```
 
@@ -154,8 +154,8 @@ use Sensiolabs\LumineAdminBundle\Field\StackedColumn;
 StackedColumn::make('identity')
     ->withLabel('user.identity')
     ->withFields([
-        TextField::new('name')->setSortable()->setSearchable(),
-        EmailField::new('email')->setSortable()->setSearchable()->copyable(),
+        TextField::make('name')->setSortable()->setSearchable(),
+        EmailField::make('email')->setSortable()->setSearchable()->copyable(),
     ])
 ```
 

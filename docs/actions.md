@@ -321,7 +321,7 @@ public function configureModalActions(): ModalActionCollection
             ->setLabel('Apply discount')
             ->setIcon('percent')
             ->form([
-                NumberField::new('percent')
+                NumberField::make('percent')
                     ->setLabel('Percent')
                     ->setMin(1)
                     ->setMax(100),

@@ -12,6 +12,9 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
 final class ResourcePermissionVoter extends Voter
 {
+    /** @var object|null ExpressionLanguage instance, created lazily */
+    private object|null $expressionLanguage = null;
+
     public function __construct(
         private readonly AccessDecisionManagerInterface $accessDecisionManager,
     ) {}
@@ -40,7 +43,7 @@ final class ResourcePermissionVoter extends Voter
             AdminPermission::ForceDelete => $resource->canForceDelete(),
         };
 
-        if (!$this->isGranted($resourcePermission, $token)) {
+        if (!$this->isGranted($resourcePermission, $token, $subject)) {
             return false;
         }
 
@@ -57,12 +60,52 @@ final class ResourcePermissionVoter extends Voter
         };
     }
 
-    private function isGranted(bool|string $permission, TokenInterface $token): bool
+    /**
+     * @param bool|string|object $permission bool|string|\Symfony\Component\ExpressionLanguage\Expression
+     */
+    private function isGranted(bool|string|object $permission, TokenInterface $token, AdminAuthorizationSubject $subject): bool
     {
         if (is_bool($permission)) {
             return $permission;
         }
 
-        return $this->accessDecisionManager->decide($token, [$permission]);
+        if (is_string($permission)) {
+            return $this->accessDecisionManager->decide($token, [$permission]);
+        }
+
+        // Expression object — evaluate via ExpressionLanguage
+        return $this->evaluateExpression($permission, $token, $subject);
+    }
+
+    private function evaluateExpression(object $expression, TokenInterface $token, AdminAuthorizationSubject $subject): bool
+    {
+        if (!class_exists(\Symfony\Component\ExpressionLanguage\ExpressionLanguage::class)) {
+            throw new \LogicException(
+                'Using a Symfony Expression as a permission requires the "symfony/expression-language" package. '
+                . 'Install it with: composer require symfony/expression-language'
+            );
+        }
+
+        if ($this->expressionLanguage === null) {
+            $adm = $this->accessDecisionManager;
+            $this->expressionLanguage = new \Symfony\Component\ExpressionLanguage\ExpressionLanguage();
+            $this->expressionLanguage->register(
+                'is_granted',
+                static fn (): never => throw new \BadMethodCallException('is_granted() is not supported in compiled expressions.'),
+                static function (array $variables, mixed ...$roles) use ($adm): bool {
+                    $roles = array_map(static fn (mixed $r): string => (string) $r, $roles);
+                    return $adm->decide($variables['token'], $roles);
+                },
+            );
+        }
+
+        $user = $token->getUser();
+
+        return (bool) $this->expressionLanguage->evaluate($expression, [
+            'user' => $user,
+            'subject' => $subject->record,
+            'object' => $subject,
+            'token' => $token,
+        ]);
     }
 }
