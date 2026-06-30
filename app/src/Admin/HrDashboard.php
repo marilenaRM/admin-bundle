@@ -7,6 +7,7 @@ namespace App\Admin;
 use App\Entity\Department;
 use App\Entity\Employee;
 use App\Entity\LeaveRequest;
+use App\Entity\LeaveStatus;
 use Sensiolabs\LumineAdminBundle\Attribute\AsDashboard;
 use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
@@ -31,14 +32,19 @@ final class HrDashboard extends AbstractDashboard
     {
         return [
             StatsCard::new('dashboard.widget.departments')
-                ->withIcon('users')
+                ->withIcon('building-office')
                 ->withValue(fn ($em) => $em->getRepository(Department::class)->count([])),
             StatsCard::new('dashboard.widget.employees')
                 ->withIcon('users')
                 ->withValue(fn ($em) => $em->getRepository(Employee::class)->count([])),
-            StatsCard::new('dashboard.widget.leave_requests')
-                ->withIcon('document-text')
-                ->withValue(fn ($em) => $em->getRepository(LeaveRequest::class)->count([])),
+            StatsCard::new('dashboard.widget.leave_pending')
+                ->withIcon('clock')
+                ->withValue(fn ($em) => $em->getRepository(LeaveRequest::class)->count(['status' => LeaveStatus::Pending])),
+            StatsCard::new('dashboard.widget.leave_approved')
+                ->withIcon('check-circle')
+                ->withValue(fn ($em) => $em->getRepository(LeaveRequest::class)->count(['status' => LeaveStatus::Approved])),
+            PendingLeaveRequestsWidget::class,
+            RecentHiresWidget::class,
         ];
     }
 

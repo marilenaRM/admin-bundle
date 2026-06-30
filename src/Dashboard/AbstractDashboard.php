@@ -38,6 +38,16 @@ abstract class AbstractDashboard
         return [];
     }
 
+    public function getTitle(): string
+    {
+        return 'nav.dashboard';
+    }
+
+    public function getSubtitle(): string
+    {
+        return 'dashboard.subtitle';
+    }
+
     final public function getDashboardAttribute(): ?AsDashboard
     {
         $reflection = new \ReflectionClass($this);

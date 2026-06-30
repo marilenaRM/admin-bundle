@@ -133,6 +133,10 @@ dashboard.hr.label: 'Human Resources'
 dashboard.widget.departments: Departments
 dashboard.widget.employees: Employees
 dashboard.widget.leave_requests: 'Leave requests'
+dashboard.widget.leave_pending: 'Pending leave requests'
+dashboard.widget.leave_approved: 'Approved leave requests'
+dashboard.widget.pending_leave_requests: 'Pending leave requests'
+dashboard.widget.recent_hires: 'Recent hires'
 dashboard.widget.users: Users
 dashboard.widget.published_articles: Published articles
 dashboard.widget.products: Products
@@ -230,6 +234,10 @@ employee.tab.profile: Profile
 employee.tab.employment: Employment
 employee.tab_scope.active: Active
 employee.tab_scope.inactive: Inactive
+employee.field.first_name: 'First name'
+employee.field.last_name: 'Last name'
+employee.field.department: Department
+employee.field.hire_date: 'Hire date'
 
 # Leave Request
 leave_request.action.approve: Approve
@@ -237,3 +245,7 @@ leave_request.action.reject: Reject
 leave_request.tab_scope.pending: Pending
 leave_request.tab_scope.approved: Approved
 leave_request.tab_scope.rejected: Rejected
+leave_request.field.employee: Employee
+leave_request.field.start_date: 'Start date'
+leave_request.field.end_date: 'End date'
+leave_request.field.status: Status
