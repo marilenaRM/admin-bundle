@@ -24,10 +24,10 @@ final class AppDashboard extends AbstractDashboard
     public function configureFilters(): array
     {
         return [
-            DashboardFilter::new('start_date')
+            DashboardFilter::make('start_date')
                 ->withLabel('dashboard.filter.start_date')
                 ->withType('date'),
-            DashboardFilter::new('status')
+            DashboardFilter::make('status')
                 ->withLabel('dashboard.filter.status')
                 ->withType('select')
                 ->withOptions([
@@ -40,17 +40,17 @@ final class AppDashboard extends AbstractDashboard
     public function configureWidgets(): array
     {
         return [
-            StatsCard::new('Products')
+            StatsCard::make('Products')
                 ->withValue(fn ($em) => $em->getRepository(Product::class)->count([]))
                 ->withIcon('shopping-bag'),
-            PieChart::new('Stock')
+            PieChart::make('Stock')
                 ->withData(fn ($em) => [
                     'In stock' => $em->getRepository(Product::class)->count(['inStock' => true]),
                     'Out of stock' => $em->getRepository(Product::class)->count(['inStock' => false]),
                 ]),
-            LineChart::new('Published articles by month')
+            LineChart::make('Published articles by month')
                 ->withData(fn ($em) => $em->getRepository(Article::class)->countByMonth()),
-            BarChart::new('Revenue')
+            BarChart::make('Revenue')
                 ->withData(['Jan' => 4200, 'Feb' => 5800, 'Mar' => 7100]),
         ];
     }
@@ -118,19 +118,19 @@ Only the first registered dashboard service is used by the current registry.
 ```php
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
 
-StatsCard::new('Users')
+StatsCard::make('Users')
     ->withValue(142)
     ->withDescription('Total registered')
     ->withIcon('users');
 
-StatsCard::new('Revenue growth')
+StatsCard::make('Revenue growth')
     ->withValue('8.5%')
     ->withTrend(8.5);
 ```
 
 | Method | Description |
 |---|---|
-| `StatsCard::new(string $label)` | Creates the card with its visible label. |
+| `StatsCard::make(string $label)` | Creates the card with its visible label. |
 | `withValue(int|float|string|\Closure $value)` | Sets the value. A closure receives Doctrine's `EntityManagerInterface`. |
 | `withDescription(string $description)` | Adds secondary text under the value when no trend is configured. |
 | `withTrend(float $value)` | Displays a positive or negative percentage. |
@@ -149,7 +149,7 @@ The same `StatsCard` builder can be returned from `AbstractResource::configureLi
 ```php
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\PieChart;
 
-PieChart::new('Articles by status')
+PieChart::make('Articles by status')
     ->withData([
         'Draft' => 12,
         'Published' => 48,
@@ -166,7 +166,7 @@ PieChart::new('Articles by status')
 
 | Method | Description |
 |---|---|
-| `::new(string $label)` | Creates the widget with its visible label. |
+| `::make(string $label)` | Creates the widget with its visible label. |
 | `withData(array|\Closure $data)` | Sets a `label => value` array. A closure receives Doctrine's `EntityManagerInterface`. |
 | `withColors(array $colors)` | Sets chart colors. If omitted, the bundled chart controller uses default colors. |
 
@@ -185,10 +185,10 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Article;
 use App\Entity\Order;
 
-StatsCard::new('Pending orders')
+StatsCard::make('Pending orders')
     ->withValue(fn (EntityManagerInterface $em) => $em->getRepository(Order::class)->count(['status' => 'pending']));
 
-LineChart::new('Published articles')
+LineChart::make('Published articles')
     ->withData(fn (EntityManagerInterface $em) => $em->getRepository(Article::class)->countByMonth(12));
 ```
 
@@ -215,10 +215,10 @@ use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilter;
 public function configureFilters(): array
 {
     return [
-        DashboardFilter::new('start_date')
+        DashboardFilter::make('start_date')
             ->withLabel('Start date')
             ->withType('date'),
-        DashboardFilter::new('status')
+        DashboardFilter::make('status')
             ->withLabel('Status')
             ->withType('select')
             ->withOptions(OrderStatus::class),
@@ -228,7 +228,7 @@ public function configureFilters(): array
 
 | Method | Description |
 |---|---|
-| `DashboardFilter::new(string $name)` | Creates a new filter definition. |
+| `DashboardFilter::make(string $name)` | Creates a new filter definition. |
 | `withLabel(string $label)` | Sets the visible label. Use translation keys if you want the filter bar localized. |
 | `withType(string $type)` | Sets the HTML input type. `select` renders a `<select>`, other values render a text-style input. |
 | `withOptions(array|\Closure|class-string<BackedEnum> $options)` | Supplies select options. Enum class strings are expanded into `value => label` pairs. |
@@ -269,8 +269,8 @@ final class RecentOrdersWidget extends AbstractTableWidget
     public function configureColumns(): array
     {
         return [
-            TextField::new('customer.name')->setLabel('Customer'),
-            MoneyField::new('total')->setLabel('Total')->setCurrency('EUR'),
+            TextField::make('customer.name')->setLabel('Customer'),
+            MoneyField::make('total')->setLabel('Total')->setCurrency('EUR'),
             EnumField::forEnum('status', OrderStatus::class)->setLabel('Status'),
         ];
     }
@@ -507,7 +507,7 @@ The bundled sidebar currently maps these color names to CSS classes: `primary`, 
 
 ## Current Limitations
 
-- Only one dashboard service is used.
+- Multiple dashboards can coexist, each accessible at its own slug via `#[AsDashboard(slug:)]`; the first registered dashboard with `default: true` is the home page.
 - Widget closures on `StatsCard` and chart widgets receive only `EntityManagerInterface` and `DashboardFilters`. Widgets that need other services should be implemented as service widgets (class-string) with constructor injection.
 - Table widgets currently order by the resource entity identifier descending and do not expose custom query hooks.
 - Chart widgets require Chart.js to be available to the consuming application frontend.

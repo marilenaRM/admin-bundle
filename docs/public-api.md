@@ -153,6 +153,7 @@ The following widget classes and interfaces are stable builders:
 - `BarChart`
 - `AbstractTableWidget`
 - `WidgetInterface`
+- `ResolvableWidgetInterface`
 - `ChartWidgetInterface`
 
 The dashboard filter builders are also stable:
@@ -160,7 +161,7 @@ The dashboard filter builders are also stable:
 - `DashboardFilter`
 - `DashboardFilters`
 
-Dashboard services are discovered through autoconfiguration.
+Dashboard services are discovered through autoconfiguration. Widget classes implementing `WidgetInterface` are also autoconfigured with the `lumine_admin.widget` tag and can be returned as class-strings from `configureWidgets()` for full DI resolution.
 
 Widget closures may receive the active `DashboardFilters` instance as an optional second argument when the dashboard defines filters.
 

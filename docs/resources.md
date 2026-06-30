@@ -321,7 +321,7 @@ use Sensiolabs\LumineAdminBundle\Resource\ResourceListState;
 public function configureListWidgets(): array
 {
     return [
-        StatsCard::new('Total products')
+        StatsCard::make('Total products')
             ->withValue(function (EntityManagerInterface $em, ResourceListState $state): int {
                 $qb = $this->buildFilteredQueryBuilder($em, $this->configureFields(), $state->toCriteria());
                 $alias = $qb->getRootAliases()[0];
