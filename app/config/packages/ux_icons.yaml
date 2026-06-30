@@ -26,6 +26,7 @@ ux_icons:
         ellipsis-horizontal: 'heroicons:ellipsis-horizontal'
         squares-2x2: 'heroicons:squares-2x2'
         clipboard-document-list: 'heroicons:clipboard-document-list'
+        building-office: 'heroicons:building-office'
 
 when@prod:
     ux_icons:

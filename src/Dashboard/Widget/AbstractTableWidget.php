@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Dashboard\Widget;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\QueryBuilder;
 use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
@@ -61,12 +62,13 @@ abstract class AbstractTableWidget implements WidgetInterface
         $entityClass = $resource->getEntityClass();
         $idField = $em->getClassMetadata($entityClass)->getSingleIdentifierFieldName();
 
-        $entities = $em->getRepository($entityClass)
-            ->createQueryBuilder('e')
-            ->orderBy('e.' . $idField, 'DESC')
-            ->setMaxResults($this->configureLimit())
-            ->getQuery()
-            ->getResult();
+        $qb = $em->getRepository($entityClass)->createQueryBuilder('e');
+        $this->configureQueryBuilder($qb, $em);
+        if ([] === $qb->getDQLPart('orderBy')) {
+            $qb->orderBy('e.' . $idField, 'DESC');
+        }
+        $qb->setMaxResults($this->configureLimit());
+        $entities = $qb->getQuery()->getResult();
 
         $columns = $this->configureColumns();
         if ($translator !== null) {
@@ -110,5 +112,13 @@ abstract class AbstractTableWidget implements WidgetInterface
     protected function getDashboardFilters(): ?DashboardFilters
     {
         return $this->dashboardFilters;
+    }
+
+    /**
+     * Override to customize the query (add WHERE clauses, change ordering, etc.).
+     * If no orderBy is added here, the default (id DESC) is applied automatically.
+     */
+    protected function configureQueryBuilder(QueryBuilder $qb, EntityManagerInterface $em): void
+    {
     }
 }
