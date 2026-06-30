@@ -1,8 +1,8 @@
 # Comparatif AdminBundle vs EasyAdmin / API Platform / Filament / React Admin
 
-> Analyse au 26 juin 2026
+> Analyse au 30 juin 2026
 > Source AdminBundle : audit du code réel (`src/`, `config/`, `templates/`, `assets/`, `tests/`).
-> Sources concurrents : documentation officielle et changelogs 2024-2025.
+> Sources concurrents : documentation officielle et changelogs 2025-2026.
 
 L'« AdminBundle » désigne ici **`sensiolabs/lumine-admin-bundle`** (LumineAdminBundle), bundle Symfony 6.4/7.x, PHP 8.3+, générant un CRUD auto-discovery à partir de classes Resource annotées, rendu côté serveur avec Symfony UX (Turbo, Stimulus, LiveComponent) et Tailwind CSS v4.
 
@@ -10,10 +10,10 @@ L'« AdminBundle » désigne ici **`sensiolabs/lumine-admin-bundle`** (LumineAdm
 
 ## 1. Vue d'ensemble
 
-| Catégorie | **LumineAdminBundle** | EasyAdmin 4 | API Platform 3 (Admin) | Filament 3 | React Admin 5 |
+| Catégorie | **LumineAdminBundle** | EasyAdmin 5 | API Platform 3 (Admin) | Filament 3 | React Admin 5 |
 |---|---|---|---|---|---|
 | Framework hôte | Symfony 6.4/7.x | Symfony 6.4/7.x | Symfony (API) + SPA React | Laravel | Agnostique (n'importe quelle API) |
-| Langage | PHP 8.3+ | PHP 8.1+ | PHP (back) + TS/React (front) | PHP 8.1+ | TypeScript/React |
+| Langage | PHP 8.3+ | PHP 8.2+ | PHP (back) + TS/React (front) | PHP 8.2+ | TypeScript/React |
 | Rendu UI | Server-side (Twig + Symfony UX) | Server-side (Twig + Bootstrap 5) | SPA cliente (React + MUI) | Server-side (Livewire + Alpine) | SPA cliente (React + MUI) |
 | Stack CSS/JS | Tailwind v4 + Turbo/Stimulus/LiveComponent | Bootstrap 5 + Stimulus | Material UI | Tailwind + Alpine + Livewire | Material UI |
 | Configuration | Classes Resource PHP + attributs | Classes CRUD PHP + attributs | Annotations API Platform → guesser | Classes Resource PHP | Composants React JSX |
@@ -44,7 +44,7 @@ L'« AdminBundle » désigne ici **`sensiolabs/lumine-admin-bundle`** (LumineAdm
 ### 2.3 Champs (`src/Field/`)
 
 ~30 fields : Text, Email, Textarea, Number, Money, Boolean, Date, DateTime, Time, Choice, Enum, Relation, OneToMany, Collection, File, Image, Media, RichText, Color, Password, Tags, Range, Slug, KeyValue, Repeater, Builder (blocs configurables), Callout. Layout : Section, Tabs/Tab, Wizard/Step, StackedColumn.
-Capacités via **interfaces dédiées + traits** (pattern systématique, jamais `method_exists`) : `GroupableFieldInterface`, `ToggleableFieldInterface`, `CopyableFieldInterface`, `StackedColumnInterface`, `SummarizableFieldTrait`, `ReactiveFieldTrait`. Setters fluent en `with*`/`set*`. Visibilité : `hideOnIndex()`, `hideOnForm()`, `onlyOnDetail()`, `readOnlyWhen()`.
+Capacités via **interfaces dédiées + traits** (pattern systématique, jamais `method_exists`) : `GroupableFieldInterface`, `ToggleableFieldInterface`, `CopyableFieldInterface`, `StackedColumnInterface`, `SummarizableFieldTrait`, `ReactiveFieldTrait`, **`SecuredFieldInterface`** (permission `string|Expression` par champ). Setters fluent en `with*`/`set*`. Visibilité : `hideOnIndex()`, `hideOnForm()`, `onlyOnDetail()`, `readOnlyWhen()`, **`setPermission()`**.
 
 ### 2.4 Infolists (`src/Infolist/`)
 
@@ -56,20 +56,22 @@ Text, Boolean, Ternary, Select, Entity, NumberRange, DateRange, et **`QueryBuild
 
 ### 2.6 Actions (`src/Action/`)
 
-CRUD (Create/Edit/Delete/Show/ForceDelete), Export, Import, **BulkAction** (callable + BulkDelete/BulkForceDelete, sélection avec CSRF), **RowAction** (route + params), **ModalAction** (form en Turbo Frame + callable, hooks `validateUsing`/`before`/`after` transactionnels, `skipRecordPermissionCheck()`), **ReplicateAction** (clone + reset ID + associations + events), **LinkAction** (externe), **ActionGroup** (dropdown avec `requiredRole`). Interfaces de capacité : Conditional (`visibleWhen`/`disabledWhen`/`requiresConfirmation`), Badge, Tooltip, Color, Shortcut (raccourcis clavier), Placeable, Lifecycle. `requireRole()` par action.
+CRUD (Create/Edit/Delete/Show/ForceDelete), Export, Import, **BulkAction** (callable + BulkDelete/BulkForceDelete, sélection avec CSRF), **RowAction** (route + params), **ModalAction** (form en Turbo Frame + callable, hooks `validateUsing`/`before`/`after` transactionnels, `skipRecordPermissionCheck()`), **ReplicateAction** (clone + reset ID + associations + events), **LinkAction** (externe), **ActionGroup** (dropdown avec `requiredRole`). Interfaces de capacité : Conditional (`visibleWhen`/`disabledWhen`/`requiresConfirmation`), Badge, Tooltip, Color, Shortcut (raccourcis clavier), Placeable, Lifecycle. **`requireRole(string|Expression)`** par action — accepte un rôle string ou une expression Symfony Security (`is_granted(...) and user.getTeam() == subject.getTeam()`).
 
 ### 2.7 Navigation & Dashboards
 
-- `configureNavigation()` : `NavigationGroup`, `NavigationLink` (externe), `NavigationSeparator` ; catch-all des ressources non groupées.
-- **Multi-dashboards** (`#[AsDashboard]`, BKL-186) : plusieurs dashboards par domaine, `requiredRole`, `default`, slug.
+- `configureNavigation()` : **`NavigationGroup`** (collapsible, ouverture/fermeture au clic, état persisté), `NavigationLink` (externe), **`NavigationDashboard`** (référencer un autre dashboard par FQCN dans la sidebar), `NavigationSeparator` ; catch-all des ressources non groupées.
+- **Multi-dashboards** (`#[AsDashboard]`, BKL-186) : plusieurs dashboards par domaine, `requiredRole`, `default`, slug. `NavigationDashboard` permet d'exposer un dashboard lié dans la sidebar d'un autre.
 - Widgets : `StatsCard`, `PieChart`/`LineChart`/`BarChart` (Chart.js v4 via AssetMapper), `AbstractTableWidget`, filtres de dashboard partagés (`DashboardFilters`), `configureListWidgets()` filter-aware sur la liste.
 - **Pages custom** : `#[AsAdminPage]` / `AbstractAdminPage` (route, groupe, rôle).
 
 ### 2.8 Permissions & sécurité
 
 - **Voter priorisé** `ResourcePermissionVoter` + enum `AdminPermission` (List/View/Create/Edit/Delete/Restore/ForceDelete/Export/Import/Replicate) + `AdminAuthorizationSubject` (resource + record).
-- 3 niveaux : guard global (`guard_role`) → resource-level (`canCreate/canEdit/canDelete/canShow`, retournent `bool|string` rôle) → **record-level** (`canEditRecord/canDeleteRecord/canShowRecord/canForceDeleteRecord`).
+- 4 niveaux : guard global (`guard_role`) → resource-level (`canCreate/canEdit/canDelete/canShow`, retournent `bool|string|Expression`) → **record-level** (`canEditRecord/canDeleteRecord/canShowRecord/canForceDeleteRecord`) → **field-level** (`SecuredFieldInterface::setPermission(string|Expression)`).
+- **Expressions Symfony Security** acceptées partout où un rôle est attendu (`requireRole`, `setPermission`, navigation `setPermission`) : `is_granted('ROLE_HR') and user.isDepartmentHead()`.
 - Ordre canonique resource → fetch entité → record (évite l'oracle IDOR). `RelationManager` protégé contre IDOR (scope via inversedBy).
+- **`#[AdminAction]`** (BKL-224) : annoter n'importe quelle méthode d'un controller applicatif existant pour l'exposer dans le layout admin (sidebar, breadcrumb, guard) sans étendre `AbstractAdminPage`.
 
 ### 2.9 Frontend & UX
 
@@ -93,13 +95,15 @@ CRUD (Create/Edit/Delete/Show/ForceDelete), Export, Import, **BulkAction** (call
 
 ### 3.1 Architecture & intégration Symfony
 
-| | Lumine | EasyAdmin 4 | API Platform Admin | Filament 3 | React Admin 5 |
+| | Lumine | EasyAdmin 5 | API Platform Admin | Filament 3 | React Admin 5 |
 |---|---|---|---|---|---|
 | Idiomatique Symfony | ✅ AbstractBundle, voters, UX | ✅ Référence Symfony | 🟡 back Symfony, front découplé | ❌ Laravel | ❌ agnostique |
 | Découplage front/back | ❌ monolithe | ❌ monolithe | ✅ API-first | ❌ monolithe | ✅ API-first |
 | Auto-discovery ressources | ✅ tag DI | ✅ | ✅ (guesser API) | ✅ | 🟡 (déclaratif JSX) |
+| Actions controller existant | ✅ `#[AdminAction]` | ✅ `#[AdminRoute]` | 🟡 | 🟡 | 🟡 |
+| Expressions Security | ✅ `string\|Expression` partout | ✅ | 🟡 (access_control) | ❌ | 🟡 (Enterprise) |
 
-Lumine et EasyAdmin partagent la même philosophie « monolithe Symfony server-rendered ». API Platform/React Admin imposent une SPA découplée (idéal API-first, plus lourd pour un simple back-office). Filament est l'équivalent Laravel.
+Lumine et EasyAdmin 5 partagent la même philosophie « monolithe Symfony server-rendered » et atteignent désormais une parité fonctionnelle sur les nouvelles fonctionnalités EA5 (field-level permissions, `#[AdminAction]`, expressions Security). API Platform/React Admin imposent une SPA découplée (idéal API-first, plus lourd pour un simple back-office). Filament est l'équivalent Laravel.
 
 ### 3.2 Champs & formulaires
 
@@ -119,13 +123,13 @@ Lumine couvre tout le spectre : CRUD, Bulk (CSRF), Row, Modal (Turbo Frame + hoo
 
 ### 3.5 Permissions & sécurité
 
-- **Lumine** : voters Symfony priorisés, 10 permissions enum, **record-level** complet, anti-IDOR. Pas de multi-tenancy natif.
-- **EasyAdmin** : `setPermission`/`setEntityPermission`, voters, champ-level.
+- **Lumine** : voters Symfony priorisés, 10 permissions enum, record-level complet, **field-level** (`setPermission(string|Expression)` sur tout field), **expressions Symfony Security** acceptées partout, anti-IDOR. Pas de multi-tenancy natif.
+- **EasyAdmin 5** : `setPermission`/`setEntityPermission`, voters, field-level, expressions Security, `#[AdminRoute]` sur tout controller. Parité fonctionnelle avec Lumine sur ces points.
 - **Filament** : policies Laravel + **multi-tenancy out of the box** (scoping auto), plugin Shield (RBAC UI). Le plus complet.
 - **React Admin** : RBAC (Enterprise, payant), `canAccess()` granulaire pages/champs/boutons.
 - **API Platform** : sécurité au niveau ressource/opération (expressions), héritée de l'API.
 
-Filament domine (multi-tenant natif). Lumine est solide côté Symfony mais **sans multi-tenancy** ni permissions field-level explicites (gérées via visibilité de field).
+Filament domine (multi-tenant natif). **Lumine atteint la parité EasyAdmin 5** sur les permissions (field-level + expressions) ; les deux restent sans multi-tenancy natif.
 
 ### 3.6 Frontend & UX
 
@@ -179,7 +183,7 @@ Lumine a une **discipline de test inhabituelle pour un bundle jeune** (front + b
 
 ## 4. Matrice de positionnement
 
-| Fonctionnalité | Lumine | EasyAdmin 4 | API Platform | Filament 3 | React Admin 5 |
+| Fonctionnalité | Lumine | EasyAdmin 5 | API Platform | Filament 3 | React Admin 5 |
 |---|---|---|---|---|---|
 | CRUD auto-généré | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Live search debounced | ✅ (LiveComponent) | 🟡 | ✅ | ✅ | ✅ |
@@ -194,6 +198,10 @@ Lumine a une **discipline de test inhabituelle pour un bundle jeune** (front + b
 | Replicate / Clone | ✅ | 🟡 | ❌ | ✅ | 🟡 |
 | Relation managers (CRUD imbriqué) | ✅ | 🟡 | 🟡 | ✅ (référence) | ✅ |
 | Permissions record-level | ✅ | ✅ | 🟡 | ✅ | ✅ (Enterprise) |
+| Permissions field-level | ✅ `setPermission()` | ✅ `setPermission()` | ❌ | ✅ | 🟡 |
+| Expressions Symfony Security | ✅ partout | ✅ | 🟡 (access_control) | ❌ | 🟡 (Enterprise) |
+| Action sur controller existant | ✅ `#[AdminAction]` | ✅ `#[AdminRoute]` | 🟡 | 🟡 | 🟡 |
+| Groupes navigation collapsibles | ✅ | 🟡 | ❌ | ✅ | 🟡 |
 | Multi-tenancy natif | ❌ | ❌ | 🟡 | ✅ | 🟡 |
 | Soft delete + restore | ✅ | ❌ (manuel) | ❌ | ✅ (Laravel) | 🟡 |
 | Export CSV/Excel | ✅ | 🟡 (CSV) | 🟡 | ✅ | ✅ |
@@ -217,12 +225,12 @@ Légende : ✅ natif/complet · 🟡 partiel/via extension/manuel · ❌ absent.
 
 ## 5. Points forts distinctifs du LumineAdminBundle
 
-1. **Symfony UX de bout en bout** : seul à exploiter pleinement Turbo + Stimulus + LiveComponent + Tailwind v4 sans build opaque (AssetMapper). EasyAdmin reste sur Bootstrap.
-2. **Richesse fonctionnelle inhabituelle pour un bundle jeune** : Infolists, Wizard, Builder de blocs, multi-dashboards, soft-delete auto-détecté, temps réel (Mercure/poll), reorder, import/export Excel, audit log, impersonation, raccourcis clavier — un périmètre proche de Filament, côté Symfony.
-3. **Sécurité record-level rigoureuse** : voters priorisés, 10 permissions, ordre anti-IDOR, anti-oracle dans les relation managers — design sécurité supérieur à la moyenne.
+1. **Symfony UX de bout en bout** : seul à exploiter pleinement Turbo + Stimulus + LiveComponent + Tailwind v4 sans build opaque (AssetMapper). EasyAdmin 5 reste sur Bootstrap.
+2. **Richesse fonctionnelle inhabituelle pour un bundle jeune** : Infolists, Wizard, Builder de blocs, multi-dashboards, groupes de navigation collapsibles, soft-delete auto-détecté, temps réel (Mercure/poll), reorder, import/export Excel, audit log, impersonation, raccourcis clavier — un périmètre proche de Filament, côté Symfony.
+3. **Sécurité en profondeur** : voters priorisés, 10 permissions, record-level, **field-level** (`setPermission(string|Expression)` sur tout field), **expressions Symfony Security partout**, anti-IDOR, anti-oracle dans les relation managers — parité ou supériorité EasyAdmin 5 sur tous les axes sécurité.
 4. **Accessibilité traitée comme un invariant** : ARIA, `inert`, `prefers-reduced-motion`, live regions câblés et testés.
 5. **Discipline d'ingénierie** : ~216 tests PHPUnit (≥80 %), Vitest sur 32 contrôleurs, Playwright e2e, PHPStan, gouvernance (BACKLOG/DECISIONS/ROADMAP), pattern d'API stable (interfaces de capacité + setters `with*`).
-6. **Multi-dashboards par domaine métier** et **global search cross-resource** : différenciateurs nets face à EasyAdmin.
+6. **Multi-dashboards par domaine métier**, **global search cross-resource**, **`#[AdminAction]`** sur tout controller applicatif : différenciateurs nets face à EasyAdmin 5 (qui rattrape EA4 sur le routing mais reste sans multi-dashboard ni global search).
 
 ---
 
@@ -230,11 +238,10 @@ Légende : ✅ natif/complet · 🟡 partiel/via extension/manuel · ❌ absent.
 
 1. **Pas de multi-tenancy natif** — Filament en fait un argument central ; à considérer si cible SaaS.
 2. **Écosystème / marketplace inexistant** — pas de plugins tiers, thèmes, ni communauté (vs Filament/React Admin).
-3. **Permissions field-level** non explicites (gérées via visibilité de field, pas une API de permission dédiée comme EasyAdmin `setPermission` sur champ).
-4. **Pas d'option SPA/API-first** — non adapté si le besoin est un back-office découplé consommant une API (terrain d'API Platform/React Admin).
-5. **Maturité & adoption** — jeune, API publique encore en stabilisation (cf. ROADMAP « avant toute stabilisation d'API »), pas de track record production large.
-6. **Couplage Doctrine ORM** — pas d'abstraction multi-sources (React Admin : 58 data providers, agnostique).
-7. **Documentation publique** encore en cours de consolidation (jalon M2 ROADMAP).
+3. **Pas d'option SPA/API-first** — non adapté si le besoin est un back-office découplé consommant une API (terrain d'API Platform/React Admin).
+4. **Maturité & adoption** — jeune, API publique encore en stabilisation (cf. ROADMAP « avant toute stabilisation d'API »), pas de track record production large.
+5. **Couplage Doctrine ORM** — pas d'abstraction multi-sources (React Admin : 58 data providers, agnostique).
+6. **Documentation publique** encore en cours de consolidation (jalon M2 ROADMAP).
 
 ---
 
@@ -242,22 +249,24 @@ Légende : ✅ natif/complet · 🟡 partiel/via extension/manuel · ❌ absent.
 
 **Positionnement : « le Filament du monde Symfony, server-rendered et idiomatique ».**
 
-Le LumineAdminBundle vise — et atteint sur le plan fonctionnel — un périmètre proche de **Filament 3**, mais dans l'écosystème **Symfony**, là où **EasyAdmin 4** reste plus conservateur (Bootstrap, dashboard unique, moins de fonctionnalités avancées). Pour une équipe Symfony qui veut un back-office riche, server-rendered, sans SPA ni build front complexe, Lumine offre déjà **plus de fonctionnalités qu'EasyAdmin** (Infolists, Wizard, multi-dashboards, temps réel, soft-delete, import, audit, reorder) avec une **qualité d'ingénierie et une accessibilité supérieures**.
+Le LumineAdminBundle vise — et atteint sur le plan fonctionnel — un périmètre proche de **Filament 3**, mais dans l'écosystème **Symfony**, là où **EasyAdmin 5** reste plus conservateur (Bootstrap, dashboard unique, moins de fonctionnalités avancées). Avec la livraison de BKL-223/224/225, Lumine atteint la **parité complète EasyAdmin 5** sur les trois nouveautés de cette version (field-level permissions, `#[AdminAction]` sur tout controller, expressions Symfony Security) — et maintient des avantages nets : multi-dashboards par domaine, global search cross-resource, groupes collapsibles, Infolists, Wizard, Mercure/poll temps réel, soft-delete auto-détecté, Builder de blocs, import, audit log.
+
+Pour une équipe Symfony qui veut un back-office riche, server-rendered, sans SPA ni build front complexe, Lumine offre **significativement plus qu'EasyAdmin 5** avec une **qualité d'ingénierie et une accessibilité supérieures**.
 
 Recommandations de choix :
 
-- **Back-office Symfony riche, monolithe, server-rendered** → **Lumine** (si l'on accepte sa jeunesse) ou **EasyAdmin** (si maturité/écosystème priment).
+- **Back-office Symfony riche, monolithe, server-rendered** → **Lumine** (si l'on accepte sa jeunesse) ou **EasyAdmin 5** (si maturité/écosystème priment).
 - **SaaS multi-tenant, marketplace de plugins** → **Filament** (Laravel) reste devant.
 - **Back-office découplé d'une API existante** → **API Platform Admin** ou **React Admin**.
 - **Front 100 % React, agnostique du back** → **React Admin**.
 
-Le principal frein de Lumine n'est pas technique mais **l'adoption et l'écosystème** : sur le plan des fonctionnalités et de la rigueur, il soutient déjà la comparaison avec les leaders.
+Le principal frein de Lumine n'est pas technique mais **l'adoption et l'écosystème** : sur le plan des fonctionnalités et de la rigueur, il soutient déjà la comparaison avec les leaders, et dépasse EasyAdmin 5 sur les fonctionnalités avancées.
 
 ---
 
 ### Sources concurrents
 
-- [EasyAdminBundle Documentation](https://symfony.com/bundles/EasyAdminBundle/current/index.html), [Security](https://symfony.com/bundles/EasyAdminBundle/current/security.html), [Filters](https://symfony.com/bundles/EasyAdminBundle/current/filters.html), [Actions](https://symfony.com/bundles/EasyAdminBundle/current/actions.html)
+- [EasyAdmin 5 Documentation](https://symfony.com/bundles/EasyAdminBundle/current/index.html), [Security](https://symfony.com/bundles/EasyAdminBundle/current/security.html), [Filters](https://symfony.com/bundles/EasyAdminBundle/current/filters.html), [Actions](https://symfony.com/bundles/EasyAdminBundle/current/actions.html), [CHANGELOG 5.x](https://github.com/EasyCorp/EasyAdminBundle/blob/5.x/CHANGELOG.md)
 - [Filament — Multi-tenancy](https://filamentphp.com/docs/3.x/panels/tenancy), [Filament — Relation managers](https://docs.laravel-filament.cn/docs/2.x/admin/resources/relation-managers/)
 - [API Platform — The Admin](https://api-platform.com/docs/v3.3/admin/), [api-platform/admin (GitHub)](https://github.com/api-platform/admin)
 - [React-admin — Features](https://marmelab.com/react-admin/Features.html), [React-admin — RBAC](https://marmelab.com/react-admin/AuthRBAC.html), [React-admin October 2024 Update](https://marmelab.com/blog/2024/09/27/react-admin-october-2024-update.html)
