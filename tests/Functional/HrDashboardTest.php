@@ -132,6 +132,23 @@ final class HrDashboardTest extends WebTestCase
         $this->assertSelectorCount(1, '[data-lumine-row-link-url-value*="/admin/leave-request/"]');
     }
 
+    public function testHrDashboardFiltersEmployeesByDepartment(): void
+    {
+        $user = $this->createAdminUser();
+        $engineering = $this->createDepartment('Engineering');
+        $sales = $this->createDepartment('Sales');
+        $this->createEmployee($engineering, 'Jane', 'Smith');
+        $this->createEmployee($engineering, 'John', 'Doe');
+        $this->createEmployee($sales, 'Alice', 'Martin');
+
+        $this->client->loginUser($user);
+        $crawler = $this->client->request('GET', '/admin/dashboard/hr', ['df' => ['department' => (string) $engineering->getId()]]);
+
+        $this->assertResponseIsSuccessful();
+        // Widget order in configureWidgets(): departments(0), employees(1), leave_pending(2), leave_approved(3).
+        self::assertSame('2', trim($crawler->filter('[data-lumine-stats-card-value]')->eq(1)->text()));
+    }
+
     private function createAdminUser(
         string $name = 'Admin',
         string $email = 'admin@hr-dashboard-test.com',
@@ -151,7 +168,7 @@ final class HrDashboardTest extends WebTestCase
     private function createDepartment(string $name = 'Engineering'): Department
     {
         $dept = new Department();
-        $dept->setName($name);
+        $dept->setName($name)->setCode(strtoupper(substr($name, 0, 3)));
         $this->em->persist($dept);
         $this->em->flush();
 
@@ -163,7 +180,7 @@ final class HrDashboardTest extends WebTestCase
         $employee = (new Employee())
             ->setFirstName($firstName)
             ->setLastName($lastName)
-            ->setEmail('jane.smith@example.com')
+            ->setEmail(sprintf('%s.%s@example.com', strtolower($firstName), strtolower($lastName)))
             ->setHireDate(new \DateTimeImmutable('2024-06-01'))
             ->setSalary('50000.00')
             ->setIsActive(true)

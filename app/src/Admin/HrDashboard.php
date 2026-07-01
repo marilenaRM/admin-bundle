@@ -8,8 +8,11 @@ use App\Entity\Department;
 use App\Entity\Employee;
 use App\Entity\LeaveRequest;
 use App\Entity\LeaveStatus;
+use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Attribute\AsDashboard;
 use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
+use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilter;
+use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationDashboard;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationGroup;
@@ -28,6 +31,23 @@ final class HrDashboard extends AbstractDashboard
         return 'Gestion des collaborateurs, contrats et congés';
     }
 
+    public function configureFilters(): array
+    {
+        return [
+            DashboardFilter::make('department')
+                ->withLabel('dashboard.filter.department')
+                ->withType('select')
+                ->withOptions(function (EntityManagerInterface $em) {
+                    $options = [];
+                    foreach ($em->getRepository(Department::class)->findAll() as $department) {
+                        $options[(string) $department->getId()] = $department->getName();
+                    }
+
+                    return $options;
+                }),
+        ];
+    }
+
     public function configureWidgets(): array
     {
         return [
@@ -36,13 +56,49 @@ final class HrDashboard extends AbstractDashboard
                 ->withValue(fn ($em) => $em->getRepository(Department::class)->count([])),
             StatsCard::new('dashboard.widget.employees')
                 ->withIcon('users')
-                ->withValue(fn ($em) => $em->getRepository(Employee::class)->count([])),
+                ->withValue(function ($em, ?DashboardFilters $filters) {
+                    $qb = $em->getRepository(Employee::class)
+                        ->createQueryBuilder('e')
+                        ->select('COUNT(e.id)');
+                    if ($filters?->has('department')) {
+                        $qb->andWhere('e.department = :department')
+                            ->setParameter('department', $filters->get('department'));
+                    }
+
+                    return (int) $qb->getQuery()->getSingleScalarResult();
+                }),
             StatsCard::new('dashboard.widget.leave_pending')
                 ->withIcon('clock')
-                ->withValue(fn ($em) => $em->getRepository(LeaveRequest::class)->count(['status' => LeaveStatus::Pending])),
+                ->withValue(function ($em, ?DashboardFilters $filters) {
+                    $qb = $em->getRepository(LeaveRequest::class)
+                        ->createQueryBuilder('lr')
+                        ->select('COUNT(lr.id)')
+                        ->andWhere('lr.status = :status')
+                        ->setParameter('status', LeaveStatus::Pending);
+                    if ($filters?->has('department')) {
+                        $qb->join('lr.employee', 'e')
+                            ->andWhere('e.department = :department')
+                            ->setParameter('department', $filters->get('department'));
+                    }
+
+                    return (int) $qb->getQuery()->getSingleScalarResult();
+                }),
             StatsCard::new('dashboard.widget.leave_approved')
                 ->withIcon('check-circle')
-                ->withValue(fn ($em) => $em->getRepository(LeaveRequest::class)->count(['status' => LeaveStatus::Approved])),
+                ->withValue(function ($em, ?DashboardFilters $filters) {
+                    $qb = $em->getRepository(LeaveRequest::class)
+                        ->createQueryBuilder('lr')
+                        ->select('COUNT(lr.id)')
+                        ->andWhere('lr.status = :status')
+                        ->setParameter('status', LeaveStatus::Approved);
+                    if ($filters?->has('department')) {
+                        $qb->join('lr.employee', 'e')
+                            ->andWhere('e.department = :department')
+                            ->setParameter('department', $filters->get('department'));
+                    }
+
+                    return (int) $qb->getQuery()->getSingleScalarResult();
+                }),
             PendingLeaveRequestsWidget::class,
             RecentHiresWidget::class,
         ];

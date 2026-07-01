@@ -3754,7 +3754,9 @@ $manager->persist($product);
 
 ---
 
-### BKL-238 - [demo/P3] `HrDashboard` — `configureFilters()` manquant, capability `DashboardFilter` démontrée sur un seul dashboard
+### BKL-238 ✅ - [demo/P3] `HrDashboard` — `configureFilters()` manquant, capability `DashboardFilter` démontrée sur un seul dashboard
+
+**Livré :** `HrDashboard::configureFilters()` ajoute le filtre `department` (select) via `withOptions(Closure)` — démontre la variante non couverte par `AppDashboard`. Les `StatsCard` employees/leave_pending/leave_approved joignent `Employee.department` quand `$filters?->has('department')`. Traductions `dashboard.filter.department` ajoutées (fr/en). Test fonctionnel `HrDashboardTest::testHrDashboardFiltersEmployeesByDepartment`.
 
 **Constat :** `Dashboard\Filter\DashboardFilter` (types `date`/`select`, `withOptions()` sur enum ou closure) n'est utilisé que par `AppDashboard::configureFilters()` (date de début/fin + statut commande). `HrDashboard` ne définit aucun `configureFilters()`, alors qu'il dispose de données idéales pour le démontrer différemment (filtre par `Department`, capability `withOptions(\Closure)` jamais illustrée en démo — seule la variante `withOptions(EnumClass)` l'est actuellement sur `AppDashboard`).
 
