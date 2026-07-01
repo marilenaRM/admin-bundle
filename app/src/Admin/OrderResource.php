@@ -8,6 +8,7 @@ use App\Entity\Order;
 use App\Entity\OrderStatus;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\QueryBuilder;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
@@ -34,6 +35,8 @@ use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Sensiolabs\LumineAdminBundle\Resource\ResourceListState;
 use Sensiolabs\LumineAdminBundle\Table\TableGroup;
 use Sensiolabs\LumineAdminBundle\Table\TableGroupCollection;
+use Sensiolabs\LumineAdminBundle\TableTab\TableTab;
+use Sensiolabs\LumineAdminBundle\TableTab\TableTabCollection;
 
 #[AsAdminResource(label: 'resource.order.label', icon: 'shopping-cart', order: 15)]
 final class OrderResource extends AbstractResource
@@ -178,6 +181,39 @@ final class OrderResource extends AbstractResource
         return TableGroupCollection::make([
             TableGroup::make('createdAt')->withLabel('order.group.order_date'),
             TableGroup::make('status')->withLabel('order.group.status'),
+        ]);
+    }
+
+    public function configureTableTabs(): TableTabCollection
+    {
+        return TableTabCollection::make([
+            TableTab::make('all', 'table_tab.all'),
+            TableTab::make('pending', 'order.tab_scope.pending')
+                ->withQuery(static function (QueryBuilder $qb): void {
+                    $qb->andWhere($qb->getRootAliases()[0] . '.status = :tab_status')
+                       ->setParameter('tab_status', OrderStatus::Pending);
+                })
+                ->withBadge(),
+            TableTab::make('confirmed', 'order.tab_scope.confirmed')
+                ->withQuery(static function (QueryBuilder $qb): void {
+                    $qb->andWhere($qb->getRootAliases()[0] . '.status = :tab_status')
+                       ->setParameter('tab_status', OrderStatus::Confirmed);
+                }),
+            TableTab::make('shipped', 'order.tab_scope.shipped')
+                ->withQuery(static function (QueryBuilder $qb): void {
+                    $qb->andWhere($qb->getRootAliases()[0] . '.status = :tab_status')
+                       ->setParameter('tab_status', OrderStatus::Shipped);
+                }),
+            TableTab::make('delivered', 'order.tab_scope.delivered')
+                ->withQuery(static function (QueryBuilder $qb): void {
+                    $qb->andWhere($qb->getRootAliases()[0] . '.status = :tab_status')
+                       ->setParameter('tab_status', OrderStatus::Delivered);
+                }),
+            TableTab::make('cancelled', 'order.tab_scope.cancelled')
+                ->withQuery(static function (QueryBuilder $qb): void {
+                    $qb->andWhere($qb->getRootAliases()[0] . '.status = :tab_status')
+                       ->setParameter('tab_status', OrderStatus::Cancelled);
+                }),
         ]);
     }
 

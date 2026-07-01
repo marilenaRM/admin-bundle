@@ -2518,6 +2518,24 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
     }
 
+    public function testOrderResourcePendingTabOnlyShowsPendingOrders(): void
+    {
+        $admin = $this->createAdminUser('Tab Admin', 'tab-admin@test.com');
+        $this->createOrder($admin, OrderStatus::Pending);
+        $this->createOrder($admin, OrderStatus::Confirmed);
+        $this->createOrder($admin, OrderStatus::Shipped);
+        $this->createOrder($admin, OrderStatus::Delivered);
+        $this->createOrder($admin, OrderStatus::Cancelled);
+
+        $this->client->loginUser($admin);
+        $crawler = $this->client->request('GET', '/admin/order?tab=pending');
+
+        $this->assertResponseIsSuccessful();
+        $rows = $crawler->filter('tbody tr');
+        $this->assertCount(1, $rows);
+        $this->assertStringContainsString('En attente', $rows->text());
+    }
+
     public function testOrderResourceShowDisplaysRelationManager(): void
     {
         $admin = $this->createAdminUser('Marie Dupont');

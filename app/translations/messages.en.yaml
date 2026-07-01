@@ -68,6 +68,11 @@ order.widget.total: Total orders
 order.widget.open: Open orders
 order.widget.average_total: Average order total
 order.widget.filtered_description: Reflects the active search and filters
+order.tab_scope.pending: Pending
+order.tab_scope.confirmed: Confirmed
+order.tab_scope.shipped: Shipped
+order.tab_scope.delivered: Delivered
+order.tab_scope.cancelled: Cancelled
 
 # Order item (relation manager)
 order_item.field.image: Image
