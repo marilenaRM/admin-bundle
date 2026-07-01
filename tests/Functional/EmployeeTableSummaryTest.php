@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Functional;
 
+use App\Admin\EmployeeResource;
 use App\Entity\Department;
 use App\Entity\Employee;
 use App\Entity\User;
@@ -43,12 +44,27 @@ final class EmployeeTableSummaryTest extends WebTestCase
     {
         $dept = $this->createDepartment();
 
-        $salaries = ['50000.00', '30000.00', '20000.00'];
-        foreach ($salaries as $index => $salary) {
-            $this->createEmployee($dept, 'Jean' . $index, 'Dupont' . $index, sprintf('jean.dupont%d@test.com', $index), $salary);
+        // More employees than getPerPage() so that the PHP-side "page" aggregation
+        // (current page entities) and the SQL-side "total" aggregation (SUM() over
+        // the whole result set) operate on different datasets and can diverge.
+        $perPage = (new EmployeeResource())->getPerPage();
+        $employeeCount = $perPage + 3;
+
+        $salaries = [];
+        for ($i = 0; $i < $employeeCount; ++$i) {
+            $salary = sprintf('%d.00', 1000 * ($i + 1));
+            $salaries[] = $salary;
+            $this->createEmployee($dept, 'Jean' . $i, 'Dupont' . $i, sprintf('jean.dupont%d@test.com', $i), $salary);
         }
 
-        $expectedSum = number_format(array_sum(array_map('floatval', $salaries)), 2, '.', ',');
+        // Default listing order is id DESC, so the first page holds the last
+        // $perPage created employees; the remaining ones are only reflected in "total".
+        $pageSalaries = array_slice($salaries, -$perPage);
+
+        $expectedTotal = number_format(array_sum(array_map('floatval', $salaries)), 2, '.', ',');
+        $expectedPage = number_format(array_sum(array_map('floatval', $pageSalaries)), 2, '.', ',');
+
+        self::assertNotSame($expectedPage, $expectedTotal, 'Test setup must make page and total sums diverge.');
 
         $this->loginAdmin();
         $this->client->request('GET', '/admin/employee');
@@ -56,8 +72,8 @@ final class EmployeeTableSummaryTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('[data-lumine-table-summary="page"] [data-lumine-table-summary-value="salary"]');
         $this->assertSelectorExists('[data-lumine-table-summary="total"] [data-lumine-table-summary-value="salary"]');
-        $this->assertSelectorTextContains('[data-lumine-table-summary="page"] [data-lumine-table-summary-value="salary"]', $expectedSum);
-        $this->assertSelectorTextContains('[data-lumine-table-summary="total"] [data-lumine-table-summary-value="salary"]', $expectedSum);
+        $this->assertSelectorTextContains('[data-lumine-table-summary="page"] [data-lumine-table-summary-value="salary"]', $expectedPage);
+        $this->assertSelectorTextContains('[data-lumine-table-summary="total"] [data-lumine-table-summary-value="salary"]', $expectedTotal);
     }
 
     // --- Helpers ---

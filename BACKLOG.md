@@ -8,11 +8,11 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-88 items — 87 ✅ · 1 ouverts
+88 items — 88 ✅ · 0 ouverts
 
 | Priorité | ID | Sujet |
 |---|---|---|
-| review-debt P3 🔄 | [BKL-240](#bkl-240---review-debtp3-employeetablesummarytest--pagetotal-aggregation-paths-non-distingués) | `EmployeeTableSummaryTest` — page/total aggregation paths non distingués |
+| review-debt P3 ✅ | [BKL-240](#bkl-240---review-debtp3-employeetablesummarytest--pagetotal-aggregation-paths-non-distingués) | `EmployeeTableSummaryTest` — page/total aggregation paths non distingués |
 | feature P3 ✅ | [BKL-239](#bkl-239---featurep3-abstractfield--badges-avec-icône-par-valeur-iconsarray-map-en-complément-de-colors) | `AbstractField` — badges avec icône par valeur (`icons(array $map)`), en complément de `colors()` |
 | demo P3 ✅ | [BKL-238](#bkl-238---demop3-hrdashboard--configurefilters-manquant-capability-dashboardfilter-démontrée-sur-un-seul-dashboard) | `HrDashboard` — `configureFilters()` manquant, capability `DashboardFilter` démontrée sur un seul dashboard |
 | demo P3 ✅ | [BKL-237](#bkl-237---demop3-employeeresource--démonstration-de-tablesummary-ligne-de-total-sur-salary) | `EmployeeResource` — démonstration de `TableSummary` (ligne de total) sur `salary` |
@@ -3802,3 +3802,5 @@ $manager->persist($product);
 **Comportement attendu :** Le test crée davantage d'employés que `getPerPage()` (ou force une pagination/filtre) afin que "page" et "total" divergent, et assert deux valeurs différentes.
 
 **Dépend de :** aucune.
+
+**Livré (2026-07-01) :** Le test crée `getPerPage() + 3` employés (lu dynamiquement via `EmployeeResource::getPerPage()`) avec des salaires distincts ; le tri par défaut (`id DESC`) fait que "page" (les derniers employés créés) et "total" (somme SQL sur l'ensemble) divergent réellement, avec une assertion explicite `assertNotSame` sur les deux sommes attendues.
