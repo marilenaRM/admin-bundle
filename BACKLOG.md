@@ -8,12 +8,12 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-87 items — 85 ✅ · 2 ouverts
+87 items — 86 ✅ · 1 ouverts
 
 | Priorité | ID | Sujet |
 |---|---|---|
 | feature P3 ✅ | [BKL-239](#bkl-239---featurep3-abstractfield--badges-avec-icône-par-valeur-iconsarray-map-en-complément-de-colors) | `AbstractField` — badges avec icône par valeur (`icons(array $map)`), en complément de `colors()` |
-| demo P3 🔄 | [BKL-238](#bkl-238---demop3-hrdashboard--configurefilters-manquant-capability-dashboardfilter-démontrée-sur-un-seul-dashboard) | `HrDashboard` — `configureFilters()` manquant, capability `DashboardFilter` démontrée sur un seul dashboard |
+| demo P3 ✅ | [BKL-238](#bkl-238---demop3-hrdashboard--configurefilters-manquant-capability-dashboardfilter-démontrée-sur-un-seul-dashboard) | `HrDashboard` — `configureFilters()` manquant, capability `DashboardFilter` démontrée sur un seul dashboard |
 | demo P3 🔄 | [BKL-237](#bkl-237---demop3-employeeresource--démonstration-de-tablesummary-ligne-de-total-sur-salary) | `EmployeeResource` — démonstration de `TableSummary` (ligne de total) sur `salary` |
 | demo P2 ✅ | [BKL-236](#bkl-236---demop2-orderresource--configuretabletabs-par-statut-aligné-avec-le-tablegroup-existant) | `OrderResource` — `configureTableTabs()` par statut, aligné avec le `TableGroup` existant |
 | demo P2 ✅ | [BKL-235](#bkl-235---demop2-orderresource--configurelistwidgets-stats-cards-manquantes-sur-la-resource-phare-du-domaine-shop) | `OrderResource` — `configureListWidgets()` (stats cards) manquantes sur la resource phare du domaine Shop |
@@ -3754,7 +3754,9 @@ $manager->persist($product);
 
 ---
 
-### BKL-238 - [demo/P3] `HrDashboard` — `configureFilters()` manquant, capability `DashboardFilter` démontrée sur un seul dashboard
+### BKL-238 ✅ - [demo/P3] `HrDashboard` — `configureFilters()` manquant, capability `DashboardFilter` démontrée sur un seul dashboard
+
+**Livré :** `HrDashboard::configureFilters()` ajoute le filtre `department` (select) via `withOptions(Closure)` — démontre la variante non couverte par `AppDashboard`. Les `StatsCard` employees/leave_pending/leave_approved joignent `Employee.department` quand `$filters?->has('department')`. Traductions `dashboard.filter.department` ajoutées (fr/en). Test fonctionnel `HrDashboardTest::testHrDashboardFiltersEmployeesByDepartment`.
 
 **Constat :** `Dashboard\Filter\DashboardFilter` (types `date`/`select`, `withOptions()` sur enum ou closure) n'est utilisé que par `AppDashboard::configureFilters()` (date de début/fin + statut commande). `HrDashboard` ne définit aucun `configureFilters()`, alors qu'il dispose de données idéales pour le démontrer différemment (filtre par `Department`, capability `withOptions(\Closure)` jamais illustrée en démo — seule la variante `withOptions(EnumClass)` l'est actuellement sur `AppDashboard`).
 
