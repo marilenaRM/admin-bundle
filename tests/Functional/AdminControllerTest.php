@@ -2536,6 +2536,16 @@ final class AdminControllerTest extends WebTestCase
         $this->assertStringContainsString('En attente', $rows->text());
     }
 
+    public function testOrderResourceListDisplaysStatusBadgeIcon(): void
+    {
+        $admin = $this->createAdminUser();
+        $this->createOrder($admin, OrderStatus::Pending);
+        $this->client->loginUser($admin);
+        $crawler = $this->client->request('GET', '/admin/order');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('.badge-yellow svg');
+    }
+
     public function testOrderResourceShowDisplaysRelationManager(): void
     {
         $admin = $this->createAdminUser('Marie Dupont');

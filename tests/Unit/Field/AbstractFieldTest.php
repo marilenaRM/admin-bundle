@@ -9,6 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Sensiolabs\LumineAdminBundle\Field\LayoutTag;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\UX\Icons\IconRendererInterface;
 
 final class AbstractFieldTest extends TestCase
 {
@@ -272,6 +273,66 @@ final class AbstractFieldTest extends TestCase
     {
         $this->expectException(\LogicException::class);
         TextField::new('name')->colors(['a' => 'green'])->color(fn ($v) => 'red');
+    }
+
+    public function testIconsAutoEnablesBadgeMode(): void
+    {
+        $field = TextField::new('name')->icons(['active' => 'tabler:check']);
+        self::assertTrue($field->isBadge());
+    }
+
+    public function testIconsReturnsSelf(): void
+    {
+        $field = TextField::new('name');
+        self::assertSame($field, $field->icons(['active' => 'tabler:check']));
+    }
+
+    public function testRenderValueWithoutIconRendererIgnoresIconMapping(): void
+    {
+        $html = TextField::new('name')->badge()->icons(['active' => 'tabler:check'])->renderValue('active');
+        self::assertSame('<span class="badge badge-gray">active</span>', $html);
+    }
+
+    public function testRenderValueWithIconRendererInjectsMatchingIcon(): void
+    {
+        $iconRenderer = $this->createMock(IconRendererInterface::class);
+        $iconRenderer->expects(self::once())
+            ->method('renderIcon')
+            ->with('tabler:check', self::isType('array'))
+            ->willReturn('<svg data-icon="tabler:check"></svg>');
+
+        $html = TextField::new('name')
+            ->badge()
+            ->colors(['active' => 'green'])
+            ->icons(['active' => 'tabler:check'])
+            ->withIconRenderer($iconRenderer)
+            ->renderValue('active');
+
+        self::assertSame(
+            '<span class="badge badge-green"><svg data-icon="tabler:check"></svg>active</span>',
+            $html,
+        );
+    }
+
+    public function testRenderValueWithIconRendererSkipsIconWhenValueNotMapped(): void
+    {
+        $iconRenderer = $this->createMock(IconRendererInterface::class);
+        $iconRenderer->expects(self::never())->method('renderIcon');
+
+        $html = TextField::new('name')
+            ->badge()
+            ->icons(['active' => 'tabler:check'])
+            ->withIconRenderer($iconRenderer)
+            ->renderValue('inactive');
+
+        self::assertSame('<span class="badge badge-gray">inactive</span>', $html);
+    }
+
+    public function testWithIconRendererReturnsSelf(): void
+    {
+        $field = TextField::new('name');
+        $iconRenderer = $this->createMock(IconRendererInterface::class);
+        self::assertSame($field, $field->withIconRenderer($iconRenderer));
     }
 
     public function testGetHelpDefaultsNull(): void

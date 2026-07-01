@@ -16,6 +16,7 @@ use Sensiolabs\LumineAdminBundle\Action\PlaceableActionInterface;
 use Sensiolabs\LumineAdminBundle\Action\RowAction;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
 use Sensiolabs\LumineAdminBundle\Field\GroupableFieldInterface;
+use Sensiolabs\LumineAdminBundle\Field\AbstractField;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
 use Sensiolabs\LumineAdminBundle\Field\RepeaterField;
@@ -44,6 +45,7 @@ use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Symfony\UX\Icons\IconRendererInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveArg;
@@ -112,6 +114,7 @@ final class ResourceListComponent
         private readonly TranslatorInterface $translator,
         #[Autowire(param: 'lumine_admin.security')]
         private readonly array $securityConfig,
+        private readonly ?IconRendererInterface $iconRenderer = null,
     ) {}
 
     #[PreReRender]
@@ -452,6 +455,9 @@ final class ResourceListComponent
         foreach ($fields as $field) {
             if ($field instanceof BooleanField || $field instanceof ChoiceField || $field instanceof RepeaterField) {
                 $field->withTranslator($this->translator);
+            }
+            if ($this->iconRenderer !== null && $field instanceof AbstractField) {
+                $field->withIconRenderer($this->iconRenderer);
             }
         }
 

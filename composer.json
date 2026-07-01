@@ -25,7 +25,8 @@
     "suggest": {
         "doctrine/doctrine-bundle": "Required to use the built-in Doctrine ORM data provider.",
         "doctrine/orm": "Required to use the built-in Doctrine ORM data provider.",
-        "phpoffice/phpspreadsheet": "Required to enable Excel .xlsx exports."
+        "phpoffice/phpspreadsheet": "Required to enable Excel .xlsx exports.",
+        "symfony/ux-icons": "Required to render icons on badge fields configured via AbstractField::icons()."
     },
     "autoload": {
         "psr-4": {

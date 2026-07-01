@@ -68,6 +68,13 @@ final class OrderResource extends AbstractResource
                             'delivered' => 'green',
                             'cancelled' => 'red',
                         ])
+                        ->icons([
+                            'pending'   => 'tabler:clock',
+                            'confirmed' => 'tabler:circle-check',
+                            'shipped'   => 'tabler:truck',
+                            'delivered' => 'tabler:check',
+                            'cancelled' => 'tabler:x',
+                        ])
                         ->groupable(),
                 ])
                 ->step('order.step.information', [
