@@ -59,7 +59,8 @@ final class EmployeeResource extends AbstractResource
                         ->setSortable()
                         ->required(),
                     MoneyField::new('salary')
-                        ->required(),
+                        ->required()
+                        ->summarize('sum'),
                     BooleanField::new('isActive')
                         ->withSwitch(),
                 ]),

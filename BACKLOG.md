@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-07-01 (BKL-235→239 ouverts — alignement démo vs demo.filamentphp.com : stats cards/tabs Order, TableSummary, filtre HrDashboard, badges avec icône)
+Derniere mise a jour : 2026-07-01 (BKL-235→239 ✅ — alignement démo vs demo.filamentphp.com : stats cards/tabs Order, TableSummary, filtre HrDashboard, badges avec icône)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,13 +8,14 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-87 items — 86 ✅ · 1 ouverts
+88 items — 87 ✅ · 1 ouverts
 
 | Priorité | ID | Sujet |
 |---|---|---|
+| review-debt P3 | [BKL-240](#bkl-240---review-debtp3-employeetablesummarytest--pagetotal-aggregation-paths-non-distingués) | `EmployeeTableSummaryTest` — page/total aggregation paths non distingués |
 | feature P3 ✅ | [BKL-239](#bkl-239---featurep3-abstractfield--badges-avec-icône-par-valeur-iconsarray-map-en-complément-de-colors) | `AbstractField` — badges avec icône par valeur (`icons(array $map)`), en complément de `colors()` |
 | demo P3 ✅ | [BKL-238](#bkl-238---demop3-hrdashboard--configurefilters-manquant-capability-dashboardfilter-démontrée-sur-un-seul-dashboard) | `HrDashboard` — `configureFilters()` manquant, capability `DashboardFilter` démontrée sur un seul dashboard |
-| demo P3 🔄 | [BKL-237](#bkl-237---demop3-employeeresource--démonstration-de-tablesummary-ligne-de-total-sur-salary) | `EmployeeResource` — démonstration de `TableSummary` (ligne de total) sur `salary` |
+| demo P3 ✅ | [BKL-237](#bkl-237---demop3-employeeresource--démonstration-de-tablesummary-ligne-de-total-sur-salary) | `EmployeeResource` — démonstration de `TableSummary` (ligne de total) sur `salary` |
 | demo P2 ✅ | [BKL-236](#bkl-236---demop2-orderresource--configuretabletabs-par-statut-aligné-avec-le-tablegroup-existant) | `OrderResource` — `configureTableTabs()` par statut, aligné avec le `TableGroup` existant |
 | demo P2 ✅ | [BKL-235](#bkl-235---demop2-orderresource--configurelistwidgets-stats-cards-manquantes-sur-la-resource-phare-du-domaine-shop) | `OrderResource` — `configureListWidgets()` (stats cards) manquantes sur la resource phare du domaine Shop |
 | demo P3 ✅ | [BKL-232](#bkl-232---demop3-fixtures-produits--appliquer-une-remise-via-applydiscount-sur-au-moins-deux-produits) | Fixtures produits — appliquer une remise via `applyDiscount()` sur au moins deux produits |
@@ -3738,7 +3739,9 @@ $manager->persist($product);
 
 ---
 
-### BKL-237 - [demo/P3] `EmployeeResource` — démonstration de `TableSummary` (ligne de total) sur `salary`
+### BKL-237 - [demo/P3] `EmployeeResource` — démonstration de `TableSummary` (ligne de total) sur `salary` ✅
+
+**Livré :** `MoneyField::new('salary')` chaîne désormais `->summarize('sum')`. Le rendu de la ligne de synthèse (`<tfoot data-lumine-table-summaries>`) était déjà entièrement câblé dans `ResourceListComponent::getSummaries()` et `templates/components/table.html.twig` — aucun code de rendu Twig n'a été ajouté. Test fonctionnel `tests/Functional/EmployeeTableSummaryTest.php` ajouté.
 
 **Constat :** `Table\TableSummary` (opérations `sum`/`avg`/`min`/`max`/`count`) et `SummarizableFieldTrait::summarize()` (disponible sur `NumberField` et `MoneyField`) sont des capacités du framework testées unitairement mais **jamais utilisées dans aucune resource de la démo** (`grep -rl "TableSummary\|->summarize(" app/src/Admin/*.php` ne retourne aucun résultat). La démo Filament de référence affiche systématiquement des lignes "This page" / "All results" sommant les colonnes numériques (Total price sur Orders, Days requested sur Leave Requests, Budget sur Projects). C'est une fonctionnalité vendable du bundle qui n'a aucune vitrine.
 
@@ -3789,3 +3792,13 @@ $manager->persist($product);
 **Dépend de :** aucune.
 
 **Livré (2026-07-01) :** `icons(array $map)` ajouté sur `AbstractField`, résolu par valeur dans `wrapWithBadge()` via `Symfony\UX\Icons\IconRendererInterface` (injection optionnelle post-construction `withIconRenderer()`, wiring dans `AdminController`/`ResourceListComponent`, dégradation silencieuse si `symfony/ux-icons` absent) ; démo sur `OrderResource::status` (`tabler:clock/circle-check/truck/check/x`).
+
+---
+
+### BKL-240 - [review-debt/P3] `EmployeeTableSummaryTest` — page/total aggregation paths non distingués
+
+**Constat (review BKL-237) :** `tests/Functional/EmployeeTableSummaryTest.php` crée seulement 3 employés (inférieur à `getPerPage()` = 15), donc la valeur "page" (agrégation PHP sur les entités de la page courante, `ResourceListComponent::getSummaries()` ligne 607) et la valeur "total" (agrégation SQL `SUM()`, ligne 608) sont calculées sur le même jeu de données et produisent toujours le même résultat. Un bug introduit uniquement dans l'un des deux chemins de calcul ne serait pas détecté par ce test.
+
+**Comportement attendu :** Le test crée davantage d'employés que `getPerPage()` (ou force une pagination/filtre) afin que "page" et "total" divergent, et assert deux valeurs différentes.
+
+**Dépend de :** aucune.
