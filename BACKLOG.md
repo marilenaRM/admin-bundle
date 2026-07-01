@@ -12,7 +12,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 | Priorité | ID | Sujet |
 |---|---|---|
-| review-debt P3 | [BKL-240](#bkl-240---review-debtp3-employeetablesummarytest--pagetotal-aggregation-paths-non-distingués) | `EmployeeTableSummaryTest` — page/total aggregation paths non distingués |
+| review-debt P3 🔄 | [BKL-240](#bkl-240---review-debtp3-employeetablesummarytest--pagetotal-aggregation-paths-non-distingués) | `EmployeeTableSummaryTest` — page/total aggregation paths non distingués |
 | feature P3 ✅ | [BKL-239](#bkl-239---featurep3-abstractfield--badges-avec-icône-par-valeur-iconsarray-map-en-complément-de-colors) | `AbstractField` — badges avec icône par valeur (`icons(array $map)`), en complément de `colors()` |
 | demo P3 ✅ | [BKL-238](#bkl-238---demop3-hrdashboard--configurefilters-manquant-capability-dashboardfilter-démontrée-sur-un-seul-dashboard) | `HrDashboard` — `configureFilters()` manquant, capability `DashboardFilter` démontrée sur un seul dashboard |
 | demo P3 ✅ | [BKL-237](#bkl-237---demop3-employeeresource--démonstration-de-tablesummary-ligne-de-total-sur-salary) | `EmployeeResource` — démonstration de `TableSummary` (ligne de total) sur `salary` |
