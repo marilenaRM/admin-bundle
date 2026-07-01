@@ -8,10 +8,11 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-87 items — 87 ✅ · 0 ouverts
+88 items — 87 ✅ · 1 ouverts
 
 | Priorité | ID | Sujet |
 |---|---|---|
+| review-debt P3 | [BKL-240](#bkl-240---review-debtp3-employeetablesummarytest--pagetotal-aggregation-paths-non-distingués) | `EmployeeTableSummaryTest` — page/total aggregation paths non distingués |
 | feature P3 ✅ | [BKL-239](#bkl-239---featurep3-abstractfield--badges-avec-icône-par-valeur-iconsarray-map-en-complément-de-colors) | `AbstractField` — badges avec icône par valeur (`icons(array $map)`), en complément de `colors()` |
 | demo P3 ✅ | [BKL-238](#bkl-238---demop3-hrdashboard--configurefilters-manquant-capability-dashboardfilter-démontrée-sur-un-seul-dashboard) | `HrDashboard` — `configureFilters()` manquant, capability `DashboardFilter` démontrée sur un seul dashboard |
 | demo P3 ✅ | [BKL-237](#bkl-237---demop3-employeeresource--démonstration-de-tablesummary-ligne-de-total-sur-salary) | `EmployeeResource` — démonstration de `TableSummary` (ligne de total) sur `salary` |
@@ -3791,3 +3792,13 @@ $manager->persist($product);
 **Dépend de :** aucune.
 
 **Livré (2026-07-01) :** `icons(array $map)` ajouté sur `AbstractField`, résolu par valeur dans `wrapWithBadge()` via `Symfony\UX\Icons\IconRendererInterface` (injection optionnelle post-construction `withIconRenderer()`, wiring dans `AdminController`/`ResourceListComponent`, dégradation silencieuse si `symfony/ux-icons` absent) ; démo sur `OrderResource::status` (`tabler:clock/circle-check/truck/check/x`).
+
+---
+
+### BKL-240 - [review-debt/P3] `EmployeeTableSummaryTest` — page/total aggregation paths non distingués
+
+**Constat (review BKL-237) :** `tests/Functional/EmployeeTableSummaryTest.php` crée seulement 3 employés (inférieur à `getPerPage()` = 15), donc la valeur "page" (agrégation PHP sur les entités de la page courante, `ResourceListComponent::getSummaries()` ligne 607) et la valeur "total" (agrégation SQL `SUM()`, ligne 608) sont calculées sur le même jeu de données et produisent toujours le même résultat. Un bug introduit uniquement dans l'un des deux chemins de calcul ne serait pas détecté par ce test.
+
+**Comportement attendu :** Le test crée davantage d'employés que `getPerPage()` (ou force une pagination/filtre) afin que "page" et "total" divergent, et assert deux valeurs différentes.
+
+**Dépend de :** aucune.
