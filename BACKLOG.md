@@ -8,7 +8,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-87 items — 82 ✅ · 5 ouverts
+87 items — 83 ✅ · 4 ouverts
 
 | Priorité | ID | Sujet |
 |---|---|---|
@@ -16,7 +16,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | demo P3 🔄 | [BKL-238](#bkl-238---demop3-hrdashboard--configurefilters-manquant-capability-dashboardfilter-démontrée-sur-un-seul-dashboard) | `HrDashboard` — `configureFilters()` manquant, capability `DashboardFilter` démontrée sur un seul dashboard |
 | demo P3 🔄 | [BKL-237](#bkl-237---demop3-employeeresource--démonstration-de-tablesummary-ligne-de-total-sur-salary) | `EmployeeResource` — démonstration de `TableSummary` (ligne de total) sur `salary` |
 | demo P2 🔄 | [BKL-236](#bkl-236---demop2-orderresource--configuretabletabs-par-statut-aligné-avec-le-tablegroup-existant) | `OrderResource` — `configureTableTabs()` par statut, aligné avec le `TableGroup` existant |
-| demo P2 🔄 | [BKL-235](#bkl-235---demop2-orderresource--configurelistwidgets-stats-cards-manquantes-sur-la-resource-phare-du-domaine-shop) | `OrderResource` — `configureListWidgets()` (stats cards) manquantes sur la resource phare du domaine Shop |
+| demo P2 ✅ | [BKL-235](#bkl-235---demop2-orderresource--configurelistwidgets-stats-cards-manquantes-sur-la-resource-phare-du-domaine-shop) | `OrderResource` — `configureListWidgets()` (stats cards) manquantes sur la resource phare du domaine Shop |
 | demo P3 ✅ | [BKL-232](#bkl-232---demop3-fixtures-produits--appliquer-une-remise-via-applydiscount-sur-au-moins-deux-produits) | Fixtures produits — appliquer une remise via `applyDiscount()` sur au moins deux produits |
 | demo P2 ✅ | [BKL-234](#bkl-234---demp2-fixtures-articles--published_at-réparti-sur-12-mois-glissants-pour-le-linechart) | Fixtures articles — `published_at` réparti sur 12 mois glissants pour le LineChart |
 | demo P2 ✅ | [BKL-233](#bkl-233---demp2-appdashboard--serviceawarewidget-métier--palette-couleurs-cohérente-des-charts) | `AppDashboard` — `ServiceAwareWidget` métier + palette couleurs cohérente |
@@ -3700,6 +3700,8 @@ $manager->persist($product);
 ---
 
 ### BKL-235 - [demo/P2] `OrderResource` — `configureListWidgets()` (stats cards) manquantes sur la resource phare du domaine Shop
+
+**Statut :** ✅ Livré — `configureListWidgets()` ajouté à `OrderResource` (3 `StatsCard` : total, open, average_total) + traductions fr/en + test fonctionnel `OrderListWidgetsTest`.
 
 **Constat :** Une revue comparative avec la démo publique Filament (demo.filamentphp.com/shop/orders) montre que sa page Orders affiche 3 stats cards au-dessus du tableau (Orders, Open orders, Average price). Dans notre démo, `OrderResource` — pourtant la resource transactionnelle centrale du domaine Shop — est la seule à ne définir aucun `configureListWidgets()`, alors que `ProductResource` en définit trois (`product.widget.total`, `product.widget.in_stock`, `product.widget.average_price`) suivant exactement ce pattern (`StatsCard::new()->withValue(fn (EntityManagerInterface $em, ResourceListState $state) => ...)` filtré par `buildFilteredQueryBuilder()`).
 
