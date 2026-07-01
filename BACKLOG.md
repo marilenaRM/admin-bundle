@@ -8,11 +8,11 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-87 items — 84 ✅ · 3 ouverts
+87 items — 85 ✅ · 2 ouverts
 
 | Priorité | ID | Sujet |
 |---|---|---|
-| feature P3 🔄 | [BKL-239](#bkl-239---featurep3-abstractfield--badges-avec-icône-par-valeur-iconsarray-map-en-complément-de-colors) | `AbstractField` — badges avec icône par valeur (`icons(array $map)`), en complément de `colors()` |
+| feature P3 ✅ | [BKL-239](#bkl-239---featurep3-abstractfield--badges-avec-icône-par-valeur-iconsarray-map-en-complément-de-colors) | `AbstractField` — badges avec icône par valeur (`icons(array $map)`), en complément de `colors()` |
 | demo P3 🔄 | [BKL-238](#bkl-238---demop3-hrdashboard--configurefilters-manquant-capability-dashboardfilter-démontrée-sur-un-seul-dashboard) | `HrDashboard` — `configureFilters()` manquant, capability `DashboardFilter` démontrée sur un seul dashboard |
 | demo P3 🔄 | [BKL-237](#bkl-237---demop3-employeeresource--démonstration-de-tablesummary-ligne-de-total-sur-salary) | `EmployeeResource` — démonstration de `TableSummary` (ligne de total) sur `salary` |
 | demo P2 ✅ | [BKL-236](#bkl-236---demop2-orderresource--configuretabletabs-par-statut-aligné-avec-le-tablegroup-existant) | `OrderResource` — `configureTableTabs()` par statut, aligné avec le `TableGroup` existant |
@@ -3785,3 +3785,5 @@ $manager->persist($product);
 4. **Tests** : test unitaire sur `AbstractField::icons()`/`wrapWithBadge()` vérifiant la présence du bon nom d'icône dans le HTML rendu selon la valeur ; test fonctionnel vérifiant que la liste des commandes affiche l'icône attendue pour au moins un statut.
 
 **Dépend de :** aucune.
+
+**Livré (2026-07-01) :** `icons(array $map)` ajouté sur `AbstractField`, résolu par valeur dans `wrapWithBadge()` via `Symfony\UX\Icons\IconRendererInterface` (injection optionnelle post-construction `withIconRenderer()`, wiring dans `AdminController`/`ResourceListComponent`, dégradation silencieuse si `symfony/ux-icons` absent) ; démo sur `OrderResource::status` (`tabler:clock/circle-check/truck/check/x`).

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Field;
 
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\UX\Icons\IconRendererInterface;
 
 abstract class AbstractField implements FieldInterface, ToggleableFieldInterface, CopyableFieldInterface, GroupableFieldInterface, SecuredFieldInterface
 {
@@ -26,6 +27,9 @@ abstract class AbstractField implements FieldInterface, ToggleableFieldInterface
     /** @var array<string, string> */
     private array $badgeColorMap = [];
     private ?\Closure $badgeColorCallback = null;
+    /** @var array<string, string> */
+    private array $icons = [];
+    private ?IconRendererInterface $iconRenderer = null;
     private ?string $help = null;
     private bool $fieldRequired = false;
 
@@ -233,6 +237,20 @@ abstract class AbstractField implements FieldInterface, ToggleableFieldInterface
         return $this;
     }
 
+    /** @param array<string, string> $map */
+    public function icons(array $map): static
+    {
+        $this->icons = $map;
+        $this->badgeMode = true;
+        return $this;
+    }
+
+    public function withIconRenderer(IconRendererInterface $iconRenderer): static
+    {
+        $this->iconRenderer = $iconRenderer;
+        return $this;
+    }
+
     public function isBadge(): bool
     {
         return $this->badgeMode;
@@ -256,7 +274,12 @@ abstract class AbstractField implements FieldInterface, ToggleableFieldInterface
     protected function wrapWithBadge(string $escapedLabel, mixed $originalValue): string
     {
         $color = $this->resolveBadgeColor($originalValue);
-        return sprintf('<span class="badge badge-%s">%s</span>', $color, $escapedLabel);
+        $icon = $this->resolveBadgeIcon($originalValue);
+        $iconHtml = $icon !== null && $this->iconRenderer !== null
+            ? $this->iconRenderer->renderIcon($icon, ['class' => 'inline-block h-4 w-4 mr-1 -mt-0.5'])
+            : '';
+
+        return sprintf('<span class="badge badge-%s">%s%s</span>', $color, $iconHtml, $escapedLabel);
     }
 
     private function resolveBadgeColor(mixed $value): string
@@ -271,6 +294,19 @@ abstract class AbstractField implements FieldInterface, ToggleableFieldInterface
         }
 
         return in_array($resolved, self::BADGE_COLORS, true) ? $resolved : 'gray';
+    }
+
+    private function resolveBadgeIcon(mixed $value): ?string
+    {
+        if ($this->icons === []) {
+            return null;
+        }
+
+        $key = $value instanceof \BackedEnum ? $value->value
+            : ($value instanceof \UnitEnum ? $value->name
+            : (is_scalar($value) || $value instanceof \Stringable ? (string) $value : ''));
+
+        return $this->icons[$key] ?? null;
     }
 
     private function generateLabel(): string

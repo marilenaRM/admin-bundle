@@ -17,6 +17,7 @@ use Sensiolabs\LumineAdminBundle\Dashboard\DashboardRegistry;
 use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\AbstractTableWidget;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\ResolvableWidgetInterface;
+use Sensiolabs\LumineAdminBundle\Field\AbstractField;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
 use Sensiolabs\LumineAdminBundle\Field\RepeaterField;
@@ -62,6 +63,7 @@ use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Symfony\UX\Icons\IconRendererInterface;
 
 final class AdminController extends AbstractController
 {
@@ -88,6 +90,7 @@ final class AdminController extends AbstractController
         private readonly InfolistRenderer $infolistRenderer,
         #[TaggedLocator('lumine_admin.widget')]
         private readonly ContainerInterface $widgetLocator,
+        private readonly ?IconRendererInterface $iconRenderer = null,
     ) {}
 
     public function page(string $pageRouteName): Response
@@ -557,6 +560,9 @@ final class AdminController extends AbstractController
         foreach ($fields as $field) {
             if ($field instanceof BooleanField || $field instanceof ChoiceField || $field instanceof RepeaterField) {
                 $field->withTranslator($this->translator);
+            }
+            if ($this->iconRenderer !== null && $field instanceof AbstractField) {
+                $field->withIconRenderer($this->iconRenderer);
             }
         }
     }
