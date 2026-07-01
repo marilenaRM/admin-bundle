@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-06-30 (BKL-233→234 ouverts — ServiceAwareWidget métier + fixtures articles LineChart)
+Derniere mise a jour : 2026-07-01 (BKL-235→239 ouverts — alignement démo vs demo.filamentphp.com : stats cards/tabs Order, TableSummary, filtre HrDashboard, badges avec icône)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,10 +8,15 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-82 items — 75 ✅ · 7 ouverts
+87 items — 82 ✅ · 5 ouverts
 
 | Priorité | ID | Sujet |
 |---|---|---|
+| feature P3 | [BKL-239](#bkl-239---featurep3-abstractfield--badges-avec-icône-par-valeur-iconsarray-map-en-complément-de-colors) | `AbstractField` — badges avec icône par valeur (`icons(array $map)`), en complément de `colors()` |
+| demo P3 | [BKL-238](#bkl-238---demop3-hrdashboard--configurefilters-manquant-capability-dashboardfilter-démontrée-sur-un-seul-dashboard) | `HrDashboard` — `configureFilters()` manquant, capability `DashboardFilter` démontrée sur un seul dashboard |
+| demo P3 | [BKL-237](#bkl-237---demop3-employeeresource--démonstration-de-tablesummary-ligne-de-total-sur-salary) | `EmployeeResource` — démonstration de `TableSummary` (ligne de total) sur `salary` |
+| demo P2 | [BKL-236](#bkl-236---demop2-orderresource--configuretabletabs-par-statut-aligné-avec-le-tablegroup-existant) | `OrderResource` — `configureTableTabs()` par statut, aligné avec le `TableGroup` existant |
+| demo P2 | [BKL-235](#bkl-235---demop2-orderresource--configurelistwidgets-stats-cards-manquantes-sur-la-resource-phare-du-domaine-shop) | `OrderResource` — `configureListWidgets()` (stats cards) manquantes sur la resource phare du domaine Shop |
 | demo P3 ✅ | [BKL-232](#bkl-232---demop3-fixtures-produits--appliquer-une-remise-via-applydiscount-sur-au-moins-deux-produits) | Fixtures produits — appliquer une remise via `applyDiscount()` sur au moins deux produits |
 | demo P2 ✅ | [BKL-234](#bkl-234---demp2-fixtures-articles--published_at-réparti-sur-12-mois-glissants-pour-le-linechart) | Fixtures articles — `published_at` réparti sur 12 mois glissants pour le LineChart |
 | demo P2 ✅ | [BKL-233](#bkl-233---demp2-appdashboard--serviceawarewidget-métier--palette-couleurs-cohérente-des-charts) | `AppDashboard` — `ServiceAwareWidget` métier + palette couleurs cohérente |
@@ -3689,5 +3694,92 @@ $manager->persist($product);
 4. **Ne pas casser** les tests existants qui référencent des slugs ou IDs d'articles précis — vérifier `AdminControllerTest` avant de modifier les fixtures.
 
 5. **Tests** : ajouter une assertion dans `AdminControllerTest::testDashboardIsAccessible()` (ou équivalent) vérifiant que la réponse du dashboard ne contient pas un canvas de LineChart vide — ou plus simplement, que `ArticleRepository::countByMonth(12)` retourne au moins 3 entrées (test unitaire repository).
+
+**Dépend de :** aucune.
+
+---
+
+### BKL-235 - [demo/P2] `OrderResource` — `configureListWidgets()` (stats cards) manquantes sur la resource phare du domaine Shop
+
+**Constat :** Une revue comparative avec la démo publique Filament (demo.filamentphp.com/shop/orders) montre que sa page Orders affiche 3 stats cards au-dessus du tableau (Orders, Open orders, Average price). Dans notre démo, `OrderResource` — pourtant la resource transactionnelle centrale du domaine Shop — est la seule à ne définir aucun `configureListWidgets()`, alors que `ProductResource` en définit trois (`product.widget.total`, `product.widget.in_stock`, `product.widget.average_price`) suivant exactement ce pattern (`StatsCard::new()->withValue(fn (EntityManagerInterface $em, ResourceListState $state) => ...)` filtré par `buildFilteredQueryBuilder()`).
+
+**Comportement attendu :** La liste des commandes affiche 3 stats cards filtrées par l'état courant de la liste (recherche/filtres appliqués) :
+- `order.widget.total` : nombre total de commandes (COUNT).
+- `order.widget.open` : nombre de commandes non terminales (`status` ∉ [`Delivered`, `Cancelled`]).
+- `order.widget.average_total` : panier moyen, calculé en agrégeant `SUM(oi.unitPrice * oi.quantity) / COUNT(DISTINCT o.id)` via une jointure `OrderItem`.
+
+**Détail d'implémentation :**
+
+1. Dans `OrderResource::configureListWidgets(): array`, suivre le pattern de `ProductResource` (voir `app/src/Admin/ProductResource.php:158-193`) : chaque `StatsCard` reçoit une closure `(EntityManagerInterface $em, ResourceListState $state)` qui appelle `$this->buildFilteredQueryBuilder($em, $this->configureFields(), $state->toCriteria())`.
+2. Pour `order.widget.average_total`, la requête doit joindre `OrderItem` (`o.items oi`) et regrouper — attention à ne pas dupliquer les commandes ayant plusieurs items (`COUNT(DISTINCT o.id)` au dénominateur).
+3. Ajouter les clés de traduction `order.widget.total`, `order.widget.open`, `order.widget.average_total` dans `translations/messages.fr.yaml` et `.en.yaml`.
+4. **Tests** : ajouter un test fonctionnel dans `tests/Functional/` vérifiant que GET `/admin/order/` retourne 200 et contient les libellés des 3 stats cards.
+
+**Dépend de :** aucune.
+
+---
+
+### BKL-236 - [demo/P2] `OrderResource` — `configureTableTabs()` par statut, aligné avec le `TableGroup` existant
+
+**Constat :** `OrderResource::configureTableGroups()` définit déjà un groupe `TableGroup::make('status')`, mais aucun `configureTableTabs()` n'expose de raccourci "un clic" par statut — contrairement à `EmployeeResource` (tabs `all`/`active`/`inactive`), `LeaveRequestResource` (tabs `all`/`pending`/`approved`/`rejected`) et `ArticleResource`, qui suivent tous ce pattern pour leurs statuts respectifs. La démo Filament de référence affiche ces tabs de statut (All/New/Processing/Shipped/Delivered/Cancelled) directement au-dessus du tableau Orders.
+
+**Comportement attendu :** La liste des commandes affiche des tabs `all` / `pending` / `confirmed` / `shipped` / `delivered` / `cancelled` (un par valeur de `OrderStatus`), avec badge de comptage sur `pending` (commandes à traiter en priorité).
+
+**Détail d'implémentation :**
+
+1. Dans `OrderResource`, ajouter `configureTableTabs(): TableTabCollection`, en suivant exactement le pattern de `LeaveRequestResource::configureTableTabs()` (`app/src/Admin/LeaveRequestResource.php:92-113`) : un `TableTab::make('all', 'table_tab.all')`, puis un tab par valeur de `OrderStatus` avec `->withQuery(static function (QueryBuilder $qb) { ... })`.
+2. Le tab `pending` doit appeler `->withBadge()` pour afficher le compteur, comme le fait `LeaveRequestResource` sur son tab `pending`.
+3. Ajouter les clés de traduction `order.tab_scope.pending`, `order.tab_scope.confirmed`, `order.tab_scope.shipped`, `order.tab_scope.delivered`, `order.tab_scope.cancelled` (fr/en).
+4. **Tests** : ajouter un test fonctionnel vérifiant que GET `/admin/order/?tab=pending` retourne 200 et ne contient que des commandes `Pending`.
+
+**Dépend de :** aucune.
+
+---
+
+### BKL-237 - [demo/P3] `EmployeeResource` — démonstration de `TableSummary` (ligne de total) sur `salary`
+
+**Constat :** `Table\TableSummary` (opérations `sum`/`avg`/`min`/`max`/`count`) et `SummarizableFieldTrait::summarize()` (disponible sur `NumberField` et `MoneyField`) sont des capacités du framework testées unitairement mais **jamais utilisées dans aucune resource de la démo** (`grep -rl "TableSummary\|->summarize(" app/src/Admin/*.php` ne retourne aucun résultat). La démo Filament de référence affiche systématiquement des lignes "This page" / "All results" sommant les colonnes numériques (Total price sur Orders, Days requested sur Leave Requests, Budget sur Projects). C'est une fonctionnalité vendable du bundle qui n'a aucune vitrine.
+
+**Comportement attendu :** La liste des employés affiche, sous le tableau, une ligne de synthèse "Masse salariale (page)" et "Masse salariale (total)" sommant la colonne `salary`.
+
+**Détail d'implémentation :**
+
+1. Dans `EmployeeResource::configureFields()`, sur `MoneyField::new('salary')` (`app/src/Admin/EmployeeResource.php:61`), chaîner `->summarize('sum')`.
+2. Vérifier que le template de liste (`templates/resource/list.html.twig` ou équivalent) rend bien la ligne de synthèse quand un champ a un `getSummary()` non nul — si le rendu n'est pas encore branché côté Twig pour ce champ, c'est un pré-requis à corriger dans le même ticket (vérifier d'abord avec un test manuel avant d'écrire du code de rendu superflu).
+3. **Tests** : ajouter un test fonctionnel vérifiant que GET `/admin/employee/` contient la somme attendue des salaires des fixtures (calculée en amont dans le test).
+
+**Dépend de :** aucune.
+
+---
+
+### BKL-238 - [demo/P3] `HrDashboard` — `configureFilters()` manquant, capability `DashboardFilter` démontrée sur un seul dashboard
+
+**Constat :** `Dashboard\Filter\DashboardFilter` (types `date`/`select`, `withOptions()` sur enum ou closure) n'est utilisé que par `AppDashboard::configureFilters()` (date de début/fin + statut commande). `HrDashboard` ne définit aucun `configureFilters()`, alors qu'il dispose de données idéales pour le démontrer différemment (filtre par `Department`, capability `withOptions(\Closure)` jamais illustrée en démo — seule la variante `withOptions(EnumClass)` l'est actuellement sur `AppDashboard`).
+
+**Comportement attendu :** Le dashboard RH affiche un filtre `department` (select) qui restreint les `StatsCard` `dashboard.widget.employees`, `dashboard.widget.leave_pending` et `dashboard.widget.leave_approved` au département sélectionné.
+
+**Détail d'implémentation :**
+
+1. Dans `HrDashboard::configureFilters(): array`, ajouter `DashboardFilter::make('department')->withLabel('dashboard.filter.department')->withType('select')->withOptions(fn (EntityManagerInterface $em) => ...)` — utiliser une closure retournant `[id => label]` depuis `DepartmentRepository`, afin de démontrer la variante `withOptions(\Closure)` (non couverte par `AppDashboard`, qui utilise uniquement `withOptions(EnumClass)`).
+2. Adapter les trois `StatsCard` concernées dans `configureWidgets()` pour lire `$filters?->has('department')` et joindre `Employee.department` en conséquence, en suivant le pattern des closures filtrées de `AppDashboard::configureWidgets()`.
+3. Ajouter la clé de traduction `dashboard.filter.department` (fr/en).
+4. **Tests** : test fonctionnel vérifiant que GET `/admin/dashboard/hr?filters[department]=X` retourne 200 et un compte d'employés cohérent avec les fixtures du département `X`.
+
+**Dépend de :** aucune.
+
+---
+
+### BKL-239 - [feature/P3] `AbstractField` — badges avec icône par valeur (`icons(array $map)`), en complément de `colors()`
+
+**Constat :** `AbstractField::colors(array $map)` permet de colorer un badge par valeur (utilisé par `OrderResource` sur `status` et par plusieurs autres resources), mais aucune méthode équivalente ne permet d'associer une icône par valeur (`grep -n "function icons" src/Field/*.php` : aucun résultat). La démo Filament de référence associe systématiquement une icône à chaque badge de statut (icône spinner "Processing", icône colis "Shipped", coche "Delivered"...), ce qui améliore nettement la lisibilité des tableaux à forte densité de badges de statut. C'est une amélioration du framework (pas seulement de la démo), du même ordre que `colors()`.
+
+**Comportement attendu :** `AbstractField` expose une méthode `icons(array $map): static` (même signature que `colors()`, clé = valeur brute de l'enum/booléen/choice, valeur = nom d'icône UX Icons). Quand un mapping est défini, `wrapWithBadge()` préfixe le label par l'icône correspondante (`<twig:ux:icon name="..." />` ou balisage HTML équivalent déjà utilisé par le bundle pour les icônes de badge).
+
+**Détail d'implémentation :**
+
+1. Dans `src/Field/AbstractField.php`, ajouter une propriété `private array $icons = []` et une méthode `icons(array $map): static` symétrique à `colors()` (ligne ~216).
+2. Adapter `wrapWithBadge()` (ligne ~256) pour injecter l'icône correspondant à la valeur courante si un mapping `icons` est défini pour cette valeur — sinon, comportement inchangé (rétrocompatible, aucun breaking change).
+3. **Démo** : dans `OrderResource`, chaîner `->icons([...])` sur l'`EnumField::forEnum('status', OrderStatus::class)` déjà présent (à côté de `->colors([...])`, `app/src/Admin/OrderResource.php:58-64`), avec des icônes UX Icons cohérentes par statut (ex. `tabler:clock` Pending, `tabler:circle-check` Confirmed, `tabler:truck` Shipped, `tabler:check` Delivered, `tabler:x` Cancelled — vérifier la disponibilité de ces icônes via `ux:icons:lock` avant usage, cf. mémoire `feedback_ux_icons_must_be_locked`).
+4. **Tests** : test unitaire sur `AbstractField::icons()`/`wrapWithBadge()` vérifiant la présence du bon nom d'icône dans le HTML rendu selon la valeur ; test fonctionnel vérifiant que la liste des commandes affiche l'icône attendue pour au moins un statut.
 
 **Dépend de :** aucune.
