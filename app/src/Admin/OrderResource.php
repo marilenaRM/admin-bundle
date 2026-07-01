@@ -7,9 +7,11 @@ namespace App\Admin;
 use App\Entity\Order;
 use App\Entity\OrderStatus;
 use App\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
+use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
 use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
 use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
@@ -29,6 +31,7 @@ use Sensiolabs\LumineAdminBundle\Field\RepeaterField;
 use Sensiolabs\LumineAdminBundle\Field\TextareaField;
 use Sensiolabs\LumineAdminBundle\Field\Wizard;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
+use Sensiolabs\LumineAdminBundle\Resource\ResourceListState;
 use Sensiolabs\LumineAdminBundle\Table\TableGroup;
 use Sensiolabs\LumineAdminBundle\Table\TableGroupCollection;
 
@@ -93,6 +96,52 @@ final class OrderResource extends AbstractResource
                 ->withField('customer.name')
                 ->setLabel('order.filter.customer_name'),
         ]);
+    }
+
+    public function configureListWidgets(): array
+    {
+        return [
+            StatsCard::make('order.widget.total')
+                ->withIcon('shopping-bag')
+                ->withDescription('order.widget.filtered_description')
+                ->withValue(function (EntityManagerInterface $em, ResourceListState $state): int {
+                    $qb = $this->buildFilteredQueryBuilder($em, $this->configureFields(), $state->toCriteria());
+                    $alias = $qb->getRootAliases()[0];
+
+                    return (int) $qb->select(sprintf('COUNT(%s)', $alias))
+                        ->resetDQLPart('orderBy')
+                        ->getQuery()
+                        ->getSingleScalarResult();
+                }),
+            StatsCard::make('order.widget.open')
+                ->withIcon('clock')
+                ->withDescription('order.widget.filtered_description')
+                ->withValue(function (EntityManagerInterface $em, ResourceListState $state): int {
+                    $qb = $this->buildFilteredQueryBuilder($em, $this->configureFields(), $state->toCriteria());
+                    $alias = $qb->getRootAliases()[0];
+
+                    return (int) $qb->select(sprintf('COUNT(%s)', $alias))
+                        ->andWhere(sprintf('%s.status NOT IN (:list_widget_terminal_statuses)', $alias))
+                        ->setParameter('list_widget_terminal_statuses', [OrderStatus::Delivered, OrderStatus::Cancelled])
+                        ->resetDQLPart('orderBy')
+                        ->getQuery()
+                        ->getSingleScalarResult();
+                }),
+            StatsCard::make('order.widget.average_total')
+                ->withIcon('currency-euro')
+                ->withDescription('order.widget.filtered_description')
+                ->withValue(function (EntityManagerInterface $em, ResourceListState $state): string {
+                    $qb = $this->buildFilteredQueryBuilder($em, $this->configureFields(), $state->toCriteria());
+                    $alias = $qb->getRootAliases()[0];
+                    $average = $qb->select(sprintf('SUM(oi.unitPrice * oi.quantity) / COUNT(DISTINCT %s)', $alias))
+                        ->innerJoin(sprintf('%s.items', $alias), 'oi')
+                        ->resetDQLPart('orderBy')
+                        ->getQuery()
+                        ->getSingleScalarResult();
+
+                    return sprintf('€%.2f', (float) $average);
+                }),
+        ];
     }
 
     public function configureActions(): ActionCollection

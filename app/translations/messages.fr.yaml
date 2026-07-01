@@ -64,6 +64,10 @@ order.field.status: Statut
 order.filter.customer_name: Nom du client
 order.group.order_date: Date de commande
 order.group.status: Statut
+order.widget.total: Total des commandes
+order.widget.open: Commandes en cours
+order.widget.average_total: Panier moyen
+order.widget.filtered_description: Reflète la recherche et les filtres actifs
 
 # Order item (relation manager)
 order_item.field.image: Image
