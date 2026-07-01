@@ -8,12 +8,12 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-87 items — 85 ✅ · 2 ouverts
+87 items — 86 ✅ · 1 ouverts
 
 | Priorité | ID | Sujet |
 |---|---|---|
 | feature P3 ✅ | [BKL-239](#bkl-239---featurep3-abstractfield--badges-avec-icône-par-valeur-iconsarray-map-en-complément-de-colors) | `AbstractField` — badges avec icône par valeur (`icons(array $map)`), en complément de `colors()` |
-| demo P3 🔄 | [BKL-238](#bkl-238---demop3-hrdashboard--configurefilters-manquant-capability-dashboardfilter-démontrée-sur-un-seul-dashboard) | `HrDashboard` — `configureFilters()` manquant, capability `DashboardFilter` démontrée sur un seul dashboard |
+| demo P3 ✅ | [BKL-238](#bkl-238---demop3-hrdashboard--configurefilters-manquant-capability-dashboardfilter-démontrée-sur-un-seul-dashboard) | `HrDashboard` — `configureFilters()` manquant, capability `DashboardFilter` démontrée sur un seul dashboard |
 | demo P3 🔄 | [BKL-237](#bkl-237---demop3-employeeresource--démonstration-de-tablesummary-ligne-de-total-sur-salary) | `EmployeeResource` — démonstration de `TableSummary` (ligne de total) sur `salary` |
 | demo P2 ✅ | [BKL-236](#bkl-236---demop2-orderresource--configuretabletabs-par-statut-aligné-avec-le-tablegroup-existant) | `OrderResource` — `configureTableTabs()` par statut, aligné avec le `TableGroup` existant |
 | demo P2 ✅ | [BKL-235](#bkl-235---demop2-orderresource--configurelistwidgets-stats-cards-manquantes-sur-la-resource-phare-du-domaine-shop) | `OrderResource` — `configureListWidgets()` (stats cards) manquantes sur la resource phare du domaine Shop |
