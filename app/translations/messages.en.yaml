@@ -197,6 +197,10 @@ page.features.dashboard.title: Dashboard and navigation
 page.features.dashboard.description: Build dashboards with stats, charts and tables, then organize resources into navigation groups.
 page.features.security.title: Security
 page.features.security.description: Apply a global guard, Symfony voters, action roles and record-level permissions.
+page.shop.title: Shop
+page.shop.label: Shop
+page.shop.intro: Overview of the Shop domain. Jump straight to any resource or review its current volume.
+page.shop.records: records
 nav.link.documentation: Documentation
 
 # Settings
@@ -204,6 +208,9 @@ settings.field.id: ID
 settings.field.brand_color: Brand color
 settings.field.items_per_page: Items per page
 settings.field.metadata: Metadata
+settings.detail.branding: Branding
+settings.detail.branding_description: Read-only view of the application branding and defaults.
+settings.detail.brand_swatch: Brand swatch
 
 # Media
 media.field.name: Name
@@ -242,8 +249,10 @@ login.submit: Sign in
 login.demo_credentials: 'Demo credentials: '
 
 # Employee
-employee.tab.profile: Profile
-employee.tab.employment: Employment
+employee.section.contact: Contact details
+employee.section.contact_description: Identity and email address used to reach the employee.
+employee.section.employment: Employment
+employee.section.employment_description: Department, hire date, salary and current status.
 employee.tab_scope.active: Active
 employee.tab_scope.inactive: Inactive
 employee.field.first_name: 'First name'

@@ -9,6 +9,12 @@
 
 {% block title %}{{ _dashboard_title }} — {{ admin.title }}{% endblock %}
 
+{% block page_showcase %}
+    {% if admin.showcase_features and currentDashboard is defined %}
+        {% include '@LumineAdmin/components/_page_showcase.html.twig' with { features: currentDashboard.getShowcasedFeatures() } only %}
+    {% endif %}
+{% endblock %}
+
 {% block breadcrumb %}
     <span class="text-gray-700 dark:text-gray-200 font-medium">{{ _dashboard_title }}</span>
 {% endblock %}

@@ -19,7 +19,7 @@ use Sensiolabs\LumineAdminBundle\Field\EmailField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\MoneyField;
 use Sensiolabs\LumineAdminBundle\Field\RelationField;
-use Sensiolabs\LumineAdminBundle\Field\Tabs;
+use Sensiolabs\LumineAdminBundle\Field\Section;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
 use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
@@ -39,8 +39,10 @@ final class EmployeeResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            Tabs::make()
-                ->tab('employee.tab.profile', [
+            Section::make('employee.section.contact')
+                ->withDescription('employee.section.contact_description')
+                ->withColumns(2)
+                ->withFields([
                     TextField::new('firstName')
                         ->setSortable()
                         ->setSearchable()
@@ -52,8 +54,11 @@ final class EmployeeResource extends AbstractResource
                     EmailField::new('email')
                         ->copyable()
                         ->required(),
-                ])
-                ->tab('employee.tab.employment', [
+                ]),
+            Section::make('employee.section.employment')
+                ->withDescription('employee.section.employment_description')
+                ->withColumns(2)
+                ->withFields([
                     RelationField::forEntity('department', Department::class, 'name'),
                     DateField::new('hireDate')
                         ->setSortable()
