@@ -62,7 +62,7 @@
                 {{ (total != 1 ? 'resource.count_plural' : 'resource.count_singular')|trans({'%count%': total}, 'LumineAdminBundle') }}
             </p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2" data-controller="lumine-shortcuts">
             {% set colorClasses = {
                 default: 'border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 focus:ring-gray-200',
                 primary: 'bg-primary-600 text-white shadow-sm hover:bg-primary-700 focus:ring-primary-500',
@@ -73,8 +73,10 @@
             {% set exportState = pageActionStates.export ?? {visible: false, disabled: false} %}
             {% if actions.has('export') and exportState.visible %}
                 {% set exportAction = actions.get('export') %}
+                {% set exportTooltip = (exportAction is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\TooltipActionInterface')) ? exportAction.tooltip : null %}
                 {% if exportAction.hasFormat('csv') %}
                     <a {% if exportState.disabled %}aria-disabled="true" tabindex="-1"{% else %}href="{{ path('admin_resource_export', {resourceSlug: resourceSlug, q: q, sort: sort, dir: dir, filters: filters, showDeleted: showDeleted, tab: tab ?: null}) }}"{% endif %}
+                       {% if exportTooltip %}title="{{ exportTooltip|trans|e('html_attr') }}"{% endif %}
                        class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition {{ colorClasses[exportAction.color] ?? colorClasses.default }} {{ exportState.disabled ? 'cursor-not-allowed opacity-50' : '' }}">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
@@ -84,6 +86,7 @@
                 {% endif %}
                 {% if lumine_xlsx_available and exportAction.hasFormat('xlsx') %}
                     <a {% if exportState.disabled %}aria-disabled="true" tabindex="-1"{% else %}href="{{ path('admin_resource_export', {resourceSlug: resourceSlug, q: q, sort: sort, dir: dir, filters: filters, showDeleted: showDeleted, format: 'xlsx', tab: tab ?: null}) }}"{% endif %}
+                       {% if exportTooltip %}title="{{ exportTooltip|trans|e('html_attr') }}"{% endif %}
                        class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition {{ colorClasses[exportAction.color] ?? colorClasses.default }} {{ exportState.disabled ? 'cursor-not-allowed opacity-50' : '' }}">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
@@ -105,10 +108,13 @@
             {% endif %}
             {% set createState = pageActionStates.create ?? {visible: true, disabled: false} %}
             {% if actions.has('create') and createState.visible %}
+                {% set createAction = actions.get('create') %}
+                {% set createShortcut = (createAction is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\ShortcutCapableInterface')) ? createAction.shortcut : null %}
                 {% if isInlineModal and not createState.disabled %}
                     <button type="button"
                             data-action="click->lumine-modal-crud#open"
                             data-lumine-modal-crud-url-param="{{ path('admin_resource_modal_form', {resourceSlug: resourceSlug, action: 'create'}) }}"
+                            {% if createShortcut %}data-lumine-shortcuts-target="trigger" data-lumine-shortcuts-key="{{ createShortcut }}"{% endif %}
                             class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
@@ -117,6 +123,7 @@
                     </button>
                 {% else %}
                     <a {% if createState.disabled %}aria-disabled="true" tabindex="-1"{% else %}href="{{ path('admin_resource_new', {resourceSlug: resourceSlug}) }}"{% endif %}
+                       {% if createShortcut %}data-lumine-shortcuts-target="trigger" data-lumine-shortcuts-key="{{ createShortcut }}"{% endif %}
                        class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition {{ createState.disabled ? 'cursor-not-allowed opacity-50' : '' }}">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />

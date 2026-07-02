@@ -3913,20 +3913,15 @@ $manager->persist($product);
 
 ---
 
-### BKL-246 - [demo/P3] Démontrer `withShortcut()` et `withTooltip()` sur des actions
+### BKL-246 - [demo/P3] Démontrer `withShortcut()` et `withTooltip()` sur des actions ✅
 
-**Constat :** Le bundle fournit `ShortcutCapableTrait::withShortcut()` (raccourcis clavier, `lumine_shortcuts_controller.js`) et `TooltipActionTrait::withTooltip()` (tooltips d'action), mais **aucune action de la démo ne les emploie** (`grep -rn "withShortcut\|withTooltip" app/src/Admin/` → vide). Filament expose des raccourcis (ex. création rapide) et des tooltips explicatifs.
+**Constat :** Le bundle fournit `ShortcutCapableTrait::withShortcut()` (raccourcis clavier, `lumine_shortcuts_controller.js`) et `TooltipActionTrait::withTooltip()` (tooltips), mais aucune action de la démo ne les employait, et le toolbar de la vue liste (`ResourceList.html.twig`) ne rendait ni l'attribut de raccourci ni le tooltip pour les actions Create/Export.
 
-**Comportement attendu :** Quelques actions clés portent un raccourci clavier et/ou un tooltip (ex. `CreateAction->withShortcut('mod+n')`, `ExportAction->withTooltip('…')`).
-
-**Détail d'implémentation :**
-
-1. Sur `ProductResource`/`OrderResource`, chaîner `withShortcut(...)` sur l'action Create et `withTooltip(...)` sur Export/Modal action (vérifier la signature exacte des traits dans `src/Action/` avant).
-2. Vérifier que `lumine_shortcuts_controller.js` est bien activé (aucune conf supplémentaire attendue).
-3. Ajouter les clés de traduction des tooltips (fr/en).
-4. **Tests** : test fonctionnel vérifiant la présence des attributs data (raccourci) et du `title`/tooltip dans le DOM.
+**Comportement attendu :** Sur `ProductResource`/`OrderResource`, l'action Create expose un raccourci clavier et l'action Export un tooltip traduit, visibles dans le DOM de la liste.
 
 **Dépend de :** aucune.
+
+**Livré (2026-07-02) :** `CreateAction::make()->withShortcut('alt+n')` et `ExportAction::make()->withTooltip('<clé>')` sur `ProductResource` et `OrderResource`. Le toolbar de `templates/components/ResourceList.html.twig` rend désormais, via garde `instanceof` (idiome existant des actions `link`/modal) : `data-controller="lumine-shortcuts"` + `data-lumine-shortcuts-target/key` sur le bouton Create, et `title` (échappé `html_attr`, `|trans`) sur les liens Export. Clés de tooltip ajoutées fr/en (`product.action.export_tooltip`, `order.action.export_tooltip`). Test fonctionnel `tests/Functional/ActionShortcutTooltipTest.php` (3 cas, 8 assertions) vérifiant la présence des attributs de raccourci et du `title` dans le DOM. Note : le contrôleur Stimulus canonicalise `ctrl/meta/alt/shift+touche` (pas de `mod`) ; `ctrl+n` entrant en conflit avec le navigateur, `alt+n` est retenu.
 
 ---
 
