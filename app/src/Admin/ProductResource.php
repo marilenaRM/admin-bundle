@@ -40,6 +40,7 @@ use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
 use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
+use Sensiolabs\LumineAdminBundle\Filter\FilterLayout;
 use Sensiolabs\LumineAdminBundle\Filter\NumberRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\QueryBuilderFilter;
 use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
@@ -170,6 +171,11 @@ final class ProductResource extends AbstractResource
         ]);
     }
 
+    public function getFilterLayout(): FilterLayout
+    {
+        return FilterLayout::CollapsiblePanel;
+    }
+
     public function configureListWidgets(): array
     {
         return [
@@ -218,11 +224,14 @@ final class ProductResource extends AbstractResource
     public function configureActions(): ActionCollection
     {
         return ActionCollection::make([
-            CreateAction::make(),
+            CreateAction::make()->withShortcut('alt+n'),
             ShowAction::make(),
             EditAction::make(),
             DeleteAction::make()->requireRole('ROLE_SUPER_ADMIN'),
-            ExportAction::make()->withFormats(['csv', 'xlsx'])->requireRole('ROLE_SUPER_ADMIN'),
+            ExportAction::make()
+                ->withFormats(['csv', 'xlsx'])
+                ->withTooltip('product.action.export_tooltip')
+                ->requireRole('ROLE_SUPER_ADMIN'),
         ]);
     }
 

@@ -173,12 +173,12 @@ final class OrderResource extends AbstractResource
     public function configureActions(): ActionCollection
     {
         return ActionCollection::make([
-            CreateAction::make(),
+            CreateAction::make()->withShortcut('alt+n'),
             ShowAction::make(),
             EditAction::make(),
             ReplicateAction::make(),
             DeleteAction::make(),
-            ExportAction::make(),
+            ExportAction::make()->withTooltip('order.action.export_tooltip'),
         ]);
     }
 
