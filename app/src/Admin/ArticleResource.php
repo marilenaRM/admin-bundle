@@ -40,6 +40,7 @@ use Sensiolabs\LumineAdminBundle\Field\RichTextField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
+use Sensiolabs\LumineAdminBundle\Filter\FilterLayout;
 use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
 use Sensiolabs\LumineAdminBundle\Filter\TernaryFilter;
 use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
@@ -212,6 +213,11 @@ final class ArticleResource extends AbstractResource
                 ->multiple(),
             DateRangeFilter::new('publishedAt')->setLabel('article.filter.published_between'),
         ]);
+    }
+
+    public function getFilterLayout(): FilterLayout
+    {
+        return FilterLayout::AboveContent;
     }
 
     public function configureActions(): ActionCollection
