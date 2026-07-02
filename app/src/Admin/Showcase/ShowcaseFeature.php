@@ -82,6 +82,23 @@ enum ShowcaseFeature: string
     private const DOC_BASE = 'https://github.com/marilenaRM/admin-bundle/blob/main/docs/';
 
     /**
+     * Ordered category slugs used by the features index (BKL-243) to group and
+     * sort features. Each slug maps to a `page.features.category.<slug>` label.
+     *
+     * @var list<string>
+     */
+    public const CATEGORY_ORDER = [
+        'fields',
+        'crud',
+        'filters',
+        'actions',
+        'relations',
+        'infolist',
+        'dashboards',
+        'security',
+    ];
+
+    /**
      * @param ShowcaseFeature ...$features
      *
      * @return list<array{key: string, label: string, doc: string}>
@@ -101,6 +118,39 @@ enum ShowcaseFeature: string
             'label' => 'showcase.' . $this->value,
             'doc' => self::DOC_BASE . $this->docPage(),
         ];
+    }
+
+    /**
+     * Category slug this feature belongs to, one of {@see self::CATEGORY_ORDER}.
+     */
+    public function category(): string
+    {
+        return match ($this) {
+            self::VariedFields, self::CustomField, self::RichText, self::SlugField,
+            self::CollectionField, self::TagsField, self::PasswordField, self::StackedColumn,
+            self::Copyable, self::EnumColors, self::BadgeIcons, self::ColorField,
+            self::RangeField, self::KeyValueField, self::FileField, self::MediaField,
+            self::ReactiveFields, self::BuilderField, self::TableSummary, self::FormTabs,
+            self::OneToManyField => 'fields',
+
+            self::Wizard, self::RepeaterField, self::TableTabs, self::TableGroups,
+            self::ToggleableColumns, self::GlobalSearch, self::SoftDelete, self::Reorderable,
+            self::Polling, self::CustomDataProvider, self::QueryBuilderAlias => 'crud',
+
+            self::ModalAction, self::BulkDelete, self::BulkAction, self::ExportCsv,
+            self::ExportXlsx, self::ImportCsv, self::ActionGroups, self::ForceDelete => 'actions',
+
+            self::Filters => 'filters',
+
+            self::RelationManager => 'relations',
+
+            self::Infolist => 'infolist',
+
+            self::RequireRole => 'security',
+
+            self::StatsCards, self::DashboardWidgets, self::DashboardCharts,
+            self::ServiceWidget, self::DashboardFilters => 'dashboards',
+        };
     }
 
     private function docPage(): string
