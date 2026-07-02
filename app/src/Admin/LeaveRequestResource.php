@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
+use App\Admin\Showcase\ShowcaseFeature;
 use App\Entity\Employee;
 use App\Entity\LeaveRequest;
 use App\Entity\LeaveStatus;
@@ -34,6 +35,16 @@ final class LeaveRequestResource extends AbstractResource
     public function getEntityClass(): string
     {
         return LeaveRequest::class;
+    }
+
+    public function getShowcasedFeatures(): array
+    {
+        return ShowcaseFeature::descriptors(
+            ShowcaseFeature::EnumColors,
+            ShowcaseFeature::ModalAction,
+            ShowcaseFeature::Filters,
+            ShowcaseFeature::TableTabs,
+        );
     }
 
     public function configureFields(): FieldCollection

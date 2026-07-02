@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
+use App\Admin\Showcase\ShowcaseFeature;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
@@ -31,6 +32,19 @@ final class UserResource extends AbstractResource
     public function getEntityClass(): string
     {
         return User::class;
+    }
+
+    public function getShowcasedFeatures(): array
+    {
+        return ShowcaseFeature::descriptors(
+            ShowcaseFeature::StackedColumn,
+            ShowcaseFeature::Copyable,
+            ShowcaseFeature::FormTabs,
+            ShowcaseFeature::PasswordField,
+            ShowcaseFeature::GlobalSearch,
+            ShowcaseFeature::RequireRole,
+            ShowcaseFeature::ImportCsv,
+        );
     }
 
     public function configureFields(): FieldCollection

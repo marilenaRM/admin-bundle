@@ -12,7 +12,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 | Priorité | ID | Sujet |
 |---|---|---|
-| feature P2 🔲 | [BKL-242](#bkl-242---featurep2-peupler-getshowcasedfeatures-sur-les-resources-de-la-démo) | Peupler `getShowcasedFeatures()` sur les resources de la démo |
+| feature P2 ✅ | [BKL-242](#bkl-242---featurep2-peupler-getshowcasedfeatures-sur-les-resources-de-la-démo) | Peupler `getShowcasedFeatures()` sur les resources de la démo |
 | feature P2 ✅ | [BKL-241](#bkl-241---featurep2-mécanisme-dencart--fonctionnalités-démontrées--par-page) | Mécanisme d'encart « Fonctionnalités démontrées » par page |
 | review-debt P3 ✅ | [BKL-240](#bkl-240---review-debtp3-employeetablesummarytest--pagetotal-aggregation-paths-non-distingués) | `EmployeeTableSummaryTest` — page/total aggregation paths non distingués |
 | feature P3 ✅ | [BKL-239](#bkl-239---featurep3-abstractfield--badges-avec-icône-par-valeur-iconsarray-map-en-complément-de-colors) | `AbstractField` — badges avec icône par valeur (`icons(array $map)`), en complément de `colors()` |
@@ -3805,7 +3805,13 @@ $manager->persist($product);
 
 **Dépend de :** BKL-241 ✅.
 
-**Statut :** 🔲 ouverte.
+**Livré (2026-07-02) :**
+- Catalogue central `App\Admin\Showcase\ShowcaseFeature` (enum) — chaque case mappe une clé de traduction (`showcase.*`) et une page de doc (`docs/*.md` sur GitHub), via `descriptors(self ...$features)`. Évite de répéter labels/liens.
+- `getShowcasedFeatures()` surchargé sur **17 resources** + **3 dashboards** de `app/src/Admin/`, aligné sur la config réelle (fields/actions/filtres/tabs effectivement configurés — vérifié fichier par fichier, rien inventé). Les resources sans capacité distinctive (Comment, AuditLog, InStock/Featured/Locked variants) gardent le défaut `[]` (pas d'encart) — honnête plutôt que forcer des libellés.
+- 49 clés `showcase.*` ajoutées dans `app/translations/messages.{fr,en}.yaml`.
+- Test paramétré `DemoShowcaseTest` : 13 resources (riches Order/Article + simple Category) → page list 200 + encart peuplé (libellé attendu présent) ; `CommentResource` sans features → encart absent.
+
+**Périmètre / stacking :** livré sur une branche stackée sur BKL-241 (#283, non mergé) car le hook `getShowcasedFeatures()` n'est pas encore sur `main`.
 
 ---
 

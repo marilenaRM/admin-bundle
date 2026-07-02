@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
+use App\Admin\Showcase\ShowcaseFeature;
 use App\Entity\Product;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
@@ -21,6 +22,14 @@ final class CustomAliasProductResource extends AbstractResource
     public function getEntityClass(): string
     {
         return Product::class;
+    }
+
+    public function getShowcasedFeatures(): array
+    {
+        return ShowcaseFeature::descriptors(
+            ShowcaseFeature::QueryBuilderAlias,
+            ShowcaseFeature::Filters,
+        );
     }
 
     public function findDataCollection(): \Doctrine\ORM\QueryBuilder

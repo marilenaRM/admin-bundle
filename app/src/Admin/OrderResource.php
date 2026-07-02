@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
+use App\Admin\Showcase\ShowcaseFeature;
 use App\Entity\Order;
 use App\Entity\OrderStatus;
 use App\Entity\User;
@@ -51,6 +52,21 @@ final class OrderResource extends AbstractResource
     public function getEntityClass(): string
     {
         return Order::class;
+    }
+
+    public function getShowcasedFeatures(): array
+    {
+        return ShowcaseFeature::descriptors(
+            ShowcaseFeature::Wizard,
+            ShowcaseFeature::RepeaterField,
+            ShowcaseFeature::TableTabs,
+            ShowcaseFeature::TableGroups,
+            ShowcaseFeature::StatsCards,
+            ShowcaseFeature::Polling,
+            ShowcaseFeature::ModalAction,
+            ShowcaseFeature::BadgeIcons,
+            ShowcaseFeature::RelationManager,
+        );
     }
 
     public function configureFields(): FieldCollection

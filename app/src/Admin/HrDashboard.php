@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
+use App\Admin\Showcase\ShowcaseFeature;
 use App\Entity\Department;
 use App\Entity\Employee;
 use App\Entity\LeaveRequest;
@@ -102,6 +103,15 @@ final class HrDashboard extends AbstractDashboard
             PendingLeaveRequestsWidget::class,
             RecentHiresWidget::class,
         ];
+    }
+
+    public function getShowcasedFeatures(): array
+    {
+        return ShowcaseFeature::descriptors(
+            ShowcaseFeature::StatsCards,
+            ShowcaseFeature::DashboardWidgets,
+            ShowcaseFeature::DashboardFilters,
+        );
     }
 
     public function configureNavigation(): array

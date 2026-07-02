@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
+use App\Admin\Showcase\ShowcaseFeature;
 use App\Entity\Article;
 use App\Form\TextBlockType;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
@@ -21,6 +22,13 @@ final class ArticleBuilderResource extends AbstractResource
     public function getEntityClass(): string
     {
         return Article::class;
+    }
+
+    public function getShowcasedFeatures(): array
+    {
+        return ShowcaseFeature::descriptors(
+            ShowcaseFeature::BuilderField,
+        );
     }
 
     public function configureFields(): FieldCollection

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Admin;
 
 use App\Admin\Field\ProductPriceField;
+use App\Admin\Showcase\ShowcaseFeature;
 use App\Entity\Category;
 use App\Entity\Product;
 use App\Entity\Tag;
@@ -60,6 +61,20 @@ final class ProductResource extends AbstractResource
     public function getEntityClass(): string
     {
         return Product::class;
+    }
+
+    public function getShowcasedFeatures(): array
+    {
+        return ShowcaseFeature::descriptors(
+            ShowcaseFeature::VariedFields,
+            ShowcaseFeature::CustomField,
+            ShowcaseFeature::ToggleableColumns,
+            ShowcaseFeature::StatsCards,
+            ShowcaseFeature::Filters,
+            ShowcaseFeature::ModalAction,
+            ShowcaseFeature::ExportXlsx,
+            ShowcaseFeature::GlobalSearch,
+        );
     }
 
     public function configureFields(): FieldCollection

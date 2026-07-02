@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
+use App\Admin\Showcase\ShowcaseFeature;
 use App\Entity\Department;
 use App\Entity\Employee;
 use Doctrine\ORM\QueryBuilder;
@@ -34,6 +35,18 @@ final class EmployeeResource extends AbstractResource
     public function getEntityClass(): string
     {
         return Employee::class;
+    }
+
+    public function getShowcasedFeatures(): array
+    {
+        return ShowcaseFeature::descriptors(
+            ShowcaseFeature::FormTabs,
+            ShowcaseFeature::TableSummary,
+            ShowcaseFeature::Copyable,
+            ShowcaseFeature::Filters,
+            ShowcaseFeature::TableTabs,
+            ShowcaseFeature::GlobalSearch,
+        );
     }
 
     public function configureFields(): FieldCollection

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
+use App\Admin\Showcase\ShowcaseFeature;
 use App\Entity\Article;
 use App\Entity\ArticleStatus;
 use Doctrine\ORM\QueryBuilder;
@@ -65,6 +66,22 @@ final class ArticleResource extends AbstractResource
     public function getEntityClass(): string
     {
         return Article::class;
+    }
+
+    public function getShowcasedFeatures(): array
+    {
+        return ShowcaseFeature::descriptors(
+            ShowcaseFeature::FormTabs,
+            ShowcaseFeature::RichText,
+            ShowcaseFeature::SlugField,
+            ShowcaseFeature::CollectionField,
+            ShowcaseFeature::TagsField,
+            ShowcaseFeature::Infolist,
+            ShowcaseFeature::TableTabs,
+            ShowcaseFeature::ActionGroups,
+            ShowcaseFeature::ForceDelete,
+            ShowcaseFeature::RelationManager,
+        );
     }
 
     public function configureFields(): FieldCollection

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
+use App\Admin\Showcase\ShowcaseFeature;
 use App\Entity\Quote;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
@@ -30,6 +31,13 @@ final class QuoteResource extends AbstractResource
     public function getEntityClass(): string
     {
         return Quote::class;
+    }
+
+    public function getShowcasedFeatures(): array
+    {
+        return ShowcaseFeature::descriptors(
+            ShowcaseFeature::ReactiveFields,
+        );
     }
 
     public function configureFields(): FieldCollection
