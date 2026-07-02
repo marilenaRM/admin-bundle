@@ -8,7 +8,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-96 items — 88 ✅ · 8 ouverts (BKL-241→248, vitrine des fonctionnalités)
+96 items — 89 ✅ · 7 ouverts (BKL-241→244, 246→248, vitrine des fonctionnalités)
 
 | Priorité | ID | Sujet |
 |---|---|---|
@@ -3893,6 +3893,10 @@ $manager->persist($product);
 ---
 
 ### BKL-245 - [demo/P3] Démontrer `GroupableFieldInterface` (groupes de champs)
+
+**Statut : ✅ Livré** — bloc « Coordonnées » (+ « Emploi ») via `Section` sur `EmployeeResource`, libellés fr/en, test fonctionnel `EmployeeSectionTest`. Bonus : fix `templates/components/_section.html.twig` — le titre de section (`{{ section.title }}`) n'était pas passé par `|trans` et s'affichait en clé brute.
+
+> ⚠️ Correction d'API : `GroupableFieldInterface`/`GroupableFieldTrait` ne regroupe **pas** des champs dans un formulaire — il groupe les **lignes** de la vue liste par valeur de champ (déjà démontré sur `OrderResource`). Le regroupement visuel de champs en bloc labellisé (« Coordonnées »/« Adresse ») est assuré par la classe `Section`, utilisée ici.
 
 **Constat :** `src/Field/GroupableFieldInterface.php` (+ `GroupableFieldTrait`) permet de regrouper visuellement des champs (ex. bloc « Adresse ») dans un formulaire, mais **aucune resource de la démo ne l'utilise** (`grep -rln "Groupable" app/src/Admin/` → vide).
 
