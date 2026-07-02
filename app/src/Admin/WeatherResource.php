@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
+use App\Admin\Showcase\ShowcaseFeature;
 use App\Weather\WeatherCondition;
 use App\Weather\WeatherDataProvider;
 use App\Weather\WeatherForecast;
@@ -39,6 +40,14 @@ final class WeatherResource extends AbstractResource
     public function getEntityClass(): string
     {
         return WeatherForecast::class;
+    }
+
+    public function getShowcasedFeatures(): array
+    {
+        return ShowcaseFeature::descriptors(
+            ShowcaseFeature::CustomDataProvider,
+            ShowcaseFeature::Filters,
+        );
     }
 
     public function configureFields(): FieldCollection

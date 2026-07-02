@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
+use App\Admin\Showcase\ShowcaseFeature;
 use App\Entity\Tag;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\ActionPlacement;
@@ -28,6 +29,14 @@ final class TagResource extends AbstractResource
     public function getEntityClass(): string
     {
         return Tag::class;
+    }
+
+    public function getShowcasedFeatures(): array
+    {
+        return ShowcaseFeature::descriptors(
+            ShowcaseFeature::Reorderable,
+            ShowcaseFeature::ExportCsv,
+        );
     }
 
     public function configureFields(): FieldCollection

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Admin;
 
 use App\Admin\RecentOrdersWidget;
+use App\Admin\Showcase\ShowcaseFeature;
 use App\Entity\Article;
 use App\Entity\ArticleStatus;
 use App\Entity\Media;
@@ -160,6 +161,16 @@ final class AppDashboard extends AbstractDashboard
             // Class-string: resolved from the container with autowired dependencies (BKL-222)
             ServiceAwareWidget::class,
         ];
+    }
+
+    public function getShowcasedFeatures(): array
+    {
+        return ShowcaseFeature::descriptors(
+            ShowcaseFeature::StatsCards,
+            ShowcaseFeature::DashboardCharts,
+            ShowcaseFeature::ServiceWidget,
+            ShowcaseFeature::DashboardFilters,
+        );
     }
 
     public function configureNavigation(): array

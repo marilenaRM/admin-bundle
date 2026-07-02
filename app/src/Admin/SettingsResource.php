@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
+use App\Admin\Showcase\ShowcaseFeature;
 use App\Entity\Setting;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\EditAction;
@@ -43,6 +44,15 @@ final class SettingsResource extends AbstractResource
     public function getEntityClass(): string
     {
         return Setting::class;
+    }
+
+    public function getShowcasedFeatures(): array
+    {
+        return ShowcaseFeature::descriptors(
+            ShowcaseFeature::ColorField,
+            ShowcaseFeature::RangeField,
+            ShowcaseFeature::KeyValueField,
+        );
     }
 
     public function configureFields(): FieldCollection

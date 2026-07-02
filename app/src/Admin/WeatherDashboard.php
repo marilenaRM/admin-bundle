@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
+use App\Admin\Showcase\ShowcaseFeature;
 use Sensiolabs\LumineAdminBundle\Attribute\AsDashboard;
 use Sensiolabs\LumineAdminBundle\Dashboard\AbstractDashboard;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
@@ -21,6 +22,14 @@ final class WeatherDashboard extends AbstractDashboard
                 ->withIcon('squares-2x2')
                 ->withValue(7),
         ];
+    }
+
+    public function getShowcasedFeatures(): array
+    {
+        return ShowcaseFeature::descriptors(
+            ShowcaseFeature::StatsCards,
+            ShowcaseFeature::RequireRole,
+        );
     }
 
     public function configureNavigation(): array

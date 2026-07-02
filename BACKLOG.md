@@ -13,7 +13,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | Priorité | ID | Sujet |
 |---|---|---|
 | demo P3 ✅ | [BKL-244](#bkl-244---demop3-démontrer-filterlayout-non-défaut-collapsiblepanel--abovecontent) | Démontrer les `FilterLayout` non-défaut (`CollapsiblePanel` / `AboveContent`) |
-| feature P2 🔲 | [BKL-242](#bkl-242---featurep2-peupler-getshowcasedfeatures-sur-les-resources-de-la-démo) | Peupler `getShowcasedFeatures()` sur les resources de la démo |
+| feature P2 ✅ | [BKL-242](#bkl-242---featurep2-peupler-getshowcasedfeatures-sur-les-resources-de-la-démo) | Peupler `getShowcasedFeatures()` sur les resources de la démo |
 | feature P2 ✅ | [BKL-241](#bkl-241---featurep2-mécanisme-dencart--fonctionnalités-démontrées--par-page) | Mécanisme d'encart « Fonctionnalités démontrées » par page |
 | review-debt P3 ✅ | [BKL-240](#bkl-240---review-debtp3-employeetablesummarytest--pagetotal-aggregation-paths-non-distingués) | `EmployeeTableSummaryTest` — page/total aggregation paths non distingués |
 | feature P3 ✅ | [BKL-239](#bkl-239---featurep3-abstractfield--badges-avec-icône-par-valeur-iconsarray-map-en-complément-de-colors) | `AbstractField` — badges avec icône par valeur (`icons(array $map)`), en complément de `colors()` |
@@ -3806,7 +3806,11 @@ $manager->persist($product);
 
 **Dépend de :** BKL-241 ✅.
 
-**Statut :** 🔲 ouverte.
+**Livré (2026-07-02, PR #287) :**
+- Catalogue central `App\Admin\Showcase\ShowcaseFeature` (enum) — chaque case mappe une clé de traduction (`showcase.*`) et une page de doc (`docs/*.md`), via `descriptors(self ...$features)`.
+- `getShowcasedFeatures()` surchargé sur **17 resources** + **3 dashboards** de `app/src/Admin/`, aligné sur la config réelle (fields/actions/filtres/tabs effectivement configurés). Les resources sans capacité distinctive (Comment, AuditLog, InStock/Featured/Locked variants) gardent le défaut `[]` (pas d'encart).
+- 49 clés `showcase.*` ajoutées dans `app/translations/messages.{fr,en}.yaml`.
+- Test paramétré `DemoShowcaseTest` : resources riches (Order/Article) + simple (Category) → page list 200 + encart peuplé ; `CommentResource` sans features → encart absent.
 
 ---
 
@@ -3836,22 +3840,6 @@ $manager->persist($product);
 **Dépend de :** aucune.
 
 **Livré (2026-07-01) :** Le test crée `getPerPage() + 3` employés (lu dynamiquement via `EmployeeResource::getPerPage()`) avec des salaires distincts ; le tri par défaut (`id DESC`) fait que "page" (les derniers employés créés) et "total" (somme SQL sur l'ensemble) divergent réellement, avec une assertion explicite `assertNotSame` sur les deux sommes attendues.
-
----
-
-### BKL-242 - [demo/P2] Renseigner les fonctionnalités démontrées sur toutes les resources & dashboards
-
-**Constat :** Une fois le mécanisme BKL-241 en place, il faut le **peupler** : sans données, l'encart reste vide et la vitrine n'apparaît pas.
-
-**Comportement attendu :** Chaque resource et dashboard de la démo implémente `getShowcasedFeatures()` avec la liste exacte des capacités qu'il illustre (voir la matrice « Inventaire » de `DEMO-SHOWCASE-AUDIT.md` §2.1/2.2 comme source), pointant vers la doc correspondante.
-
-**Détail d'implémentation :**
-
-1. Pour chaque resource de `app/src/Admin/*Resource.php` (et les 3 dashboards), ajouter `getShowcasedFeatures()` reflétant précisément ce que le code fait déjà (ne rien inventer : s'aligner sur les fields/actions/filtres réellement configurés).
-2. Ajouter les clés de traduction des libellés de features dans `app/translations/messages.fr.yaml` et `.en.yaml` (namespace `showcase.*`).
-3. **Tests** : un test paramétré parcourt toutes les resources et vérifie que chaque page list renvoie 200 avec l'encart peuplé ; vérifier au moins une resource riche (Order/Article) et une simple (Category).
-
-**Dépend de :** BKL-241.
 
 ---
 

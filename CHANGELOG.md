@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Per-page "Demonstrated features" showcase callout via the optional `getShowcasedFeatures()` hook on `AbstractResource`/`AbstractDashboard`, gated by the `lumine_admin.showcase_features` flag (disabled by default)
+- Demo app: the demo resources and dashboards now declare their showcased features (via the `ShowcaseFeature` catalog), so the showcase callout is populated across the demo
 - Transactional `validateUsing()`, `before()` and `after()` lifecycle hooks for custom modal and bulk business actions, with safe user interruption messages
 - Shared conditional action API (`visibleWhen()`, `disabledWhen()`, `requiresConfirmation()`, `handle()`) with server enforcement for CRUD, modal and bulk workflows and record actions on detail pages
 - Opt-in `QueryBuilderFilter` with whitelisted text, boolean, number, date and single-relation rules combined through `AND`/`OR`

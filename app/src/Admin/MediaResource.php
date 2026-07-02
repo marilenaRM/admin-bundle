@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
+use App\Admin\Showcase\ShowcaseFeature;
 use App\Entity\Media;
 use App\Entity\MediaType;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
@@ -41,6 +42,17 @@ final class MediaResource extends AbstractResource
     public function getEntityClass(): string
     {
         return Media::class;
+    }
+
+    public function getShowcasedFeatures(): array
+    {
+        return ShowcaseFeature::descriptors(
+            ShowcaseFeature::MediaField,
+            ShowcaseFeature::FileField,
+            ShowcaseFeature::EnumColors,
+            ShowcaseFeature::BulkDelete,
+            ShowcaseFeature::BulkAction,
+        );
     }
 
     public function configureFields(): FieldCollection
