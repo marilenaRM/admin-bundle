@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-07-01 (BKL-235→239 ✅ — alignement démo vs demo.filamentphp.com : stats cards/tabs Order, TableSummary, filtre HrDashboard, badges avec icône)
+Derniere mise a jour : 2026-07-02 (BKL-241→248 ouverts — vitrine des fonctionnalités : encart « Fonctionnalités démontrées » par page + gaps de couverture ; cf. [DEMO-SHOWCASE-AUDIT.md](DEMO-SHOWCASE-AUDIT.md))
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,10 +8,18 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-88 items — 88 ✅ · 0 ouverts
+96 items — 88 ✅ · 8 ouverts (BKL-241→248, vitrine des fonctionnalités)
 
 | Priorité | ID | Sujet |
 |---|---|---|
+| feature P2 | [BKL-241](#bkl-241---featurep2-mécanisme-dencart--fonctionnalités-démontrées--par-page) | Mécanisme d'encart « Fonctionnalités démontrées » par page (`getShowcasedFeatures()` + bloc `page_showcase`) |
+| demo P2 | [BKL-242](#bkl-242---demop2-renseigner-les-fonctionnalités-démontrées-sur-toutes-les-resources--dashboards) | Renseigner les fonctionnalités démontrées sur toutes les resources & dashboards de la démo |
+| demo P3 | [BKL-243](#bkl-243---demop3-refonte-de-featurespage-en-index-de-vitrine) | Refonte de `FeaturesPage` en index de vitrine (feature → resource qui la démontre) |
+| demo P3 | [BKL-244](#bkl-244---demop3-démontrer-filterlayoutsidebar-et-filterlayoutmodal) | Démontrer `FilterLayout::Sidebar` et `FilterLayout::Modal` |
+| demo P3 | [BKL-245](#bkl-245---demop3-démontrer-groupablefieldinterface-groupes-de-champs) | Démontrer `GroupableFieldInterface` (groupes de champs) |
+| demo P3 | [BKL-246](#bkl-246---demop3-démontrer-withshortcut-et-withtooltip-sur-des-actions) | Démontrer `withShortcut()` et `withTooltip()` sur des actions clés |
+| demo P4 | [BKL-247](#bkl-247---demop4-démontrer-linfolist-colorpalette) | Démontrer l'infolist `ColorPalette` (ex. `SettingsResource`) |
+| demo P3 | [BKL-248](#bkl-248---demop3-landing-par-cluster-façon-filament-shop--blog--hr) | Landing par cluster façon Filament (Shop / Blog / HR) |
 | review-debt P3 ✅ | [BKL-240](#bkl-240---review-debtp3-employeetablesummarytest--pagetotal-aggregation-paths-non-distingués) | `EmployeeTableSummaryTest` — page/total aggregation paths non distingués |
 | feature P3 ✅ | [BKL-239](#bkl-239---featurep3-abstractfield--badges-avec-icône-par-valeur-iconsarray-map-en-complément-de-colors) | `AbstractField` — badges avec icône par valeur (`icons(array $map)`), en complément de `colors()` |
 | demo P3 ✅ | [BKL-238](#bkl-238---demop3-hrdashboard--configurefilters-manquant-capability-dashboardfilter-démontrée-sur-un-seul-dashboard) | `HrDashboard` — `configureFilters()` manquant, capability `DashboardFilter` démontrée sur un seul dashboard |
@@ -3804,3 +3812,135 @@ $manager->persist($product);
 **Dépend de :** aucune.
 
 **Livré (2026-07-01) :** Le test crée `getPerPage() + 3` employés (lu dynamiquement via `EmployeeResource::getPerPage()`) avec des salaires distincts ; le tri par défaut (`id DESC`) fait que "page" (les derniers employés créés) et "total" (somme SQL sur l'ensemble) divergent réellement, avec une assertion explicite `assertNotSame` sur les deux sommes attendues.
+
+### BKL-241 - [feature/P2] Mécanisme d'encart « Fonctionnalités démontrées » par page
+
+**Constat :** L'app de démo est très riche mais **aucune page n'indique quelles fonctionnalités du bundle elle démontre**. Un visiteur ne devine pas que `OrderResource` illustre wizard + repeater + table tabs + stats cards + modal action + polling + soft-delete. C'est le principal déficit de lisibilité par rapport à une vitrine (cf. `DEMO-SHOWCASE-AUDIT.md`). Les templates du bundle (`templates/resource/{list,show,edit,new}.html.twig`, `templates/dashboard.html.twig`) exposent les blocs `title`/`breadcrumb`/`header_actions`/`content` mais **aucun bloc au-dessus de `content`** permettant d'injecter un bandeau par page.
+
+**Comportement attendu :** En tête de chaque page (list/show/edit/new/dashboard), un **encart « Fonctionnalités démontrées »** (réutilisant le rendu de `templates/components/_callout.html.twig`) liste les capacités du bundle illustrées par la page, chacune avec un libellé traduit et (optionnel) un lien vers la doc correspondante (`docs/*.md`).
+
+**Détail d'implémentation :**
+
+1. Côté bundle : ajouter un hook optionnel sur `AbstractResource` et `AbstractDashboard`, ex. `public function getShowcasedFeatures(): array { return []; }` retournant une liste de descripteurs (`['key' => 'wizard', 'label' => '…', 'doc' => 'resources#wizard']` ou de simples clés de traduction). Rétrocompatible : `[]` = aucun encart.
+2. Ajouter un bloc Twig `{% block page_showcase %}{% endblock %}` **au-dessus de `{% block content %}`** dans `templates/layout.html.twig`, et l'alimenter dans `list/show/edit/new/dashboard.html.twig` à partir de `resource.getShowcasedFeatures()` / `dashboard.getShowcasedFeatures()` — rendu masqué si la liste est vide.
+3. Prévoir un flag de config (`lumine_admin.showcase_features: true` en `when@dev`/`when@test`) pour n'afficher l'encart qu'en contexte démo — le bundle ne doit pas imposer ce bandeau aux applications réelles en prod.
+4. **Tests** : test fonctionnel vérifiant qu'une resource déclarant des features rend l'encart (libellés présents) et qu'une resource sans features ne le rend pas ; test unitaire sur le hook.
+
+**Dépend de :** aucune.
+
+---
+
+### BKL-242 - [demo/P2] Renseigner les fonctionnalités démontrées sur toutes les resources & dashboards
+
+**Constat :** Une fois le mécanisme BKL-241 en place, il faut le **peupler** : sans données, l'encart reste vide et la vitrine n'apparaît pas.
+
+**Comportement attendu :** Chaque resource et dashboard de la démo implémente `getShowcasedFeatures()` avec la liste exacte des capacités qu'il illustre (voir la matrice « Inventaire » de `DEMO-SHOWCASE-AUDIT.md` §2.1/2.2 comme source), pointant vers la doc correspondante.
+
+**Détail d'implémentation :**
+
+1. Pour chaque resource de `app/src/Admin/*Resource.php` (et les 3 dashboards), ajouter `getShowcasedFeatures()` reflétant précisément ce que le code fait déjà (ne rien inventer : s'aligner sur les fields/actions/filtres réellement configurés).
+2. Ajouter les clés de traduction des libellés de features dans `app/translations/messages.fr.yaml` et `.en.yaml` (namespace `showcase.*`).
+3. **Tests** : un test paramétré parcourt toutes les resources et vérifie que chaque page list renvoie 200 avec l'encart peuplé ; vérifier au moins une resource riche (Order/Article) et une simple (Category).
+
+**Dépend de :** BKL-241.
+
+---
+
+### BKL-243 - [demo/P3] Refonte de `FeaturesPage` en index de vitrine
+
+**Constat :** `app/src/Admin/FeaturesPage.php` (`/features`) affiche une grille statique de 6 cartes descriptives (crud/fields/filters/actions/dashboard/security) **sans lien** vers les resources qui démontrent chaque capacité — l'inverse de l'approche « showcase » de Filament, où l'on navigue de la fonctionnalité vers son exemple vivant.
+
+**Comportement attendu :** `/features` devient l'**index de vitrine** : chaque fonctionnalité du bundle est listée (regroupée par catégorie) avec un lien direct vers la resource/page de la démo qui l'illustre et vers sa doc.
+
+**Détail d'implémentation :**
+
+1. Réécrire `app/templates/admin/features.html.twig` en tableau/grille : `fonctionnalité → resource de démo (lien) → doc (lien)`, en cohérence avec la matrice de `DEMO-SHOWCASE-AUDIT.md` §3.
+2. Optionnellement, dériver la liste depuis les `getShowcasedFeatures()` agrégés des resources (BKL-242) pour éviter la duplication — sinon, table statique maintenue à la main.
+3. Compléter les clés `page.features.*` (fr/en).
+4. **Tests** : test fonctionnel vérifiant que `/features` (ROLE_ADMIN) renvoie 200 et contient des liens vers au moins 3 resources de démo.
+
+**Dépend de :** BKL-241 (idéalement BKL-242).
+
+---
+
+### BKL-244 - [demo/P3] Démontrer `FilterLayout::Sidebar` et `FilterLayout::Modal`
+
+**Constat :** Le bundle fournit `src/Filter/FilterLayout.php` avec 3 dispositions (Inline/Sidebar/Modal), mais **la démo n'utilise que le défaut Inline** (`grep -rn "getFilterLayout\|FilterLayout::" app/src/Admin/` → vide). Filament présente ses filtres en dropdown/modal ; ces layouts sont une capacité vendable sans vitrine.
+
+**Comportement attendu :** Au moins une resource démontre `FilterLayout::Sidebar` et une autre `FilterLayout::Modal`, en plus des resources restant en Inline.
+
+**Détail d'implémentation :**
+
+1. Sur une resource riche en filtres (ex. `ProductResource`), surcharger `getFilterLayout(): FilterLayout { return FilterLayout::Sidebar; }`.
+2. Sur une autre (ex. `OrderResource` ou `ArticleResource`), retourner `FilterLayout::Modal`.
+3. Vérifier le rendu (le composant `ResourceList`/templates gère déjà les 3 modes — ne pas ré-implémenter le rendu).
+4. **Tests** : test fonctionnel vérifiant la présence des marqueurs DOM propres à Sidebar/Modal sur les pages concernées.
+
+**Dépend de :** aucune.
+
+---
+
+### BKL-245 - [demo/P3] Démontrer `GroupableFieldInterface` (groupes de champs)
+
+**Constat :** `src/Field/GroupableFieldInterface.php` (+ `GroupableFieldTrait`) permet de regrouper visuellement des champs (ex. bloc « Adresse ») dans un formulaire, mais **aucune resource de la démo ne l'utilise** (`grep -rln "Groupable" app/src/Admin/` → vide).
+
+**Comportement attendu :** Une resource démontre un groupe de champs cohérent (ex. groupe « Coordonnées » ou « Adresse » sur `UserResource`/`EmployeeResource`, ou groupe de champs de facturation sur `QuoteResource`).
+
+**Détail d'implémentation :**
+
+1. Choisir une resource dont l'entité a des champs naturellement groupables (vérifier les propriétés existantes de l'entité avant — ne pas ajouter de colonnes DB juste pour la démo ; réutiliser des champs existants).
+2. Appliquer l'API de groupe conformément à `GroupableFieldInterface` (vérifier la signature exacte dans `src/Field/` avant d'écrire).
+3. Ajouter les libellés de groupe (fr/en).
+4. **Tests** : test fonctionnel vérifiant que la page edit rend le libellé du groupe.
+
+**Dépend de :** aucune.
+
+---
+
+### BKL-246 - [demo/P3] Démontrer `withShortcut()` et `withTooltip()` sur des actions
+
+**Constat :** Le bundle fournit `ShortcutCapableTrait::withShortcut()` (raccourcis clavier, `lumine_shortcuts_controller.js`) et `TooltipActionTrait::withTooltip()` (tooltips d'action), mais **aucune action de la démo ne les emploie** (`grep -rn "withShortcut\|withTooltip" app/src/Admin/` → vide). Filament expose des raccourcis (ex. création rapide) et des tooltips explicatifs.
+
+**Comportement attendu :** Quelques actions clés portent un raccourci clavier et/ou un tooltip (ex. `CreateAction->withShortcut('mod+n')`, `ExportAction->withTooltip('…')`).
+
+**Détail d'implémentation :**
+
+1. Sur `ProductResource`/`OrderResource`, chaîner `withShortcut(...)` sur l'action Create et `withTooltip(...)` sur Export/Modal action (vérifier la signature exacte des traits dans `src/Action/` avant).
+2. Vérifier que `lumine_shortcuts_controller.js` est bien activé (aucune conf supplémentaire attendue).
+3. Ajouter les clés de traduction des tooltips (fr/en).
+4. **Tests** : test fonctionnel vérifiant la présence des attributs data (raccourci) et du `title`/tooltip dans le DOM.
+
+**Dépend de :** aucune.
+
+---
+
+### BKL-247 - [demo/P4] Démontrer l'infolist `ColorPalette`
+
+**Constat :** L'entry Infolist `ColorPalette` existe dans le bundle (`src/Infolist/`) mais n'est utilisée par aucune show page de la démo (l'Infolist d'`Article` couvre déjà Text/Badge/Icon/Image/Media/KeyValue/RichText/Repeatable/Table, mais pas `ColorPalette`).
+
+**Comportement attendu :** Une show page démontre `ColorPalette` — candidat naturel : `SettingsResource` (`brandColor`) ou une resource exposant un jeu de couleurs.
+
+**Détail d'implémentation :**
+
+1. Sur `SettingsResource`, ajouter/compléter `configureInfolist()` avec une entry `ColorPalette` alimentée par `brandColor` (et éventuellement une palette dérivée).
+2. Vérifier la signature exacte de l'entry dans `src/Infolist/` avant d'écrire.
+3. **Tests** : test fonctionnel vérifiant que la show page rend les swatches de couleur attendus.
+
+**Dépend de :** aucune.
+
+---
+
+### BKL-248 - [demo/P3] Landing par cluster façon Filament (Shop / Blog / HR)
+
+**Constat :** La démo groupe déjà les resources via `NavigationGroup` collapsible, mais Filament va plus loin avec des **clusters** : un top-level (ex. « Shop ») ouvre une page d'accueil de domaine listant ses resources avec compteurs et raccourcis, avant d'entrer dans une resource précise. La démo n'a pas cette page de domaine.
+
+**Comportement attendu :** Au moins un domaine (ex. « Shop » = Products/Orders/Categories/Tags, ou « HR ») dispose d'une landing page (via `AbstractAdminPage` ou un dashboard dédié) présentant ses resources avec compteurs et liens, façon cluster Filament.
+
+**Détail d'implémentation :**
+
+1. Créer une `AbstractAdminPage` (ou réutiliser le pattern `AbstractDashboard`) par cluster, avec un template listant les resources du domaine + compteurs (COUNT via EntityManager).
+2. Câbler l'entrée de navigation du cluster vers cette landing.
+3. Rester léger : réutiliser `StatsCard`/composants existants ; ne pas dupliquer la logique CRUD.
+4. **Tests** : test fonctionnel vérifiant que la landing cluster renvoie 200 et liste les resources du domaine.
+
+**Dépend de :** aucune.
