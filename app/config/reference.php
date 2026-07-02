@@ -1273,6 +1273,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     route_prefix?: scalar|Param|null, // Default: "/admin"
  *     primary_color?: scalar|Param|null, // Default: "indigo"
  *     dark_mode?: bool|Param, // Default: false
+ *     showcase_features?: bool|Param, // Render the "Demonstrated features" callout on top of each page. Intended for demo/dev environments; disabled by default so it never leaks into real applications. // Default: false
  *     locales?: list<scalar|Param|null>,
  *     security?: array{
  *         guard_role?: scalar|Param|null, // Default: "ROLE_ADMIN"

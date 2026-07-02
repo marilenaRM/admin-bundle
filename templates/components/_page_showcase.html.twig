@@ -1,0 +1,42 @@
+{#
+    "Demonstrated features" callout: lists the bundle capabilities the current
+    page illustrates. It mirrors the info variant of
+    @LumineAdmin/components/_callout.html.twig (same wrapper, icon and colours)
+    but renders a list of features instead of a single message.
+
+    Expected context:
+      - features: list<{key: string, label: string, doc?: string}>
+
+    The block renders nothing when the list is empty.
+#}
+{% if features is not empty %}
+    <div data-lumine-showcase class="mb-6 rounded-lg border-l-4 p-4 border-blue-400 dark:border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-200" role="note">
+        <div class="flex items-start gap-3">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-5 w-5 mt-0.5 shrink-0" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+            </svg>
+            <div>
+                <p class="font-semibold text-sm mb-2">{{ 'showcase.title'|trans({}, 'LumineAdminBundle') }}</p>
+                <ul class="flex flex-wrap gap-2">
+                    {% for feature in features %}
+                        <li>
+                            {% if feature.doc is defined and feature.doc %}
+                                <a href="{{ feature.doc }}" target="_blank" rel="noopener noreferrer"
+                                   class="inline-flex items-center gap-1 rounded-full bg-blue-100 dark:bg-blue-800/40 px-3 py-1 text-xs font-medium hover:bg-blue-200 dark:hover:bg-blue-800/60 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    {{ feature.label|trans }}
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-3 w-3" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                                    </svg>
+                                </a>
+                            {% else %}
+                                <span class="inline-flex items-center rounded-full bg-blue-100 dark:bg-blue-800/40 px-3 py-1 text-xs font-medium">
+                                    {{ feature.label|trans }}
+                                </span>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+{% endif %}

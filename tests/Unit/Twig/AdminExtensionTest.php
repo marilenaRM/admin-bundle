@@ -65,6 +65,7 @@ final class AdminExtensionTest extends TestCase
             'Administration',
             $primaryColor,
             false,
+            false,
             ['en', 'fr'],
             ['guard_role' => 'ROLE_ADMIN', 'logout_route' => 'app_logout'],
             ['enabled' => false],
