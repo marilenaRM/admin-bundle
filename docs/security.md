@@ -326,6 +326,84 @@ Relation managers do not currently have dedicated permission hooks. Register rel
 
 For edit and delete, the controller verifies child ownership when Doctrine metadata exposes `mappedBy` or `inversedBy` mapping information from the parent association. This ownership check prevents obvious cross-parent URL tampering in supported mappings, but it is not a complete authorization policy.
 
+## Field-Level Permissions
+
+Any field implementing `SecuredFieldInterface` (all fields extending `AbstractField` via `SecuredFieldTrait`) can be gated with `->setPermission()`:
+
+```php
+use Symfony\Component\ExpressionLanguage\Expression;
+
+NumberField::make('salary')
+    ->setPermission('ROLE_HR');
+
+TextField::make('internalNote')
+    ->setPermission(new Expression('is_granted("ROLE_MANAGER")'));
+```
+
+```php
+interface SecuredFieldInterface
+{
+    public function setPermission(string|object $permission): static;
+
+    public function getPermission(): string|object|null;
+}
+```
+
+`$permission` accepts a Symfony role string or a `Symfony\Component\ExpressionLanguage\Expression` instance; any other type throws `\InvalidArgumentException`. Unlike `hideWhen()`, this is a genuine authorization boundary: `FieldCollection` and `FormSectionBuilder` call `$security->isGranted($permission)` for every field before building the list, form and detail views, so a field whose permission is not granted to the current user is filtered out of `getListFields()`, `getFormFields()`, `getDetailFields()`, `getSearchableFields()` and `getSortableFields()` — it never reaches rendering, form binding or submission handling.
+
+Field-level permissions apply independently of resource- and record-level authorization; a field can be hidden from a user who otherwise has `LUMINE_ADMIN_EDIT` on the record.
+
+## Security Expressions
+
+`->requireRole()` on actions and `->setPermission()` on fields and navigation items (`NavigationGroup`, `NavigationLink`, `NavigationDashboard`) all accept `string|object`, where the object is a `Symfony\Component\ExpressionLanguage\Expression`:
+
+```php
+use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
+use Symfony\Component\ExpressionLanguage\Expression;
+
+DeleteAction::make()
+    ->requireRole(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_OWNER")'));
+```
+
+`symfony/expression-language` is an **optional dependency**. It is not required to install or use the bundle; it is only required to pass an `Expression` instead of a plain role string. Every call site that resolves a plain `string|object|null` permission ultimately calls `$security->isGranted($permission)`, so evaluating an `Expression` also depends on Symfony's own `ExpressionVoter`, which SecurityBundle registers automatically when `symfony/expression-language` is present.
+
+The bundle's own `ResourcePermissionVoter` — used for the `bool|string|object` returned by fallback resource hooks such as `canShow()` and `canEditRecord()` (see [Fallback Resource Permission Hooks](#fallback-resource-permission-hooks)) — evaluates expressions itself and guards the missing package explicitly:
+
+```php
+if (!class_exists(\Symfony\Component\ExpressionLanguage\ExpressionLanguage::class)) {
+    throw new \LogicException(
+        'Using a Symfony Expression as a permission requires the "symfony/expression-language" package. '
+        . 'Install it with: composer require symfony/expression-language'
+    );
+}
+```
+
+Inside an expression evaluated by `ResourcePermissionVoter`, these variables are available:
+
+| Variable | Value |
+|---|---|
+| `user` | `$token->getUser()` |
+| `subject` | the record being authorized (`AdminAuthorizationSubject::$record`), or `null` |
+| `object` | the full `AdminAuthorizationSubject` (gives access to `object.resource` and `object.record`) |
+| `token` | the current `TokenInterface` |
+
+An `is_granted(role, ...)` function is also registered for use inside these expressions:
+
+```php
+public function canDelete(): bool|string|object
+{
+    return new Expression('is_granted("ROLE_ADMIN") or object.record === null');
+}
+```
+
+Install the optional dependency before using `Expression` anywhere in resource, field, action or navigation configuration:
+
+```bash
+composer require symfony/expression-language
+```
+
+Without it, passing an `Expression` to a resource permission hook throws the `\LogicException` above; passing one to `setPermission()` or `requireRole()` is only meaningful once `ExpressionVoter` is registered, which itself requires the same package.
+
 ## Hidden and Read-Only Fields
 
 Field visibility and read-only configuration control the generated UI:
@@ -348,7 +426,7 @@ These methods are UX behavior, not security:
 - tabs, wizards and collapsible sections only change presentation;
 - browser users can still craft HTTP requests manually.
 
-Use resource hooks, action roles, Symfony voters, entity setters, validation constraints and Doctrine query restrictions to protect data. Treat field visibility as a way to reduce clutter and avoid accidental edits, not as a way to authorize access.
+Use resource hooks, action roles, Symfony voters, entity setters, validation constraints and Doctrine query restrictions to protect data. Treat field visibility as a way to reduce clutter and avoid accidental edits, not as a way to authorize access. `setPermission()` (see [Field-Level Permissions](#field-level-permissions)) is different: it is enforced by `FieldCollection`/`FormSectionBuilder` before rendering and does act as an authorization boundary for the field itself.
 
 ## Recommended Policy Shape
 

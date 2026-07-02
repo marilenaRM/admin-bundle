@@ -1,6 +1,6 @@
 # Stimulus Controllers
 
-LumineAdminBundle ships 31 Stimulus controllers located in `assets/controllers/`.
+LumineAdminBundle ships 32 Stimulus controllers located in `assets/controllers/`.
 
 ## Eager vs. Lazy loading
 
@@ -18,7 +18,7 @@ Loaded on every page, immediately at bootstrap. These controllers are wired dire
 | `lumine-modal-crud` | CRUD create/edit modal rendered in the layout |
 | `lumine-toast` | Flash message display (`flash_messages.html.twig`) |
 
-### Lazy (26 controllers)
+### Lazy (27 controllers)
 
 Loaded on-demand via `stimulusFetch: 'lazy'`. The browser downloads the controller JS only when a matching `data-controller` attribute is detected in the DOM. Pages that do not use a given feature pay zero cost for it.
 
@@ -36,6 +36,7 @@ Loaded on-demand via `stimulusFetch: 'lazy'`. The browser downloads the controll
 | `lumine-form-guard` | Edit pages (navigation guard) |
 | `lumine-inline-create` | Inline create modal |
 | `lumine-media-upload` | `FileField` / `ImageField` |
+| `lumine-nav-group` | Collapsible sidebar navigation groups |
 | `lumine-notifications` | Notifications panel in sidebar |
 | `lumine-password` | `PasswordField` |
 | `lumine-reactive-form` | Edit forms with computed/reactive fields |
@@ -50,6 +51,31 @@ Loaded on-demand via `stimulusFetch: 'lazy'`. The browser downloads the controll
 | `lumine-tags` | `TagsField` |
 | `lumine-toggle` | Collapsible section toggles |
 | `lumine-wizard` | Multi-step wizard forms |
+
+## Lazy loading (BKL-220)
+
+Symfony UX Stimulus supports per-controller lazy loading: a controller file is only fetched by the browser once a matching `data-controller` attribute shows up in the DOM. This is opt-in via a magic comment on the **first line** of the controller file:
+
+```js
+/* stimulusFetch: 'lazy' */
+import { Controller } from '@hotwired/stimulus';
+
+export default class extends Controller {
+    // ...
+}
+```
+
+The AssetMapper / UX Stimulus bridge reads this comment at bundle-generation time and registers the controller as a dynamic `import()` instead of a static one in `controllers.json`. Simple pages (e.g. a list view with no `RepeaterField`, no dashboard chart) never download the JS for controllers they don't use, which keeps the initial JS payload small.
+
+27 of the bundle's 32 controllers are annotated this way. The remaining 5 stay eager because they back universal, layout-level UI that must be initialized before any interaction — deferring them would risk a flash of uninitialized content:
+
+| Controller | Why it stays eager |
+|---|---|
+| `lumine-layout` | Sidebar open/close, dark-mode toggle — present on every page |
+| `lumine-modal-action` | Modal action container wired directly into `layout.html.twig` |
+| `lumine-confirm-modal` | Confirmation dialog rendered in the layout on every page |
+| `lumine-modal-crud` | CRUD create/edit modal rendered in the layout on every page |
+| `lumine-toast` | Flash message display, included via `flash_messages.html.twig` on every page |
 
 ## Adding a new controller
 

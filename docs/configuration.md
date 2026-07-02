@@ -67,6 +67,7 @@ lumine_admin:
     route_prefix: '/admin'       # URL prefix for all admin routes
     primary_color: 'indigo'      # Tailwind color name for buttons and accents
     dark_mode: false             # Static default — users can toggle at runtime
+    showcase_features: false     # Demo/dev only — never force true in production
     locales: ['en', 'fr']        # Locales exposed in the admin language switcher
 
     security:
@@ -141,6 +142,14 @@ stylesheet setup.
 | `lumine_admin.dark_mode` | `false` | `bool` |
 
 Static default loaded on first visit. Users can toggle dark mode at runtime; the choice is stored in `localStorage`.
+
+### `showcase_features`
+
+| Key | Default | Type |
+|---|---|---|
+| `lumine_admin.showcase_features` | `false` | `bool` |
+
+Renders a "Demonstrated features" callout on top of each page, exposed to Twig as `admin.showcase_features`. Intended for demo/dev environments to highlight bundle capabilities; disable by default so it never leaks into real applications. Enable it only under `when@dev`/`when@test` in `config/packages/lumine_admin.yaml` — never force it on in production.
 
 ### `locales`
 

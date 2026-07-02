@@ -135,3 +135,92 @@ Extend the bundle layout as you would for any custom page:
 | Base class required | Yes (`AbstractAdminPage`) | No |
 | Sidebar navigation | Yes (configurable) | No — not shown in sidebar |
 | Use case | Dedicated admin screen | Existing controller action reused in admin |
+
+## Cluster Landing Pages
+
+A cluster landing page is an ordinary `#[AsAdminPage]` page used as a domain entry point: it lists a set of related resources with their record counts and links into each, before the user drills into a specific resource list. There is no dedicated base class — the pattern is just `AbstractAdminPage` plus `ResourceRegistry`.
+
+### Example
+
+`App\Admin\ShopClusterPage` groups the shop domain's resources behind a single `/shop` landing page:
+
+```php
+namespace App\Admin;
+
+use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\Attribute\AsAdminPage;
+use Sensiolabs\LumineAdminBundle\Page\AbstractAdminPage;
+use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
+
+#[AsAdminPage(
+    route: '/shop',
+    title: 'page.shop.title',
+    label: 'page.shop.label',
+    icon: 'shopping-bag',
+    order: 1,
+    group: 'nav.group.catalog',
+)]
+final class ShopClusterPage extends AbstractAdminPage
+{
+    /** @var list<class-string> */
+    private const RESOURCE_CLASSES = [
+        ProductResource::class,
+        OrderResource::class,
+        CategoryResource::class,
+        TagResource::class,
+    ];
+
+    public function __construct(
+        private readonly ResourceRegistry $registry,
+        private readonly EntityManagerInterface $em,
+    ) {}
+
+    public function getTemplate(): string
+    {
+        return 'admin/shop_cluster.html.twig';
+    }
+
+    public function getContext(): array
+    {
+        $resources = [];
+        foreach (self::RESOURCE_CLASSES as $class) {
+            $resource = $this->registry->getByClass($class);
+            if ($resource === null) {
+                continue;
+            }
+
+            $resources[] = [
+                'label' => $resource->getLabel(),
+                'icon' => $resource->getIcon(),
+                'slug' => $resource->getSlug(),
+                'count' => $this->em->getRepository($resource->getEntityClass())->count([]),
+            ];
+        }
+
+        return ['resources' => $resources];
+    }
+}
+```
+
+For each resource class, `getContext()` looks it up in `ResourceRegistry::getByClass()` and skips it silently if it is not registered, so the cluster stays resilient to resources being removed or renamed. The record count comes straight from the entity's repository via `EntityManagerInterface::getRepository()->count([])`.
+
+### Template
+
+The template renders one card per resource, linking to the standard resource list route with the resource's slug:
+
+```twig
+{% extends '@LumineAdmin/layout.html.twig' %}
+
+{% block content %}
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {% for resource in resources %}
+            <a href="{{ path('admin_resource_list', {resourceSlug: resource.slug}) }}">
+                <h2>{{ resource.label|trans }}</h2>
+                <p>{{ resource.count }}</p>
+            </a>
+        {% endfor %}
+    </div>
+{% endblock %}
+```
+
+Because a cluster landing page is a normal `#[AsAdminPage]`, it inherits the same sidebar, breadcrumb, security (`role` + global `guard_role`) and GET-only constraints described above — nothing extra to configure.

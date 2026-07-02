@@ -19,9 +19,9 @@ public function configureFields(): FieldCollection
 {
     return FieldCollection::make([
         Section::make('Pricing')
-            ->description('Commercial fields shown together.')
-            ->columns(2)
-            ->fields([
+            ->withDescription('Commercial fields shown together.')
+            ->withColumns(2)
+            ->withFields([
                 MoneyField::make('price')->setCurrency('EUR'),
                 BooleanField::make('inStock')->setLabel('In stock'),
             ]),
@@ -67,10 +67,10 @@ Use `Section` for small groups of related fields:
 
 ```php
 Section::make('Pricing')
-    ->description('Values used by sales and inventory workflows.')
-    ->columns(2)
-    ->collapsible()
-    ->fields([
+    ->withDescription('Values used by sales and inventory workflows.')
+    ->withColumns(2)
+    ->withCollapsible()
+    ->withFields([
         MoneyField::make('price')->setCurrency('EUR'),
         BooleanField::make('inStock')->setLabel('In stock'),
     ])
@@ -79,14 +79,34 @@ Section::make('Pricing')
 | Method | Description |
 |---|---|
 | `Section::make(string $title)` | Creates a titled section. |
-| `description(string $description)` | Adds helper text under the title. |
-| `columns(int $n)` | Renders form fields in `n` columns. Values below `1` are normalized to `1`. |
-| `collapsible(bool $collapsible = true)` | Renders the form section with a client-side expand/collapse control. |
-| `fields(array $fields)` | Adds the fields contained in the section. |
+| `withDescription(string $description)` | Adds helper text under the title. |
+| `withColumns(int $n)` | Renders form fields in `n` columns. Values below `1` are normalized to `1`. |
+| `withFields(array $fields)` | Adds the fields contained in the section. |
 
 On create and edit forms, a section is rendered as a grouped panel. Collapsible sections are open by default and can be toggled by the user. On the detail page, a section renders as a read-only block with labels and rendered values; the collapsible behavior is not used on detail.
 
 Column layouts are a presentation hint for forms. They do not affect the list, detail field order, validation, Doctrine mapping or form submission.
+
+### Collapsible sections
+
+Call `withCollapsible()` to render the section with a client-side expand/collapse control:
+
+```php
+Section::make('Classification')
+    ->withDescription('Categorization used for search and reporting.')
+    ->withCollapsible()
+    ->withFields([
+        RelationField::forEntity('category', Category::class),
+        TagsField::make('tags')->hideOnIndex(),
+    ])
+```
+
+| Method | Description |
+|---|---|
+| `withCollapsible(bool $collapsible = true)` | Renders the form section with a client-side expand/collapse control. Pass `false` to disable it again on a previously collapsible section. |
+| `isCollapsible()` | Returns whether the section is collapsible. |
+
+Collapsible sections are powered by the bundled `lumine-collapsible` Stimulus controller and are open by default; the user toggles the panel closed. The controller respects the `prefers-reduced-motion` media feature and skips the expand/collapse transition when it is set. Collapsible state is a client-side presentation concern only — all fields stay in the DOM and are submitted with the form regardless of the panel's open/closed state. On the detail page, sections always render as read-only blocks; the collapsible behavior is not used there.
 
 ## `Tabs`
 

@@ -104,12 +104,41 @@ final class AppDashboard extends AbstractDashboard
 | Method | Description |
 |---|---|
 | `configureWidgets(): array` | Required. Return widget instances rendered on the dashboard page. |
-| `configureNavigation(): array` | Optional. Return `NavigationGroup`, `NavigationLink` and `NavigationSeparator` instances for the sidebar. |
+| `configureNavigation(): array` | Optional. Return `NavigationGroup`, `NavigationLink`, `NavigationDashboard` and `NavigationSeparator` instances for the sidebar. |
 | `configureFilters(): array` | Optional. Return `DashboardFilter` instances rendered as a GET filter bar above the widgets. |
+| `getTitle(): string` | Optional. Page title shown above the widgets. Defaults to the `nav.dashboard` translation key. |
+| `getSubtitle(): string` | Optional. Page subtitle shown under the title. Defaults to the `dashboard.subtitle` translation key. |
+| `getShowcasedFeatures(): array` | Optional. See [Showcased Features](#showcased-features). |
 
 Resource links are filtered for the current user through the `LUMINE_ADMIN_LIST` voter attribute. Empty resource groups are omitted after filtering; external links and separators are left unchanged. Direct list routes use the same decision.
 
 Only the first registered dashboard service is used by the current registry.
+
+### Title and Subtitle
+
+Override `getTitle()` and `getSubtitle()` to customize the heading rendered above the dashboard widgets:
+
+```php
+final class AppDashboard extends AbstractDashboard
+{
+    public function getTitle(): string
+    {
+        return 'Sales overview';
+    }
+
+    public function getSubtitle(): string
+    {
+        return 'Key metrics for the current quarter';
+    }
+
+    public function configureWidgets(): array
+    {
+        return [];
+    }
+}
+```
+
+Both methods return plain strings, so translation keys and literal text are both accepted; pass a translation key to have it resolved through the standard Twig `trans` filter. The defaults (`nav.dashboard` and `dashboard.subtitle`) are bundle translation keys, kept for backward compatibility when neither method is overridden.
 
 ## Stats Cards
 
@@ -454,8 +483,31 @@ NavigationGroup::make('Commerce')
 | `NavigationGroup::make(string $label)` | Creates a group with a visible label. |
 | `setIcon(string $icon)` | Stores an icon name for the group. |
 | `add(string $resourceClass)` | Adds a resource class to the group. |
+| `collapsible(bool $openByDefault = true)` | Makes the group expandable/collapsible in the sidebar. |
+| `isCollapsible(): bool` | Whether the group was made collapsible. |
+| `isOpenByDefault(): bool` | The initial open state passed to `collapsible()`. |
 
 The current sidebar template renders group labels and resource links. Resource icons come from `#[AsAdminResource]`; group icon storage is part of the public value object, but current markup may not display it.
+
+#### Collapsible groups
+
+Call `collapsible()` to let users expand or collapse a group in the sidebar:
+
+```php
+NavigationGroup::make('Commerce')
+    ->setIcon('shopping-cart')
+    ->add(OrderResource::class)
+    ->add(InvoiceResource::class)
+    ->collapsible(openByDefault: false);
+```
+
+Without `collapsible()`, the group renders as a static, always-expanded section — this is the default and remains backward compatible with existing dashboards.
+
+When collapsible, the group is driven by the `lumine-nav-group` Stimulus controller:
+
+- The open/closed state is persisted to `localStorage`, so it survives page navigation.
+- The group auto-expands, regardless of its stored or default state, when one of its resources is the currently active page.
+- The expand/collapse transition is skipped when the user has `prefers-reduced-motion` enabled.
 
 ### Navigation Links
 
@@ -466,6 +518,24 @@ NavigationLink::make('Documentation', 'https://symfony.com/doc/current/index.htm
 ```
 
 Only `http` and `https` URLs are accepted. Other schemes throw an `InvalidArgumentException`.
+
+### Navigation Dashboards
+
+`NavigationDashboard` renders a type-safe sidebar link to another dashboard, referenced by class name instead of a hardcoded URL:
+
+```php
+use Sensiolabs\LumineAdminBundle\Navigation\NavigationDashboard;
+
+NavigationDashboard::make(SalesDashboard::class, 'Sales');
+```
+
+| Method | Description |
+|---|---|
+| `NavigationDashboard::make(string $dashboardClass, ?string $label = null)` | Creates a link to the given `AbstractDashboard` subclass. `$label` overrides the target dashboard's own label when set. |
+| `getDashboardClass(): string` | Returns the target dashboard class. |
+| `getCustomLabel(): ?string` | Returns the label override, or `null` to fall back to the target dashboard's label. |
+
+The link URL is generated from the target dashboard's `#[AsDashboard(slug:)]`. The item is rendered with `aria-current="page"` when the target dashboard is the one currently being viewed.
 
 ### Navigation Separators
 
@@ -504,6 +574,38 @@ final class ProductResource extends AbstractResource
 Badges with value `0` or less are not displayed. If the callback throws an exception, the badge resolves to `0` and is omitted.
 
 The bundled sidebar currently maps these color names to CSS classes: `primary`, `red`, `green`, `yellow` and `gray`. Any other value falls back to the primary color.
+
+## Showcased Features
+
+Override `getShowcasedFeatures()` to list the bundle capabilities a dashboard demonstrates:
+
+```php
+final class AppDashboard extends AbstractDashboard
+{
+    public function getShowcasedFeatures(): array
+    {
+        return [
+            ['key' => 'stats_card_trend', 'label' => 'Stats card trend indicator', 'doc' => '/docs/dashboard.html#stats-cards'],
+            ['key' => 'dashboard_filters', 'label' => 'dashboard.showcase.filters'],
+        ];
+    }
+
+    public function configureWidgets(): array
+    {
+        return [];
+    }
+}
+```
+
+Each entry is an associative array:
+
+| Key | Description |
+|---|---|
+| `key` | Required. Stable identifier for the feature. |
+| `label` | Required. Translatable label — a translation key or literal text. |
+| `doc` | Optional. URL to the related documentation page. |
+
+When the list is non-empty and the `lumine_admin.showcase_features` configuration flag is enabled, a "Demonstrated features" callout renders atop the dashboard page. The default implementation returns `[]`, which renders no callout, so the hook is fully backward compatible. See the [configuration reference](configuration.md) for the flag and the [resource reference](resources.md) for the equivalent hook on `AbstractResource`.
 
 ## Current Limitations
 

@@ -43,6 +43,20 @@ TextField::make('name')
     ->onlyOnDetail()              // show on detail view only, hidden on index and form
 ```
 
+### Field permissions (`->setPermission()`)
+
+Every field implements `SecuredFieldInterface` and accepts a role or an expression:
+
+```php
+TextField::make('salary')
+    ->setPermission('ROLE_HR');
+
+TextField::make('internalNote')
+    ->setPermission(new Expression('is_granted("ROLE_MANAGER")'));
+```
+
+`getPermission()` returns the configured `string|Expression|null`. Fields whose permission is not granted to the current user are removed from both the list and the form. See [Security Reference](security.md) for how permissions are evaluated and how this interacts with resource- and record-level authorization.
+
 ### Toggleable index columns (`->toggleable()`)
 
 Calling `toggleable()` on a field shown on the index adds it to the accessible **Columns** menu:
@@ -131,6 +145,25 @@ ChoiceField::make('type')
 
 `null` values always render as `—` regardless of badge mode. Unknown/invalid color strings fall back to `gray`.
 Calling both `->colors()` and `->color()` on the same field throws a `LogicException`.
+
+### Badge icons (`->icons()`)
+
+Associates an icon with each value of a badge field, alongside `->colors()`. Keyed the same way (string value, or `BackedEnum->value` / `UnitEnum->name`).
+
+```php
+EnumField::forEnum('status', OrderStatus::class)
+    ->badge()
+    ->colors([
+        OrderStatus::Processing->value => 'yellow',
+        OrderStatus::Shipped->value    => 'blue',
+    ])
+    ->icons([
+        OrderStatus::Processing->value => 'spinner',
+        OrderStatus::Shipped->value    => 'package',
+    ])
+```
+
+`->icons()` auto-enables badge mode — `->badge()` is implicit. Icons are resolved through the configured `IconRendererInterface` (`->withIconRenderer()`); values with no matching key render without an icon. `null` values still render as `—`.
 
 ### Field help text (`->withHelp()`)
 

@@ -114,6 +114,33 @@ When polling is active, a pause/resume button appears automatically in the list 
 - Polling stops automatically when the component is disconnected from the DOM (browser tab hidden, navigated away).
 - Do not enable polling on resources with expensive queries or very large data sets without measuring the impact.
 
+## Mercure Topics
+
+Call `mercure()` in the resource constructor, or declare `mercureTopics` on `#[AsAdminResource]`, to enable live updates instead of polling:
+
+```php
+public function __construct()
+{
+    parent::__construct();
+    $this->mercure('products/updates');
+}
+```
+
+```php
+#[AsAdminResource(label: 'Products', mercureTopics: ['products/updates'])]
+final class ProductResource extends AbstractResource
+{
+    // ...
+}
+```
+
+`getMercureTopics()` returns the topics passed to `mercure()` when set; otherwise it falls back to the attribute's `mercureTopics`. Both paths share the same guards:
+
+- Requires the Mercure hub: throws `\LogicException` if `symfony/mercure-bundle` (or `symfony/ux-mercure`) is not installed.
+- Cannot be combined with `poll()` on the same resource: calling `poll()` after `mercure()`/`mercureTopics`, or vice versa, throws `\LogicException`. Choose one refresh strategy per resource.
+
+`mercure()` additionally throws `\InvalidArgumentException` when called with no topics.
+
 Autodiscovery depends on normal Symfony service registration. A typical application uses:
 
 ```yaml
@@ -217,6 +244,24 @@ An action must be configured before its route can be used. For example, `admin_r
 Action-level roles can be added with `->requireRole('ROLE_NAME')`. Symfony voters receive the resource and optional record for CRUD, import/export and restore as described below.
 
 ## Optional Hooks
+
+### Showcased features
+
+Override `getShowcasedFeatures(): array` to list the bundle capabilities a resource's pages demonstrate:
+
+```php
+public function getShowcasedFeatures(): array
+{
+    return [
+        ['key' => 'mercure', 'label' => 'Live updates via Mercure', 'doc' => 'resources.md#mercure-topics'],
+        ['key' => 'bulk_actions', 'label' => 'admin.showcase.bulk_actions'],
+    ];
+}
+```
+
+Each descriptor is an associative array with a stable `key`, a translatable `label` (translation key or literal text), and an optional `doc` URL to the related documentation page. The default implementation returns `[]`.
+
+When the `lumine_admin.showcase_features` flag is enabled, the returned descriptors render a "Demonstrated features" callout on the resource's pages. An empty list renders no callout, so the hook is fully backward compatible. See the [`showcase_features` configuration reference](configuration.md#showcase_features) for enabling the flag; it is intended for demo/dev environments only.
 
 ### Form options and validation groups
 
