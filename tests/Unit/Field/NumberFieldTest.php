@@ -86,17 +86,9 @@ final class NumberFieldTest extends TestCase
 
     public function testSetMinIsDeprecated(): void
     {
-        $field = null;
-
-        set_error_handler(static function (int $errno, string $errstr) use (&$field): bool {
-            restore_error_handler();
-
-            return false;
-        }, \E_USER_DEPRECATED);
+        $this->expectUserDeprecationMessage('"Sensiolabs\LumineAdminBundle\Field\NumberField::setMin()" is deprecated, use "withMin()" instead.');
 
         $field = NumberField::new('price')->setMin(5.0);
-
-        restore_error_handler();
 
         self::assertSame(5.0, $field->getFormOptions()['attr']['min']);
     }

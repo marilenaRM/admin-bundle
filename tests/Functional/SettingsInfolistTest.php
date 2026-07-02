@@ -72,7 +72,7 @@ final class SettingsInfolistTest extends WebTestCase
         $setting = $this->createSetting('#3b82f6');
 
         $this->client->loginUser($this->createAdminUser());
-        $this->client->request('GET', "/admin/setting/{$setting->getId()}");
+        $crawler = $this->client->request('GET', "/admin/setting/{$setting->getId()}");
 
         $this->assertResponseIsSuccessful();
 
@@ -82,10 +82,12 @@ final class SettingsInfolistTest extends WebTestCase
         // TextEntry — raw brand color value
         $this->assertSelectorTextContains('body', '#3b82f6');
 
-        // BadgeEntry — swatch derived from brand color (#3b82f6 -> blue palette)
-        $content = (string) $this->client->getResponse()->getContent();
-        $this->assertStringContainsString('bg-blue-100', $content);
-        $this->assertStringContainsString('text-blue-800', $content);
+        // BadgeEntry — swatch derived from brand color (#3b82f6 -> blue palette).
+        // Scope the assertion to the infolist badge itself; page chrome such as
+        // the showcase banner and sidebar also carries blue utility classes.
+        $swatchClass = $crawler->filter('dd span.rounded-full')->attr('class');
+        $this->assertStringContainsString('bg-blue-100', $swatchClass);
+        $this->assertStringContainsString('text-blue-800', $swatchClass);
 
         // TextEntry — items per page
         $this->assertSelectorTextContains('body', '25');
@@ -99,12 +101,15 @@ final class SettingsInfolistTest extends WebTestCase
         $setting = $this->createSetting('#123456');
 
         $this->client->loginUser($this->createAdminUser());
-        $this->client->request('GET', "/admin/setting/{$setting->getId()}");
+        $crawler = $this->client->request('GET', "/admin/setting/{$setting->getId()}");
 
         $this->assertResponseIsSuccessful();
 
-        $content = (string) $this->client->getResponse()->getContent();
-        $this->assertStringContainsString('bg-gray-100', $content);
-        $this->assertStringNotContainsString('bg-blue-100', $content);
+        // Scope to the infolist badge: an unknown hex must fall back to the gray
+        // palette. Asserting on the whole page would match unrelated blue chrome
+        // (showcase banner, sidebar) and give a false negative.
+        $swatchClass = $crawler->filter('dd span.rounded-full')->attr('class');
+        $this->assertStringContainsString('bg-gray-100', $swatchClass);
+        $this->assertStringNotContainsString('bg-blue-100', $swatchClass);
     }
 }

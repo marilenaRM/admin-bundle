@@ -1,0 +1,6 @@
+# Mirror the built-in "test" environment: tolerate the unresolved "tailwindcss"
+# import in styles/app.css (resolved at build time, not in tests) instead of
+# failing strictly, which would break the admin layout rendering.
+framework:
+    asset_mapper:
+        missing_import_mode: warn
