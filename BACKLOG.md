@@ -12,6 +12,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 | Priorité | ID | Sujet |
 |---|---|---|
+| demo P3 ✅ | [BKL-244](#bkl-244---demop3-démontrer-filterlayout-non-défaut-collapsiblepanel--abovecontent) | Démontrer les `FilterLayout` non-défaut (`CollapsiblePanel` / `AboveContent`) |
 | feature P2 🔲 | [BKL-242](#bkl-242---featurep2-peupler-getshowcasedfeatures-sur-les-resources-de-la-démo) | Peupler `getShowcasedFeatures()` sur les resources de la démo |
 | feature P2 ✅ | [BKL-241](#bkl-241---featurep2-mécanisme-dencart--fonctionnalités-démontrées--par-page) | Mécanisme d'encart « Fonctionnalités démontrées » par page |
 | review-debt P3 ✅ | [BKL-240](#bkl-240---review-debtp3-employeetablesummarytest--pagetotal-aggregation-paths-non-distingués) | `EmployeeTableSummaryTest` — page/total aggregation paths non distingués |
@@ -3871,18 +3872,21 @@ $manager->persist($product);
 
 ---
 
-### BKL-244 - [demo/P3] Démontrer `FilterLayout::Sidebar` et `FilterLayout::Modal`
+### BKL-244 - [demo/P3] Démontrer les `FilterLayout` non-défaut (`CollapsiblePanel` / `AboveContent`)
 
-**Constat :** Le bundle fournit `src/Filter/FilterLayout.php` avec 3 dispositions (Inline/Sidebar/Modal), mais **la démo n'utilise que le défaut Inline** (`grep -rn "getFilterLayout\|FilterLayout::" app/src/Admin/` → vide). Filament présente ses filtres en dropdown/modal ; ces layouts sont une capacité vendable sans vitrine.
+**Constat :** Le bundle fournit `src/Filter/FilterLayout.php` avec trois dispositions, mais la démo n'utilisait que le défaut `Inline` (`grep -rn "getFilterLayout" app/src/Admin/` → vide). Ces layouts sont une capacité vendable restée sans vitrine.
 
-**Comportement attendu :** Au moins une resource démontre `FilterLayout::Sidebar` et une autre `FilterLayout::Modal`, en plus des resources restant en Inline.
+**Note d'API :** l'audit initial supposait des cas `Sidebar`/`Modal`, mais l'enum réel expose `Inline`, `CollapsiblePanel` et `AboveContent`. L'intention (démontrer les layouts non-défaut) est câblée sur ces cas réels ; le rendu des trois modes est déjà géré par `templates/components/ResourceList.html.twig` (non modifié).
 
-**Détail d'implémentation :**
+**Comportement attendu :** au moins une resource démontre chaque layout non-défaut, en plus des resources restant en `Inline`.
 
-1. Sur une resource riche en filtres (ex. `ProductResource`), surcharger `getFilterLayout(): FilterLayout { return FilterLayout::Sidebar; }`.
-2. Sur une autre (ex. `OrderResource` ou `ArticleResource`), retourner `FilterLayout::Modal`.
-3. Vérifier le rendu (le composant `ResourceList`/templates gère déjà les 3 modes — ne pas ré-implémenter le rendu).
-4. **Tests** : test fonctionnel vérifiant la présence des marqueurs DOM propres à Sidebar/Modal sur les pages concernées.
+**Livré (2026-07-02) :**
+
+- `ProductResource::getFilterLayout()` → `FilterLayout::CollapsiblePanel` (resource riche en filtres, 7 filtres) — panneau repliable `data-controller="lumine-collapsible"`.
+- `ArticleResource::getFilterLayout()` → `FilterLayout::AboveContent` (4 filtres) — bandeau de filtres au-dessus du contenu.
+- `OrderResource` reste en `Inline` (défaut) pour matérialiser la divergence.
+- Aucun rendu ré-implémenté, aucune nouvelle clé de traduction (les layouts réutilisent les clés du bundle).
+- Test fonctionnel `tests/Functional/FilterLayoutDemoTest.php` (3 cas, 11 assertions) vérifiant les marqueurs DOM propres à chaque layout.
 
 **Dépend de :** aucune.
 
