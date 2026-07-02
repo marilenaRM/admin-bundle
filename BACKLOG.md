@@ -3959,7 +3959,12 @@ $manager->persist($product);
 
 ---
 
-### BKL-249 - [tech-debt/P3] Résoudre les tests fonctionnels en échec pré-existant sur `main`
+### BKL-249 - [tech-debt/P3] Résoudre les tests fonctionnels en échec pré-existant sur `main` ✅
+
+**Statut : ✅ Livré (2026-07-02)** — Suite désormais **verte** : `Tests: 2147, Assertions: 4682, 0 erreur / 0 échec / 0 risky` (baseline : 3 erreurs + 4 échecs + 1 risky). Diagnostic distinguant vrais bugs et artefacts d'environnement :
+- **Artefact de config de test (6 des 7 échecs)** — `AdminControllerEventsConfigTest` (3 erreurs) et `ImpersonationTest` (3 échecs) partageaient une seule cause : les environnements de test dédiés `test_no_events` / `test_impersonation` n'héritent pas des overrides `when@test` de l'env littéral `test`. Deux d'entre eux étaient bloquants au rendu du layout admin : `symfonycasts_tailwind.strict_mode` (défaut `true` hors env `test`, cf. `TailwindExtension::load()`) exigeait le CSS Tailwind compilé (absent en test → `Twig RuntimeError`), et `framework.asset_mapper.missing_import_mode` (défaut `strict`) rejetait l'import `@import "tailwindcss"`. Corrigé en répliquant `strict_mode: false` + `missing_import_mode: warn` dans les deux dossiers d'env (convention déjà en place pour `framework.yaml`). Le firewall `switch_user` / `ROLE_PREVIOUS_ADMIN` n'était **pas** en cause.
+- **Vrai bug de test (1 échec)** — `SettingsInfolistTest::testShowFallsBackToGraySwatchForUnknownBrandColor` assertait `assertStringNotContainsString('bg-blue-100')` sur **tout** le HTML de page ; la bannière de vitrine (`_page_showcase.html.twig`, activée par `showcase_features: true` en `when@test`, introduite par la campagne BKL-241→248) contient des chips `bg-blue-100`, d'où le faux négatif — indépendant de l'ordre d'exécution. Corrigé en scopant l'assertion au badge infolist (`dd span.rounded-full`) ; le test frère (faux positif symétrique) a été scopé de la même façon.
+- **Test risky (1)** — `NumberFieldTest::testSetMinIsDeprecated` manipulait les error handlers sans les rééquilibrer. Remplacé par l'API idiomatique PHPUnit 11.5 `expectUserDeprecationMessage()`.
 
 **Constat :** La suite complète (2147 tests) présente **3 erreurs + 4 échecs pré-existants** (indépendants des US récentes — vérifiés identiques sur `origin/main` via `git stash push -u`), plus 1 test marqué *risky*. `main` est rouge en CI depuis avant la campagne vitrine (déjà rouge à #279), et aucun ticket ne suit ces échecs. Ils masquent les vraies régressions : chaque livraison doit re-vérifier « les échecs sont-ils les mêmes que sur main ? » au lieu d'avoir une suite verte de référence.
 

@@ -1,0 +1,5 @@
+# Mirror the built-in "test" environment: skip the Tailwind asset compiler when
+# the built CSS is absent instead of throwing. Without this, strict_mode defaults
+# to true for any non-"test" environment and the admin layout fails to render.
+symfonycasts_tailwind:
+    strict_mode: false
