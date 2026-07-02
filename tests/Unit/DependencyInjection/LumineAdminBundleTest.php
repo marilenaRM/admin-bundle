@@ -113,11 +113,12 @@ final class LumineAdminBundleTest extends TestCase
         self::assertSame('Operations', $adminExtension->getArgument(0));
         self::assertSame('rose', $adminExtension->getArgument(1));
         self::assertTrue($adminExtension->getArgument(2));
-        self::assertSame(['en', 'fr'], $adminExtension->getArgument(3));
+        self::assertFalse($adminExtension->getArgument(3));
+        self::assertSame(['en', 'fr'], $adminExtension->getArgument(4));
         self::assertSame([
             'guard_role' => 'ROLE_OPS',
             'logout_route' => 'ops_logout',
-        ], $adminExtension->getArgument(4));
+        ], $adminExtension->getArgument(5));
 
         $routeLoader = $container->getDefinition(AdminRouteLoader::class);
         self::assertSame('/ops', $routeLoader->getArgument(0));
