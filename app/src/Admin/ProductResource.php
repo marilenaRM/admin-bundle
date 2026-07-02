@@ -203,11 +203,14 @@ final class ProductResource extends AbstractResource
     public function configureActions(): ActionCollection
     {
         return ActionCollection::make([
-            CreateAction::make(),
+            CreateAction::make()->withShortcut('alt+n'),
             ShowAction::make(),
             EditAction::make(),
             DeleteAction::make()->requireRole('ROLE_SUPER_ADMIN'),
-            ExportAction::make()->withFormats(['csv', 'xlsx'])->requireRole('ROLE_SUPER_ADMIN'),
+            ExportAction::make()
+                ->withFormats(['csv', 'xlsx'])
+                ->withTooltip('product.action.export_tooltip')
+                ->requireRole('ROLE_SUPER_ADMIN'),
         ]);
     }
 

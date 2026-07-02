@@ -43,6 +43,7 @@ product.filter.advanced: Advanced filters
 product.action.show_product: View
 product.action.apply_discount: Apply discount
 product.action.discount_requires_positive_price: A discount requires a positive product price.
+product.action.export_tooltip: Download the filtered product list
 
 # Category
 category.field.name: Name
@@ -58,6 +59,7 @@ order.step.items: Items
 order.field.date: Date
 order.field.cancel_reason: Reason
 order.action.cancel_order: Cancel order
+order.action.export_tooltip: Download the filtered order list
 order.field.customer: Customer
 order.field.total: Total
 order.field.status: Status

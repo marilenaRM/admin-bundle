@@ -3804,3 +3804,13 @@ $manager->persist($product);
 **Dépend de :** aucune.
 
 **Livré (2026-07-01) :** Le test crée `getPerPage() + 3` employés (lu dynamiquement via `EmployeeResource::getPerPage()`) avec des salaires distincts ; le tri par défaut (`id DESC`) fait que "page" (les derniers employés créés) et "total" (somme SQL sur l'ensemble) divergent réellement, avec une assertion explicite `assertNotSame` sur les deux sommes attendues.
+
+### BKL-246 - [demo/P3] Démontrer `withShortcut()` et `withTooltip()` sur des actions ✅
+
+**Constat :** Le bundle fournit `ShortcutCapableTrait::withShortcut()` (raccourcis clavier, `lumine_shortcuts_controller.js`) et `TooltipActionTrait::withTooltip()` (tooltips), mais aucune action de la démo ne les employait, et le toolbar de la vue liste (`ResourceList.html.twig`) ne rendait ni l'attribut de raccourci ni le tooltip pour les actions Create/Export.
+
+**Comportement attendu :** Sur `ProductResource`/`OrderResource`, l'action Create expose un raccourci clavier et l'action Export un tooltip traduit, visibles dans le DOM de la liste.
+
+**Dépend de :** aucune.
+
+**Livré (2026-07-02) :** `CreateAction::make()->withShortcut('alt+n')` et `ExportAction::make()->withTooltip('<clé>')` sur `ProductResource` et `OrderResource`. Le toolbar de `templates/components/ResourceList.html.twig` rend désormais, via garde `instanceof` (idiome existant des actions `link`/modal) : `data-controller="lumine-shortcuts"` + `data-lumine-shortcuts-target/key` sur le bouton Create, et `title` (échappé `html_attr`, `|trans`) sur les liens Export. Clés de tooltip ajoutées fr/en (`product.action.export_tooltip`, `order.action.export_tooltip`). Test fonctionnel `tests/Functional/ActionShortcutTooltipTest.php` (3 cas, 8 assertions) vérifiant la présence des attributs de raccourci et du `title` dans le DOM. Note : le contrôleur Stimulus canonicalise `ctrl/meta/alt/shift+touche` (pas de `mod`) ; `ctrl+n` entrant en conflit avec le navigateur, `alt+n` est retenu.
