@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-07-02 (BKL-241→248 ouverts — vitrine des fonctionnalités : encart « Fonctionnalités démontrées » par page + gaps de couverture ; cf. [DEMO-SHOWCASE-AUDIT.md](DEMO-SHOWCASE-AUDIT.md))
+Derniere mise a jour : 2026-07-02 (vitrine des fonctionnalités BKL-241→249 TOUTES livrées/mergées ; backlog sans item ouvert — cf. [DEMO-SHOWCASE-AUDIT.md](DEMO-SHOWCASE-AUDIT.md))
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,7 +8,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-96 items — 89 ✅ · 7 ouverts (BKL-241→244, 246→248, vitrine des fonctionnalités)
+96 items — 96 ✅ · 0 ouvert (vitrine des fonctionnalités BKL-241→249 toutes livrées)
 
 | Priorité | ID | Sujet |
 |---|---|---|
@@ -1676,7 +1676,7 @@ Livré : `BuilderBlockDefinition` (VO immutable clone-based), `BuilderField` (ex
 
 ### BKL-125 - [feature/P3] Ajouter des layouts de colonnes de table
 
-Statut : ouvert
+Statut : ✅ livré — PR #162 / #164 (`StackedColumn` + `FieldCollection::getColumnLayout()`, wiring `ResourceListComponent`)
 
 Objectif : permettre des colonnes multi-row, split et stack.
 
@@ -3190,7 +3190,7 @@ Implémentation : DataProviderPass compiler pass + class_exists(EntityManager) g
 
 ### BKL-220 - [perf/P2] Lazy-loading des Stimulus controllers
 
-Statut : ouvert
+Statut : ✅ livré — commit `1188689` (26 controllers Stimulus en `stimulusFetch: 'lazy'`)
 
 **Contexte :** le bundle embarque plusieurs Stimulus controllers dont certains sont lourds (rich text, slug, etc.). Aujourd'hui tous sont chargés à chaque page. `stimulusFetch: 'lazy'` permet de ne charger un controller que si un `data-controller` correspondant est présent dans le DOM, réduisant le JS initial sur les pages simples.
 
@@ -3237,7 +3237,7 @@ Statut : ✅ livré — `tests/Unit/DataProvider/InMemoryDataProviderTest.php` (
 
 ### BKL-219 - [feat/P2] `#[AsAdminResource]` — option `mercureTopics` dans l'attribut
 
-Statut : ouvert
+Statut : ✅ livré — PR #254 (`mercureTopics` dans `AsAdminResource`, lu par `AbstractResource::getMercureTopics()` avec gardes `class_exists` + conflit `poll()`)
 
 **Contexte :** Mercure est actuellement activable uniquement par chaînage de méthodes (`$this->mercure('topic1', ...)` dans la resource). L'objectif est de permettre la configuration directement dans le décorateur `#[AsAdminResource]`, à l'image de l'option `mercure:` dans API Platform.
 
@@ -3942,7 +3942,9 @@ $manager->persist($product);
 
 ---
 
-### BKL-248 - [demo/P3] Landing par cluster façon Filament (Shop / Blog / HR)
+### BKL-248 - [demo/P3] Landing par cluster façon Filament (Shop / Blog / HR) ✅
+
+**Statut : ✅ Livré — PR #285** — `app/src/Admin/ShopClusterPage.php` (landing du domaine Shop listant Products/Orders/Categories/Tags avec compteurs et liens), câblée dans la navigation + test fonctionnel.
 
 **Constat :** La démo groupe déjà les resources via `NavigationGroup` collapsible, mais Filament va plus loin avec des **clusters** : un top-level (ex. « Shop ») ouvre une page d'accueil de domaine listant ses resources avec compteurs et raccourcis, avant d'entrer dans une resource précise. La démo n'a pas cette page de domaine.
 
