@@ -3956,3 +3956,27 @@ $manager->persist($product);
 4. **Tests** : test fonctionnel vérifiant que la landing cluster renvoie 200 et liste les resources du domaine.
 
 **Dépend de :** aucune.
+
+---
+
+### BKL-249 - [tech-debt/P3] Résoudre les tests fonctionnels en échec pré-existant sur `main`
+
+**Constat :** La suite complète (2147 tests) présente **3 erreurs + 4 échecs pré-existants** (indépendants des US récentes — vérifiés identiques sur `origin/main` via `git stash push -u`), plus 1 test marqué *risky*. `main` est rouge en CI depuis avant la campagne vitrine (déjà rouge à #279), et aucun ticket ne suit ces échecs. Ils masquent les vraies régressions : chaque livraison doit re-vérifier « les échecs sont-ils les mêmes que sur main ? » au lieu d'avoir une suite verte de référence.
+
+**Tests concernés :**
+
+- `AdminControllerEventsConfigTest::test{Create,Update,Delete}EventNotDispatchedWhenEventsDisabled` (3 **erreurs**) — `InvalidArgumentException: The current node list is empty` (`tests/Functional/AdminControllerEventsConfigTest.php:64/84/103`) : le crawler ne trouve aucun nœud → la page rendue diffère de l'attendu quand les events sont désactivés (config kernel de test probablement non appliquée / isolation du sous-kernel).
+- `ImpersonationTest::testSwitchUserFormIsVisibleForAllowedRole` + `...IsHiddenWithoutAllowedRole` + `testExitImpersonationLinkIsShownWhenImpersonating` (3 **échecs**) — `500 Internal Server Error` sur les pages d'impersonation. Fragilité connue `switch_user` / `ROLE_PREVIOUS_ADMIN` (cf mémoire projet).
+- `SettingsInfolistTest::testShowFallsBackToGraySwatchForUnknownBrandColor` (1 **échec**) — `bg-gray-100` attendu absent du HTML rendu ; suspicion de dépendance à l'ordre d'exécution / pollution de données inter-tests sur DB partagée (le test passait sur stack isolée en BKL-247).
+- `NumberFieldTest::testSetMinIsDeprecated` (*risky*) — « Test code or tested code removed error handlers other than its own » (`tests/Unit/Field/NumberFieldTest.php:87`) : le test manipule les error handlers pour asserter la dépréciation sans les restaurer proprement.
+
+**Comportement attendu :** Suite verte (0 erreur / 0 échec / 0 risky) OU tests correctement isolés. Distinguer les vrais bugs des artefacts d'environnement (isolation DB, ordre d'exécution, config de test).
+
+**Détail d'implémentation :**
+
+1. `AdminControllerEventsConfigTest` : vérifier que la config `lumine_admin.events` désactivée est bien chargée dans le kernel de test utilisé (bundle/config `when@test` dédié) ; asserter sur un marqueur DOM stable plutôt que sur un nœud unique.
+2. `ImpersonationTest` : reproduire et dumper l'exception du 500 ; vérifier le firewall `switch_user` + `role_hierarchy` de l'app de test.
+3. `SettingsInfolistTest` : garantir l'isolation (`TRUNCATE setting` en `setUp`, un seul `Setting` par test) et l'indépendance à l'ordre.
+4. `NumberFieldTest::testSetMinIsDeprecated` : encadrer la manipulation du handler (`restore_error_handler()`) ou basculer sur `expectUserDeprecationMessage()`.
+
+**Dépend de :** aucune.
