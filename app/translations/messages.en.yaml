@@ -195,6 +195,10 @@ page.features.dashboard.title: Dashboard and navigation
 page.features.dashboard.description: Build dashboards with stats, charts and tables, then organize resources into navigation groups.
 page.features.security.title: Security
 page.features.security.description: Apply a global guard, Symfony voters, action roles and record-level permissions.
+page.shop.title: Shop
+page.shop.label: Shop
+page.shop.intro: Overview of the Shop domain. Jump straight to any resource or review its current volume.
+page.shop.records: records
 nav.link.documentation: Documentation
 
 # Settings
