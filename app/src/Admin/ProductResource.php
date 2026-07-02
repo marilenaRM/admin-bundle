@@ -39,6 +39,7 @@ use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
 use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
+use Sensiolabs\LumineAdminBundle\Filter\FilterLayout;
 use Sensiolabs\LumineAdminBundle\Filter\NumberRangeFilter;
 use Sensiolabs\LumineAdminBundle\Filter\QueryBuilderFilter;
 use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
@@ -153,6 +154,11 @@ final class ProductResource extends AbstractResource
                 ->addDateField('createdAt', 'product.field.created_at')
                 ->addRelationField('category', 'product.field.category', 'name'),
         ]);
+    }
+
+    public function getFilterLayout(): FilterLayout
+    {
+        return FilterLayout::CollapsiblePanel;
     }
 
     public function configureListWidgets(): array

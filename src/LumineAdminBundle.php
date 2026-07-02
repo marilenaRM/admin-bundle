@@ -59,6 +59,10 @@ class LumineAdminBundle extends AbstractBundle
                     ->end()
                 ->end()
                 ->booleanNode('dark_mode')->defaultFalse()->end()
+                ->booleanNode('showcase_features')
+                    ->defaultFalse()
+                    ->info('Render the "Demonstrated features" callout on top of each page. Intended for demo/dev environments; disabled by default so it never leaks into real applications.')
+                ->end()
                 ->arrayNode('locales')
                     ->scalarPrototype()->end()
                     ->defaultValue(['en', 'fr'])
@@ -135,6 +139,7 @@ class LumineAdminBundle extends AbstractBundle
         $builder->setParameter('lumine_admin.route_prefix', $config['route_prefix']);
         $builder->setParameter('lumine_admin.primary_color', $config['primary_color']);
         $builder->setParameter('lumine_admin.dark_mode', $config['dark_mode']);
+        $builder->setParameter('lumine_admin.showcase_features', $config['showcase_features']);
         $builder->setParameter('lumine_admin.locales', $config['locales']);
         $builder->setParameter('lumine_admin.security', $config['security']);
         $builder->setParameter('lumine_admin.events', $config['events']);

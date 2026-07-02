@@ -12,14 +12,9 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 | Priorité | ID | Sujet |
 |---|---|---|
-| feature P2 | [BKL-241](#bkl-241---featurep2-mécanisme-dencart--fonctionnalités-démontrées--par-page) | Mécanisme d'encart « Fonctionnalités démontrées » par page (`getShowcasedFeatures()` + bloc `page_showcase`) |
-| demo P2 | [BKL-242](#bkl-242---demop2-renseigner-les-fonctionnalités-démontrées-sur-toutes-les-resources--dashboards) | Renseigner les fonctionnalités démontrées sur toutes les resources & dashboards de la démo |
-| demo P3 | [BKL-243](#bkl-243---demop3-refonte-de-featurespage-en-index-de-vitrine) | Refonte de `FeaturesPage` en index de vitrine (feature → resource qui la démontre) |
-| demo P3 | [BKL-244](#bkl-244---demop3-démontrer-filterlayoutsidebar-et-filterlayoutmodal) | Démontrer `FilterLayout::Sidebar` et `FilterLayout::Modal` |
-| demo P3 | [BKL-245](#bkl-245---demop3-démontrer-groupablefieldinterface-groupes-de-champs) | Démontrer `GroupableFieldInterface` (groupes de champs) |
-| demo P3 | [BKL-246](#bkl-246---demop3-démontrer-withshortcut-et-withtooltip-sur-des-actions) | Démontrer `withShortcut()` et `withTooltip()` sur des actions clés |
-| demo P4 | [BKL-247](#bkl-247---demop4-démontrer-linfolist-colorpalette) | Démontrer l'infolist `ColorPalette` (ex. `SettingsResource`) |
-| demo P3 | [BKL-248](#bkl-248---demop3-landing-par-cluster-façon-filament-shop--blog--hr) | Landing par cluster façon Filament (Shop / Blog / HR) |
+| demo P3 ✅ | [BKL-244](#bkl-244---demop3-démontrer-filterlayout-non-défaut-collapsiblepanel--abovecontent) | Démontrer les `FilterLayout` non-défaut (`CollapsiblePanel` / `AboveContent`) |
+| feature P2 🔲 | [BKL-242](#bkl-242---featurep2-peupler-getshowcasedfeatures-sur-les-resources-de-la-démo) | Peupler `getShowcasedFeatures()` sur les resources de la démo |
+| feature P2 ✅ | [BKL-241](#bkl-241---featurep2-mécanisme-dencart--fonctionnalités-démontrées--par-page) | Mécanisme d'encart « Fonctionnalités démontrées » par page |
 | review-debt P3 ✅ | [BKL-240](#bkl-240---review-debtp3-employeetablesummarytest--pagetotal-aggregation-paths-non-distingués) | `EmployeeTableSummaryTest` — page/total aggregation paths non distingués |
 | feature P3 ✅ | [BKL-239](#bkl-239---featurep3-abstractfield--badges-avec-icône-par-valeur-iconsarray-map-en-complément-de-colors) | `AbstractField` — badges avec icône par valeur (`icons(array $map)`), en complément de `colors()` |
 | demo P3 ✅ | [BKL-238](#bkl-238---demop3-hrdashboard--configurefilters-manquant-capability-dashboardfilter-démontrée-sur-un-seul-dashboard) | `HrDashboard` — `configureFilters()` manquant, capability `DashboardFilter` démontrée sur un seul dashboard |
@@ -3803,6 +3798,35 @@ $manager->persist($product);
 
 ---
 
+### BKL-242 - [feature/P2] Peupler `getShowcasedFeatures()` sur les resources de la démo
+
+**Constat :** Le mécanisme d'encart (BKL-241) est livré mais aucune resource de la démo ne déclare encore de fonctionnalités : l'encart n'apparaît nulle part.
+
+**Comportement attendu :** Surcharger `getShowcasedFeatures()` sur les resources et dashboards de la démo (`app/src/Admin/`) pour lister les capacités que chaque page illustre, avec libellés traduits et liens de doc pertinents.
+
+**Dépend de :** BKL-241 ✅.
+
+**Statut :** 🔲 ouverte.
+
+---
+
+### BKL-241 - [feature/P2] Mécanisme d'encart « Fonctionnalités démontrées » par page
+
+**Constat :** La démo illustre de nombreuses capacités du bundle, mais rien n'indique au visiteur, page par page, quelles fonctionnalités sont démontrées à l'écran.
+
+**Comportement attendu :** En tête de chaque page (list/show/edit/new/import/dashboard), afficher un encart optionnel « Fonctionnalités démontrées » listant les capacités que la page illustre. Rétrocompatible (aucun encart par défaut) et désactivable pour ne pas s'imposer aux applications réelles en production.
+
+**Dépend de :** aucune. **Bloque :** BKL-242 (peuplement des resources de la démo).
+
+**Livré (2026-07-02) :**
+- Hook optionnel `getShowcasedFeatures(): array` sur `AbstractResource` **et** `AbstractDashboard` (défaut `[]` = pas d'encart). Descripteur : `{key, label, doc?}` (`label` traduit sur le domaine par défaut, `doc` = lien optionnel).
+- Bloc Twig `{% block page_showcase %}` ajouté au-dessus de `{% block content %}` dans `layout.html.twig`, surchargé dans `resource/{list,show,edit,new,import}.html.twig` et `dashboard.html.twig`. Rendu via le nouveau partial `components/_page_showcase.html.twig` (styles alignés sur la variante `info` de `_callout.html.twig`). Encart masqué si la liste est vide.
+- Flag de config `lumine_admin.showcase_features` (bool, défaut `false`), exposé en global Twig `admin.showcase_features`, activé en `when@dev` / `when@test` dans l'app démo — jamais imposé en prod.
+- Tests : unitaire (`ShowcasedFeaturesTest` — hook défaut vs override sur resource + dashboard) et fonctionnel (`PageShowcaseTest` — encart rendu avec features, absent sans). Fixture témoin `ShowcaseProductResource`.
+- **Périmètre :** mécanisme uniquement. Le peuplement des resources de la démo est traité en BKL-242.
+
+---
+
 ### BKL-240 - [review-debt/P3] `EmployeeTableSummaryTest` — page/total aggregation paths non distingués
 
 **Constat (review BKL-237) :** `tests/Functional/EmployeeTableSummaryTest.php` crée seulement 3 employés (inférieur à `getPerPage()` = 15), donc la valeur "page" (agrégation PHP sur les entités de la page courante, `ResourceListComponent::getSummaries()` ligne 607) et la valeur "total" (agrégation SQL `SUM()`, ligne 608) sont calculées sur le même jeu de données et produisent toujours le même résultat. Un bug introduit uniquement dans l'un des deux chemins de calcul ne serait pas détecté par ce test.
@@ -3812,21 +3836,6 @@ $manager->persist($product);
 **Dépend de :** aucune.
 
 **Livré (2026-07-01) :** Le test crée `getPerPage() + 3` employés (lu dynamiquement via `EmployeeResource::getPerPage()`) avec des salaires distincts ; le tri par défaut (`id DESC`) fait que "page" (les derniers employés créés) et "total" (somme SQL sur l'ensemble) divergent réellement, avec une assertion explicite `assertNotSame` sur les deux sommes attendues.
-
-### BKL-241 - [feature/P2] Mécanisme d'encart « Fonctionnalités démontrées » par page
-
-**Constat :** L'app de démo est très riche mais **aucune page n'indique quelles fonctionnalités du bundle elle démontre**. Un visiteur ne devine pas que `OrderResource` illustre wizard + repeater + table tabs + stats cards + modal action + polling + soft-delete. C'est le principal déficit de lisibilité par rapport à une vitrine (cf. `DEMO-SHOWCASE-AUDIT.md`). Les templates du bundle (`templates/resource/{list,show,edit,new}.html.twig`, `templates/dashboard.html.twig`) exposent les blocs `title`/`breadcrumb`/`header_actions`/`content` mais **aucun bloc au-dessus de `content`** permettant d'injecter un bandeau par page.
-
-**Comportement attendu :** En tête de chaque page (list/show/edit/new/dashboard), un **encart « Fonctionnalités démontrées »** (réutilisant le rendu de `templates/components/_callout.html.twig`) liste les capacités du bundle illustrées par la page, chacune avec un libellé traduit et (optionnel) un lien vers la doc correspondante (`docs/*.md`).
-
-**Détail d'implémentation :**
-
-1. Côté bundle : ajouter un hook optionnel sur `AbstractResource` et `AbstractDashboard`, ex. `public function getShowcasedFeatures(): array { return []; }` retournant une liste de descripteurs (`['key' => 'wizard', 'label' => '…', 'doc' => 'resources#wizard']` ou de simples clés de traduction). Rétrocompatible : `[]` = aucun encart.
-2. Ajouter un bloc Twig `{% block page_showcase %}{% endblock %}` **au-dessus de `{% block content %}`** dans `templates/layout.html.twig`, et l'alimenter dans `list/show/edit/new/dashboard.html.twig` à partir de `resource.getShowcasedFeatures()` / `dashboard.getShowcasedFeatures()` — rendu masqué si la liste est vide.
-3. Prévoir un flag de config (`lumine_admin.showcase_features: true` en `when@dev`/`when@test`) pour n'afficher l'encart qu'en contexte démo — le bundle ne doit pas imposer ce bandeau aux applications réelles en prod.
-4. **Tests** : test fonctionnel vérifiant qu'une resource déclarant des features rend l'encart (libellés présents) et qu'une resource sans features ne le rend pas ; test unitaire sur le hook.
-
-**Dépend de :** aucune.
 
 ---
 
@@ -3863,18 +3872,21 @@ $manager->persist($product);
 
 ---
 
-### BKL-244 - [demo/P3] Démontrer `FilterLayout::Sidebar` et `FilterLayout::Modal`
+### BKL-244 - [demo/P3] Démontrer les `FilterLayout` non-défaut (`CollapsiblePanel` / `AboveContent`)
 
-**Constat :** Le bundle fournit `src/Filter/FilterLayout.php` avec 3 dispositions (Inline/Sidebar/Modal), mais **la démo n'utilise que le défaut Inline** (`grep -rn "getFilterLayout\|FilterLayout::" app/src/Admin/` → vide). Filament présente ses filtres en dropdown/modal ; ces layouts sont une capacité vendable sans vitrine.
+**Constat :** Le bundle fournit `src/Filter/FilterLayout.php` avec trois dispositions, mais la démo n'utilisait que le défaut `Inline` (`grep -rn "getFilterLayout" app/src/Admin/` → vide). Ces layouts sont une capacité vendable restée sans vitrine.
 
-**Comportement attendu :** Au moins une resource démontre `FilterLayout::Sidebar` et une autre `FilterLayout::Modal`, en plus des resources restant en Inline.
+**Note d'API :** l'audit initial supposait des cas `Sidebar`/`Modal`, mais l'enum réel expose `Inline`, `CollapsiblePanel` et `AboveContent`. L'intention (démontrer les layouts non-défaut) est câblée sur ces cas réels ; le rendu des trois modes est déjà géré par `templates/components/ResourceList.html.twig` (non modifié).
 
-**Détail d'implémentation :**
+**Comportement attendu :** au moins une resource démontre chaque layout non-défaut, en plus des resources restant en `Inline`.
 
-1. Sur une resource riche en filtres (ex. `ProductResource`), surcharger `getFilterLayout(): FilterLayout { return FilterLayout::Sidebar; }`.
-2. Sur une autre (ex. `OrderResource` ou `ArticleResource`), retourner `FilterLayout::Modal`.
-3. Vérifier le rendu (le composant `ResourceList`/templates gère déjà les 3 modes — ne pas ré-implémenter le rendu).
-4. **Tests** : test fonctionnel vérifiant la présence des marqueurs DOM propres à Sidebar/Modal sur les pages concernées.
+**Livré (2026-07-02) :**
+
+- `ProductResource::getFilterLayout()` → `FilterLayout::CollapsiblePanel` (resource riche en filtres, 7 filtres) — panneau repliable `data-controller="lumine-collapsible"`.
+- `ArticleResource::getFilterLayout()` → `FilterLayout::AboveContent` (4 filtres) — bandeau de filtres au-dessus du contenu.
+- `OrderResource` reste en `Inline` (défaut) pour matérialiser la divergence.
+- Aucun rendu ré-implémenté, aucune nouvelle clé de traduction (les layouts réutilisent les clés du bundle).
+- Test fonctionnel `tests/Functional/FilterLayoutDemoTest.php` (3 cas, 11 assertions) vérifiant les marqueurs DOM propres à chaque layout.
 
 **Dépend de :** aucune.
 
@@ -3918,17 +3930,28 @@ $manager->persist($product);
 
 ---
 
-### BKL-247 - [demo/P4] Démontrer l'infolist `ColorPalette`
 
-**Constat :** L'entry Infolist `ColorPalette` existe dans le bundle (`src/Infolist/`) mais n'est utilisée par aucune show page de la démo (l'Infolist d'`Article` couvre déjà Text/Badge/Icon/Image/Media/KeyValue/RichText/Repeatable/Table, mais pas `ColorPalette`).
+### BKL-247 - [demo/P4] Démontrer l'infolist ColorPalette sur `SettingsResource`
 
-**Comportement attendu :** Une show page démontre `ColorPalette` — candidat naturel : `SettingsResource` (`brandColor`) ou une resource exposant un jeu de couleurs.
+**Constat (DEMO-SHOWCASE-AUDIT) :** Le helper de couleur `src/Infolist/ColorPalette.php` (normalisation d'un nom de couleur vers l'une des 8 palettes Tailwind, utilisé par `BadgeEntry`/`IconEntry`) n'était exercé par aucune show page de la démo — `SettingsResource` ne définissait pas de `configureInfolist()`.
+
+**Comportement attendu :** La show page de `SettingsResource` rend une section « Branding » via l'Infolist, incluant un swatch de couleur dérivé de `brandColor` (exercice réel de `ColorPalette::normalize()` au travers de `BadgeEntry`).
+
+**Dépend de :** aucune.
+
+**Livré (2026-07-02) :** `SettingsResource::configureInfolist()` ajoute une section `settings.detail.branding` (2 colonnes) : `TextEntry(brandColor)`, `BadgeEntry(brandColor)` dont la couleur est dérivée du hex via une table `PALETTE_BY_HEX` (Tailwind 500 → nom de palette, fallback `gray`) puis normalisée par `ColorPalette`, `TextEntry(itemsPerPage)` et `KeyValueEntry(metadata)`. Clés de traduction EN/FR ajoutées. Test fonctionnel `SettingsInfolistTest` : vérifie le rendu du swatch bleu (`bg-blue-100`/`text-blue-800`) pour `#3b82f6` et le fallback gris (`bg-gray-100`) pour un hex inconnu.
+### BKL-241 - [feature/P2] Mécanisme d'encart « Fonctionnalités démontrées » par page
+
+**Constat :** L'app de démo est très riche mais **aucune page n'indique quelles fonctionnalités du bundle elle démontre**. Un visiteur ne devine pas que `OrderResource` illustre wizard + repeater + table tabs + stats cards + modal action + polling + soft-delete. C'est le principal déficit de lisibilité par rapport à une vitrine (cf. `DEMO-SHOWCASE-AUDIT.md`). Les templates du bundle (`templates/resource/{list,show,edit,new}.html.twig`, `templates/dashboard.html.twig`) exposent les blocs `title`/`breadcrumb`/`header_actions`/`content` mais **aucun bloc au-dessus de `content`** permettant d'injecter un bandeau par page.
+
+**Comportement attendu :** En tête de chaque page (list/show/edit/new/dashboard), un **encart « Fonctionnalités démontrées »** (réutilisant le rendu de `templates/components/_callout.html.twig`) liste les capacités du bundle illustrées par la page, chacune avec un libellé traduit et (optionnel) un lien vers la doc correspondante (`docs/*.md`).
 
 **Détail d'implémentation :**
 
-1. Sur `SettingsResource`, ajouter/compléter `configureInfolist()` avec une entry `ColorPalette` alimentée par `brandColor` (et éventuellement une palette dérivée).
-2. Vérifier la signature exacte de l'entry dans `src/Infolist/` avant d'écrire.
-3. **Tests** : test fonctionnel vérifiant que la show page rend les swatches de couleur attendus.
+1. Côté bundle : ajouter un hook optionnel sur `AbstractResource` et `AbstractDashboard`, ex. `public function getShowcasedFeatures(): array { return []; }` retournant une liste de descripteurs (`['key' => 'wizard', 'label' => '…', 'doc' => 'resources#wizard']` ou de simples clés de traduction). Rétrocompatible : `[]` = aucun encart.
+2. Ajouter un bloc Twig `{% block page_showcase %}{% endblock %}` **au-dessus de `{% block content %}`** dans `templates/layout.html.twig`, et l'alimenter dans `list/show/edit/new/dashboard.html.twig` à partir de `resource.getShowcasedFeatures()` / `dashboard.getShowcasedFeatures()` — rendu masqué si la liste est vide.
+3. Prévoir un flag de config (`lumine_admin.showcase_features: true` en `when@dev`/`when@test`) pour n'afficher l'encart qu'en contexte démo — le bundle ne doit pas imposer ce bandeau aux applications réelles en prod.
+4. **Tests** : test fonctionnel vérifiant qu'une resource déclarant des features rend l'encart (libellés présents) et qu'une resource sans features ne le rend pas ; test unitaire sur le hook.
 
 **Dépend de :** aucune.
 
