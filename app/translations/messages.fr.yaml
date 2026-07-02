@@ -185,19 +185,15 @@ nav.group.hr: Ressources Humaines
 nav.group.configuration: Configuration
 page.features.title: Fonctionnalités de LumineAdminBundle
 page.features.label: Fonctionnalités
-page.features.intro: Découvrez les principales capacités fournies par le bundle et démontrées par cette application.
-page.features.crud.title: CRUD généré
-page.features.crud.description: Les ressources fournissent les parcours de liste, création, détail, édition, suppression, restauration, import et export.
-page.features.fields.title: Champs et mises en page
-page.features.fields.description: Composez les formulaires et pages détail avec des champs typés, sections, onglets et assistants.
-page.features.filters.title: Recherche et filtres
-page.features.filters.description: Combinez recherche live, tri, pagination et filtres Doctrine persistés dans l’URL.
-page.features.actions.title: Actions
-page.features.actions.description: Configurez les actions CRUD, de ligne, groupées et modales avec autorisation côté serveur.
-page.features.dashboard.title: Dashboard et navigation
-page.features.dashboard.description: Créez des dashboards avec statistiques, graphiques et tables, puis organisez les ressources en groupes de navigation.
-page.features.security.title: Sécurité
-page.features.security.description: Appliquez une garde globale, des voters Symfony, des rôles d’action et des permissions par enregistrement.
+page.features.intro: Chaque capacité fournie par le bundle, regroupée par catégorie, avec un lien direct vers la resource de démo qui l’illustre et vers sa documentation.
+page.features.category.fields: Champs & mises en page
+page.features.category.crud: Resources & CRUD
+page.features.category.filters: Filtres & recherche
+page.features.category.actions: Actions
+page.features.category.relations: Relations
+page.features.category.infolist: Infolists
+page.features.category.dashboards: Tableaux de bord
+page.features.category.security: Sécurité
 page.shop.title: Boutique
 page.shop.label: Boutique
 page.shop.intro: Vue d’ensemble du domaine Boutique. Accédez directement à chaque ressource ou consultez son volume actuel.

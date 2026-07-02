@@ -3843,7 +3843,9 @@ $manager->persist($product);
 
 ---
 
-### BKL-243 - [demo/P3] Refonte de `FeaturesPage` en index de vitrine
+### BKL-243 - [demo/P3] Refonte de `FeaturesPage` en index de vitrine ✅
+
+**Statut : ✅ Livré (2026-07-02)** — `/features` est désormais un index de vitrine dérivé des `getShowcasedFeatures()` agrégés des resources et dashboards (catalogue `ShowcaseFeature`, BKL-241/242). `FeaturesPage` injecte `ResourceRegistryInterface` + `DashboardRegistry` + `UrlGeneratorInterface` et construit dans `getContext()` la liste `catégorie → fonctionnalité → (resources de démo liées) + lien doc`, chaque fonctionnalité rattachée à une catégorie via un nouveau `ShowcaseFeature::category()` (+ `CATEGORY_ORDER`). Les clés non cataloguées (fixtures de test) sont ignorées via `tryFrom()`. Template `features.html.twig` réécrit en sections par catégorie ; anciennes clés `page.features.{crud,fields,…}.{title,description}` remplacées par `page.features.category.*` (fr/en). Test fonctionnel `tests/Functional/FeaturesIndexTest.php` (4 cas) : 200 pour ROLE_ADMIN, ≥ 3 liens vers des resources de démo, présence de liens doc, redirection 302 pour l'anonyme.
 
 **Constat :** `app/src/Admin/FeaturesPage.php` (`/features`) affiche une grille statique de 6 cartes descriptives (crud/fields/filters/actions/dashboard/security) **sans lien** vers les resources qui démontrent chaque capacité — l'inverse de l'approche « showcase » de Filament, où l'on navigue de la fonctionnalité vers son exemple vivant.
 
