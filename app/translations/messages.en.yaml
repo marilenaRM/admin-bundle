@@ -202,6 +202,9 @@ settings.field.id: ID
 settings.field.brand_color: Brand color
 settings.field.items_per_page: Items per page
 settings.field.metadata: Metadata
+settings.detail.branding: Branding
+settings.detail.branding_description: Read-only view of the application branding and defaults.
+settings.detail.brand_swatch: Brand swatch
 
 # Media
 media.field.name: Name

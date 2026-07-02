@@ -3804,3 +3804,15 @@ $manager->persist($product);
 **Dépend de :** aucune.
 
 **Livré (2026-07-01) :** Le test crée `getPerPage() + 3` employés (lu dynamiquement via `EmployeeResource::getPerPage()`) avec des salaires distincts ; le tri par défaut (`id DESC`) fait que "page" (les derniers employés créés) et "total" (somme SQL sur l'ensemble) divergent réellement, avec une assertion explicite `assertNotSame` sur les deux sommes attendues.
+
+---
+
+### BKL-247 - [demo/P4] Démontrer l'infolist ColorPalette sur `SettingsResource`
+
+**Constat (DEMO-SHOWCASE-AUDIT) :** Le helper de couleur `src/Infolist/ColorPalette.php` (normalisation d'un nom de couleur vers l'une des 8 palettes Tailwind, utilisé par `BadgeEntry`/`IconEntry`) n'était exercé par aucune show page de la démo — `SettingsResource` ne définissait pas de `configureInfolist()`.
+
+**Comportement attendu :** La show page de `SettingsResource` rend une section « Branding » via l'Infolist, incluant un swatch de couleur dérivé de `brandColor` (exercice réel de `ColorPalette::normalize()` au travers de `BadgeEntry`).
+
+**Dépend de :** aucune.
+
+**Livré (2026-07-02) :** `SettingsResource::configureInfolist()` ajoute une section `settings.detail.branding` (2 colonnes) : `TextEntry(brandColor)`, `BadgeEntry(brandColor)` dont la couleur est dérivée du hex via une table `PALETTE_BY_HEX` (Tailwind 500 → nom de palette, fallback `gray`) puis normalisée par `ColorPalette`, `TextEntry(itemsPerPage)` et `KeyValueEntry(metadata)`. Clés de traduction EN/FR ajoutées. Test fonctionnel `SettingsInfolistTest` : vérifie le rendu du swatch bleu (`bg-blue-100`/`text-blue-800`) pour `#3b82f6` et le fallback gris (`bg-gray-100`) pour un hex inconnu.

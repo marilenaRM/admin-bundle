@@ -203,6 +203,9 @@ settings.field.id: ID
 settings.field.brand_color: Couleur principale
 settings.field.items_per_page: Éléments par page
 settings.field.metadata: Métadonnées
+settings.detail.branding: Identité visuelle
+settings.detail.branding_description: Vue en lecture seule de l'identité visuelle et des valeurs par défaut de l'application.
+settings.detail.brand_swatch: Échantillon de couleur
 
 # Media
 media.field.name: Nom
