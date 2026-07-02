@@ -12,6 +12,8 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 | Priorité | ID | Sujet |
 |---|---|---|
+| feature P2 🔲 | [BKL-242](#bkl-242---featurep2-peupler-getshowcasedfeatures-sur-les-resources-de-la-démo) | Peupler `getShowcasedFeatures()` sur les resources de la démo |
+| feature P2 ✅ | [BKL-241](#bkl-241---featurep2-mécanisme-dencart--fonctionnalités-démontrées--par-page) | Mécanisme d'encart « Fonctionnalités démontrées » par page |
 | review-debt P3 ✅ | [BKL-240](#bkl-240---review-debtp3-employeetablesummarytest--pagetotal-aggregation-paths-non-distingués) | `EmployeeTableSummaryTest` — page/total aggregation paths non distingués |
 | feature P3 ✅ | [BKL-239](#bkl-239---featurep3-abstractfield--badges-avec-icône-par-valeur-iconsarray-map-en-complément-de-colors) | `AbstractField` — badges avec icône par valeur (`icons(array $map)`), en complément de `colors()` |
 | demo P3 ✅ | [BKL-238](#bkl-238---demop3-hrdashboard--configurefilters-manquant-capability-dashboardfilter-démontrée-sur-un-seul-dashboard) | `HrDashboard` — `configureFilters()` manquant, capability `DashboardFilter` démontrée sur un seul dashboard |
@@ -3792,6 +3794,35 @@ $manager->persist($product);
 **Dépend de :** aucune.
 
 **Livré (2026-07-01) :** `icons(array $map)` ajouté sur `AbstractField`, résolu par valeur dans `wrapWithBadge()` via `Symfony\UX\Icons\IconRendererInterface` (injection optionnelle post-construction `withIconRenderer()`, wiring dans `AdminController`/`ResourceListComponent`, dégradation silencieuse si `symfony/ux-icons` absent) ; démo sur `OrderResource::status` (`tabler:clock/circle-check/truck/check/x`).
+
+---
+
+### BKL-242 - [feature/P2] Peupler `getShowcasedFeatures()` sur les resources de la démo
+
+**Constat :** Le mécanisme d'encart (BKL-241) est livré mais aucune resource de la démo ne déclare encore de fonctionnalités : l'encart n'apparaît nulle part.
+
+**Comportement attendu :** Surcharger `getShowcasedFeatures()` sur les resources et dashboards de la démo (`app/src/Admin/`) pour lister les capacités que chaque page illustre, avec libellés traduits et liens de doc pertinents.
+
+**Dépend de :** BKL-241 ✅.
+
+**Statut :** 🔲 ouverte.
+
+---
+
+### BKL-241 - [feature/P2] Mécanisme d'encart « Fonctionnalités démontrées » par page
+
+**Constat :** La démo illustre de nombreuses capacités du bundle, mais rien n'indique au visiteur, page par page, quelles fonctionnalités sont démontrées à l'écran.
+
+**Comportement attendu :** En tête de chaque page (list/show/edit/new/import/dashboard), afficher un encart optionnel « Fonctionnalités démontrées » listant les capacités que la page illustre. Rétrocompatible (aucun encart par défaut) et désactivable pour ne pas s'imposer aux applications réelles en production.
+
+**Dépend de :** aucune. **Bloque :** BKL-242 (peuplement des resources de la démo).
+
+**Livré (2026-07-02) :**
+- Hook optionnel `getShowcasedFeatures(): array` sur `AbstractResource` **et** `AbstractDashboard` (défaut `[]` = pas d'encart). Descripteur : `{key, label, doc?}` (`label` traduit sur le domaine par défaut, `doc` = lien optionnel).
+- Bloc Twig `{% block page_showcase %}` ajouté au-dessus de `{% block content %}` dans `layout.html.twig`, surchargé dans `resource/{list,show,edit,new,import}.html.twig` et `dashboard.html.twig`. Rendu via le nouveau partial `components/_page_showcase.html.twig` (styles alignés sur la variante `info` de `_callout.html.twig`). Encart masqué si la liste est vide.
+- Flag de config `lumine_admin.showcase_features` (bool, défaut `false`), exposé en global Twig `admin.showcase_features`, activé en `when@dev` / `when@test` dans l'app démo — jamais imposé en prod.
+- Tests : unitaire (`ShowcasedFeaturesTest` — hook défaut vs override sur resource + dashboard) et fonctionnel (`PageShowcaseTest` — encart rendu avec features, absent sans). Fixture témoin `ShowcaseProductResource`.
+- **Périmètre :** mécanisme uniquement. Le peuplement des resources de la démo est traité en BKL-242.
 
 ---
 

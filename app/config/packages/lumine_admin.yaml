@@ -8,3 +8,11 @@ lumine_admin:
     audit_log:
         enabled: true
         entity_class: App\Entity\AdminAuditLog
+
+when@dev:
+    lumine_admin:
+        showcase_features: true
+
+when@test:
+    lumine_admin:
+        showcase_features: true

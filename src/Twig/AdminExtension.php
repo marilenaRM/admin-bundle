@@ -19,6 +19,8 @@ final class AdminExtension extends AbstractExtension implements GlobalsInterface
         private readonly string $primaryColor,
         #[Autowire(param: 'lumine_admin.dark_mode')]
         private readonly bool $darkMode,
+        #[Autowire(param: 'lumine_admin.showcase_features')]
+        private readonly bool $showcaseFeatures,
         #[Autowire(param: 'lumine_admin.locales')]
         private readonly array $locales,
         #[Autowire(param: 'lumine_admin.security')]
@@ -44,6 +46,7 @@ final class AdminExtension extends AbstractExtension implements GlobalsInterface
                 'title' => $this->title,
                 'primary_color' => $this->primaryColor,
                 'dark_mode' => $this->darkMode,
+                'showcase_features' => $this->showcaseFeatures,
                 'locales' => $this->locales,
                 'logout_route' => $this->security['logout_route'],
                 'logout_route_exists' => $this->router->getRouteCollection()->get($this->security['logout_route']) !== null,

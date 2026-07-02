@@ -38,6 +38,24 @@ abstract class AbstractDashboard
         return [];
     }
 
+    /**
+     * Bundle capabilities this dashboard demonstrates.
+     *
+     * Each descriptor is an associative array:
+     *   - key:   stable identifier for the feature
+     *   - label: translatable label (translation key or literal text)
+     *   - doc:   optional URL to the related documentation page
+     *
+     * Returning an empty list (the default) renders no showcase callout, so the
+     * hook is fully backward compatible.
+     *
+     * @return list<array{key: string, label: string, doc?: string}>
+     */
+    public function getShowcasedFeatures(): array
+    {
+        return [];
+    }
+
     final public function getDashboardAttribute(): ?AsDashboard
     {
         $reflection = new \ReflectionClass($this);
