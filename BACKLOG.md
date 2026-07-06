@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-07-02 (vitrine des fonctionnalités BKL-241→249 TOUTES livrées/mergées ; backlog sans item ouvert — cf. [DEMO-SHOWCASE-AUDIT.md](DEMO-SHOWCASE-AUDIT.md))
+Derniere mise a jour : 2026-07-06 (BKL-250 livré — fixtures démo évolutives ; backlog sans item ouvert — cf. [DEMO-SHOWCASE-AUDIT.md](DEMO-SHOWCASE-AUDIT.md))
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,10 +8,11 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-96 items — 96 ✅ · 0 ouvert (vitrine des fonctionnalités BKL-241→249 toutes livrées)
+97 items — 97 ✅ · 0 ouvert (vitrine des fonctionnalités BKL-241→249 toutes livrées)
 
 | Priorité | ID | Sujet |
 |---|---|---|
+| demo P3 ✅ | [BKL-250](#bkl-250---demop3-fixtures-démo-évolutives--dates-relatives--catalogue-produits-étoffé) | Fixtures démo évolutives : dates relatives + catalogue produits étoffé |
 | demo P3 ✅ | [BKL-244](#bkl-244---demop3-démontrer-filterlayout-non-défaut-collapsiblepanel--abovecontent) | Démontrer les `FilterLayout` non-défaut (`CollapsiblePanel` / `AboveContent`) |
 | feature P2 ✅ | [BKL-242](#bkl-242---featurep2-peupler-getshowcasedfeatures-sur-les-resources-de-la-démo) | Peupler `getShowcasedFeatures()` sur les resources de la démo |
 | feature P2 ✅ | [BKL-241](#bkl-241---featurep2-mécanisme-dencart--fonctionnalités-démontrées--par-page) | Mécanisme d'encart « Fonctionnalités démontrées » par page |
@@ -3985,5 +3986,24 @@ $manager->persist($product);
 2. `ImpersonationTest` : reproduire et dumper l'exception du 500 ; vérifier le firewall `switch_user` + `role_hierarchy` de l'app de test.
 3. `SettingsInfolistTest` : garantir l'isolation (`TRUNCATE setting` en `setUp`, un seul `Setting` par test) et l'indépendance à l'ordre.
 4. `NumberFieldTest::testSetMinIsDeprecated` : encadrer la manipulation du handler (`restore_error_handler()`) ou basculer sur `expectUserDeprecationMessage()`.
+
+**Dépend de :** aucune.
+
+---
+
+### BKL-250 - [demo/P3] Fixtures démo évolutives : dates relatives + catalogue produits étoffé ✅
+
+**Statut : ✅ Livré (2026-07-06, PR #291)** — Suite de l'état des lieux post-vitrine : les dashboards restaient représentatifs *au moment de l'écriture des fixtures* mais se dégradaient avec le temps (dernière commande figée au 2026-04-01, embauche la plus récente en 2023), et le catalogue de 7 produits restait mince face à la démo Filament.
+
+**Comportement livré :**
+
+1. **Dates relatives partout** (`app/src/DataFixtures/AppFixtures.php`) — deux helpers privés :
+   - `monthsAgo(int $months, int $day)` — ancré sur le 1er du mois courant (pas de débordement fin de mois) ; utilisé pour les `publishedAt` des 24 articles (12 mois glissants → le LineChart `articles_by_month` est toujours plein) et les dates des enregistrements soft-deleted.
+   - `daysFromToday(int $offset)` — commandes (23, réparties sur 8 mois glissants jusqu'à J-1, statuts cohérents avec l'âge : ancien = Delivered, récent = Pending), congés (passé = Approved/Rejected, futur = Pending), `deletedAt`.
+   - Embauches : chaînes relatives (`'-6 weeks'` … `'-10 years -2 months'`) → le widget `RecentHiresWidget` montre toujours des embauches fraîches.
+2. **Contenus intemporels** — titres/slugs/keywords saisonniers dé-datés (« Black Friday 2025 » → « Ventes flash », « Noël 2025 » → « Idées cadeaux high-tech », etc.) pour rester cohérents avec des dates glissantes.
+3. **Catalogue étoffé** — 7 → 24 produits, 3 → 5 catégories (+ `Stockage`, `Mobilité`), 4 produits remisés via `applyDiscount()` (contrainte `ProductDiscountFixtureTest` : « Webcam HD 1080p » -20% et « Casque audio » -15% préservés), mix in/out of stock (3 hors stock). Commandes réparties sur les 24 produits.
+
+**Contraintes vérifiées :** noms attendus par `ProductDiscountFixtureTest` et par les specs e2e (`globalSearch` cherche « hub » et « alice ») préservés ; aucun produit nommé exactement « Laptop Pro » (collision avec `AdminControllerTest`).
 
 **Dépend de :** aucune.

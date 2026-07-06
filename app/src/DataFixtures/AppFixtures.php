@@ -59,7 +59,7 @@ final class AppFixtures extends Fixture
         }
 
         $categories = [];
-        foreach (['Informatique', 'Périphériques', 'Audio'] as $name) {
+        foreach (['Informatique', 'Périphériques', 'Audio', 'Stockage', 'Mobilité'] as $name) {
             $cat = new Category();
             $cat->setName($name);
             $manager->persist($cat);
@@ -84,6 +84,23 @@ final class AppFixtures extends Fixture
             ['Webcam HD 1080p', '79.99', 'Autofocus, micro intégré, USB-C', true, null, ['Nouveau', 'Promo']],
             ['Hub USB-C 7 ports', '34.50', 'HDMI 4K, USB 3.0 x3, SD, microSD', true, 'Informatique', ['Bureautique']],
             ['Casque audio', '189.00', 'Réduction de bruit active, 30h autonomie', true, 'Audio', []],
+            ['Écran portable 15,6"', '199.00', 'Second écran Full HD USB-C, 730 g', true, 'Mobilité', ['Nouveau', 'Pro']],
+            ['SSD NVMe 2 To', '159.90', 'PCIe Gen4, 7000 Mo/s en lecture', true, 'Stockage', ['Pro']],
+            ['Disque dur externe 4 To', '109.00', 'USB 3.2, sauvegarde automatique incluse', true, 'Stockage', ['Bureautique']],
+            ['Clé USB 256 Go', '29.90', 'USB-C / USB-A double connecteur', true, 'Stockage', ['Promo']],
+            ['Station d\'accueil Thunderbolt', '249.00', '2x DisplayPort, Ethernet 2.5G, charge 96 W', true, 'Informatique', ['Pro']],
+            ['Tapis de souris XXL', '24.90', 'Surface tissu 900x400 mm, base antidérapante', true, 'Périphériques', ['Gaming']],
+            ['Enceinte Bluetooth', '89.00', 'Étanche IPX7, 20h d\'autonomie', true, 'Audio', ['Nouveau']],
+            ['Micro USB cardioïde', '119.00', 'Idéal streaming et podcast, filtre anti-pop', true, 'Audio', ['Pro']],
+            ['Barre de son PC', '69.90', 'Stéréo 2.0, connexion jack et Bluetooth', false, 'Audio', ['Promo']],
+            ['Chargeur GaN 100 W', '59.90', '3 ports USB-C + 1 USB-A, format compact', true, 'Mobilité', ['Nouveau']],
+            ['Batterie externe 20 000 mAh', '45.00', 'Charge rapide PD 65 W, écran LED', true, 'Mobilité', ['Bureautique']],
+            ['Support laptop aluminium', '39.90', 'Hauteur réglable, ventilation passive', true, 'Périphériques', ['Bureautique']],
+            ['Switch réseau 8 ports', '49.00', 'Gigabit, boîtier métal, plug and play', true, 'Informatique', []],
+            ['Routeur Wi-Fi 6', '129.90', 'Double bande AX3000, 4 antennes', true, 'Informatique', ['Nouveau']],
+            ['Casque gaming 7.1', '99.90', 'Son surround, micro rétractable, RGB', true, 'Audio', ['Gaming', 'Promo']],
+            ['Manette sans fil', '54.90', 'Compatible PC et mobile, gâchettes réglables', false, 'Périphériques', ['Gaming']],
+            ['Lampe de bureau LED', '34.90', 'Température de couleur réglable, port USB', true, 'Périphériques', ['Bureautique']],
         ];
         foreach ($products as [$name, $price, $description, $inStock, $category, $productTags]) {
             $product = new Product();
@@ -101,47 +118,51 @@ final class AppFixtures extends Fixture
                 $product->applyDiscount(20);
             } elseif ($name === 'Casque audio') {
                 $product->applyDiscount(15);
+            } elseif ($name === 'Clé USB 256 Go') {
+                $product->applyDiscount(10);
+            } elseif ($name === 'Casque gaming 7.1') {
+                $product->applyDiscount(25);
             }
             $manager->persist($product);
         }
 
         $articles = [
-            // --- Published articles spread across the last 12 months (Jul 2025 – Jun 2026) ---
+            // --- Published articles spread across the last 12 rolling months ---
             [
-                'title' => 'Lancement de notre nouveau catalogue 2025',
-                'slug' => 'lancement-nouveau-catalogue-2025',
+                'title' => 'Lancement de notre nouveau catalogue',
+                'slug' => 'lancement-nouveau-catalogue',
                 'content' => 'Découvrez notre sélection de produits high-tech pour cette année.',
                 'status' => ArticleStatus::Published,
                 'priority' => 'high',
                 'featured' => true,
                 'viewCount' => 1_452,
-                'publishedAt' => new \DateTimeImmutable('2025-07-05'),
-                'keywords' => ['catalogue', '2025', 'high-tech'],
+                'publishedAt' => self::monthsAgo(12, 5),
+                'keywords' => ['catalogue', 'high-tech'],
                 'takeaways' => ['Nouveaux laptops professionnels'],
                 'distributionChannels' => ['web', 'newsletter'],
             ],
             [
-                'title' => 'Tendances tech de l\'été 2025',
-                'slug' => 'tendances-tech-ete-2025',
+                'title' => 'Tendances tech du moment',
+                'slug' => 'tendances-tech-du-moment',
                 'content' => null,
                 'status' => ArticleStatus::Published,
                 'priority' => 'medium',
                 'featured' => false,
                 'viewCount' => 540,
-                'publishedAt' => new \DateTimeImmutable('2025-07-22'),
+                'publishedAt' => self::monthsAgo(12, 22),
                 'keywords' => ['tech', 'tendances'],
                 'takeaways' => [],
                 'distributionChannels' => ['web'],
             ],
             [
-                'title' => 'Back to school : équiper son bureau',
-                'slug' => 'back-to-school-2025',
+                'title' => 'Bien équiper son bureau',
+                'slug' => 'bien-equiper-son-bureau',
                 'content' => null,
                 'status' => ArticleStatus::Published,
                 'priority' => 'medium',
                 'featured' => false,
                 'viewCount' => 310,
-                'publishedAt' => new \DateTimeImmutable('2025-08-12'),
+                'publishedAt' => self::monthsAgo(11, 12),
                 'keywords' => ['rentree', 'bureau'],
                 'takeaways' => [],
                 'distributionChannels' => ['web'],
@@ -154,112 +175,112 @@ final class AppFixtures extends Fixture
                 'priority' => 'medium',
                 'featured' => false,
                 'viewCount' => 873,
-                'publishedAt' => new \DateTimeImmutable('2025-08-28'),
+                'publishedAt' => self::monthsAgo(11, 28),
                 'keywords' => ['audio', 'casque', 'guide'],
                 'takeaways' => ['Comparer autonomie et réduction de bruit'],
                 'distributionChannels' => ['web'],
             ],
             [
-                'title' => 'Nouveautés septembre : laptops et moniteurs',
-                'slug' => 'nouveautes-septembre-2025',
+                'title' => 'Nouveautés : laptops et moniteurs',
+                'slug' => 'nouveautes-laptops-moniteurs',
                 'content' => null,
                 'status' => ArticleStatus::Published,
                 'priority' => 'high',
                 'featured' => false,
                 'viewCount' => 720,
-                'publishedAt' => new \DateTimeImmutable('2025-09-10'),
+                'publishedAt' => self::monthsAgo(10, 10),
                 'keywords' => ['laptops', 'moniteurs'],
                 'takeaways' => [],
                 'distributionChannels' => ['web', 'newsletter'],
             ],
             [
-                'title' => 'Comparatif souris gaming 2025',
-                'slug' => 'comparatif-souris-gaming-2025',
+                'title' => 'Comparatif souris gaming',
+                'slug' => 'comparatif-souris-gaming',
                 'content' => null,
                 'status' => ArticleStatus::Published,
                 'priority' => 'medium',
                 'featured' => false,
                 'viewCount' => 430,
-                'publishedAt' => new \DateTimeImmutable('2025-09-25'),
+                'publishedAt' => self::monthsAgo(10, 25),
                 'keywords' => ['gaming', 'souris'],
                 'takeaways' => [],
                 'distributionChannels' => ['web'],
             ],
             [
-                'title' => 'Top 5 claviers mécaniques d\'octobre',
-                'slug' => 'top-claviers-mecaniques-octobre-2025',
+                'title' => 'Top 5 des claviers mécaniques',
+                'slug' => 'top-claviers-mecaniques',
                 'content' => null,
                 'status' => ArticleStatus::Published,
                 'priority' => 'medium',
                 'featured' => false,
                 'viewCount' => 650,
-                'publishedAt' => new \DateTimeImmutable('2025-10-08'),
+                'publishedAt' => self::monthsAgo(9, 8),
                 'keywords' => ['claviers', 'gaming'],
                 'takeaways' => [],
                 'distributionChannels' => ['web'],
             ],
             [
                 'title' => 'Dossier : travailler à distance efficacement',
-                'slug' => 'teletravail-efficace-2025',
+                'slug' => 'teletravail-efficace',
                 'content' => null,
                 'status' => ArticleStatus::Published,
                 'priority' => 'high',
                 'featured' => true,
                 'viewCount' => 1_100,
-                'publishedAt' => new \DateTimeImmutable('2025-10-20'),
+                'publishedAt' => self::monthsAgo(9, 20),
                 'keywords' => ['teletravail', 'productivite'],
                 'takeaways' => [],
                 'distributionChannels' => ['web', 'newsletter'],
             ],
             [
-                'title' => 'Black Friday 2025 : nos meilleures offres',
-                'slug' => 'black-friday-2025',
+                'title' => 'Ventes flash : nos meilleures offres',
+                'slug' => 'ventes-flash-meilleures-offres',
                 'content' => null,
                 'status' => ArticleStatus::Published,
                 'priority' => 'high',
                 'featured' => true,
                 'viewCount' => 2_500,
-                'publishedAt' => new \DateTimeImmutable('2025-11-28'),
-                'keywords' => ['promo', 'black-friday'],
+                'publishedAt' => self::monthsAgo(8, 28),
+                'keywords' => ['promo', 'ventes-flash'],
                 'takeaways' => [],
                 'distributionChannels' => ['web', 'newsletter', 'social'],
             ],
             [
                 'title' => 'Webcams pour visioconférence : comparatif',
-                'slug' => 'comparatif-webcams-visio-2025',
+                'slug' => 'comparatif-webcams-visio',
                 'content' => null,
                 'status' => ArticleStatus::Published,
                 'priority' => 'medium',
                 'featured' => false,
                 'viewCount' => 370,
-                'publishedAt' => new \DateTimeImmutable('2025-11-14'),
+                'publishedAt' => self::monthsAgo(8, 14),
                 'keywords' => ['webcam', 'visio'],
                 'takeaways' => [],
                 'distributionChannels' => ['web'],
             ],
             [
-                'title' => 'Idées cadeaux high-tech pour Noël 2025',
-                'slug' => 'cadeaux-noel-2025',
+                'title' => 'Idées cadeaux high-tech',
+                'slug' => 'idees-cadeaux-high-tech',
                 'content' => null,
                 'status' => ArticleStatus::Published,
                 'priority' => 'high',
                 'featured' => true,
                 'viewCount' => 1_850,
-                'publishedAt' => new \DateTimeImmutable('2025-12-05'),
-                'keywords' => ['noel', 'cadeaux'],
+                'publishedAt' => self::monthsAgo(7, 5),
+                'keywords' => ['cadeaux', 'high-tech'],
                 'takeaways' => [],
                 'distributionChannels' => ['web', 'newsletter', 'social'],
             ],
             [
-                'title' => 'Bilan tech 2025 : les innovations qui ont marqué l\'année',
-                'slug' => 'bilan-tech-2025',
+                'title' => 'Bilan tech : les innovations qui ont marqué l\'année',
+                'slug' => 'bilan-tech-annee',
                 'content' => null,
                 'status' => ArticleStatus::Published,
                 'priority' => 'medium',
                 'featured' => false,
                 'viewCount' => 920,
-                'publishedAt' => new \DateTimeImmutable('2025-12-22'),
-                'keywords' => ['bilan', '2025'],
+                'publishedAt' => self::monthsAgo(7, 22),
+                'keywords' => ['bilan', 'innovations'],
                 'takeaways' => [],
                 'distributionChannels' => ['web'],
             ],
@@ -271,112 +292,112 @@ final class AppFixtures extends Fixture
                 'priority' => 'medium',
                 'featured' => true,
                 'viewCount' => 619,
-                'publishedAt' => new \DateTimeImmutable('2026-01-10'),
+                'publishedAt' => self::monthsAgo(6, 10),
                 'keywords' => ['USB-C', 'hub', 'Thunderbolt'],
                 'takeaways' => ['Compatibilité Thunderbolt 4'],
                 'distributionChannels' => ['web', 'social'],
             ],
             [
-                'title' => 'Tendances CES 2026 : ce qu\'il faut retenir',
-                'slug' => 'tendances-ces-2026',
+                'title' => 'Tendances CES : ce qu\'il faut retenir',
+                'slug' => 'tendances-ces',
                 'content' => null,
                 'status' => ArticleStatus::Published,
                 'priority' => 'high',
                 'featured' => false,
                 'viewCount' => 1_200,
-                'publishedAt' => new \DateTimeImmutable('2026-01-25'),
-                'keywords' => ['CES', '2026', 'tech'],
+                'publishedAt' => self::monthsAgo(6, 25),
+                'keywords' => ['CES', 'salon', 'tech'],
                 'takeaways' => [],
                 'distributionChannels' => ['web', 'newsletter'],
             ],
             [
-                'title' => 'Saint-Valentin : cadeaux tech pour les amoureux',
-                'slug' => 'cadeaux-saint-valentin-2026',
+                'title' => 'Cadeaux tech à offrir en duo',
+                'slug' => 'cadeaux-tech-duo',
                 'content' => null,
                 'status' => ArticleStatus::Published,
                 'priority' => 'medium',
                 'featured' => false,
                 'viewCount' => 480,
-                'publishedAt' => new \DateTimeImmutable('2026-02-10'),
-                'keywords' => ['saint-valentin', 'cadeaux'],
+                'publishedAt' => self::monthsAgo(5, 10),
+                'keywords' => ['cadeaux', 'duo'],
                 'takeaways' => [],
                 'distributionChannels' => ['web', 'social'],
             ],
             [
                 'title' => 'Moniteurs ultrawide : top 3 du moment',
-                'slug' => 'top-moniteurs-ultrawide-2026',
+                'slug' => 'top-moniteurs-ultrawide',
                 'content' => null,
                 'status' => ArticleStatus::Published,
                 'priority' => 'medium',
                 'featured' => false,
                 'viewCount' => 390,
-                'publishedAt' => new \DateTimeImmutable('2026-02-24'),
+                'publishedAt' => self::monthsAgo(5, 24),
                 'keywords' => ['moniteurs', 'ultrawide'],
                 'takeaways' => [],
                 'distributionChannels' => ['web'],
             ],
             [
-                'title' => 'Printemps 2026 : nouvelle gamme gaming',
-                'slug' => 'nouvelle-gamme-gaming-2026',
+                'title' => 'Nouvelle gamme gaming disponible',
+                'slug' => 'nouvelle-gamme-gaming',
                 'content' => null,
                 'status' => ArticleStatus::Published,
                 'priority' => 'high',
                 'featured' => false,
                 'viewCount' => 810,
-                'publishedAt' => new \DateTimeImmutable('2026-03-15'),
+                'publishedAt' => self::monthsAgo(4, 15),
                 'keywords' => ['gaming', 'nouveautes'],
                 'takeaways' => [],
                 'distributionChannels' => ['web', 'newsletter'],
             ],
             [
                 'title' => 'Tutoriel : optimiser son setup home-office',
-                'slug' => 'optimiser-home-office-2026',
+                'slug' => 'optimiser-home-office',
                 'content' => null,
                 'status' => ArticleStatus::Published,
                 'priority' => 'medium',
                 'featured' => false,
                 'viewCount' => 560,
-                'publishedAt' => new \DateTimeImmutable('2026-04-08'),
+                'publishedAt' => self::monthsAgo(3, 8),
                 'keywords' => ['home-office', 'setup'],
                 'takeaways' => [],
                 'distributionChannels' => ['web'],
             ],
             [
-                'title' => 'Tests audio : nos meilleurs picks d\'avril',
-                'slug' => 'tests-audio-avril-2026',
+                'title' => 'Tests audio : nos meilleurs picks du moment',
+                'slug' => 'tests-audio-picks-du-moment',
                 'content' => null,
                 'status' => ArticleStatus::Published,
                 'priority' => 'medium',
                 'featured' => false,
                 'viewCount' => 290,
-                'publishedAt' => new \DateTimeImmutable('2026-04-22'),
+                'publishedAt' => self::monthsAgo(3, 22),
                 'keywords' => ['audio', 'tests'],
                 'takeaways' => [],
                 'distributionChannels' => ['web'],
             ],
             [
-                'title' => 'Guide mai 2026 : choisir son hub USB-C',
-                'slug' => 'guide-hub-usbc-mai-2026',
+                'title' => 'Guide : choisir son hub USB-C',
+                'slug' => 'guide-choisir-hub-usbc',
                 'content' => null,
                 'status' => ArticleStatus::Published,
                 'priority' => 'medium',
                 'featured' => false,
                 'viewCount' => 340,
-                'publishedAt' => new \DateTimeImmutable('2026-05-12'),
+                'publishedAt' => self::monthsAgo(2, 12),
                 'keywords' => ['USB-C', 'hub', 'guide'],
                 'takeaways' => [],
                 'distributionChannels' => ['web'],
             ],
             [
-                'title' => 'Récap tech : les sorties du premier semestre 2026',
-                'slug' => 'recap-tech-semestre1-2026',
+                'title' => 'Récap tech : les sorties du semestre',
+                'slug' => 'recap-tech-semestre',
                 'content' => null,
                 'status' => ArticleStatus::Published,
                 'priority' => 'high',
                 'featured' => false,
                 'viewCount' => 670,
-                'publishedAt' => new \DateTimeImmutable('2026-06-15'),
-                'keywords' => ['recap', '2026'],
+                'publishedAt' => self::monthsAgo(1, 15),
+                'keywords' => ['recap', 'sorties'],
                 'takeaways' => [],
                 'distributionChannels' => ['web', 'newsletter'],
             ],
@@ -409,14 +430,14 @@ final class AppFixtures extends Fixture
             ],
             // --- Archived articles (for PieChart diversity) ---
             [
-                'title' => 'Promo printemps : -20% sur les périphériques',
-                'slug' => 'promo-printemps-20-percent-peripheriques',
-                'content' => 'Du 1er au 30 avril, profitez de 20% de réduction sur toute notre gamme de périphériques.',
+                'title' => 'Promo : -20% sur les périphériques',
+                'slug' => 'promo-20-percent-peripheriques',
+                'content' => 'Pendant un mois, profitez de 20% de réduction sur toute notre gamme de périphériques.',
                 'status' => ArticleStatus::Archived,
                 'priority' => 'high',
                 'featured' => false,
                 'viewCount' => 2_301,
-                'publishedAt' => new \DateTimeImmutable('2025-04-01'),
+                'publishedAt' => self::monthsAgo(15, 1),
                 'keywords' => ['promo', 'peripheriques'],
                 'takeaways' => ['Offre limitée au mois d\'avril'],
                 'distributionChannels' => ['web', 'newsletter', 'social'],
@@ -449,11 +470,11 @@ final class AppFixtures extends Fixture
         $deletedArticle->setPriority('low');
         $deletedArticle->setFeatured(false);
         $deletedArticle->setViewCount(0);
-        $deletedArticle->setPublishedAt(new \DateTimeImmutable('2025-02-15'));
+        $deletedArticle->setPublishedAt(self::monthsAgo(17, 15));
         $deletedArticle->setKeywords(['demo', 'soft-delete']);
         $deletedArticle->setTakeaways([]);
         $deletedArticle->setDistributionChannels([]);
-        $deletedArticle->setDeletedAt(new \DateTimeImmutable('2025-03-01'));
+        $deletedArticle->setDeletedAt(self::monthsAgo(16, 1));
         $manager->persist($deletedArticle);
 
         $note1 = new Note();
@@ -528,31 +549,41 @@ final class AppFixtures extends Fixture
 
         $allProducts = $manager->getRepository(Product::class)->findAll();
 
+        // [days ago, status, product indices] — spread over the last 8 rolling
+        // months, statuses consistent with age (old = delivered, fresh = pending)
         $orderData = [
-            ['2025-11-03', OrderStatus::Delivered, [0, 1]],
-            ['2025-11-15', OrderStatus::Delivered, [2, 3, 4]],
-            ['2025-12-01', OrderStatus::Delivered, [1, 5]],
-            ['2025-12-10', OrderStatus::Shipped,   [0, 6]],
-            ['2025-12-18', OrderStatus::Shipped,   [3, 4]],
-            ['2026-01-05', OrderStatus::Confirmed, [2, 5, 6]],
-            ['2026-01-14', OrderStatus::Confirmed, [0, 1, 2]],
-            ['2026-01-22', OrderStatus::Confirmed, [4]],
-            ['2026-02-03', OrderStatus::Pending,   [1, 3]],
-            ['2026-02-10', OrderStatus::Pending,   [5, 6]],
-            ['2026-02-15', OrderStatus::Pending,   [0, 2, 4]],
-            ['2026-03-01', OrderStatus::Cancelled, [1, 2]],
-            ['2026-03-08', OrderStatus::Cancelled, [3]],
-            ['2026-03-15', OrderStatus::Delivered, [0, 1, 3, 5]],
-            ['2026-04-01', OrderStatus::Shipped,   [2, 6]],
+            [240, OrderStatus::Delivered, [0, 1]],
+            [225, OrderStatus::Delivered, [2, 3, 4]],
+            [210, OrderStatus::Delivered, [7, 8]],
+            [195, OrderStatus::Delivered, [1, 5, 12]],
+            [180, OrderStatus::Delivered, [9, 16]],
+            [165, OrderStatus::Cancelled, [3]],
+            [150, OrderStatus::Delivered, [10, 11, 2]],
+            [135, OrderStatus::Delivered, [13, 20]],
+            [120, OrderStatus::Delivered, [0, 14, 21]],
+            [105, OrderStatus::Cancelled, [6, 17]],
+            [90,  OrderStatus::Delivered, [8, 18]],
+            [75,  OrderStatus::Delivered, [19, 22, 4]],
+            [60,  OrderStatus::Shipped,   [5, 23]],
+            [45,  OrderStatus::Delivered, [15, 7]],
+            [35,  OrderStatus::Shipped,   [11, 0, 6]],
+            [28,  OrderStatus::Shipped,   [21, 9]],
+            [21,  OrderStatus::Confirmed, [2, 13]],
+            [14,  OrderStatus::Confirmed, [16, 10, 3]],
+            [10,  OrderStatus::Confirmed, [23]],
+            [7,   OrderStatus::Pending,   [1, 20]],
+            [4,   OrderStatus::Pending,   [12, 8, 17]],
+            [2,   OrderStatus::Pending,   [14, 6]],
+            [1,   OrderStatus::Pending,   [22]],
         ];
 
-        foreach ($orderData as $i => [$date, $status, $productIndices]) {
+        foreach ($orderData as $i => [$daysAgo, $status, $productIndices]) {
             $customer = $orderCustomers[$i % count($orderCustomers)];
 
             $order = new Order();
             $order->setCustomer($customer);
             $order->setStatus($status);
-            $order->setCreatedAt(new \DateTimeImmutable($date));
+            $order->setCreatedAt(self::daysFromToday(-$daysAgo));
             $manager->persist($order);
 
             foreach ($productIndices as $j => $productIndex) {
@@ -571,7 +602,7 @@ final class AppFixtures extends Fixture
         $deletedOrder = new Order();
         $deletedOrder->setCustomer($orderCustomers[0]);
         $deletedOrder->setStatus(OrderStatus::Cancelled);
-        $deletedOrder->setCreatedAt(new \DateTimeImmutable('2026-01-02'));
+        $deletedOrder->setCreatedAt(self::daysFromToday(-185));
         $deletedOrder->setDeletedAt(new \DateTimeImmutable('-3 days'));
         $manager->persist($deletedOrder);
 
@@ -604,22 +635,24 @@ final class AppFixtures extends Fixture
         }
 
         $employees = [];
+        // Hire dates: relative strings so the "recent hires" widget always
+        // shows fresh entries; deep seniority stays realistic either way.
         $employeeData = [
-            ['Sophie',   'Lambert',   'sophie.lambert@example.com',   '2019-03-15', '72000.00', true,  'ENG'],
-            ['Thomas',   'Renard',    'thomas.renard@example.com',    '2020-06-01', '68000.00', true,  'ENG'],
-            ['Camille',  'Moreau',    'camille.moreau@example.com',   '2021-09-10', '65000.00', true,  'PRD'],
-            ['Nicolas',  'Blanc',     'nicolas.blanc@example.com',    '2018-11-20', '80000.00', true,  'PRD'],
-            ['Julie',    'Fontaine',  'julie.fontaine@example.com',   '2022-01-05', '58000.00', true,  'MKT'],
-            ['Antoine',  'Girard',    'antoine.girard@example.com',   '2017-07-12', '75000.00', false, 'MKT'],
-            ['Laura',    'Petit',     'laura.petit@example.com',      '2023-03-28', '55000.00', true,  'SAL'],
-            ['Marc',     'Dubois',    'marc.dubois@example.com',      '2016-05-03', '90000.00', true,  'SAL'],
-            ['Elise',    'Chevalier', 'elise.chevalier@example.com',  '2020-08-17', '62000.00', true,  'FIN'],
-            ['Pierre',   'Leclerc',   'pierre.leclerc@example.com',   '2019-12-01', '70000.00', false, 'FIN'],
-            ['Manon',    'Bernard',   'manon.bernard@example.com',    '2021-04-22', '60000.00', true,  'HRD'],
-            ['Romain',   'Garnier',   'romain.garnier@example.com',   '2022-10-14', '64000.00', true,  'HRD'],
-            ['Alice',    'Rousseau',  'alice.rousseau@example.com',   '2018-02-08', '78000.00', true,  'LEG'],
-            ['Kevin',    'Dupont',    'kevin.dupont@example.com',     '2023-06-19', '53000.00', true,  'OPS'],
-            ['Emma',     'Lefebvre',  'emma.lefebvre@example.com',    '2017-09-30', '66000.00', true,  'OPS'],
+            ['Sophie',   'Lambert',   'sophie.lambert@example.com',   '-7 years -4 months',  '72000.00', true,  'ENG'],
+            ['Thomas',   'Renard',    'thomas.renard@example.com',    '-6 years -1 month',   '68000.00', true,  'ENG'],
+            ['Camille',  'Moreau',    'camille.moreau@example.com',   '-20 months',          '65000.00', true,  'PRD'],
+            ['Nicolas',  'Blanc',     'nicolas.blanc@example.com',    '-7 years -8 months',  '80000.00', true,  'PRD'],
+            ['Julie',    'Fontaine',  'julie.fontaine@example.com',   '-14 months',          '58000.00', true,  'MKT'],
+            ['Antoine',  'Girard',    'antoine.girard@example.com',   '-9 years',            '75000.00', false, 'MKT'],
+            ['Laura',    'Petit',     'laura.petit@example.com',      '-4 months',           '55000.00', true,  'SAL'],
+            ['Marc',     'Dubois',    'marc.dubois@example.com',      '-10 years -2 months', '90000.00', true,  'SAL'],
+            ['Elise',    'Chevalier', 'elise.chevalier@example.com',  '-5 years -11 months', '62000.00', true,  'FIN'],
+            ['Pierre',   'Leclerc',   'pierre.leclerc@example.com',   '-6 years -7 months',  '70000.00', false, 'FIN'],
+            ['Manon',    'Bernard',   'manon.bernard@example.com',    '-5 years -3 months',  '60000.00', true,  'HRD'],
+            ['Romain',   'Garnier',   'romain.garnier@example.com',   '-10 months',          '64000.00', true,  'HRD'],
+            ['Alice',    'Rousseau',  'alice.rousseau@example.com',   '-8 years -5 months',  '78000.00', true,  'LEG'],
+            ['Kevin',    'Dupont',    'kevin.dupont@example.com',     '-6 weeks',            '53000.00', true,  'OPS'],
+            ['Emma',     'Lefebvre',  'emma.lefebvre@example.com',    '-8 years -9 months',  '66000.00', true,  'OPS'],
         ];
         foreach ($employeeData as [$fn, $ln, $email, $hire, $salary, $active, $deptCode]) {
             $emp = new Employee();
@@ -634,25 +667,27 @@ final class AppFixtures extends Fixture
             $employees[] = $emp;
         }
 
+        // [employee idx, start offset in days from today, duration in days, reason, status]
+        // Past leaves are settled (approved/rejected), upcoming ones are pending.
         $leaveData = [
-            [0,  '2026-01-06', '2026-01-10', 'Vacances d\'hiver',                  LeaveStatus::Approved],
-            [1,  '2026-02-17', '2026-02-21', 'Congé maladie',                       LeaveStatus::Approved],
-            [2,  '2026-03-01', '2026-03-05', 'Formation professionnelle',            LeaveStatus::Pending],
-            [3,  '2026-03-10', '2026-03-12', 'Événement familial',                   LeaveStatus::Pending],
-            [4,  '2025-12-23', '2026-01-03', 'Congés de fin d\'année',               LeaveStatus::Approved],
-            [5,  '2026-02-03', '2026-02-07', 'Congé sans solde',                     LeaveStatus::Rejected],
-            [6,  '2026-04-07', '2026-04-11', 'Vacances de printemps',                LeaveStatus::Pending],
-            [7,  '2026-01-19', '2026-01-23', 'Récupération heures supplémentaires',  LeaveStatus::Approved],
-            [8,  '2026-03-23', '2026-03-27', 'Congé maternité partiel',              LeaveStatus::Approved],
-            [9,  '2026-02-24', '2026-02-28', 'Accident de travail',                  LeaveStatus::Rejected],
-            [10, '2026-05-04', '2026-05-08', 'Congé annuel',                         LeaveStatus::Pending],
-            [11, '2026-01-26', '2026-01-30', 'Déménagement',                         LeaveStatus::Approved],
+            [0,  -182, 4,  'Vacances en famille',                   LeaveStatus::Approved],
+            [1,  -139, 4,  'Congé maladie',                         LeaveStatus::Approved],
+            [2,  +3,   4,  'Formation professionnelle',             LeaveStatus::Pending],
+            [3,  +9,   2,  'Événement familial',                    LeaveStatus::Pending],
+            [4,  -195, 11, 'Congés annuels',                        LeaveStatus::Approved],
+            [5,  -153, 4,  'Congé sans solde',                      LeaveStatus::Rejected],
+            [6,  +15,  4,  'Voyage à l\'étranger',                  LeaveStatus::Pending],
+            [7,  -168, 4,  'Récupération heures supplémentaires',   LeaveStatus::Approved],
+            [8,  -105, 4,  'Congé maternité partiel',               LeaveStatus::Approved],
+            [9,  -132, 4,  'Accident de travail',                   LeaveStatus::Rejected],
+            [10, +32,  4,  'Congé annuel',                          LeaveStatus::Pending],
+            [11, -161, 4,  'Déménagement',                          LeaveStatus::Approved],
         ];
-        foreach ($leaveData as [$empIdx, $start, $end, $reason, $status]) {
+        foreach ($leaveData as [$empIdx, $startOffset, $duration, $reason, $status]) {
             $lr = new LeaveRequest();
             $lr->setEmployee($employees[$empIdx])
-               ->setStartDate(new \DateTimeImmutable($start))
-               ->setEndDate(new \DateTimeImmutable($end))
+               ->setStartDate(self::daysFromToday($startOffset))
+               ->setEndDate(self::daysFromToday($startOffset + $duration))
                ->setReason($reason)
                ->setStatus($status);
             $manager->persist($lr);
@@ -677,5 +712,27 @@ final class AppFixtures extends Fixture
         $manager->persist($hourlyQuote);
 
         $manager->flush();
+    }
+
+    /**
+     * Day $day of the month $months months before now.
+     *
+     * All demo dates are relative to "today" so that dashboards (12-month
+     * charts, "recent" widgets, date filters) stay populated no matter when
+     * the fixtures are loaded. Anchored on the first day of the current month
+     * to avoid end-of-month overflow when subtracting months.
+     */
+    private static function monthsAgo(int $months, int $day): \DateTimeImmutable
+    {
+        return (new \DateTimeImmutable('first day of this month'))
+            ->modify(sprintf('-%d months +%d days', $months, $day - 1));
+    }
+
+    /**
+     * Today shifted by $offset days (negative = past, positive = future).
+     */
+    private static function daysFromToday(int $offset): \DateTimeImmutable
+    {
+        return (new \DateTimeImmutable('today'))->modify(sprintf('%+d days', $offset));
     }
 }
