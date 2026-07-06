@@ -3993,7 +3993,7 @@ $manager->persist($product);
 
 ### BKL-250 - [demo/P3] Fixtures démo évolutives : dates relatives + catalogue produits étoffé ✅
 
-**Statut : ✅ Livré (2026-07-06)** — Suite de l'état des lieux post-vitrine : les dashboards restaient représentatifs *au moment de l'écriture des fixtures* mais se dégradaient avec le temps (dernière commande figée au 2026-04-01, embauche la plus récente en 2023), et le catalogue de 7 produits restait mince face à la démo Filament.
+**Statut : ✅ Livré (2026-07-06, PR #291)** — Suite de l'état des lieux post-vitrine : les dashboards restaient représentatifs *au moment de l'écriture des fixtures* mais se dégradaient avec le temps (dernière commande figée au 2026-04-01, embauche la plus récente en 2023), et le catalogue de 7 produits restait mince face à la démo Filament.
 
 **Comportement livré :**
 
