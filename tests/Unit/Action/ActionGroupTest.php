@@ -92,4 +92,49 @@ final class ActionGroupTest extends TestCase
         $this->assertCount(1, $modalActions);
         $this->assertSame('m1', $modalActions[0]->getName());
     }
+
+    public function testDefaultHasNoPrimaryAction(): void
+    {
+        $group = ActionGroup::make('x');
+
+        $this->assertNull($group->getPrimaryAction());
+        $this->assertFalse($group->hasPrimaryAction());
+    }
+
+    public function testWithPrimaryActionSetsGetter(): void
+    {
+        $rowAction = RowAction::make('view')->setRoute('app_home', fn ($e) => []);
+        $group = ActionGroup::make('more')->withPrimaryAction($rowAction);
+
+        $this->assertSame($rowAction, $group->getPrimaryAction());
+        $this->assertTrue($group->hasPrimaryAction());
+    }
+
+    public function testWithPrimaryActionAutoAddsItIfNotAlreadyAdded(): void
+    {
+        $modalAction = ModalAction::make('cancel')->setLabel('Cancel');
+        $group = ActionGroup::make('more');
+        $group->withPrimaryAction($modalAction);
+
+        $this->assertCount(1, $group->getItems());
+        $this->assertSame([$modalAction], $group->getModalActions());
+    }
+
+    public function testWithPrimaryActionDoesNotDuplicateIfAlreadyAdded(): void
+    {
+        $rowAction = RowAction::make('view')->setRoute('app_home', fn ($e) => []);
+        $group = ActionGroup::make('more');
+        $group->add($rowAction);
+        $group->withPrimaryAction($rowAction);
+
+        $this->assertCount(1, $group->getItems());
+    }
+
+    public function testWithPrimaryActionReturnsStatic(): void
+    {
+        $group = ActionGroup::make('more');
+        $returned = $group->withPrimaryAction(RowAction::make('view')->setRoute('app_home', fn ($e) => []));
+
+        $this->assertSame($group, $returned);
+    }
 }

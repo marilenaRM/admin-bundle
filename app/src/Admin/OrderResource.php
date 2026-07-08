@@ -11,6 +11,8 @@ use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\ActionGroup;
+use Sensiolabs\LumineAdminBundle\Action\ActionGroupCollection;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
@@ -22,6 +24,7 @@ use Sensiolabs\LumineAdminBundle\Action\ExportAction;
 use Sensiolabs\LumineAdminBundle\Action\ModalAction;
 use Sensiolabs\LumineAdminBundle\Action\ReplicateAction;
 use Sensiolabs\LumineAdminBundle\Action\ModalActionCollection;
+use Sensiolabs\LumineAdminBundle\Action\RowAction;
 use Sensiolabs\LumineAdminBundle\Action\ShowAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use App\Form\OrderItemType;
@@ -66,6 +69,7 @@ final class OrderResource extends AbstractResource
             ShowcaseFeature::ModalAction,
             ShowcaseFeature::BadgeIcons,
             ShowcaseFeature::RelationManager,
+            ShowcaseFeature::ActionGroups,
         );
     }
 
@@ -185,17 +189,34 @@ final class OrderResource extends AbstractResource
     public function configureModalActions(): ModalActionCollection
     {
         return ModalActionCollection::make([
-            ModalAction::make('cancelOrder')
-                ->setLabel('order.action.cancel_order')
-                ->setIcon('x-circle')
-                ->form([
-                    TextareaField::new('reason')->setLabel('order.field.cancel_reason'),
-                ])
-                ->visibleWhen(fn (Order $record): bool => OrderStatus::Cancelled !== $record->getStatus())
-                ->disabledWhen(fn (Order $record): bool => \in_array($record->getStatus(), [OrderStatus::Shipped, OrderStatus::Delivered], true))
-                ->requiresConfirmation()
-                ->handle(fn (object $record, array $data, DataProviderInterface $dataProvider) => $record->cancel($data['reason']))
-                ->requireRole('ROLE_SUPER_ADMIN'),
+            $this->cancelOrderAction(),
+        ]);
+    }
+
+    private function cancelOrderAction(): ModalAction
+    {
+        return ModalAction::make('cancelOrder')
+            ->setLabel('order.action.cancel_order')
+            ->setIcon('x-circle')
+            ->form([
+                TextareaField::new('reason')->setLabel('order.field.cancel_reason'),
+            ])
+            ->visibleWhen(fn (Order $record): bool => OrderStatus::Cancelled !== $record->getStatus())
+            ->disabledWhen(fn (Order $record): bool => \in_array($record->getStatus(), [OrderStatus::Shipped, OrderStatus::Delivered], true))
+            ->requiresConfirmation()
+            ->handle(fn (object $record, array $data, DataProviderInterface $dataProvider) => $record->cancel($data['reason']))
+            ->requireRole('ROLE_SUPER_ADMIN');
+    }
+
+    public function configureActionGroups(): ActionGroupCollection
+    {
+        return ActionGroupCollection::make([
+            ActionGroup::make('more')
+                ->setLabel('order.action_group.more')
+                ->setIcon('ellipsis-horizontal')
+                ->setOrder(10)
+                ->add(RowAction::make('viewInvoice')->setLabel('order.action.view_invoice')->setIcon('document-text')->setRoute('admin_resource_show', fn (Order $e): array => ['resourceSlug' => 'order', 'id' => $e->getId()]))
+                ->withPrimaryAction($this->cancelOrderAction()),
         ]);
     }
 
