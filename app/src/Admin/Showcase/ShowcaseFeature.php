@@ -36,6 +36,11 @@ enum ShowcaseFeature: string
     case TableSummary = 'table_summary';
     case FormTabs = 'form_tabs';
     case OneToManyField = 'one_to_many_field';
+    case UrlField = 'url_field';
+    case TelephoneField = 'telephone_field';
+    case PercentField = 'percent_field';
+    case HiddenField = 'hidden_field';
+    case IdField = 'id_field';
 
     // Resources
     case Wizard = 'wizard';
@@ -131,7 +136,8 @@ enum ShowcaseFeature: string
             self::Copyable, self::EnumColors, self::BadgeIcons, self::ColorField,
             self::RangeField, self::KeyValueField, self::FileField, self::MediaField,
             self::ReactiveFields, self::BuilderField, self::TableSummary, self::FormTabs,
-            self::OneToManyField => 'fields',
+            self::OneToManyField, self::UrlField, self::TelephoneField, self::PercentField,
+            self::HiddenField, self::IdField => 'fields',
 
             self::Wizard, self::RepeaterField, self::TableTabs, self::TableGroups,
             self::ToggleableColumns, self::GlobalSearch, self::SoftDelete, self::Reorderable,
@@ -161,7 +167,8 @@ enum ShowcaseFeature: string
             self::Copyable, self::EnumColors, self::BadgeIcons, self::ColorField,
             self::RangeField, self::KeyValueField, self::FileField, self::MediaField,
             self::ReactiveFields, self::BuilderField, self::TableSummary, self::FormTabs,
-            self::OneToManyField => 'fields.md',
+            self::OneToManyField, self::UrlField, self::TelephoneField, self::PercentField,
+            self::HiddenField, self::IdField => 'fields.md',
 
             self::Wizard, self::RepeaterField, self::TableTabs, self::TableGroups,
             self::ToggleableColumns, self::GlobalSearch, self::SoftDelete, self::Reorderable,

@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Bundle translations for `de`, `es`, `it`, `pt`, `nl` and `pl`, alongside the existing `en`/`fr` (`translations/LumineAdminBundle.*.yaml`), with an automated key-parity test (`tests/Unit/Translation/LocaleParityTest.php`) guarding every locale against the `en` reference
+- `UrlField`, `TelephoneField`, `PercentField`, `HiddenField` and `IdField` — trivial field types for URLs, phone numbers, percentages, form-only hidden values and read-only identifiers
 - Per-page "Demonstrated features" showcase callout via the optional `getShowcasedFeatures()` hook on `AbstractResource`/`AbstractDashboard`, gated by the `lumine_admin.showcase_features` flag (disabled by default)
 - Demo app: the demo resources and dashboards now declare their showcased features (via the `ShowcaseFeature` catalog), so the showcase callout is populated across the demo
 - Transactional `validateUsing()`, `before()` and `after()` lifecycle hooks for custom modal and bulk business actions, with safe user interruption messages
