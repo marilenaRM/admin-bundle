@@ -13,7 +13,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | Priorité | ID | Sujet |
 |---|---|---|
 | feature P2 ✅ | [BKL-252](#bkl-252---featurep2-alignement-ea5--fields-triviaux-manquants-url-telephone-percent-hidden-id) | Alignement EA5 — fields triviaux manquants (Url, Telephone, Percent, Hidden, Id) |
-| feature P2 🔄 | [BKL-253](#bkl-253---featurep2-alignement-ea5--fields-intl-country-currency-language-locale-timezone) | Alignement EA5 — fields Intl (Country, Currency, Language, Locale, Timezone) |
+| feature P2 ✅ | [BKL-253](#bkl-253---featurep2-alignement-ea5--fields-intl-country-currency-language-locale-timezone) | Alignement EA5 — fields Intl (Country, Currency, Language, Locale, Timezone) |
 | feature P3 🔄 | [BKL-254](#bkl-254---featurep3-alignement-ea5--fields-riches-codeeditor-avatar-array) | Alignement EA5 — fields riches (CodeEditor, Avatar, Array) |
 | i18n P2 ✅ | [BKL-255](#bkl-255---i18np2-alignement-ea5--locales-du-bundle-au-delà-de-enfr) | Alignement EA5 — locales du bundle au-delà de EN/FR |
 | feature P3 ✅ | [BKL-256](#bkl-256---featurep3-alignement-ea5--form-theme-admin-pour-formulaires-symfony-arbitraires) | Alignement EA5 — form theme admin pour formulaires Symfony arbitraires |
@@ -4017,7 +4017,7 @@ $manager->persist($product);
 
 ### BKL-253 - [feature/P2] Alignement EA5 — fields Intl (Country, Currency, Language, Locale, Timezone)
 
-**Statut : ouvert (2026-07-08)** — Issu de la matrice BKL-251. Famille des fields adossés au composant `symfony/intl` (EasyAdmin les fournit tous les cinq).
+**Statut : ✅ Livré (2026-07-08, PR #297)** — 5 fields Intl + `symfony/intl` en dépendance explicite + démo SettingsResource. Matrice ComparisonPage à mettre à jour par l'orchestrateur (ligne Fields). — Issu de la matrice BKL-251. Famille des fields adossés au composant `symfony/intl` (EasyAdmin les fournit tous les cinq).
 
 **Comportement attendu :**
 
