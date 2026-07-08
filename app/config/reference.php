@@ -121,7 +121,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  * }
  * @psalm-type ServicesConfig = array{
  *     _defaults?: DefaultsType,
- *     _instanceof?: InstanceofType,
+ *     _instanceof?: array<class-string, InstanceofType>,
  *     ...<string, DefinitionType|AliasType|PrototypeType|StackType|ArgumentsType|null>
  * }
  * @psalm-type ExtensionType = array<string, mixed>
@@ -1275,6 +1275,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     dark_mode?: bool|Param, // Default: false
  *     showcase_features?: bool|Param, // Render the "Demonstrated features" callout on top of each page. Intended for demo/dev environments; disabled by default so it never leaks into real applications. // Default: false
  *     locales?: list<scalar|Param|null>,
+ *     rtl_locales?: list<scalar|Param|null>,
  *     security?: array{
  *         guard_role?: scalar|Param|null, // Default: "ROLE_ADMIN"
  *         logout_route?: scalar|Param|null, // Default: "app_logout"
