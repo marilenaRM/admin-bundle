@@ -198,6 +198,105 @@ page.shop.title: Boutique
 page.shop.label: Boutique
 page.shop.intro: Vue d’ensemble du domaine Boutique. Accédez directement à chaque ressource ou consultez son volume actuel.
 page.shop.records: enregistrements
+page.comparison.title: LumineAdminBundle vs EasyAdminBundle 5.1
+page.comparison.label: Comparaison
+page.comparison.positioning: LumineAdminBundle vs EasyAdminBundle 5.1
+page.comparison.intro: "Une comparaison honnête et factuelle de LumineAdminBundle face à EasyAdminBundle, la référence Symfony des générateurs d'administration. Les deux bundles remportent des lignes sur leurs propres mérites — ce n'est pas une page marketing à sens unique."
+page.comparison.compared_on: "Comparaison réalisée le %date%"
+page.comparison.easyadmin_version: "EasyAdminBundle %version% (juin 2026)"
+page.comparison.repo_link: "Dépôt d'EasyAdminBundle"
+page.comparison.see_demo: Voir la démo
+page.comparison.col.aspect: Aspect
+page.comparison.col.lumine: LumineAdminBundle
+page.comparison.col.easyadmin: EasyAdminBundle 5
+page.comparison.category.stack: Prérequis & stack
+page.comparison.category.configuration: Configuration
+page.comparison.category.fields: Fields
+page.comparison.category.forms: Formulaires
+page.comparison.category.lists: Listes
+page.comparison.category.filters: Filtres
+page.comparison.category.actions: Actions
+page.comparison.category.import_export: Import/Export
+page.comparison.category.detail: Détail (show)
+page.comparison.category.relations: Relations
+page.comparison.category.dashboards: Dashboards
+page.comparison.category.search: Recherche
+page.comparison.category.security: Sécurité
+page.comparison.category.lifecycle: Cycle de vie
+page.comparison.category.ux: UX
+page.comparison.category.i18n: i18n
+page.comparison.category.ecosystem: Écosystème
+page.comparison.category.tests: Tests
+page.comparison.row.php_symfony.aspect: PHP / Symfony
+page.comparison.row.php_symfony.lumine: "PHP 8.3+, Symfony 7.x"
+page.comparison.row.php_symfony.easyadmin: "PHP 8.2+, Symfony 6.4/7.x/8.x"
+page.comparison.row.data_layer.aspect: Couche données
+page.comparison.row.data_layer.lumine: "ORM-agnostique (DataProviderInterface, DEC-017) — Doctrine ORM optionnel, démo météo en DTO sans Doctrine"
+page.comparison.row.data_layer.easyadmin: "Doctrine ORM uniquement (ODM non supporté)"
+page.comparison.row.frontend.aspect: Frontend
+page.comparison.row.frontend.lumine: "Tailwind CSS v4, Symfony UX LiveComponent + Stimulus, Chart.js"
+page.comparison.row.frontend.easyadmin: "Bootstrap 5, Twig Components, RTL natif"
+page.comparison.row.declaration.aspect: Déclaration
+page.comparison.row.declaration.lumine: "Attributs #[AsAdminResource] / #[AsDashboard] / #[AsAdminPage], auto-discovery + registres"
+page.comparison.row.declaration.easyadmin: "Contrôleurs CRUD hérités (configureFields() etc.), #[AdminDashboard], pretty URLs"
+page.comparison.row.custom_pages.aspect: Pages custom
+page.comparison.row.custom_pages.lumine: "#[AsAdminPage] (entrée sidebar automatique) + #[AdminAction] + pages d'accueil de cluster"
+page.comparison.row.custom_pages.easyadmin: "#[AdminRoute] (nouveauté 5.0) intègre tout contrôleur Symfony dans le layout admin"
+page.comparison.row.field_types.aspect: Types fournis
+page.comparison.row.field_types.lumine: "27 types dont différenciants : BuilderField (page builder), RepeaterField, KeyValueField, TagsField, RangeField, MediaField, EnumField natif"
+page.comparison.row.field_types.easyadmin: "~30 types dont différenciants : CountryField, CurrencyField, LanguageField, LocaleField, TimezoneField, PercentField, CodeEditorField, AvatarField, ArrayField"
+page.comparison.row.field_capabilities.aspect: Capacités transverses
+page.comparison.row.field_capabilities.lumine: "Traits : copyable, groupable (lignes), réactif (ReactiveFieldTrait), résumable (TableSummary), stacked columns, visibilité conditionnelle (hideWhen/showWhen)"
+page.comparison.row.field_capabilities.easyadmin: "Visibilité par page (hideOnIndex, onlyOnDetail…), configurators"
+page.comparison.row.layouts.aspect: Layouts
+page.comparison.row.layouts.lumine: "Section, Tabs (persistance hash), Wizard multi-étapes avec validation progressive"
+page.comparison.row.layouts.easyadmin: "Tabs, columns, fieldsets, rows (grille Bootstrap) — pas de wizard"
+page.comparison.row.tables.aspect: Tableaux
+page.comparison.row.tables.lumine: "Table tabs, groupes de lignes, colonnes toggleables, résumés de colonnes, réordonnancement drag & drop, polling"
+page.comparison.row.tables.easyadmin: "Tri multi-colonnes, pagination classique"
+page.comparison.row.filter_types.aspect: Types & rendu
+page.comparison.row.filter_types.lumine: "8 filtres + QueryBuilderFilter custom, 3 layouts (Inline, CollapsiblePanel, AboveContent), état URL via LiveComponent"
+page.comparison.row.filter_types.easyadmin: "Filtres prêts à l'emploi (texte, bool, date, num, entité) + filtres custom, y compris propriétés non mappées"
+page.comparison.row.action_palette.aspect: Palette
+page.comparison.row.action_palette.lumine: "17 types : CRUD, bulk custom, ModalAction (formulaire en modale), ReplicateAction, ActionGroup, force delete"
+page.comparison.row.action_palette.easyadmin: "CRUD, custom, batch ; 5.0 : groupes en dropdown, split buttons, messages de confirmation custom"
+page.comparison.row.import_export.aspect: Natif
+page.comparison.row.import_export.lumine: "Export CSV natif + XLSX (phpspreadsheet optionnel, protection injection CSV), ImportAction CSV avec mapping"
+page.comparison.row.import_export.easyadmin: "Rien en natif — bundles tiers/extensions requis"
+page.comparison.row.infolist.aspect: Infolist
+page.comparison.row.infolist.lumine: "10 types d'entries (BadgeEntry, TableEntry, RepeatableEntry, KeyValueEntry…), sections collapsibles"
+page.comparison.row.infolist.easyadmin: "Page detail = mêmes fields en lecture seule"
+page.comparison.row.relations.aspect: Gestion
+page.comparison.row.relations.lumine: "RelationField, OneToManyField inline, RelationManager (CRUD complet de la relation depuis la fiche, contrôle ownership)"
+page.comparison.row.relations.easyadmin: "AssociationField (+ autocomplete configurable en 5.0), CollectionField — pas de relation manager"
+page.comparison.row.widgets.aspect: Widgets
+page.comparison.row.widgets.lumine: "Widgets natifs : stats cards (tendance), Line/Bar/Pie (Chart.js), tableaux, widgets service-aware (DI), filtres de dashboard partagés, multi-dashboards par domaine"
+page.comparison.row.widgets.easyadmin: "Multi-dashboards supportés, mais aucun widget natif — contenu du dashboard à templater soi-même (Chart.js à intégrer manuellement)"
+page.comparison.row.search_scope.aspect: Portée
+page.comparison.row.search_scope.lumine: "Live search par resource (debounce) + recherche globale cross-resources (soft-delete aware)"
+page.comparison.row.search_scope.easyadmin: "Recherche par CRUD (multi-champs, y compris relations) — pas de recherche globale native"
+page.comparison.row.permissions.aspect: Permissions
+page.comparison.row.permissions.lumine: "guard_role global, hooks resource + record-level (canEditRecord…), rôle par action, voters Symfony"
+page.comparison.row.permissions.easyadmin: "Permissions menu/action/field/entité + voters custom — granularité équivalente"
+page.comparison.row.soft_delete.aspect: Soft delete
+page.comparison.row.soft_delete.lumine: "Natif : SoftDeletableInterface (ou duck-typing deletedAt), corbeille, restore, force delete"
+page.comparison.row.soft_delete.easyadmin: "Absent — à implémenter soi-même (events Doctrine)"
+page.comparison.row.theme.aspect: Thème
+page.comparison.row.theme.lumine: "Dark mode (persistance localStorage), a11y travaillée (ARIA, inert, prefers-reduced-motion)"
+page.comparison.row.theme.easyadmin: "Dark mode natif, RTL natif, personnalisation via variables CSS"
+page.comparison.row.locales.aspect: Langues UI
+page.comparison.row.locales.lumine: EN + FR fournis
+page.comparison.row.locales.easyadmin: "~20+ locales fournies par la communauté"
+page.comparison.row.maturity.aspect: Maturité
+page.comparison.row.maturity.lumine: "Bundle récent, démo exhaustive, mais communauté naissante"
+page.comparison.row.maturity.easyadmin: "Référence de facto depuis 2015, dizaines de milliers de projets, doc symfony.com, releases sécurité régulières"
+page.comparison.row.tooling.aspect: Outillage
+page.comparison.row.tooling.lumine: "WebTestCase + suite fonctionnelle/unitaire, Vitest pour les contrôleurs Stimulus"
+page.comparison.row.tooling.easyadmin: "Utilitaires de test dédiés + assertions fournies par le bundle"
+page.comparison.when.easyadmin.title: "Quand choisir EasyAdminBundle ?"
+page.comparison.when.easyadmin.body: "Quand vous avez besoin d'une maturité éprouvée, d'un large écosystème et d'une communauté active, d'une large couverture des versions PHP/Symfony, ou d'un support prêt à l'emploi pour 20+ locales UI et le RTL natif."
+page.comparison.when.lumine.title: "Quand choisir LumineAdminBundle ?"
+page.comparison.when.lumine.body: "Quand vous voulez une UX moderne basée sur Tailwind, une couche données ORM-agnostique, des wizards multi-étapes, un relation manager complet, des widgets de dashboard natifs, l'import/export intégré, le soft delete et la recherche globale prêts à l'emploi."
 nav.link.documentation: Documentation
 
 # Settings

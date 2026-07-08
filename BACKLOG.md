@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-07-06 (BKL-250 livré — fixtures démo évolutives ; backlog sans item ouvert — cf. [DEMO-SHOWCASE-AUDIT.md](DEMO-SHOWCASE-AUDIT.md))
+Derniere mise a jour : 2026-07-08 (BKL-251 livré — page de comparaison vs EasyAdminBundle 5 ; BKL-252→258 ouverts — alignement fonctionnel sur EasyAdmin 5 issu de la comparaison)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,10 +8,18 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-97 items — 97 ✅ · 0 ouvert (vitrine des fonctionnalités BKL-241→249 toutes livrées)
+105 items — 98 ✅ · 7 ouverts (lot « alignement EasyAdmin 5 » BKL-252→258, dérivé de la matrice de comparaison BKL-251)
 
 | Priorité | ID | Sujet |
 |---|---|---|
+| feature P2 | [BKL-252](#bkl-252---featurep2-alignement-ea5--fields-triviaux-manquants-url-telephone-percent-hidden-id) | Alignement EA5 — fields triviaux manquants (Url, Telephone, Percent, Hidden, Id) |
+| feature P2 | [BKL-253](#bkl-253---featurep2-alignement-ea5--fields-intl-country-currency-language-locale-timezone) | Alignement EA5 — fields Intl (Country, Currency, Language, Locale, Timezone) |
+| feature P3 | [BKL-254](#bkl-254---featurep3-alignement-ea5--fields-riches-codeeditor-avatar-array) | Alignement EA5 — fields riches (CodeEditor, Avatar, Array) |
+| i18n P2 | [BKL-255](#bkl-255---i18np2-alignement-ea5--locales-du-bundle-au-delà-de-enfr) | Alignement EA5 — locales du bundle au-delà de EN/FR |
+| feature P3 | [BKL-256](#bkl-256---featurep3-alignement-ea5--form-theme-admin-pour-formulaires-symfony-arbitraires) | Alignement EA5 — form theme admin pour formulaires Symfony arbitraires |
+| ux P3 | [BKL-257](#bkl-257---uxp3-alignement-ea5--split-buttons-sur-actiongroup) | Alignement EA5 — split buttons sur `ActionGroup` |
+| ux P3 | [BKL-258](#bkl-258---uxp3-alignement-ea5--support-rtl) | Alignement EA5 — support RTL |
+| demo P2 ✅ | [BKL-251](#bkl-251---demop2-page-de-comparaison-lumineadminbundle-vs-easyadminbundle-5) | Page de comparaison LumineAdminBundle vs EasyAdminBundle 5 |
 | demo P3 ✅ | [BKL-250](#bkl-250---demop3-fixtures-démo-évolutives--dates-relatives--catalogue-produits-étoffé) | Fixtures démo évolutives : dates relatives + catalogue produits étoffé |
 | demo P3 ✅ | [BKL-244](#bkl-244---demop3-démontrer-filterlayout-non-défaut-collapsiblepanel--abovecontent) | Démontrer les `FilterLayout` non-défaut (`CollapsiblePanel` / `AboveContent`) |
 | feature P2 ✅ | [BKL-242](#bkl-242---featurep2-peupler-getshowcasedfeatures-sur-les-resources-de-la-démo) | Peupler `getShowcasedFeatures()` sur les resources de la démo |
@@ -3990,6 +3998,161 @@ $manager->persist($product);
 **Dépend de :** aucune.
 
 ---
+
+### BKL-252 - [feature/P2] Alignement EA5 — fields triviaux manquants (Url, Telephone, Percent, Hidden, Id)
+
+**Statut : ouvert (2026-07-08)** — Issu de la matrice de comparaison BKL-251 : EasyAdmin 5 fournit ~13 types de fields absents de Lumine. Ce ticket couvre la famille « triviale » (aucune dépendance, variantes de fields existants).
+
+**Comportement attendu :**
+
+1. `UrlField` (`src/Field/UrlField.php`) — modèle : `EmailField`. Form : `input type="url"` (`UrlType`). Liste/show : lien cliquable `target="_blank" rel="noopener noreferrer"`, tronqué au-delà d'une longueur raisonnable.
+2. `TelephoneField` — form : `TelType`. Liste/show : lien `tel:`.
+3. `PercentField` — modèle : `NumberField`/`MoneyField`. Form : `PercentType` avec option `withStoredAsFractional(bool)` (0.15 ↔ 15 %). Liste/show : suffixe `%`, décimales configurables `withDecimals(int)`.
+4. `HiddenField` — form : `HiddenType` ; masqué par défaut en liste/show (équivalent `hideOnIndex()`+`hideOnDetail()` d'office).
+5. `IdField` — lecture seule (PK), `readOnly` par défaut, masqué sur les forms par défaut, `Copyable` (réutiliser `CopyableFieldTrait`).
+
+**Contraintes :** chaque field = classe finale étendant `AbstractField`, setters fluents `with*` ([[feedback_twig_setter_naming]]), template(s) dans `templates/fields/`, tests unitaires + rendu fonctionnel, entrée dans `docs/fields.md`, démo sur une resource existante (`getShowcasedFeatures()` + case `ShowcaseFeature` si pertinent). À la livraison, **mettre à jour la matrice de `ComparisonPage`** (BKL-251) : cellules « Types fournis » des deux colonnes.
+
+**Dépend de :** aucune.
+
+### BKL-253 - [feature/P2] Alignement EA5 — fields Intl (Country, Currency, Language, Locale, Timezone)
+
+**Statut : ouvert (2026-07-08)** — Issu de la matrice BKL-251. Famille des fields adossés au composant `symfony/intl` (EasyAdmin les fournit tous les cinq).
+
+**Comportement attendu :**
+
+1. `CountryField` — choix parmi `Countries::getNames(locale courante)` ; rendu liste/show : nom localisé + drapeau emoji optionnel `withFlag(bool)`.
+2. `CurrencyField` — `Currencies::getNames()` ; rendu : code ISO ou nom localisé (`withDisplayFormat('code'|'name'|'symbol')`).
+3. `LanguageField` — `Languages::getNames()`.
+4. `LocaleField` — `Locales::getNames()`.
+5. `TimezoneField` — `TimezoneType` Symfony, groupé par continent.
+
+**Contraintes :** base commune = `ChoiceField` (étendre ou composer — trancher à l'architecture) ; `symfony/intl` en dépendance **explicite** de `composer.json` (vérifier s'il est déjà transitif) ; labels rendus dans la locale de l'admin courant ; recherche/filtre compatibles (valeur stockée = code ISO). Tests unitaires + fonctionnels, `docs/fields.md`, démo (ex. `EmployeeResource` ou `SettingsResource`). Mettre à jour la matrice `ComparisonPage` à la livraison.
+
+**Dépend de :** aucune (parallélisable avec BKL-252).
+
+### BKL-254 - [feature/P3] Alignement EA5 — fields riches (CodeEditor, Avatar, Array)
+
+**Statut : ouvert (2026-07-08)** — Issu de la matrice BKL-251. Famille « riche » : chaque field demande soit une lib JS, soit une vraie décision UX.
+
+**Comportement attendu :**
+
+1. `CodeEditorField` — édition de code avec coloration syntaxique. Approche : CodeMirror 6 via importmap + contrôleur Stimulus **lazy** (`stimulusFetch: 'lazy'`), langages configurables `withLanguage(string)`, thème clair/sombre suivant le dark mode admin. ⚠️ passer par le skill `/symfony-ux` et respecter la dette [[project_ux_compliance_debt]] (pas de nouvelle dérive).
+2. `AvatarField` — variante d'`ImageField` : rendu rond en liste/show, taille configurable, fallback initiales (à partir d'un champ nom configurable) quand pas d'image.
+3. `ArrayField` — édition d'un tableau de scalaires (lignes ajout/suppression, contrôleur Stimulus existant du `RepeaterField` si réutilisable) ; distinct de `KeyValueField` (paires clé/valeur) ; rendu liste : badges ou liste séparée par virgules, tronquée.
+
+**Contraintes :** mêmes exigences que BKL-252 (finale, `with*`, templates, tests, docs, démo, showcase). CodeMirror : vérifier la compatibilité importmap/AssetMapper AVANT de choisir la lib (sinon alternative légère). Mettre à jour la matrice `ComparisonPage` à la livraison.
+
+**Dépend de :** aucune, mais livrer APRÈS BKL-252/253 (priorité aux quick wins).
+
+### BKL-255 - [i18n/P2] Alignement EA5 — locales du bundle au-delà de EN/FR
+
+**Statut : ouvert (2026-07-08)** — Issu de la matrice BKL-251 (ligne « i18n », avantage EasyAdmin : ~20+ locales communautaires vs 2). Le domaine `LumineAdminBundle` n'existe qu'en `en` et `fr` (`translations/LumineAdminBundle.{en,fr}.yaml`).
+
+**Comportement attendu :**
+
+1. Ajouter au minimum **6 locales** : `de`, `es`, `it`, `pt`, `nl`, `pl` (traduction du fichier `en` complet, ~même volume que les 8,3 K existants).
+2. Test unitaire de parité des clés : chaque locale expose exactement le même arbre de clés que `en` (échec explicite si une clé manque/diverge) — protège les ajouts futurs.
+3. `docs/configuration.md` : documenter la liste des locales fournies et comment contribuer une locale.
+
+**Contraintes :** traduction automatique acceptable en première passe MAIS relecture des termes métier admin (« record », « soft delete », « bulk »…) pour rester idiomatique ; pluriels ICU préservés ; apostrophes en guillemets doubles YAML ([[feedback_yaml_single_quote_apostrophe]] vaut pour toutes les langues à apostrophe). La démo (`app/translations/messages.*`) n'est PAS dans le périmètre (elle reste EN/FR). Mettre à jour la matrice `ComparisonPage` à la livraison (ligne i18n : avantage easyadmin → tie selon le nombre atteint).
+
+**Dépend de :** aucune.
+
+### BKL-256 - [feature/P3] Alignement EA5 — form theme admin pour formulaires Symfony arbitraires
+
+**Statut : ouvert (2026-07-08)** — Issu de la matrice BKL-251. EasyAdmin 5.0.14 permet de rendre n'importe quel formulaire Symfony avec le design du backend. Lumine a `#[AdminAction]` (BKL-224) pour intégrer une action controller dans le layout, mais un `FormType` Symfony arbitraire rendu dans une telle page n'hérite pas du style admin (inputs Tailwind, labels, erreurs, dark mode).
+
+**Comportement attendu :**
+
+1. Extraire/exposer un **form theme Twig public** `@LumineAdmin/form_theme.html.twig` couvrant les types Symfony courants (text, choice, checkbox, date, file, collection, erreurs, help) avec les classes Tailwind du design system admin (dark mode inclus). Point de départ : le rendu de formulaire existant des pages resource (form theme interne actuel — l'auditer avant, ne pas dupliquer).
+2. Documentation `docs/pages.md` : recette « rendre un form Symfony dans une page `#[AdminAction]`/`#[AsAdminPage]` » (`{% form_theme form '@LumineAdmin/form_theme.html.twig' %}` ou config globale `twig.form_themes`).
+3. Démo : une page custom de la démo rend un `FormType` non lié à une resource, stylé admin.
+
+**Contraintes :** ne PAS casser le rendu des forms resource existants (si le theme interne est réutilisé, tests de non-régression sur edit/new). Test fonctionnel sur la page démo (classes attendues sur input + label + bloc erreur). Mettre à jour la matrice `ComparisonPage` à la livraison.
+
+**Dépend de :** aucune.
+
+### BKL-257 - [ux/P3] Alignement EA5 — split buttons sur `ActionGroup`
+
+**Statut : ouvert (2026-07-08)** — Issu de la matrice BKL-251. EasyAdmin 5.0 introduit les « split buttons » (bouton principal cliquable + caret ouvrant le dropdown). L'`ActionGroup` Lumine rend uniquement un dropdown complet.
+
+**Comportement attendu :**
+
+1. `ActionGroup::withPrimaryAction(ActionInterface $action)` (ou premier élément promu via `withSplit(bool)`) : l'action principale devient un bouton direct, le reste sous le caret.
+2. Template : réutiliser le contrôleur Stimulus dropdown existant ([[feedback_dropdown_keydown_wrapper]]) ; a11y : caret = `aria-haspopup`/`aria-expanded`, bouton principal garde son rôle propre.
+3. Démo sur une resource existante + test fonctionnel (bouton principal soumet/naviguer sans ouvrir le dropdown ; caret ouvre le menu).
+
+**Contraintes :** rétrocompatible (sans opt-in, rendu actuel inchangé). Respecter permissions par action existantes ([[feedback_action_group_role_twig]]). Mettre à jour la matrice `ComparisonPage` à la livraison.
+
+**Dépend de :** aucune.
+
+### BKL-258 - [ux/P3] Alignement EA5 — support RTL
+
+**Statut : ouvert (2026-07-08)** — Issu de la matrice BKL-251 (ligne « UX/Thème » : EasyAdmin a le RTL natif). Chantier transverse : tous les templates du bundle utilisent des classes directionnelles physiques.
+
+**Comportement attendu :**
+
+1. **Audit** : inventorier dans `templates/` les classes physiques (`ml-*`, `mr-*`, `pl-*`, `pr-*`, `left-*`, `right-*`, `text-left`, `text-right`, `border-l`, `border-r`, `rounded-l`, `rounded-r`…) → produire la liste chiffrée (ce ticket peut être re-découpé après l'audit si le volume l'exige).
+2. **Migration** vers les logical properties Tailwind v4 (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`, `text-end`, `border-s`, `border-e`, `rounded-s`, `rounded-e`).
+3. `dir="rtl"` posé sur `<html>` du layout quand la locale admin est RTL (ar, he, fa…) — détection via une liste de locales RTL configurable.
+4. Vérification : capture/e2e sur 2-3 pages clés (liste, form, dashboard) en `dir="rtl"` — sidebar, dropdowns, modales et tables ne doivent pas se casser.
+
+**Contraintes :** aucune régression LTR (suite fonctionnelle complète verte) ; la sidebar/transitions Stimulus utilisent des translations X — vérifier les `translate-x` négatifs en RTL. Synergie avec BKL-255 (une locale RTL réelle, ex. `ar`, rendrait la démo testable de bout en bout — optionnel ici). Mettre à jour la matrice `ComparisonPage` à la livraison (ligne UX : tie → à réévaluer).
+
+**Dépend de :** rien de bloquant ; idéalement après BKL-255.
+
+### BKL-251 - [demo/P2] Page de comparaison LumineAdminBundle vs EasyAdminBundle 5 ✅
+
+**Statut : ✅ Livré (2026-07-08)** — `ComparisonPage` (`/admin/comparison`, groupe Configuration, order 11, icône `squares-2x2`) + `comparison.html.twig` + traductions EN/FR + `ComparisonPageTest` (suite verte : 2150 tests, 0 échec). URL du dashboard widgets générée via `admin_dashboard_slug` (slug `ecommerce`). — La démo dispose d'une FeaturesPage (BKL-243) qui indexe les capacités du bundle, mais rien ne positionne LumineAdminBundle face à la référence du marché Symfony. Objectif : une **vraie page de comparaison honnête** (les deux colonnes gagnent chacune des lignes) versus **EasyAdminBundle 5.1.0** (dernière version, sortie 2026-06-20).
+
+**Comportement attendu :**
+
+1. **Nouvelle page statique** `ComparisonPage` (`app/src/Admin/ComparisonPage.php`) suivant exactement le pattern de `FeaturesPage` (BKL-243) :
+   - `#[AsAdminPage(route: '/comparison', title: 'page.comparison.title', label: 'page.comparison.label', icon: 'scale', group: 'nav.group.configuration', order: ...)]` — placée juste après la FeaturesPage dans le groupe Configuration.
+   - Route auto-générée `admin_page_comparison` → `/admin/comparison` (aucun routing manuel, `AdminRouteLoader` s'en charge).
+   - Les données de comparaison vivent dans `getContext()` sous forme de structure PHP typée (liste de catégories → liste de lignes `{aspect, lumine, easyadmin, advantage}`), labels via clés i18n. `advantage` ∈ `lumine|easyadmin|tie` pour le rendu visuel.
+2. **Template** `app/templates/admin/comparison.html.twig` (`{% extends '@LumineAdmin/layout.html.twig' %}`) :
+   - En-tête : positionnement (« LumineAdminBundle vs EasyAdminBundle 5.1 »), date de la comparaison et versions comparées affichées (EasyAdmin 5.1.0 — juin 2026), lien vers <https://github.com/EasyCorp/EasyAdminBundle>.
+   - Une table par catégorie (voir matrice ci-dessous), 3 colonnes : Aspect / LumineAdminBundle / EasyAdminBundle 5, avec badge visuel sur la colonne avantagée (✓ vert des deux côtés quand `tie`). Dark mode Tailwind respecté (classes `dark:` comme `features.html.twig`).
+   - Encart final honnête « Quand choisir EasyAdmin ? » (maturité, écosystème, communauté) et « Quand choisir Lumine ? ».
+   - Liens croisés : chaque ligne où Lumine a une démo pointe vers la resource/dashboard de démo (réutiliser les URLs connues : `/admin/product`, `/admin/order`, dashboards, etc.) — au minimum pour les lignes différenciantes (wizard, relation manager, widgets, import/export, soft delete, recherche globale).
+3. **Traductions** EN + FR (`app/translations/messages.{en,fr}.yaml`) : `page.comparison.title`, `page.comparison.label`, intro, libellés de catégories/lignes/notes. Apostrophes FR → guillemets doubles YAML.
+4. **Test fonctionnel** `tests/Functional/ComparisonPageTest.php` (WebTestCase, pattern `ShopClusterPageTest`) : page 200 en admin, 302 anonyme, `h1` attendu, présence des tables de catégories (ancres/ids), présence d'au moins un badge « avantage » de chaque type, lien vers le repo EasyAdmin.
+
+**Matrice de comparaison à embarquer (données vérifiées le 2026-07-08 — sources : doc officielle EasyAdmin 5.x sur symfony.com, annonce EasyAdmin 5.0 de J. Eguiluz, releases GitHub v5.0.0→v5.1.0) :**
+
+| Catégorie | Aspect | LumineAdminBundle | EasyAdminBundle 5.1 | Avantage |
+|---|---|---|---|---|
+| Prérequis & stack | PHP / Symfony | PHP 8.3+, Symfony 7.x | PHP 8.2+, Symfony 6.4/7.x/8.x | easyadmin (couverture versions) |
+| Prérequis & stack | Couche données | ORM-agnostique (`DataProviderInterface`, DEC-017) — Doctrine ORM optionnel, démo DTO météo sans Doctrine | Doctrine ORM uniquement (ODM non supporté) | lumine |
+| Prérequis & stack | Frontend | Tailwind CSS v4, Symfony UX LiveComponent + Stimulus, Chart.js | Bootstrap 5, Twig Components, RTL natif | tie (Tailwind/UX moderne vs RTL + maturité) |
+| Configuration | Déclaration | Attributs `#[AsAdminResource]` / `#[AsDashboard]` / `#[AsAdminPage]`, auto-discovery + registres | CRUD controllers hérités (`configureFields()` etc.), `#[AdminDashboard]`, pretty URLs | tie |
+| Configuration | Pages custom | `#[AsAdminPage]` (sidebar auto) + `#[AdminAction]` + cluster landing pages | `#[AdminRoute]` (nouveauté 5.0) intègre tout contrôleur Symfony dans le layout | tie |
+| Fields | Types fournis | 27 types dont différenciants : `BuilderField` (page builder), `RepeaterField`, `KeyValueField`, `TagsField`, `RangeField`, `MediaField`, `EnumField` natif | ~30 types dont différenciants : `CountryField`, `CurrencyField`, `LanguageField`, `LocaleField`, `TimezoneField`, `PercentField`, `CodeEditorField`, `AvatarField`, `ArrayField` | tie (périmètres différents — l'annoncer tel quel) |
+| Fields | Capacités transverses | Traits : copyable, groupable (lignes), réactif (`ReactiveFieldTrait`), résumable (`TableSummary`), stacked columns, visibilité conditionnelle `hideWhen/showWhen` | Visibilité par page (`hideOnIndex`, `onlyOnDetail`…), configurators | lumine |
+| Formulaires | Layouts | `Section`, `Tabs` (persistance hash), **`Wizard` multi-étapes avec validation progressive** | Tabs, columns, fieldsets, rows (grille Bootstrap) — pas de wizard | lumine |
+| Listes | Tableaux | Table tabs, groupes de lignes, colonnes toggleables, résumés de colonnes, réordonnancement drag & drop, polling | Tri multi-colonnes, pagination classique | lumine |
+| Filtres | Types & rendu | 8 filtres + `QueryBuilderFilter` custom, 3 layouts (`Inline`, `CollapsiblePanel`, `AboveContent`), état URL via LiveComponent | Filtres prêts à l'emploi (texte, bool, date, num, entité) + filtres custom, y c. propriétés non mappées | tie |
+| Actions | Palette | 17 types : CRUD, bulk custom, `ModalAction` (formulaire en modale), `ReplicateAction`, `ActionGroup`, force delete | CRUD, custom, batch ; 5.0 : groupes en dropdown, split buttons, messages de confirmation custom | lumine |
+| Import/Export | Natif | Export CSV natif + XLSX (phpspreadsheet optionnel, protection injection CSV), `ImportAction` CSV avec mapping | Rien en natif — bundles tiers/extensions requis | lumine |
+| Détail (show) | Infolist | 10 types d'entries (`BadgeEntry`, `TableEntry`, `RepeatableEntry`, `KeyValueEntry`…), sections collapsibles | Page detail = mêmes fields en lecture seule | lumine |
+| Relations | Gestion | `RelationField`, `OneToManyField` inline, **`RelationManager`** (CRUD complet de la relation depuis la fiche, contrôle ownership) | `AssociationField` (+ autocomplete configurable en 5.0), `CollectionField` — pas de relation manager | lumine |
+| Dashboards | Widgets | Widgets natifs : stats cards (tendance), Line/Bar/Pie (Chart.js), tableaux, widgets service-aware (DI), **filtres de dashboard partagés**, multi-dashboards par domaine | Multi-dashboards supportés, mais aucun widget natif — contenu du dashboard à templater soi-même (chart.js à intégrer manuellement) | lumine |
+| Recherche | Portée | Live search par resource (debounce) + **recherche globale cross-resources** (soft-delete aware) | Recherche par CRUD (multi-champs, y c. relations) — pas de recherche globale native | lumine |
+| Sécurité | Permissions | `guard_role` global, hooks resource + record-level (`canEditRecord`…), rôle par action, voters Symfony | Permissions menu/action/field/entité + voters custom — granularité équivalente | tie |
+| Cycle de vie | Soft delete | Natif : `SoftDeletableInterface` (ou duck-typing `deletedAt`), corbeille, restore, force delete | Absent — à implémenter soi-même (events Doctrine) | lumine |
+| UX | Thème | Dark mode (persistance localStorage), a11y travaillée (ARIA, inert, prefers-reduced-motion) | Dark mode natif, RTL natif, personnalisation via variables CSS | tie |
+| i18n | Langues UI | EN + FR fournis | ~20+ locales fournies par la communauté | easyadmin |
+| Écosystème | Maturité | Bundle récent, démo exhaustive, mais communauté naissante | Référence de facto depuis 2015, dizaines de milliers de projets, doc symfony.com, releases sécurité régulières | easyadmin |
+| Tests | Outillage | WebTestCase + suite fonctionnelle/unitaire, Vitest pour les contrôleurs Stimulus | Utilitaires de test dédiés + assertions fournies par le bundle | tie |
+
+**Contraintes :**
+- Honnêteté : conserver les lignes où EasyAdmin gagne (versions supportées, i18n, RTL, maturité/écosystème) — pas une page marketing à sens unique.
+- Aucune modification du bundle (`src/`) : uniquement l'app démo + tests.
+- `getShowcasedFeatures()` non requis (la page n'est pas une resource) mais la page doit apparaître dans la sidebar, groupe Configuration.
+
+**Dépend de :** BKL-243 (pattern FeaturesPage, livré).
 
 ### BKL-250 - [demo/P3] Fixtures démo évolutives : dates relatives + catalogue produits étoffé ✅
 
