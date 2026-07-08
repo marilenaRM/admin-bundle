@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Bundle translations for `de`, `es`, `it`, `pt`, `nl` and `pl`, alongside the existing `en`/`fr` (`translations/LumineAdminBundle.*.yaml`), with an automated key-parity test (`tests/Unit/Translation/LocaleParityTest.php`) guarding every locale against the `en` reference
 - `UrlField`, `TelephoneField`, `PercentField`, `HiddenField` and `IdField` — trivial field types for URLs, phone numbers, percentages, form-only hidden values and read-only identifiers
+- `CountryField`, `CurrencyField`, `LanguageField`, `LocaleField` and `TimezoneField` — Intl field types backed by `symfony/intl` (now an explicit dependency), rendering localized names in the current admin locale
+- `CodeEditorField` (CodeMirror 6 via importmap, lazy Stimulus controller, dark-mode aware), `AvatarField` (round `ImageField` variant with initials fallback) and `ArrayField` (scalar-list editing reusing the repeater controller)
+- Public `@LumineAdmin/form_theme.html.twig` form theme to render arbitrary Symfony forms with the admin design system (Tailwind, dark mode) inside `#[AdminAction]`/`#[AsAdminPage]` pages
+- Split-button mode for `ActionGroup` via `withPrimaryAction()` — a direct primary action button plus a caret dropdown for the remaining items, backward compatible
+- RTL support — bundle templates migrated to Tailwind v4 logical properties, with `dir="rtl"` on `<html>` for configurable RTL locales (`lumine_admin.rtl_locales`)
 - Per-page "Demonstrated features" showcase callout via the optional `getShowcasedFeatures()` hook on `AbstractResource`/`AbstractDashboard`, gated by the `lumine_admin.showcase_features` flag (disabled by default)
 - Demo app: the demo resources and dashboards now declare their showcased features (via the `ShowcaseFeature` catalog), so the showcase callout is populated across the demo
 - Transactional `validateUsing()`, `before()` and `after()` lifecycle hooks for custom modal and bulk business actions, with safe user interruption messages

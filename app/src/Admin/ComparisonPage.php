@@ -134,7 +134,7 @@ final class ComparisonPage extends AbstractAdminPage
                         'aspect' => 'page.comparison.row.field_types.aspect',
                         'lumine' => 'page.comparison.row.field_types.lumine',
                         'easyadmin' => 'page.comparison.row.field_types.easyadmin',
-                        'advantage' => 'tie',
+                        'advantage' => 'lumine',
                         'demo_url' => null,
                     ],
                     [

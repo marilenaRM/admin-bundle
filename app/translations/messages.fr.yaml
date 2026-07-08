@@ -238,17 +238,17 @@ page.comparison.row.data_layer.aspect: Couche données
 page.comparison.row.data_layer.lumine: "ORM-agnostique (DataProviderInterface, DEC-017) — Doctrine ORM optionnel, démo météo en DTO sans Doctrine"
 page.comparison.row.data_layer.easyadmin: "Doctrine ORM uniquement (ODM non supporté)"
 page.comparison.row.frontend.aspect: Frontend
-page.comparison.row.frontend.lumine: "Tailwind CSS v4, Symfony UX LiveComponent + Stimulus, Chart.js"
+page.comparison.row.frontend.lumine: "Tailwind CSS v4 (RTL via logical properties), Symfony UX LiveComponent + Stimulus, Chart.js"
 page.comparison.row.frontend.easyadmin: "Bootstrap 5, Twig Components, RTL natif"
 page.comparison.row.declaration.aspect: Déclaration
 page.comparison.row.declaration.lumine: "Attributs #[AsAdminResource] / #[AsDashboard] / #[AsAdminPage], auto-discovery + registres"
 page.comparison.row.declaration.easyadmin: "Contrôleurs CRUD hérités (configureFields() etc.), #[AdminDashboard], pretty URLs"
 page.comparison.row.custom_pages.aspect: Pages custom
-page.comparison.row.custom_pages.lumine: "#[AsAdminPage] (entrée sidebar automatique) + #[AdminAction] + pages d'accueil de cluster"
+page.comparison.row.custom_pages.lumine: "#[AsAdminPage] (entrée sidebar automatique) + #[AdminAction] + pages d'accueil de cluster + form theme public pour formulaires Symfony arbitraires"
 page.comparison.row.custom_pages.easyadmin: "#[AdminRoute] (nouveauté 5.0) intègre tout contrôleur Symfony dans le layout admin"
 page.comparison.row.field_types.aspect: Types fournis
-page.comparison.row.field_types.lumine: "27 types dont différenciants : BuilderField (page builder), RepeaterField, KeyValueField, TagsField, RangeField, MediaField, EnumField natif"
-page.comparison.row.field_types.easyadmin: "~30 types dont différenciants : CountryField, CurrencyField, LanguageField, LocaleField, TimezoneField, PercentField, CodeEditorField, AvatarField, ArrayField"
+page.comparison.row.field_types.lumine: "40 types — ses propres différenciants (BuilderField page builder, RepeaterField, KeyValueField, TagsField, RangeField, MediaField, EnumField natif) plus la parité complète avec le set EasyAdmin : Url, Telephone, Percent, Hidden, Id, Country, Currency, Language, Locale, Timezone, CodeEditor, Avatar, Array"
+page.comparison.row.field_types.easyadmin: "~30 types couvrant le set standard (Country, Currency, Language, Locale, Timezone, Percent, CodeEditor, Avatar, Array) — désormais tous égalés par Lumine"
 page.comparison.row.field_capabilities.aspect: Capacités transverses
 page.comparison.row.field_capabilities.lumine: "Traits : copyable, groupable (lignes), réactif (ReactiveFieldTrait), résumable (TableSummary), stacked columns, visibilité conditionnelle (hideWhen/showWhen)"
 page.comparison.row.field_capabilities.easyadmin: "Visibilité par page (hideOnIndex, onlyOnDetail…), configurators"
@@ -262,7 +262,7 @@ page.comparison.row.filter_types.aspect: Types & rendu
 page.comparison.row.filter_types.lumine: "8 filtres + QueryBuilderFilter custom, 3 layouts (Inline, CollapsiblePanel, AboveContent), état URL via LiveComponent"
 page.comparison.row.filter_types.easyadmin: "Filtres prêts à l'emploi (texte, bool, date, num, entité) + filtres custom, y compris propriétés non mappées"
 page.comparison.row.action_palette.aspect: Palette
-page.comparison.row.action_palette.lumine: "17 types : CRUD, bulk custom, ModalAction (formulaire en modale), ReplicateAction, ActionGroup, force delete"
+page.comparison.row.action_palette.lumine: "17 types : CRUD, bulk custom, ModalAction (formulaire en modale), ReplicateAction, ActionGroup avec split buttons, force delete"
 page.comparison.row.action_palette.easyadmin: "CRUD, custom, batch ; 5.0 : groupes en dropdown, split buttons, messages de confirmation custom"
 page.comparison.row.import_export.aspect: Natif
 page.comparison.row.import_export.lumine: "Export CSV natif + XLSX (phpspreadsheet optionnel, protection injection CSV), ImportAction CSV avec mapping"
@@ -286,10 +286,10 @@ page.comparison.row.soft_delete.aspect: Soft delete
 page.comparison.row.soft_delete.lumine: "Natif : SoftDeletableInterface (ou duck-typing deletedAt), corbeille, restore, force delete"
 page.comparison.row.soft_delete.easyadmin: "Absent — à implémenter soi-même (events Doctrine)"
 page.comparison.row.theme.aspect: Thème
-page.comparison.row.theme.lumine: "Dark mode (persistance localStorage), a11y travaillée (ARIA, inert, prefers-reduced-motion)"
+page.comparison.row.theme.lumine: "Dark mode (persistance localStorage), support RTL (logical properties Tailwind, locales RTL configurables), a11y travaillée (ARIA, inert, prefers-reduced-motion)"
 page.comparison.row.theme.easyadmin: "Dark mode natif, RTL natif, personnalisation via variables CSS"
 page.comparison.row.locales.aspect: Langues UI
-page.comparison.row.locales.lumine: EN + FR fournis
+page.comparison.row.locales.lumine: "8 locales fournies (en, fr, de, es, it, pt, nl, pl), test de parité des clés"
 page.comparison.row.locales.easyadmin: "~20+ locales fournies par la communauté"
 page.comparison.row.maturity.aspect: Maturité
 page.comparison.row.maturity.lumine: "Bundle récent, démo exhaustive, mais communauté naissante"
