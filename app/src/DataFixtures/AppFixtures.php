@@ -542,6 +542,11 @@ final class AppFixtures extends Fixture
             'stock_alert_threshold' => 5,
             'default_locale' => 'fr',
         ]);
+        $settings->setCountry('FR');
+        $settings->setCurrency('EUR');
+        $settings->setLanguage('fr');
+        $settings->setLocale('fr_FR');
+        $settings->setTimezone('Europe/Paris');
         $manager->persist($settings);
 
         $manager->flush();

@@ -41,6 +41,11 @@ enum ShowcaseFeature: string
     case PercentField = 'percent_field';
     case HiddenField = 'hidden_field';
     case IdField = 'id_field';
+    case CountryField = 'country_field';
+    case CurrencyField = 'currency_field';
+    case LanguageField = 'language_field';
+    case LocaleField = 'locale_field';
+    case TimezoneField = 'timezone_field';
 
     // Resources
     case Wizard = 'wizard';
@@ -137,7 +142,8 @@ enum ShowcaseFeature: string
             self::RangeField, self::KeyValueField, self::FileField, self::MediaField,
             self::ReactiveFields, self::BuilderField, self::TableSummary, self::FormTabs,
             self::OneToManyField, self::UrlField, self::TelephoneField, self::PercentField,
-            self::HiddenField, self::IdField => 'fields',
+            self::HiddenField, self::IdField, self::CountryField, self::CurrencyField,
+            self::LanguageField, self::LocaleField, self::TimezoneField => 'fields',
 
             self::Wizard, self::RepeaterField, self::TableTabs, self::TableGroups,
             self::ToggleableColumns, self::GlobalSearch, self::SoftDelete, self::Reorderable,
@@ -168,7 +174,8 @@ enum ShowcaseFeature: string
             self::RangeField, self::KeyValueField, self::FileField, self::MediaField,
             self::ReactiveFields, self::BuilderField, self::TableSummary, self::FormTabs,
             self::OneToManyField, self::UrlField, self::TelephoneField, self::PercentField,
-            self::HiddenField, self::IdField => 'fields.md',
+            self::HiddenField, self::IdField, self::CountryField, self::CurrencyField,
+            self::LanguageField, self::LocaleField, self::TimezoneField => 'fields.md',
 
             self::Wizard, self::RepeaterField, self::TableTabs, self::TableGroups,
             self::ToggleableColumns, self::GlobalSearch, self::SoftDelete, self::Reorderable,

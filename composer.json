@@ -12,6 +12,7 @@
         "symfony/twig-bundle": "^6.4|^7.0",
         "symfony/form": "^6.4|^7.0",
         "symfony/html-sanitizer": "^6.4|^7.0",
+        "symfony/intl": "^6.4|^7.0",
         "symfony/mime": "^6.4|^7.0",
         "symfony/security-bundle": "^6.4|^7.0",
         "symfony/validator": "^6.4|^7.0",
