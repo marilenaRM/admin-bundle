@@ -18,7 +18,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | i18n P2 ✅ | [BKL-255](#bkl-255---i18np2-alignement-ea5--locales-du-bundle-au-delà-de-enfr) | Alignement EA5 — locales du bundle au-delà de EN/FR |
 | feature P3 ✅ | [BKL-256](#bkl-256---featurep3-alignement-ea5--form-theme-admin-pour-formulaires-symfony-arbitraires) | Alignement EA5 — form theme admin pour formulaires Symfony arbitraires |
 | ux P3 ✅ | [BKL-257](#bkl-257---uxp3-alignement-ea5--split-buttons-sur-actiongroup) | Alignement EA5 — split buttons sur `ActionGroup` |
-| ux P3 🔄 | [BKL-258](#bkl-258---uxp3-alignement-ea5--support-rtl) | Alignement EA5 — support RTL |
+| ux P3 ✅ | [BKL-258](#bkl-258---uxp3-alignement-ea5--support-rtl) | Alignement EA5 — support RTL |
 | demo P2 ✅ | [BKL-251](#bkl-251---demop2-page-de-comparaison-lumineadminbundle-vs-easyadminbundle-5) | Page de comparaison LumineAdminBundle vs EasyAdminBundle 5 |
 | demo P3 ✅ | [BKL-250](#bkl-250---demop3-fixtures-démo-évolutives--dates-relatives--catalogue-produits-étoffé) | Fixtures démo évolutives : dates relatives + catalogue produits étoffé |
 | demo P3 ✅ | [BKL-244](#bkl-244---demop3-démontrer-filterlayout-non-défaut-collapsiblepanel--abovecontent) | Démontrer les `FilterLayout` non-défaut (`CollapsiblePanel` / `AboveContent`) |
@@ -4089,7 +4089,7 @@ $manager->persist($product);
 
 ### BKL-258 - [ux/P3] Alignement EA5 — support RTL
 
-**Statut : ouvert (2026-07-08)** — Issu de la matrice BKL-251 (ligne « UX/Thème » : EasyAdmin a le RTL natif). Chantier transverse : tous les templates du bundle utilisent des classes directionnelles physiques.
+**Statut : ✅ Livré (2026-07-08, PR #298)** — Audit `docs/rtl.md` (104 classes / 19 templates), migration 100% vers logical properties Tailwind v4, `dir` toggle via `lumine_admin.rtl_locales`, test fonctionnel. Matrice ComparisonPage à mettre à jour par l'orchestrateur (ligne UX/Thème → tie). — Issu de la matrice BKL-251 (ligne « UX/Thème » : EasyAdmin a le RTL natif). Chantier transverse : tous les templates du bundle utilisent des classes directionnelles physiques.
 
 **Comportement attendu :**
 
