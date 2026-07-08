@@ -59,7 +59,9 @@ order.step.items: Items
 order.field.date: Date
 order.field.cancel_reason: Reason
 order.action.cancel_order: Cancel order
+order.action.view_invoice: View invoice
 order.action.export_tooltip: Download the filtered order list
+order.action_group.more: More actions
 order.field.customer: Customer
 order.field.total: Total
 order.field.status: Status

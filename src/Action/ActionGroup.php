@@ -13,6 +13,7 @@ final class ActionGroup
     private string|object|null $requiredRole = null;
     /** @var array<int, RowAction|ModalAction> */
     private array $items = [];
+    private RowAction|ModalAction|null $primaryAction = null;
 
     private function __construct(private readonly string $name)
     {
@@ -65,6 +66,24 @@ final class ActionGroup
         return $this;
     }
 
+    /**
+     * Opt-in split-button mode: this action is rendered as a standalone clickable
+     * button next to the caret, while the remaining items stay in the dropdown.
+     *
+     * If not already present in the group (compared by instance), it is added,
+     * so callers may call this directly on a fresh action without a prior add().
+     */
+    public function withPrimaryAction(RowAction|ModalAction $action): static
+    {
+        if (!\in_array($action, $this->items, true)) {
+            $this->add($action);
+        }
+
+        $this->primaryAction = $action;
+
+        return $this;
+    }
+
     public function getName(): string
     {
         return $this->name;
@@ -113,5 +132,15 @@ final class ActionGroup
     public function getModalActions(): array
     {
         return array_values(array_filter($this->items, fn ($i) => $i instanceof ModalAction));
+    }
+
+    public function getPrimaryAction(): RowAction|ModalAction|null
+    {
+        return $this->primaryAction;
+    }
+
+    public function hasPrimaryAction(): bool
+    {
+        return null !== $this->primaryAction;
     }
 }
