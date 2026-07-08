@@ -169,6 +169,15 @@ dashboard.chart.articles_by_status: Articles by status
 dashboard.chart.products_in_stock: Products in stock
 dashboard.chart.orders_by_status: Orders by status
 dashboard.chart.user_roles: User Roles
+dashboard.chart.weather_temperature_trend: 'Average max temperature by day'
+dashboard.chart.weather_temperature_by_city: 'Average max temperature by city'
+dashboard.chart.weather_conditions: 'Forecast conditions'
+dashboard.widget.weather_forecast_days: 'Forecast days'
+dashboard.widget.weather_stats: 'Weather horizon stats'
+dashboard.widget.weather_stats.horizon: '%days%-day forecast horizon'
+dashboard.widget.weather_stats.average_temperature: 'Average temperature'
+dashboard.widget.weather_stats.wettest_city: 'Wettest city'
+dashboard.widget.weather_stats.windiest_city: 'Windiest city'
 dashboard.filter.start_date: Start date
 dashboard.filter.end_date: End date
 dashboard.filter.order_status: Order status

@@ -21,6 +21,11 @@ use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider;
  */
 final class WeatherDataProvider implements DataProviderInterface
 {
+    /**
+     * Number of forecast days generated per city (BKL-263).
+     */
+    public const FORECAST_HORIZON_DAYS = 7;
+
     /** @var list<WeatherForecast> */
     private array $forecasts;
 
@@ -41,6 +46,20 @@ final class WeatherDataProvider implements DataProviderInterface
     public function countWeatherForecasts(): int
     {
         return count($this->forecasts);
+    }
+
+    /**
+     * Returns the full in-memory forecast horizon, unfiltered and unsorted.
+     *
+     * Used by dashboard widgets (BKL-263) that aggregate across every forecast —
+     * e.g. average temperature per day, wettest/windiest city — rather than the
+     * paginated/filtered slice served by findCollection().
+     *
+     * @return list<WeatherForecast>
+     */
+    public function getForecasts(): array
+    {
+        return $this->forecasts;
     }
 
     /** @inheritDoc */
@@ -190,44 +209,84 @@ final class WeatherDataProvider implements DataProviderInterface
     }
 
     /**
-     * Builds the initial set of 20 forecast fixtures covering 5 conditions and 7 cities.
+     * Builds a 7-day forecast horizon for each of 10 cities (70 entries total).
+     *
+     * Each city has a plausible seasonal base temperature (Mediterranean cities run
+     * warmer than Nordic ones); a deterministic day-by-day oscillation is layered on
+     * top so the horizon looks like a real multi-day forecast rather than a flat
+     * line. Humidity, wind speed, and condition are all derived from that same
+     * oscillation so they stay internally consistent (e.g. a cold, wet day gets
+     * higher humidity/wind and a Rainy/Stormy/Snowy condition, a warm, dry day gets
+     * lower humidity/wind and Sunny/Cloudy). No randomness is used, so the fixture
+     * set is fully deterministic across requests and test runs.
      *
      * @return list<WeatherForecast>
      */
     private static function buildInitialForecasts(): array
     {
         $today = new \DateTimeImmutable('today');
+
+        // city, country, seasonal base max temperature (°C), diurnal range (°C)
         $cities = [
-            ['Paris', 'France'],
-            ['London', 'United Kingdom'],
-            ['Madrid', 'Spain'],
-            ['Berlin', 'Germany'],
-            ['Rome', 'Italy'],
-            ['Amsterdam', 'Netherlands'],
-            ['Brussels', 'Belgium'],
+            ['Paris', 'France', 18.0, 8.0],
+            ['London', 'United Kingdom', 15.0, 6.0],
+            ['Madrid', 'Spain', 27.0, 12.0],
+            ['Berlin', 'Germany', 16.0, 8.0],
+            ['Rome', 'Italy', 25.0, 10.0],
+            ['Amsterdam', 'Netherlands', 14.0, 6.0],
+            ['Brussels', 'Belgium', 15.0, 7.0],
+            ['Stockholm', 'Sweden', 4.0, 7.0],
+            ['Lisbon', 'Portugal', 23.0, 9.0],
+            ['Athens', 'Greece', 29.0, 11.0],
         ];
-        $conditions = WeatherCondition::cases();
 
         $forecasts = [];
         $id = 1;
 
-        // 20 entries: iterate over cities and conditions
-        for ($i = 0; $i < 20; $i++) {
-            [$city, $country] = $cities[$i % count($cities)];
-            $condition = $conditions[$i % count($conditions)];
-            $date = $today->modify(sprintf('+%d days', $i % 7));
+        foreach ($cities as $cityIndex => [$city, $country, $baseMaxTemp, $diurnalRange]) {
+            // Per-city phase offset so the 10 horizons don't oscillate in lockstep.
+            $phase = $cityIndex * 0.9;
 
-            $forecasts[] = new WeatherForecast(
-                id: $id++,
-                city: $city,
-                country: $country,
-                date: $date,
-                minTemp: round(5.0 + ($i * 1.3) % 20, 1),
-                maxTemp: round(15.0 + ($i * 1.7) % 20, 1),
-                condition: $condition,
-                humidity: 40 + ($i * 3) % 50,
-                windSpeed: round(5.0 + ($i * 2.1) % 30, 1),
-            );
+            for ($day = 0; $day < self::FORECAST_HORIZON_DAYS; ++$day) {
+                $date = $today->modify(sprintf('+%d days', $day));
+
+                // Deterministic oscillation in [-1, 1]: a slow wave across the full
+                // horizon plus a faster one, so consecutive days vary realistically
+                // instead of following a single flat sine.
+                $oscillation = 0.7 * cos(($day / self::FORECAST_HORIZON_DAYS) * 2 * M_PI + $phase)
+                    + 0.3 * sin(($day / 3.5) * M_PI + $phase);
+                $oscillation = max(-1.0, min(1.0, $oscillation));
+
+                $maxTemp = round($baseMaxTemp + $oscillation * 5.0, 1);
+                $minTemp = round($maxTemp - $diurnalRange, 1);
+
+                // Colder/wetter days trend toward Snowy/Stormy/Rainy, warmer/drier
+                // days trend toward Sunny/Cloudy — condition follows the same signal
+                // used for temperature so the fixture stays internally coherent.
+                $condition = match (true) {
+                    $maxTemp <= 2.0 => WeatherCondition::Snowy,
+                    $oscillation <= -0.55 => WeatherCondition::Stormy,
+                    $oscillation <= -0.15 => WeatherCondition::Rainy,
+                    $oscillation <= 0.35 => WeatherCondition::Cloudy,
+                    default => WeatherCondition::Sunny,
+                };
+
+                // Humidity and wind rise as the oscillation drops (wetter/stormier days).
+                $humidity = (int) round(70 - $oscillation * 25);
+                $windSpeed = round(13.0 - $oscillation * 8.0, 1);
+
+                $forecasts[] = new WeatherForecast(
+                    id: $id++,
+                    city: $city,
+                    country: $country,
+                    date: $date,
+                    minTemp: $minTemp,
+                    maxTemp: $maxTemp,
+                    condition: $condition,
+                    humidity: $humidity,
+                    windSpeed: $windSpeed,
+                );
+            }
         }
 
         return $forecasts;

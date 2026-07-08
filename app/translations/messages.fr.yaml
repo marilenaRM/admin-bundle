@@ -168,6 +168,15 @@ dashboard.chart.articles_by_status: Articles par statut
 dashboard.chart.products_in_stock: Produits en stock
 dashboard.chart.orders_by_status: Commandes par statut
 dashboard.chart.user_roles: User Roles
+dashboard.chart.weather_temperature_trend: 'Température maximale moyenne par jour'
+dashboard.chart.weather_temperature_by_city: 'Température maximale moyenne par ville'
+dashboard.chart.weather_conditions: 'Conditions prévues'
+dashboard.widget.weather_forecast_days: 'Jours prévus'
+dashboard.widget.weather_stats: "Statistiques de l'horizon météo"
+dashboard.widget.weather_stats.horizon: "Horizon de prévision sur %days% jours"
+dashboard.widget.weather_stats.average_temperature: 'Température moyenne'
+dashboard.widget.weather_stats.wettest_city: 'Ville la plus humide'
+dashboard.widget.weather_stats.windiest_city: 'Ville la plus ventée'
 dashboard.filter.start_date: Date de début
 dashboard.filter.end_date: Date de fin
 dashboard.filter.order_status: Statut de commande
