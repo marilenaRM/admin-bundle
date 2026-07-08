@@ -67,6 +67,11 @@ class LumineAdminBundle extends AbstractBundle
                     ->scalarPrototype()->end()
                     ->defaultValue(['en', 'fr'])
                 ->end()
+                ->arrayNode('rtl_locales')
+                    ->scalarPrototype()->end()
+                    ->defaultValue(['ar', 'he', 'fa', 'ur'])
+                    ->info('Locale codes rendered right-to-left. When the current admin locale is in this list, the base layout sets dir="rtl" on <html>.')
+                ->end()
                 ->arrayNode('security')
                     ->addDefaultsIfNotSet()
                     ->children()
@@ -141,6 +146,7 @@ class LumineAdminBundle extends AbstractBundle
         $builder->setParameter('lumine_admin.dark_mode', $config['dark_mode']);
         $builder->setParameter('lumine_admin.showcase_features', $config['showcase_features']);
         $builder->setParameter('lumine_admin.locales', $config['locales']);
+        $builder->setParameter('lumine_admin.rtl_locales', $config['rtl_locales']);
         $builder->setParameter('lumine_admin.security', $config['security']);
         $builder->setParameter('lumine_admin.events', $config['events']);
         $builder->setParameter('lumine_admin.impersonation', $config['impersonation']);

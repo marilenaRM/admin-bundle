@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="{{ app.request.locale }}">
+{% set text_direction = app.request.locale in admin.rtl_locales ? 'rtl' : 'ltr' %}
+<html lang="{{ app.request.locale }}" dir="{{ text_direction }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
