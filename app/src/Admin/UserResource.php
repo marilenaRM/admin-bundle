@@ -54,6 +54,7 @@ final class UserResource extends AbstractResource
             ShowcaseFeature::HiddenField,
             ShowcaseFeature::IdField,
             ShowcaseFeature::AvatarField,
+            ShowcaseFeature::FieldPermissions,
         );
     }
 
@@ -100,7 +101,8 @@ final class UserResource extends AbstractResource
                         ->withConfirmation()
                         ->hashOnSave(static fn (string $v): string => password_hash($v, PASSWORD_BCRYPT))
                         ->hideOnIndex()
-                        ->hideOnDetail(),
+                        ->hideOnDetail()
+                        ->setPermission('ROLE_SUPER_ADMIN'),
                 ]),
             HiddenField::make('referralSource'),
         ]);

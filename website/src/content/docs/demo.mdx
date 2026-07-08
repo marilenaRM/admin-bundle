@@ -24,11 +24,12 @@ Once the notification appears, open the forwarded port 8080 and navigate to **`/
 | Email | Password | Role |
 |---|---|---|
 | `admin@example.com` | `admin` | Super Admin |
+| `hr@example.com` | `hr` | Admin + HR (demonstrates field-level permissions) |
 | `alice@example.com` | `password` | User (active) |
 | `bob@example.com` | `password` | User (active) |
 | `carol@example.com` | `password` | User (inactive — demonstrates boolean field) |
 
-**Sample dataset:** 24 products · 5 categories · 5 tags · 4 users · 23 orders · 24 articles · 15 employees — all dates relative to the load date, so dashboards always look current.
+**Sample dataset:** 24 products · 5 categories · 5 tags · 5 users · 23 orders · 24 articles · 15 employees — all dates relative to the load date, so dashboards always look current.
 
 ## Option 2 — Local Docker
 
@@ -71,6 +72,7 @@ Once the notification appears, open the forwarded port 8080 and navigate to **`/
 | **Categories** | Simple CRUD, OneToMany reverse relation |
 | **Tags** | ManyToMany, used as relation field in Products |
 | **Users** | Boolean field, role display, field-level visibility |
+| **Employees** | Form tabs, table summary, field-level permissions (`setPermission()`) — log in as `hr@example.com` to see salary and hire date |
 | **Dashboard** | Stats cards, line chart, bar chart via Chart.js |
 
 <Aside>

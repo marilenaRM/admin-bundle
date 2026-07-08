@@ -431,6 +431,7 @@ showcase.force_delete: 'Suppression définitive'
 showcase.filters: 'Filtres'
 showcase.infolist: 'Vue détail Infolist'
 showcase.require_role: 'Accès restreint par rôle'
+showcase.field_permissions: "Permissions au niveau champ"
 showcase.relation_manager: 'Gestionnaire de relation'
 showcase.dashboard_widgets: 'Widgets de tableau de bord'
 showcase.dashboard_charts: 'Graphiques de tableau de bord'
