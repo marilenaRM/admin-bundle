@@ -224,3 +224,50 @@ The template renders one card per resource, linking to the standard resource lis
 ```
 
 Because a cluster landing page is a normal `#[AsAdminPage]`, it inherits the same sidebar, breadcrumb, security (`role` + global `guard_role`) and GET-only constraints described above — nothing extra to configure.
+
+## Rendering an Arbitrary Symfony Form with the Admin Theme
+
+Custom pages and admin actions often need to render a plain Symfony `FormType` that is not tied to a resource — a report filter, a contact form, an import trigger. The bundle exposes its Tailwind input styling (text/textarea/choice/checkbox/radio/date/time/file/collection widgets, labels, help text and error lists, including `dark:` variants) as a standalone, public form theme so those forms look native to the admin backend without hand-styling every field.
+
+### Scoped to One Form
+
+Apply the theme to a single form in the template that renders it. If the `FormType` includes a `SubmitType` field (as in the example below), `form_widget(form)` renders the styled button too — no separate `<button>` markup needed:
+
+```twig
+{% form_theme form '@LumineAdmin/form_theme.html.twig' %}
+
+{{ form_start(form, {action: path('app_admin_contact_submit'), method: 'post'}) }}
+    {{ form_widget(form) }}
+{{ form_end(form) }}
+```
+
+### Applied Globally
+
+To style every form the application renders — not just admin pages — register the theme once in the application's Twig configuration instead:
+
+```yaml
+# config/packages/twig.yaml
+twig:
+    form_themes: ['@LumineAdmin/form_theme.html.twig']
+```
+
+`twig.form_themes` accumulates across bundles, so this is additive: it does not replace any theme another bundle (or the application itself) has already registered.
+
+### Relationship to Resource Forms
+
+This public theme is independent of the theme LumineAdminBundle uses internally to render resource `new`/`edit` forms (`@LumineAdmin/form/lumine_form_theme.html.twig`, wired automatically and only responsible for the bundle's own custom widgets such as tags, slug and password fields — resource field styling itself comes from `Field::getFormOptions()`, not a form theme block). Registering `@LumineAdmin/form_theme.html.twig` — globally or per-form — never affects resource CRUD screens.
+
+### Building a Demo Contact Form Page
+
+A full example lives in the demo application: a plain `FormType`, a controller with two `#[AdminAction]` methods (one `GET` for display, one `POST` for submission — the attribute only accepts a single HTTP method, so a form with both a display and a submit step needs one method per verb), and a template using the theme.
+
+Registering the mutating action through `#[AdminAction]` too, instead of a plain application `#[Route]` on the same path, matters here for two reasons:
+
+- Both routes end up registered by the bundle's own route loader, ahead of the generic `/{resourceSlug}` resource routes. A plain `#[Route]` on the same path would be registered later (via the application's own routing import) and get shadowed by those generic routes matching first.
+- It automatically gets the `guard_role` check and `navigationGroups` injection from `AdminActionSubscriber` described above, so the controller does not need its own `#[IsGranted]`.
+
+On successful submission the controller redirects (Post/Redirect/Get); on validation failure it re-renders the same template so the styled errors from `@LumineAdmin/form_theme.html.twig` stay visible.
+
+- `App\Form\ContactRequestType` (`app/src/Form/ContactRequestType.php`)
+- `App\Controller\ContactFormController` (`app/src/Controller/ContactFormController.php`)
+- `app/templates/admin/contact_form.html.twig`
