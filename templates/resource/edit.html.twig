@@ -104,7 +104,7 @@
                         </svg>
                         {{ 'action.delete'|trans({}, 'LumineAdminBundle') }}
                         {% if actionBadges['delete'] is defined and actionBadges['delete'] > 0 %}
-                            <span class="ml-1 inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-medium {{ badgeClasses[deleteAction.resolveBadgeColor()] ?? badgeClasses['gray'] }}">{{ actionBadges['delete'] }}</span>
+                            <span class="ms-1 inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-medium {{ badgeClasses[deleteAction.resolveBadgeColor()] ?? badgeClasses['gray'] }}">{{ actionBadges['delete'] }}</span>
                         {% endif %}
                     </button>
                 </form>
@@ -125,7 +125,7 @@
                         </svg>
                         {{ 'action.replicate'|trans({}, 'LumineAdminBundle') }}
                         {% if actionBadges['replicate'] is defined and actionBadges['replicate'] > 0 %}
-                            <span class="ml-1 inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-medium {{ badgeClasses[replicateAction.resolveBadgeColor()] ?? badgeClasses['gray'] }}">{{ actionBadges['replicate'] }}</span>
+                            <span class="ms-1 inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-medium {{ badgeClasses[replicateAction.resolveBadgeColor()] ?? badgeClasses['gray'] }}">{{ actionBadges['replicate'] }}</span>
                         {% endif %}
                     </button>
                 </form>
@@ -220,7 +220,7 @@
             <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700 text-sm">
                     <thead><tr>
-                        {% for field in rm.fields %}<th scope="col" class="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400">{{ field.label|trans }}</th>{% endfor %}
+                        {% for field in rm.fields %}<th scope="col" class="px-4 py-3 text-start font-medium text-gray-500 dark:text-gray-400">{{ field.label|trans }}</th>{% endfor %}
                         <th scope="col" class="px-4 py-3"><span class="sr-only">{{ 'table.actions_header'|trans({}, 'LumineAdminBundle') }}</span></th>
                     </tr></thead>
                     <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
@@ -229,7 +229,7 @@
                                 {% for field in rm.fields %}
                                     <td class="px-4 py-3 text-gray-900 dark:text-white">{{ field.renderValue(attribute(row, field.name) is defined ? attribute(row, field.name) : null)|raw }}</td>
                                 {% endfor %}
-                                <td class="px-4 py-3 text-right whitespace-nowrap">
+                                <td class="px-4 py-3 text-end whitespace-nowrap">
                                     {% if rm.actions.has('edit') %}
                                         <a href="{{ path('admin_relation_edit', {resourceSlug: resource.slug, id: entityId, relationship: rm.relationship, relId: row.id, returnPage: 'edit'}) }}#relation-{{ rm.relationship }}" class="text-primary-600 hover:underline text-sm">{{ 'action.edit'|trans({}, 'LumineAdminBundle') }}</a>
                                     {% endif %}
@@ -239,7 +239,7 @@
                                             <button type="button"
                                                     data-action="click->lumine-confirm-modal#open"
                                                     data-lumine-confirm-modal-form-id-param="rel-del-{{ rm.relationship }}-{{ row.id }}"
-                                                    class="ml-3 text-red-600 hover:underline text-sm">{{ 'action.delete'|trans({}, 'LumineAdminBundle') }}</button>
+                                                    class="ms-3 text-red-600 hover:underline text-sm">{{ 'action.delete'|trans({}, 'LumineAdminBundle') }}</button>
                                         </form>
                                     {% endif %}
                                 </td>

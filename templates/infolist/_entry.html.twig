@@ -43,7 +43,7 @@
             {% for row in item.rows %}<dl class="rounded-lg border border-gray-100 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700">{% for child in row %}{% include '@LumineAdmin/infolist/_entry.html.twig' with {item: child} only %}{% endfor %}</dl>{% endfor %}
         </div>
     {% elseif item.type == 'table' %}
-        <div class="overflow-x-auto rounded-lg border border-gray-100 dark:border-gray-700"><table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700"><thead><tr>{% for column in item.columns %}<th class="px-3 py-2 text-left text-xs font-medium text-gray-500">{{ column.getLabel()|trans }}</th>{% endfor %}</tr></thead><tbody class="divide-y divide-gray-100 dark:divide-gray-700">{% for row in item.rows %}<tr>{% for child in row %}<td class="px-3 py-2">{% include '@LumineAdmin/infolist/_entry.html.twig' with {item: child, compact: true} only %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+        <div class="overflow-x-auto rounded-lg border border-gray-100 dark:border-gray-700"><table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700"><thead><tr>{% for column in item.columns %}<th class="px-3 py-2 text-start text-xs font-medium text-gray-500">{{ column.getLabel()|trans }}</th>{% endfor %}</tr></thead><tbody class="divide-y divide-gray-100 dark:divide-gray-700">{% for row in item.rows %}<tr>{% for child in row %}<td class="px-3 py-2">{% include '@LumineAdmin/infolist/_entry.html.twig' with {item: child, compact: true} only %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
     {% else %}
         {{ item.state is iterable ? item.state|join(', ') : item.state }}
     {% endif %}

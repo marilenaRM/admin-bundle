@@ -1086,7 +1086,7 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
 
         $content = (string) $this->client->getResponse()->getContent();
-        $this->assertStringContainsString('class="fixed inset-y-0 left-0 z-30 flex w-64 transform flex-col -translate-x-full lg:translate-x-0 bg-slate-900"', $content);
+        $this->assertStringContainsString('class="fixed inset-y-0 start-0 z-30 flex w-64 transform flex-col -translate-x-full rtl:translate-x-full lg:translate-x-0 bg-slate-900"', $content);
         $this->assertStringContainsString('class="flex h-16 shrink-0 items-center justify-between px-6 border-b border-slate-700"', $content);
         $this->assertStringContainsString('class="min-h-0 flex-1 flex flex-col gap-1 p-4 overflow-y-auto"', $content);
         $this->assertStringContainsString('class="shrink-0 border-t border-slate-700 p-4"', $content);

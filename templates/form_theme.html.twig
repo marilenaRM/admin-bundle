@@ -121,7 +121,7 @@
 {%- endblock radio_widget -%}
 
 {%- block file_widget -%}
-    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' block w-full text-sm text-gray-700 dark:text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100 dark:file:bg-primary-900/30 dark:file:text-primary-300 cursor-pointer')|trim}) -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' block w-full text-sm text-gray-700 dark:text-gray-300 file:me-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100 dark:file:bg-primary-900/30 dark:file:text-primary-300 cursor-pointer')|trim}) -%}
     {{- parent() -}}
 {%- endblock file_widget -%}
 

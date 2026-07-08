@@ -33,6 +33,7 @@ final class LumineAdminBundleTest extends TestCase
         self::assertSame('indigo', $container->getParameter('lumine_admin.primary_color'));
         self::assertFalse($container->getParameter('lumine_admin.dark_mode'));
         self::assertSame(['en', 'fr'], $container->getParameter('lumine_admin.locales'));
+        self::assertSame(['ar', 'he', 'fa', 'ur'], $container->getParameter('lumine_admin.rtl_locales'));
         self::assertSame([
             'guard_role' => 'ROLE_ADMIN',
             'logout_route' => 'app_logout',
@@ -58,6 +59,7 @@ final class LumineAdminBundleTest extends TestCase
             'primary_color' => 'emerald',
             'dark_mode' => true,
             'locales' => ['fr', 'en'],
+            'rtl_locales' => ['ar'],
             'security' => [
                 'guard_role' => 'ROLE_BACK_OFFICE',
                 'logout_route' => 'security_logout',
@@ -69,6 +71,7 @@ final class LumineAdminBundleTest extends TestCase
         self::assertSame('emerald', $container->getParameter('lumine_admin.primary_color'));
         self::assertTrue($container->getParameter('lumine_admin.dark_mode'));
         self::assertSame(['fr', 'en'], $container->getParameter('lumine_admin.locales'));
+        self::assertSame(['ar'], $container->getParameter('lumine_admin.rtl_locales'));
         self::assertSame([
             'guard_role' => 'ROLE_BACK_OFFICE',
             'logout_route' => 'security_logout',
@@ -115,10 +118,11 @@ final class LumineAdminBundleTest extends TestCase
         self::assertTrue($adminExtension->getArgument(2));
         self::assertFalse($adminExtension->getArgument(3));
         self::assertSame(['en', 'fr'], $adminExtension->getArgument(4));
+        self::assertSame(['ar', 'he', 'fa', 'ur'], $adminExtension->getArgument(5));
         self::assertSame([
             'guard_role' => 'ROLE_OPS',
             'logout_route' => 'ops_logout',
-        ], $adminExtension->getArgument(5));
+        ], $adminExtension->getArgument(6));
 
         $routeLoader = $container->getDefinition(AdminRouteLoader::class);
         self::assertSame('/ops', $routeLoader->getArgument(0));

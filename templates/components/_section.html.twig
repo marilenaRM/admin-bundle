@@ -23,7 +23,7 @@
                      class="relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900 cursor-pointer {{ _switchChecked ? 'bg-indigo-600' : 'bg-gray-200 dark:bg-gray-600' }}">
                     {{ form_widget(formField, {attr: {class: 'sr-only', 'data-lumine-toggle-target': 'input'}}) }}
                     <span aria-hidden="true"
-                          class="pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow ring-0 transition-transform [[aria-checked=true]_&]:translate-x-5 [[aria-checked=false]_&]:translate-x-0 {{ _switchChecked ? 'translate-x-5' : 'translate-x-0' }}"></span>
+                          class="pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow ring-0 transition-transform [[aria-checked=true]_&]:translate-x-5 [[aria-checked=true]_&]:rtl:-translate-x-5 [[aria-checked=false]_&]:translate-x-0 {{ _switchChecked ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-0' }}"></span>
                 </div>
                 {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer'}}) }}
                 {{ form_errors(formField) }}
@@ -58,7 +58,7 @@
                            class="text-sm text-primary-600 hover:underline truncate max-w-xs">{{ currentFilename }}</a>
                     </div>
                 {% endif %}
-                {{ form_widget(formField['file'], {attr: {class: 'block w-full text-sm text-gray-700 dark:text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100 dark:file:bg-primary-900/30 dark:file:text-primary-300 cursor-pointer'}}) }}
+                {{ form_widget(formField['file'], {attr: {class: 'block w-full text-sm text-gray-700 dark:text-gray-300 file:me-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100 dark:file:bg-primary-900/30 dark:file:text-primary-300 cursor-pointer'}}) }}
                 {{ form_widget(formField['current_filename']) }}
                 {{ form_errors(formField) }}
                 {% if formField.vars.help is defined and formField.vars.help %}
@@ -103,7 +103,7 @@
                             <thead class="bg-gray-50 dark:bg-gray-800 text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">
                                 <tr>
                                     {% for colLabel in formField.vars.columns %}
-                                        <th class="px-3 py-2 text-left font-medium">{{ colLabel|trans }}</th>
+                                        <th class="px-3 py-2 text-start font-medium">{{ colLabel|trans }}</th>
                                     {% endfor %}
                                     {% if formField.vars.allow_delete %}<th class="px-3 py-2"></th>{% endif %}
                                 </tr>
@@ -148,7 +148,7 @@
                         {% if formField.vars.show_total %}
                             <tfoot class="bg-gray-50 dark:bg-gray-800 text-sm font-medium">
                                 <tr>
-                                    <td colspan="{{ formField.vars.columns|length - 1 }}" class="px-3 py-2 text-right text-gray-500 dark:text-gray-400">
+                                    <td colspan="{{ formField.vars.columns|length - 1 }}" class="px-3 py-2 text-end text-gray-500 dark:text-gray-400">
                                         {{ 'repeater.total'|trans({}, 'LumineAdminBundle') }}
                                     </td>
                                     <td class="px-3 py-2" data-lumine-repeater-target="total">0.00</td>
@@ -280,13 +280,13 @@
                             </button>
                             <ul data-lumine-builder-target="addMenu"
                                 hidden
-                                class="absolute bottom-full left-3 mb-1 z-10 min-w-36 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 shadow-lg py-1">
+                                class="absolute bottom-full start-3 mb-1 z-10 min-w-36 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 shadow-lg py-1">
                                 {% for def in _builderMeta %}
                                     <li>
                                         <button type="button"
                                                 data-action="click->lumine-builder#addBlock"
                                                 data-lumine-builder-block-type-param="{{ def.name }}"
-                                                class="w-full text-left px-3 py-1.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
+                                                class="w-full text-start px-3 py-1.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
                                             {{- def.label -}}
                                         </button>
                                     </li>
@@ -465,7 +465,7 @@
                 data-action="click->lumine-collapsible#toggle"
                 aria-expanded="true"
                 aria-label="{{ 'section.collapse'|trans({}, 'LumineAdminBundle') }}"
-                class="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-gray-50 dark:hover:bg-gray-700/50 transition">
+                class="w-full flex items-center justify-between px-5 py-4 text-start hover:bg-gray-50 dark:hover:bg-gray-700/50 transition">
             <div>
                 <span class="text-sm font-semibold text-gray-900 dark:text-white">{{ section.title|trans }}</span>
                 {% if section.getDescription %}

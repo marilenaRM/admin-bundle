@@ -40,6 +40,13 @@ final class AdminExtensionTest extends TestCase
         self::assertFalse($extension->getGlobals()['admin']['logout_route_exists']);
     }
 
+    public function testGetGlobalsExposesConfiguredRtlLocales(): void
+    {
+        $extension = $this->createExtension(routeExists: true);
+
+        self::assertSame(['ar', 'he', 'fa', 'ur'], $extension->getGlobals()['admin']['rtl_locales']);
+    }
+
     public function testGetGlobalsExposesXlsxAvailableAtRuntime(): void
     {
         $extension = $this->createExtension(routeExists: true);
@@ -67,6 +74,7 @@ final class AdminExtensionTest extends TestCase
             false,
             false,
             ['en', 'fr'],
+            ['ar', 'he', 'fa', 'ur'],
             ['guard_role' => 'ROLE_ADMIN', 'logout_route' => 'app_logout'],
             ['enabled' => false],
             $router,

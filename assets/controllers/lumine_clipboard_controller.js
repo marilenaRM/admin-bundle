@@ -40,7 +40,7 @@ export default class extends Controller {
         const el = document.createElement('div');
         el.setAttribute('role', 'alert');
         el.setAttribute('aria-live', 'polite');
-        el.className = `fixed top-8 left-1/2 -translate-x-1/2 z-50 rounded-lg border px-4 py-3 shadow-lg text-sm font-medium pointer-events-none ${styles[type] ?? styles.info}`;
+        el.className = `fixed top-8 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 z-50 rounded-lg border px-4 py-3 shadow-lg text-sm font-medium pointer-events-none ${styles[type] ?? styles.info}`;
         const text = document.createTextNode(message);
         el.appendChild(text);
         document.body.appendChild(el);

@@ -176,6 +176,16 @@ The `LumineAdminBundle` translation domain (`translations/LumineAdminBundle.*.ya
 
 `en` is the reference locale: every other locale file is guaranteed, by an automated test, to expose the exact same set of translation keys — no missing or extra keys, and no empty values. Add any of these codes to `lumine_admin.locales` to expose them in the language switcher; no further setup is required.
 
+None of the shipped locales are right-to-left; enabling a RTL locale in `lumine_admin.locales` (or via `AdminLocaleListener`) requires contributing its `LumineAdminBundle.<locale>.yaml` translation file first (see below). See [RTL support](rtl.md) for the `rtl_locales` option and the logical-properties migration.
+
+### `rtl_locales`
+
+| Key | Default | Type |
+|---|---|---|
+| `lumine_admin.rtl_locales` | `['ar', 'he', 'fa', 'ur']` | `string[]` |
+
+Locale codes rendered right-to-left. When the current admin locale (`app.request.locale`) is in this list, the base layout sets `dir="rtl"` on `<html>`; otherwise `dir="ltr"`. Independent from `locales` — a locale does not need to be in `lumine_admin.locales` to be treated as RTL here. See [RTL support](rtl.md) for the full logical-properties migration this powers.
+
 #### Contributing a locale
 
 To add a new locale to the bundle:

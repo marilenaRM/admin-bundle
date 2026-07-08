@@ -30,13 +30,13 @@
                         {% for slot in columnLayout %}
                             {% if slot is instanceof('Sensiolabs\\LumineAdminBundle\\Field\\StackedColumnInterface') %}
                                 <th scope="col"
-                                    class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                    class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                     {{ slot.label|trans }}
                                 </th>
                             {% else %}
                                 <th scope="col"
                                     {% if slot.name in toggleableFieldNames %}data-lumine-table-columns-target="column" data-column-name="{{ slot.name }}"{% endif %}
-                                    class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                    class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                     {% if slot.sortable %}
                                         {% set defaultDir = slot.defaultSortDirection ?? 'ASC' %}
                                         {% set nextDir = (sort == slot.name) ? (dir == 'ASC' ? 'DESC' : 'ASC') : defaultDir %}
@@ -130,7 +130,7 @@
                                                                 data-action="click->lumine-clipboard#copy"
                                                                 data-lumine-clipboard-target="button"
                                                                 aria-label="{{ 'field.copy.button'|trans({}, 'LumineAdminBundle')|e('html_attr') }}"
-                                                                class="ml-1 opacity-0 group-hover/copy:opacity-60 hover:!opacity-100 transition-opacity focus:opacity-60 rounded p-0.5"
+                                                                class="ms-1 opacity-0 group-hover/copy:opacity-60 hover:!opacity-100 transition-opacity focus:opacity-60 rounded p-0.5"
                                                             >
                                                                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2m-6 12h8a2 2 0 0 1 2-2v-8a2 2 0 0 1-2-2h-8a2 2 0 0 1-2 2v8a2 2 0 0 1 2 2Z" />
@@ -163,7 +163,7 @@
                                                     data-action="click->lumine-clipboard#copy"
                                                     data-lumine-clipboard-target="button"
                                                     aria-label="{{ 'field.copy.button'|trans({}, 'LumineAdminBundle')|e('html_attr') }}"
-                                                    class="ml-1 opacity-0 group-hover/copy:opacity-60 hover:!opacity-100 transition-opacity focus:opacity-60 rounded p-0.5"
+                                                    class="ms-1 opacity-0 group-hover/copy:opacity-60 hover:!opacity-100 transition-opacity focus:opacity-60 rounded p-0.5"
                                                 >
                                                     <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2m-6 12h8a2 2 0 0 1 2-2v-8a2 2 0 0 1-2-2h-8a2 2 0 0 1-2 2v8a2 2 0 0 1 2 2Z" />
@@ -177,7 +177,7 @@
                                 {% endif %}
                             {% endfor %}
                             {% if hasActionColumn %}
-                                <td class="px-4 py-3 text-right whitespace-nowrap">
+                                <td class="px-4 py-3 text-end whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1">
                                         {% if rowActions is defined %}
                                             {% for rowAction in rowActions %}
@@ -232,7 +232,7 @@
                                                 {% set primaryIsGuardedModalAction = group.hasPrimaryAction and group.primaryAction is instanceof('Sensiolabs\\LumineAdminBundle\\Action\\ModalAction') and group.primaryAction.checksRecordPermission %}
                                                 {% set primaryFullyAuthorized = group.hasPrimaryAction and primaryState.visible and (not primaryIsGuardedModalAction or row.canEdit) %}
                                                 {% if not primaryFullyAuthorized %}
-                                                <div class="relative inline-block text-left" data-controller="lumine-dropdown" data-action="keydown->lumine-dropdown#onKeydown">
+                                                <div class="relative inline-block text-start" data-controller="lumine-dropdown" data-action="keydown->lumine-dropdown#onKeydown">
                                                     <button type="button"
                                                             data-lumine-dropdown-target="trigger"
                                                             data-action="click->lumine-dropdown#toggle"
@@ -247,7 +247,7 @@
                                                         aria-label="{{ group.label|trans }}"
                                                         hidden
                                                         inert
-                                                        class="absolute right-0 z-10 mt-1 w-44 origin-top-right rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 py-1 shadow-lg transition">
+                                                        class="absolute end-0 z-10 mt-1 w-44 origin-top-right rtl:origin-top-left rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 py-1 shadow-lg transition">
                                                         {% set rowActionNames = group.rowActions|map(a => a.name) %}
                                                         {% for item in visibleGroupItems %}
                                                             {% set groupItemState = row.groupItemStates[group.name][item.name] %}
@@ -257,7 +257,7 @@
                                                                         {% if groupItemState.disabled %}
                                                                             <button type="button" role="menuitem" tabindex="-1" disabled aria-disabled="true"
                                                                                     {% if groupItemTooltip %}title="{{ groupItemTooltip|e('html_attr') }}" aria-label="{{ groupItemTooltip|e('html_attr') }}"{% endif %}
-                                                                                    class="block w-full cursor-not-allowed px-4 py-2 text-left text-xs text-gray-400 opacity-60">{{ item.label|trans }}</button>
+                                                                                    class="block w-full cursor-not-allowed px-4 py-2 text-start text-xs text-gray-400 opacity-60">{{ item.label|trans }}</button>
                                                                         {% else %}
                                                                             <a role="menuitem" tabindex="-1" href="{{ row.groupItemUrls[group.name][item.name] ?? '#' }}"
                                                                                {% if groupItemTooltip %}title="{{ groupItemTooltip|e('html_attr') }}" aria-label="{{ groupItemTooltip|e('html_attr') }}"{% endif %}
@@ -280,7 +280,7 @@
                                                                                     data-lumine-modal-action-heading-param="{{ item.modalHeading }}"
                                                                                     data-lumine-modal-action-description-param="{{ item.modalDescription }}"
                                                                                     {% if groupItemTooltip %}title="{{ groupItemTooltip|e('html_attr') }}" aria-label="{{ groupItemTooltip|e('html_attr') }}"{% endif %}
-                                                                                    class="block w-full text-left px-4 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-50">{{ item.label|trans }}</button>
+                                                                                    class="block w-full text-start px-4 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-50">{{ item.label|trans }}</button>
                                                                         </li>
                                                                     {% endif %}
                                                                 {% endif %}
@@ -295,11 +295,11 @@
                                                         {% if primaryState.disabled %}
                                                             <button type="button" disabled aria-disabled="true"
                                                                     {% if primaryTooltip %}title="{{ primaryTooltip|e('html_attr') }}" aria-label="{{ primaryTooltip|e('html_attr') }}"{% endif %}
-                                                                    class="inline-flex items-center rounded-l-md border border-gray-300 dark:border-gray-600 cursor-not-allowed px-2.5 py-1.5 text-xs font-medium text-gray-400 opacity-60">{{ group.primaryAction.label|trans }}</button>
+                                                                    class="inline-flex items-center rounded-s-md border border-gray-300 dark:border-gray-600 cursor-not-allowed px-2.5 py-1.5 text-xs font-medium text-gray-400 opacity-60">{{ group.primaryAction.label|trans }}</button>
                                                         {% else %}
                                                             <a href="{{ row.groupItemUrls[group.name][group.primaryAction.name] ?? '#' }}"
                                                                {% if primaryTooltip %}title="{{ primaryTooltip|e('html_attr') }}" aria-label="{{ primaryTooltip|e('html_attr') }}"{% endif %}
-                                                               class="inline-flex items-center rounded-l-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2.5 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition">{{ group.primaryAction.label|trans }}</a>
+                                                               class="inline-flex items-center rounded-s-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2.5 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition">{{ group.primaryAction.label|trans }}</a>
                                                         {% endif %}
                                                     {% else %}
                                                         <button type="button"
@@ -313,15 +313,15 @@
                                                                 data-lumine-modal-action-heading-param="{{ group.primaryAction.modalHeading }}"
                                                                 data-lumine-modal-action-description-param="{{ group.primaryAction.modalDescription }}"
                                                                 {% if primaryTooltip %}title="{{ primaryTooltip|e('html_attr') }}" aria-label="{{ primaryTooltip|e('html_attr') }}"{% endif %}
-                                                                class="inline-flex items-center rounded-l-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2.5 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition disabled:cursor-not-allowed disabled:opacity-50">{{ group.primaryAction.label|trans }}</button>
+                                                                class="inline-flex items-center rounded-s-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2.5 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition disabled:cursor-not-allowed disabled:opacity-50">{{ group.primaryAction.label|trans }}</button>
                                                     {% endif %}
-                                                    <div class="relative inline-block text-left" data-controller="lumine-dropdown" data-action="keydown->lumine-dropdown#onKeydown">
+                                                    <div class="relative inline-block text-start" data-controller="lumine-dropdown" data-action="keydown->lumine-dropdown#onKeydown">
                                                         <button type="button"
                                                                 data-lumine-dropdown-target="trigger"
                                                                 data-action="click->lumine-dropdown#toggle"
                                                                 aria-haspopup="menu"
                                                                 aria-expanded="false"
-                                                                class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
+                                                                class="inline-flex items-center rounded-e-md border border-s-0 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
                                                             <span class="sr-only">{{ group.label|trans }}</span>
                                                             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm8 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm6 2a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>
                                                         </button>
@@ -330,7 +330,7 @@
                                                             aria-label="{{ group.label|trans }}"
                                                             hidden
                                                             inert
-                                                            class="absolute right-0 z-10 mt-1 w-44 origin-top-right rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 py-1 shadow-lg transition">
+                                                            class="absolute end-0 z-10 mt-1 w-44 origin-top-right rtl:origin-top-left rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 py-1 shadow-lg transition">
                                                             {% set rowActionNames = group.rowActions|map(a => a.name) %}
                                                             {% set caretItems = visibleGroupItems|filter(item => item.name != group.primaryAction.name) %}
                                                             {% for item in caretItems %}
@@ -341,7 +341,7 @@
                                                                             {% if groupItemState.disabled %}
                                                                                 <button type="button" role="menuitem" tabindex="-1" disabled aria-disabled="true"
                                                                                         {% if groupItemTooltip %}title="{{ groupItemTooltip|e('html_attr') }}" aria-label="{{ groupItemTooltip|e('html_attr') }}"{% endif %}
-                                                                                        class="block w-full cursor-not-allowed px-4 py-2 text-left text-xs text-gray-400 opacity-60">{{ item.label|trans }}</button>
+                                                                                        class="block w-full cursor-not-allowed px-4 py-2 text-start text-xs text-gray-400 opacity-60">{{ item.label|trans }}</button>
                                                                             {% else %}
                                                                                 <a role="menuitem" tabindex="-1" href="{{ row.groupItemUrls[group.name][item.name] ?? '#' }}"
                                                                                    {% if groupItemTooltip %}title="{{ groupItemTooltip|e('html_attr') }}" aria-label="{{ groupItemTooltip|e('html_attr') }}"{% endif %}
@@ -364,7 +364,7 @@
                                                                                         data-lumine-modal-action-heading-param="{{ item.modalHeading }}"
                                                                                         data-lumine-modal-action-description-param="{{ item.modalDescription }}"
                                                                                         {% if groupItemTooltip %}title="{{ groupItemTooltip|e('html_attr') }}" aria-label="{{ groupItemTooltip|e('html_attr') }}"{% endif %}
-                                                                                        class="block w-full text-left px-4 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-50">{{ item.label|trans }}</button>
+                                                                                        class="block w-full text-start px-4 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-50">{{ item.label|trans }}</button>
                                                                             </li>
                                                                         {% endif %}
                                                                     {% endif %}
@@ -457,7 +457,7 @@
                                 {% for slot in columnLayout %}
                                     <td class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 whitespace-nowrap">
                                         {% if loop.first %}
-                                            <span class="mr-2 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">{{ label|trans({}, 'LumineAdminBundle') }}</span>
+                                            <span class="me-2 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">{{ label|trans({}, 'LumineAdminBundle') }}</span>
                                         {% endif %}
                                         {% if slot is not instanceof('Sensiolabs\\LumineAdminBundle\\Field\\StackedColumnInterface') and summaries[slot.name] is defined %}
                                             <span data-lumine-table-summary-value="{{ slot.name }}">{{ attribute(summaries[slot.name], scope)|raw }}</span>

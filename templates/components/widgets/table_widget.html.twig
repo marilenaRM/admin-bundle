@@ -15,7 +15,7 @@
                 <thead class="bg-gray-50 dark:bg-gray-900/50">
                     <tr>
                         {% for field in columns %}
-                            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <th scope="col" class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 {{ field.label|trans }}
                             </th>
                         {% endfor %}
@@ -39,7 +39,7 @@
                                     {{ row.values[field.name]|raw }}
                                 </td>
                             {% endfor %}
-                            <td class="px-4 py-3 text-right whitespace-nowrap">
+                            <td class="px-4 py-3 text-end whitespace-nowrap">
                                 {% if isRowClickable %}
                                     <a href="{{ path('admin_resource_show', {resourceSlug: widget.resourceSlug, id: row.id}) }}"
                                        class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
