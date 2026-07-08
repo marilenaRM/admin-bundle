@@ -43,7 +43,7 @@ final class DepartmentResource extends AbstractResource
             TextField::new('name')
                 ->setSortable()
                 ->setSearchable(),
-            TextareaField::new('description')
+            TextareaField::make('description')
                 ->hideOnIndex(),
         ]);
     }

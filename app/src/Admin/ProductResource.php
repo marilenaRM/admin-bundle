@@ -94,7 +94,7 @@ final class ProductResource extends AbstractResource
                 ->setDeleteOrphans()
                 ->setThumbnailWidth(56)
                 ->setThumbnailHeight(56),
-            TextareaField::new('description')
+            TextareaField::make('description')
                 ->setLabel('product.field.description')
                 ->setRows(5)
                 ->hideOnIndex(),
