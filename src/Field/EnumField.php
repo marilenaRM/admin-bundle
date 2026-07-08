@@ -39,7 +39,7 @@ final class EnumField extends AbstractField implements GroupableFieldInterface
     public function renderValue(mixed $value): string
     {
         if ($value === null) {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
 
         $label = $value instanceof \BackedEnum

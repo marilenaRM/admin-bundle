@@ -9,20 +9,20 @@
 {% endblock %}
 
 {% block breadcrumb %}
-    <a href="{{ path('admin_dashboard') }}" class="hover:text-gray-700 dark:hover:text-gray-200">{{ admin.title }}</a>
+    <a href="{{ path('admin_dashboard') }}" class="hover:text-ink-700 dark:hover:text-ink-200">{{ admin.title }}</a>
     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
     </svg>
-    <span class="text-gray-700 dark:text-gray-200 font-medium">{{ resource.label|trans }}</span>
+    <span class="text-ink-700 dark:text-ink-200 font-medium">{{ resource.label|trans }}</span>
 {% endblock %}
 
 {% block header_actions %}
     {% set colorClasses = {
-        default: 'border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 focus:ring-gray-200',
-        primary: 'bg-primary-600 text-white shadow-sm hover:bg-primary-700 focus:ring-primary-500',
-        danger: 'bg-red-600 text-white shadow-sm hover:bg-red-700 focus:ring-red-500',
-        success: 'bg-green-600 text-white shadow-sm hover:bg-green-700 focus:ring-green-500',
-        warning: 'bg-yellow-500 text-white shadow-sm hover:bg-yellow-600 focus:ring-yellow-400',
+        default: 'border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-ink-700 dark:text-ink-300 shadow-[var(--shadow-raised)] hover:bg-ink-50 dark:hover:bg-ink-700 focus:ring-ink-200',
+        primary: 'bg-primary-600 text-white shadow-[var(--shadow-raised)] hover:bg-primary-700 focus:ring-primary-500',
+        danger: 'bg-red-600 text-white shadow-[var(--shadow-raised)] hover:bg-red-700 focus:ring-red-500',
+        success: 'bg-green-600 text-white shadow-[var(--shadow-raised)] hover:bg-green-700 focus:ring-green-500',
+        warning: 'bg-yellow-500 text-white shadow-[var(--shadow-raised)] hover:bg-yellow-600 focus:ring-yellow-400',
     } %}
     {% for action in actions.all() %}
         {% if action.placement.value == 'header' %}

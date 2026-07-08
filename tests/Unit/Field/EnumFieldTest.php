@@ -61,7 +61,7 @@ final class EnumFieldTest extends TestCase
     public function testRenderValueNull(): void
     {
         self::assertSame(
-            '<span class="text-gray-400">—</span>',
+            '<span class="text-ink-400">—</span>',
             EnumField::forEnum('status', EnumFieldTestStatus::class)->renderValue(null),
         );
     }
@@ -133,6 +133,6 @@ final class EnumFieldTest extends TestCase
         $html = EnumField::forEnum('status', EnumFieldTestStatus::class)
             ->badge()
             ->renderValue(null);
-        self::assertSame('<span class="text-gray-400">—</span>', $html);
+        self::assertSame('<span class="text-ink-400">—</span>', $html);
     }
 }

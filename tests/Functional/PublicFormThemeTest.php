@@ -74,8 +74,8 @@ final class PublicFormThemeTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $class = $this->classOf($crawler, 'input[type="text"]');
         self::assertStringContainsString('rounded-lg', $class);
-        self::assertStringContainsString('border-gray-200', $class);
-        self::assertStringContainsString('dark:bg-gray-900', $class);
+        self::assertStringContainsString('border-ink-200', $class);
+        self::assertStringContainsString('dark:bg-ink-900', $class);
         self::assertStringContainsString('focus:ring-primary-500', $class);
     }
 
@@ -88,7 +88,7 @@ final class PublicFormThemeTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $class = $this->classOf($crawler, 'input[type="email"]');
         self::assertStringContainsString('rounded-lg', $class);
-        self::assertStringContainsString('dark:border-gray-600', $class);
+        self::assertStringContainsString('dark:border-ink-600', $class);
     }
 
     public function testTextareaHasAdminInputClasses(): void
@@ -115,7 +115,7 @@ final class PublicFormThemeTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $class = $this->classOf($crawler, 'select#contact_request_subject');
         self::assertStringContainsString('rounded-lg', $class);
-        self::assertStringContainsString('dark:bg-gray-900', $class);
+        self::assertStringContainsString('dark:bg-ink-900', $class);
     }
 
     public function testCheckboxHasAdminCheckboxClasses(): void
@@ -142,7 +142,7 @@ final class PublicFormThemeTest extends WebTestCase
         $class = $this->classOf($crawler, 'label[for="contact_request_name"]');
         self::assertStringContainsString('text-sm', $class);
         self::assertStringContainsString('font-medium', $class);
-        self::assertStringContainsString('dark:text-gray-300', $class);
+        self::assertStringContainsString('dark:text-ink-300', $class);
     }
 
     public function testSubmitButtonHasAdminPrimaryButtonClasses(): void
@@ -222,8 +222,8 @@ final class PublicFormThemeTest extends WebTestCase
         // independent from the new public form theme.
         $class = $this->classOf($crawler, 'input[type="text"]');
         self::assertStringContainsString('rounded-lg', $class);
-        self::assertStringContainsString('border-gray-200', $class);
-        self::assertStringContainsString('dark:bg-gray-900', $class);
+        self::assertStringContainsString('border-ink-200', $class);
+        self::assertStringContainsString('dark:bg-ink-900', $class);
     }
 
     public function testResourceEditFormStillRendersWithHistoricalInputClasses(): void
@@ -236,7 +236,7 @@ final class PublicFormThemeTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $class = $this->classOf($crawler, 'input[type="text"]');
         self::assertStringContainsString('rounded-lg', $class);
-        self::assertStringContainsString('border-gray-200', $class);
+        self::assertStringContainsString('border-ink-200', $class);
     }
 
     // --- Helpers ---

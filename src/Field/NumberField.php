@@ -69,7 +69,7 @@ final class NumberField extends AbstractField
     public function renderValue(mixed $value): string
     {
         if ($value === null) {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
 
         $escaped = htmlspecialchars(number_format((float) $value, 2), ENT_QUOTES);

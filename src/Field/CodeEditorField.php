@@ -73,7 +73,7 @@ final class CodeEditorField extends AbstractField
     public function renderValue(mixed $value): string
     {
         if ($value === null || $value === '') {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
 
         $text = (string) $value;
@@ -82,7 +82,7 @@ final class CodeEditorField extends AbstractField
             : $text;
 
         return sprintf(
-            '<code class="text-xs font-mono text-gray-700 dark:text-gray-300">%s</code>',
+            '<code class="text-xs font-mono text-ink-700 dark:text-ink-300">%s</code>',
             htmlspecialchars($excerpt, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8'),
         );
     }

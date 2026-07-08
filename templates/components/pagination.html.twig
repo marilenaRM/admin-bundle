@@ -1,27 +1,27 @@
 {% set lastPage = (total / perPage)|round(0, 'ceil') %}
 {% if lastPage > 1 %}
-    <div class="flex items-center justify-between border-t border-gray-200 dark:border-gray-700 px-4 py-3">
-        <p class="text-sm text-gray-500 dark:text-gray-400">
-            {{ 'pagination.page'|trans({}, 'LumineAdminBundle') }} <span class="font-medium text-gray-700 dark:text-gray-200">{{ page }}</span>
-            {{ 'pagination.of'|trans({}, 'LumineAdminBundle') }} <span class="font-medium text-gray-700 dark:text-gray-200">{{ lastPage }}</span>
+    <div class="flex items-center justify-between border-t border-ink-200 dark:border-ink-700 px-4 py-3">
+        <p class="font-tabular text-sm text-ink-500 dark:text-ink-400">
+            {{ 'pagination.page'|trans({}, 'LumineAdminBundle') }} <span class="font-medium text-ink-700 dark:text-ink-200">{{ page }}</span>
+            {{ 'pagination.of'|trans({}, 'LumineAdminBundle') }} <span class="font-medium text-ink-700 dark:text-ink-200">{{ lastPage }}</span>
         </p>
         <div class="flex items-center gap-1">
             {% if page > 1 %}
                 <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, page: page - 1, sort: sort, dir: dir, q: q, filters: filters, showDeleted: showDeleted, tab: tab ?: null}) }}"
-                   class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-1.5 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                   class="rounded-md border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-3 py-1.5 text-sm font-medium text-ink-600 dark:text-ink-300 hover:bg-ink-50 dark:hover:bg-ink-700 transition-colors">
                     {{ 'pagination.previous'|trans({}, 'LumineAdminBundle') }}
                 </a>
             {% endif %}
             {% for p in max(1, page - 2)..min(lastPage, page + 2) %}
                 <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, page: p, sort: sort, dir: dir, q: q, filters: filters, showDeleted: showDeleted, tab: tab ?: null}) }}"
-                   class="rounded-md px-3 py-1.5 text-sm font-medium transition
-                          {{ p == page ? 'bg-primary-600 text-white' : 'border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700' }}">
+                   class="font-tabular rounded-md px-3 py-1.5 text-sm font-medium transition-colors
+                          {{ p == page ? 'bg-primary-600 text-white shadow-[var(--shadow-raised)]' : 'border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-ink-600 dark:text-ink-300 hover:bg-ink-50 dark:hover:bg-ink-700' }}">
                     {{ p }}
                 </a>
             {% endfor %}
             {% if page < lastPage %}
                 <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, page: page + 1, sort: sort, dir: dir, q: q, filters: filters, showDeleted: showDeleted, tab: tab ?: null}) }}"
-                   class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-1.5 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                   class="rounded-md border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-3 py-1.5 text-sm font-medium text-ink-600 dark:text-ink-300 hover:bg-ink-50 dark:hover:bg-ink-700 transition-colors">
                     {{ 'pagination.next'|trans({}, 'LumineAdminBundle') }}
                 </a>
             {% endif %}

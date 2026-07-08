@@ -1,31 +1,31 @@
 {% set columns = widget.configureColumns() %}
-<div class="col-span-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
+<div class="col-span-full rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-[var(--shadow-raised)] overflow-hidden">
     {% if widget.label %}
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 class="text-sm font-semibold text-gray-900 dark:text-white">{{ widget.label|trans }}</h3>
+        <div class="px-6 py-4 border-b border-ink-200 dark:border-ink-700">
+            <h3 class="text-sm font-semibold tracking-[var(--tracking-tight)] text-ink-900 dark:text-white">{{ widget.label|trans }}</h3>
         </div>
     {% endif %}
     {% if widget.rows is empty %}
         <div class="p-8 text-center">
-            <p class="text-sm text-gray-500 dark:text-gray-400">{{ 'table.empty'|trans({}, 'LumineAdminBundle') }}</p>
+            <p class="text-sm text-ink-500 dark:text-ink-400">{{ 'table.empty'|trans({}, 'LumineAdminBundle') }}</p>
         </div>
     {% else %}
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                <thead class="bg-gray-50 dark:bg-gray-900/50">
+            <table class="min-w-full divide-y divide-ink-200 dark:divide-ink-700">
+                <thead class="bg-ink-50 dark:bg-ink-900/50">
                     <tr>
                         {% for field in columns %}
-                            <th scope="col" class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            <th scope="col" class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-[var(--tracking-label)] text-ink-500 dark:text-ink-400">
                                 {{ field.label|trans }}
                             </th>
                         {% endfor %}
                         <th scope="col" class="relative px-4 py-3"><span class="sr-only">{{ 'table.actions_header'|trans({}, 'LumineAdminBundle') }}</span></th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                <tbody class="divide-y divide-ink-100 dark:divide-ink-700">
                     {% for row in widget.rows %}
                         {% set isRowClickable = widget.resourceSlug is not empty %}
-                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors{{ isRowClickable ? ' cursor-pointer' : '' }}"
+                        <tr class="hover:bg-ink-50 dark:hover:bg-ink-700/50 transition-colors{{ isRowClickable ? ' cursor-pointer' : '' }}"
                             {% if isRowClickable %}
                                 data-controller="lumine-row-link"
                                 data-lumine-row-link-url-value="{{ path('admin_resource_show', {resourceSlug: widget.resourceSlug, id: row.id}) }}"
@@ -35,14 +35,14 @@
                                 aria-label="{{ 'action.show'|trans({}, 'LumineAdminBundle') }}"
                             {% endif %}>
                             {% for field in columns %}
-                                <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300 whitespace-nowrap">
+                                <td class="px-4 py-3 text-sm text-ink-700 dark:text-ink-300 whitespace-nowrap">
                                     {{ row.values[field.name]|raw }}
                                 </td>
                             {% endfor %}
                             <td class="px-4 py-3 text-end whitespace-nowrap">
                                 {% if isRowClickable %}
                                     <a href="{{ path('admin_resource_show', {resourceSlug: widget.resourceSlug, id: row.id}) }}"
-                                       class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
+                                       class="rounded-md px-2.5 py-1.5 text-xs font-medium text-ink-600 dark:text-ink-400 hover:bg-ink-100 dark:hover:bg-ink-700 hover:text-ink-900 dark:hover:text-white transition">
                                         {{ 'action.show'|trans({}, 'LumineAdminBundle') }}
                                     </a>
                                 {% endif %}

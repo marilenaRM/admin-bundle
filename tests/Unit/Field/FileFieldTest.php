@@ -70,7 +70,7 @@ final class FileFieldTest extends TestCase
     public function testRenderValueNull(): void
     {
         self::assertSame(
-            '<span class="text-gray-400">—</span>',
+            '<span class="text-ink-400">—</span>',
             $this->field->renderValue(null),
         );
     }
@@ -78,7 +78,7 @@ final class FileFieldTest extends TestCase
     public function testRenderValueEmptyString(): void
     {
         self::assertSame(
-            '<span class="text-gray-400">—</span>',
+            '<span class="text-ink-400">—</span>',
             $this->field->renderValue(''),
         );
     }

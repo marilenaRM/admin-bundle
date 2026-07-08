@@ -15,7 +15,7 @@
         <div class="pt-2 flex justify-end gap-3">
             <button type="button"
                     data-action="lumine-modal-action#close"
-                    class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">
+                    class="rounded-lg border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-700 px-4 py-2 text-sm font-medium text-ink-700 dark:text-ink-300 hover:bg-ink-50 dark:hover:bg-ink-600 transition-colors">
                 {{ 'action.cancel'|trans({}, 'LumineAdminBundle') }}
             </button>
             <button type="submit"
@@ -28,7 +28,7 @@
                     <button type="submit"
                             data-action="click->lumine-modal-action#setSecondaryAction"
                             data-lumine-modal-action-secondary-action-name-param="{{ secondary.name }}"
-                            class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 transition">
+                            class="rounded-lg border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-700 px-4 py-2 text-sm font-medium text-ink-700 dark:text-ink-300 hover:bg-ink-50 dark:hover:bg-ink-600 transition">
                         {{ secondary.label }}
                     </button>
                 {% endfor %}

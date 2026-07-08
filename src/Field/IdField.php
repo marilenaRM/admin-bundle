@@ -42,7 +42,7 @@ final class IdField extends AbstractField
     public function renderValue(mixed $value): string
     {
         if ($value === null) {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
 
         return sprintf('<span class="font-mono">%s</span>', htmlspecialchars((string) $value, ENT_QUOTES));

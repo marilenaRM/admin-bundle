@@ -16,7 +16,7 @@ final class TagsField extends AbstractField
     public function renderValue(mixed $value): string
     {
         if (!is_array($value) || $value === []) {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
 
         $pills = array_map(
@@ -31,7 +31,7 @@ final class TagsField extends AbstractField
         );
 
         if ($pills === []) {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
 
         return '<span class="flex flex-wrap gap-1">' . implode('', $pills) . '</span>';

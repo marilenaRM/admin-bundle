@@ -81,7 +81,7 @@ final class BooleanFieldTest extends TestCase
     public function testWithSwitchRenderValueNull(): void
     {
         $html = BooleanField::new('active')->withSwitch()->renderValue(null);
-        self::assertStringContainsString('text-gray-400', $html);
+        self::assertStringContainsString('text-ink-400', $html);
     }
 
     public function testWithSwitchReturnsSelf(): void

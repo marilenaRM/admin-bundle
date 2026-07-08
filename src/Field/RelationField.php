@@ -152,7 +152,7 @@ final class RelationField extends AbstractField
     public function renderValue(mixed $value): string
     {
         if ($value === null) {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
 
         if (is_iterable($value)) {
@@ -162,7 +162,7 @@ final class RelationField extends AbstractField
                     ? htmlspecialchars((string) $item, ENT_QUOTES)
                     : htmlspecialchars(get_class($item), ENT_QUOTES);
             }
-            return $labels !== [] ? implode(', ', $labels) : '<span class="text-gray-400">—</span>';
+            return $labels !== [] ? implode(', ', $labels) : '<span class="text-ink-400">—</span>';
         }
 
         if (method_exists($value, '__toString')) {

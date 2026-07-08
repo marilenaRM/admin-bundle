@@ -49,8 +49,8 @@ final class TimezoneFieldTest extends TestCase
     public static function renderValueProvider(): array
     {
         return [
-            'null' => [null, '<span class="text-gray-400">—</span>'],
-            'empty string' => ['', '<span class="text-gray-400">—</span>'],
+            'null' => [null, '<span class="text-ink-400">—</span>'],
+            'empty string' => ['', '<span class="text-ink-400">—</span>'],
             'invalid code falls back to raw escaped value' => ['Not/AZone', 'Not/AZone'],
         ];
     }

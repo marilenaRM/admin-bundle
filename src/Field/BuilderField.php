@@ -47,13 +47,13 @@ final class BuilderField extends AbstractField
     public function renderValue(mixed $value): string
     {
         if ($value === null || $value === '' || $value === '[]') {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
 
         $blocks = is_string($value) ? json_decode($value, true) : $value;
 
         if (!is_array($blocks) || $blocks === []) {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
 
         $counts = [];

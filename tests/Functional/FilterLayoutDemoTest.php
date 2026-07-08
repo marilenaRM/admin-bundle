@@ -51,7 +51,7 @@ final class FilterLayoutDemoTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         self::assertSelectorExists('[data-lumine-filter-bar][data-controller="lumine-collapsible"]');
         self::assertSelectorExists('#filter-panel-body-product');
-        self::assertSelectorCount(0, '[data-lumine-filter-bar].bg-indigo-50');
+        self::assertSelectorCount(0, '[data-lumine-filter-bar].bg-primary-50');
     }
 
     public function testArticleListUsesAboveContentFilterLayout(): void
@@ -60,7 +60,7 @@ final class FilterLayoutDemoTest extends WebTestCase
         $this->client->request('GET', '/admin/article');
 
         $this->assertResponseIsSuccessful();
-        self::assertSelectorExists('[data-lumine-filter-bar].bg-indigo-50');
+        self::assertSelectorExists('[data-lumine-filter-bar].bg-primary-50');
         self::assertSelectorCount(0, '[data-lumine-filter-bar][data-controller="lumine-collapsible"]');
     }
 
@@ -72,7 +72,7 @@ final class FilterLayoutDemoTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         self::assertSelectorExists('[data-lumine-filter-bar]');
         self::assertSelectorCount(0, '[data-lumine-filter-bar][data-controller="lumine-collapsible"]');
-        self::assertSelectorCount(0, '[data-lumine-filter-bar].bg-indigo-50');
+        self::assertSelectorCount(0, '[data-lumine-filter-bar].bg-primary-50');
     }
 
     private function createAdminUser(string $email = 'admin@filter-layout-test.com'): User

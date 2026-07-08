@@ -55,7 +55,7 @@ final class ArrayFieldTest extends TestCase
     public function testRenderValueNull(): void
     {
         self::assertSame(
-            '<span class="text-gray-400">—</span>',
+            '<span class="text-ink-400">—</span>',
             ArrayField::make('tags')->renderValue(null),
         );
     }
@@ -63,7 +63,7 @@ final class ArrayFieldTest extends TestCase
     public function testRenderValueEmptyArray(): void
     {
         self::assertSame(
-            '<span class="text-gray-400">—</span>',
+            '<span class="text-ink-400">—</span>',
             ArrayField::make('tags')->renderValue([]),
         );
     }
@@ -71,7 +71,7 @@ final class ArrayFieldTest extends TestCase
     public function testRenderValueNonArray(): void
     {
         self::assertSame(
-            '<span class="text-gray-400">—</span>',
+            '<span class="text-ink-400">—</span>',
             ArrayField::make('tags')->renderValue('php'),
         );
     }
@@ -79,7 +79,7 @@ final class ArrayFieldTest extends TestCase
     public function testRenderValueArrayOfOnlyEmptyStrings(): void
     {
         self::assertSame(
-            '<span class="text-gray-400">—</span>',
+            '<span class="text-ink-400">—</span>',
             ArrayField::make('tags')->renderValue(['', '']),
         );
     }

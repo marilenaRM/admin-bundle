@@ -47,7 +47,7 @@
 <div {{ attributes.defaults(rootDefaults) }}
      {% if mercureTopics is not empty %}data-mercure-topics="{{ mercureTopics|json_encode|e('html_attr') }}"{% elseif pollInterval and not pollPaused %}data-poll="{{ 'delay(' ~ pollInterval ~ ')|$render' }}"{% endif %}>
 <div>
-    <div data-loading class="hidden fixed top-4 end-4 z-50 flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-2 shadow-lg text-sm text-gray-600 dark:text-gray-300">
+    <div data-loading class="hidden fixed top-4 end-4 z-50 flex items-center gap-2 rounded-lg border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 px-4 py-2 shadow-lg text-sm text-ink-600 dark:text-ink-300">
         <svg class="h-4 w-4 animate-spin text-primary-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
@@ -57,18 +57,18 @@
 
     <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ resource.label|trans }}</h1>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <h1 class="text-2xl font-semibold tracking-[var(--tracking-tight)] text-ink-900 dark:text-white">{{ resource.label|trans }}</h1>
+            <p class="mt-1 text-sm text-ink-500 dark:text-ink-400">
                 {{ (total != 1 ? 'resource.count_plural' : 'resource.count_singular')|trans({'%count%': total}, 'LumineAdminBundle') }}
             </p>
         </div>
         <div class="flex items-center gap-2" data-controller="lumine-shortcuts">
             {% set colorClasses = {
-                default: 'border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 focus:ring-gray-200',
-                primary: 'bg-primary-600 text-white shadow-sm hover:bg-primary-700 focus:ring-primary-500',
-                danger: 'bg-red-600 text-white shadow-sm hover:bg-red-700 focus:ring-red-500',
-                success: 'bg-green-600 text-white shadow-sm hover:bg-green-700 focus:ring-green-500',
-                warning: 'bg-yellow-500 text-white shadow-sm hover:bg-yellow-600 focus:ring-yellow-400',
+                default: 'border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 text-ink-700 dark:text-ink-300 shadow-[var(--shadow-raised)] hover:bg-ink-50 dark:hover:bg-ink-700 focus:ring-ink-200',
+                primary: 'bg-primary-600 text-white shadow-[var(--shadow-raised)] hover:bg-primary-700 focus:ring-primary-500',
+                danger: 'bg-red-600 text-white shadow-[var(--shadow-raised)] hover:bg-red-700 focus:ring-red-500',
+                success: 'bg-green-600 text-white shadow-[var(--shadow-raised)] hover:bg-green-700 focus:ring-green-500',
+                warning: 'bg-yellow-500 text-white shadow-[var(--shadow-raised)] hover:bg-yellow-600 focus:ring-yellow-400',
             } %}
             {% set exportState = pageActionStates.export ?? {visible: false, disabled: false} %}
             {% if actions.has('export') and exportState.visible %}
@@ -139,7 +139,7 @@
                    target="{{ linkAction.target|e('html_attr') }}"
                    rel="noopener noreferrer"
                    {% if linkTooltip %}title="{{ linkTooltip|e('html_attr') }}" aria-label="{{ linkTooltip|e('html_attr') }}"{% endif %}
-                   class="inline-flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-200 transition">
+                   class="inline-flex items-center gap-2 rounded-lg border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-4 py-2 text-sm font-medium text-ink-700 dark:text-ink-300 shadow-sm hover:bg-ink-50 dark:hover:bg-ink-700 focus:outline-none focus:ring-2 focus:ring-ink-200 transition">
                     {{ linkAction.label|trans }}
                 </a>
             {% endif %}
@@ -162,7 +162,7 @@
         <div data-lumine-tab-bar
              role="tablist"
              aria-label="{{ resource.label|trans }}"
-             class="mb-4 flex gap-1 border-b border-gray-200 dark:border-gray-700">
+             class="mb-4 flex gap-1 border-b border-ink-200 dark:border-ink-700">
             {% for tableTab in tableTabs %}
                 {% set isActive = tab == tableTab.name %}
                 <button type="button"
@@ -176,13 +176,13 @@
                         class="px-4 py-2 text-sm font-medium motion-safe:transition-colors border-b-2 -mb-px focus:outline-none
                                {{ isActive
                                    ? 'border-primary-600 text-primary-600 dark:text-primary-400 dark:border-primary-400'
-                                   : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:border-gray-300' }}">
+                                   : 'border-transparent text-ink-500 dark:text-ink-400 hover:text-ink-700 dark:hover:text-ink-200 hover:border-ink-300' }}">
                     {{ tableTab.label|trans }}
                     {% if tableTab.showBadge and tabBadgeCounts[tableTab.name] is defined %}
                         <span class="ms-1.5 inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-semibold
                                      {{ isActive
                                          ? 'bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300'
-                                         : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300' }}">
+                                         : 'bg-ink-100 dark:bg-ink-700 text-ink-600 dark:text-ink-300' }}">
                             {{ tabBadgeCounts[tableTab.name] }}
                         </span>
                     {% endif %}
@@ -193,18 +193,18 @@
 
     <div class="mb-4 flex gap-2 items-center">
         <div class="relative flex-1 max-w-sm">
-            <svg class="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <svg class="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
             </svg>
             <input type="search"
                    data-model="on(input)|debounce(300)|q"
                    value="{{ q }}"
                    placeholder="{{ 'placeholder.search'|trans({}, 'LumineAdminBundle') }}"
-                   class="block w-full rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-2 ps-10 pe-4 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                   class="block w-full rounded-lg border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 py-2 ps-10 pe-4 text-sm text-ink-900 dark:text-white placeholder-ink-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
         </div>
         {% if q %}
             <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug}) }}"
-               class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+               class="rounded-lg border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-4 py-2 text-sm font-medium text-ink-500 dark:text-ink-400 hover:bg-ink-50 dark:hover:bg-ink-700 transition">
                 {{ 'action.reset'|trans({}, 'LumineAdminBundle') }}
             </a>
         {% endif %}
@@ -212,7 +212,7 @@
             <button type="button"
                     data-action="live#action"
                     data-live-action-param="togglePoll"
-                    class="inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+                    class="inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs font-medium text-ink-500 dark:text-ink-400 hover:text-ink-700 dark:hover:text-ink-200 hover:bg-ink-100 dark:hover:bg-ink-700 transition"
                     aria-label="{{ (pollPaused ? 'list.poll.resume' : 'list.poll.pause')|trans({}, 'LumineAdminBundle') }}"
                     title="{{ (pollPaused ? 'list.poll.resume' : 'list.poll.pause')|trans({}, 'LumineAdminBundle') }}">
                 {% if pollPaused %}
@@ -230,7 +230,7 @@
                 <label for="group-by-select-{{ resourceSlug }}" class="sr-only">{{ 'group.label'|trans({}, 'LumineAdminBundle') }}</label>
                 <select id="group-by-select-{{ resourceSlug }}"
                         data-model="on(change)|groupBy"
-                        class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-2 ps-3 pe-8 text-sm text-gray-700 dark:text-gray-300 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                        class="rounded-lg border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 py-2 ps-3 pe-8 text-sm text-ink-700 dark:text-ink-300 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
                     <option value="">{{ 'group.none'|trans({}, 'LumineAdminBundle') }}</option>
                     {% for fieldName, field in groupableFields %}
                         <option value="{{ fieldName }}" {% if fieldName == groupBy %}selected{% endif %}>{{ field.label }}</option>
@@ -239,11 +239,11 @@
                 {% if groupBy != '' %}
                     <select data-model="on(change)|groupDir"
                             aria-label="{{ 'group.direction'|trans({}, 'LumineAdminBundle') }}"
-                            class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-2 ps-3 pe-8 text-sm text-gray-700 dark:text-gray-300 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                            class="rounded-lg border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 py-2 ps-3 pe-8 text-sm text-ink-700 dark:text-ink-300 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
                         <option value="asc" {% if groupDir == 'asc' %}selected{% endif %}>{{ 'group.dir.asc'|trans({}, 'LumineAdminBundle') }}</option>
                         <option value="desc" {% if groupDir == 'desc' %}selected{% endif %}>{{ 'group.dir.desc'|trans({}, 'LumineAdminBundle') }}</option>
                     </select>
-                    {{ ux_icon('lucide:arrow-up-down', {class: 'h-4 w-4 text-gray-400 shrink-0', 'aria-hidden': 'true'}) }}
+                    {{ ux_icon('lucide:arrow-up-down', {class: 'h-4 w-4 text-ink-400 shrink-0', 'aria-hidden': 'true'}) }}
                 {% endif %}
             </div>
             <div aria-live="polite" aria-atomic="false" class="sr-only">
@@ -259,25 +259,25 @@
                         aria-controls="columns-menu-{{ resourceSlug }}"
                         data-lumine-table-columns-target="trigger"
                         data-action="click->lumine-table-columns#toggleMenu"
-                        class="inline-flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500 transition">
+                        class="inline-flex items-center gap-2 rounded-lg border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-4 py-2 text-sm font-medium text-ink-700 dark:text-ink-300 shadow-sm hover:bg-ink-50 dark:hover:bg-ink-700 focus:outline-none focus:ring-2 focus:ring-primary-500 transition">
                     {{ 'table.columns'|trans({}, 'LumineAdminBundle') }}
                     <span aria-hidden="true">▾</span>
                 </button>
                 <div id="columns-menu-{{ resourceSlug }}"
                      hidden
                      data-lumine-table-columns-target="menu"
-                     class="absolute end-0 z-20 mt-2 min-w-52 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-3 shadow-lg">
+                     class="absolute end-0 z-20 mt-2 min-w-52 rounded-lg border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 p-3 shadow-lg">
                     <fieldset>
                         <legend class="sr-only">{{ 'table.columns_legend'|trans({}, 'LumineAdminBundle') }}</legend>
                         <div class="space-y-2">
                             {% for field in toggleableFields %}
-                                <label class="flex cursor-pointer items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+                                <label class="flex cursor-pointer items-center gap-2 text-sm text-ink-700 dark:text-ink-300">
                                     <input type="checkbox"
                                            checked
                                            value="{{ field.name }}"
                                            data-lumine-table-columns-target="checkbox"
                                            data-action="change->lumine-table-columns#toggleColumn"
-                                           class="h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500">
+                                           class="h-4 w-4 rounded border-ink-300 dark:border-ink-600 text-primary-600 focus:ring-primary-500">
                                     <span>{{ field.label|trans }}</span>
                                 </label>
                             {% endfor %}
@@ -287,11 +287,11 @@
             </div>
         {% endif %}
         {% if this.isSoftDeletable %}
-            <label data-lumine-show-deleted class="ms-auto flex items-center gap-2 cursor-pointer text-sm text-gray-600 dark:text-gray-400 select-none">
+            <label data-lumine-show-deleted class="ms-auto flex items-center gap-2 cursor-pointer text-sm text-ink-600 dark:text-ink-400 select-none">
                 <input type="checkbox"
                        data-model="showDeleted"
                        {{ showDeleted ? 'checked' : '' }}
-                       class="h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500 cursor-pointer">
+                       class="h-4 w-4 rounded border-ink-300 dark:border-ink-600 text-primary-600 focus:ring-primary-500 cursor-pointer">
                 {{ 'soft_delete.show_deleted'|trans({}, 'LumineAdminBundle') }}
             </label>
         {% endif %}
@@ -309,20 +309,20 @@
         {% set filterInputsBlock %}
             {% for filter in filterDefs %}
                 <div class="flex flex-col gap-1 {{ filter.type == 'query_builder' ? 'w-full' : '' }}">
-                    <label class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ filter.label|trans }}</label>
+                    <label class="text-xs font-medium text-ink-500 dark:text-ink-400">{{ filter.label|trans }}</label>
 
                     {% if filter.type == 'query_builder' %}
                         {% set queryState = filters[filter.name] ?? filter.defaultValue %}
-                        <div data-lumine-query-builder="{{ filter.name }}" class="space-y-3 rounded-md border border-gray-200 dark:border-gray-600 p-3">
+                        <div data-lumine-query-builder="{{ filter.name }}" class="space-y-3 rounded-md border border-ink-200 dark:border-ink-600 p-3">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="text-sm text-gray-600 dark:text-gray-300">{{ 'filter.query_builder.match'|trans({}, 'LumineAdminBundle') }}</span>
+                                <span class="text-sm text-ink-600 dark:text-ink-300">{{ 'filter.query_builder.match'|trans({}, 'LumineAdminBundle') }}</span>
                                 <select data-model="on(change)|filters.{{ filter.name }}.combinator"
                                         aria-label="{{ 'filter.query_builder.combinator'|trans({}, 'LumineAdminBundle') }}"
-                                        class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 ps-3 pe-8 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                                        class="rounded-md border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 py-1.5 ps-3 pe-8 text-sm text-ink-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
                                     <option value="and" {% if (queryState.combinator ?? 'and') == 'and' %}selected{% endif %}>{{ 'filter.query_builder.all'|trans({}, 'LumineAdminBundle') }}</option>
                                     <option value="or" {% if (queryState.combinator ?? 'and') == 'or' %}selected{% endif %}>{{ 'filter.query_builder.any'|trans({}, 'LumineAdminBundle') }}</option>
                                 </select>
-                                <span class="text-sm text-gray-600 dark:text-gray-300">{{ 'filter.query_builder.rules'|trans({}, 'LumineAdminBundle') }}</span>
+                                <span class="text-sm text-ink-600 dark:text-ink-300">{{ 'filter.query_builder.rules'|trans({}, 'LumineAdminBundle') }}</span>
                             </div>
 
                             {% for rule in queryState.rules ?? [] %}
@@ -331,26 +331,26 @@
                                 <div data-lumine-query-builder-rule class="grid gap-2 md:grid-cols-[minmax(10rem,1fr)_minmax(12rem,1fr)_minmax(10rem,1fr)_auto]">
                                     <select data-model="on(change)|filters.{{ filter.name }}.rules.{{ loop.index0 }}.field"
                                             aria-label="{{ 'filter.query_builder.field'|trans({}, 'LumineAdminBundle') }}"
-                                            class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 ps-3 pe-8 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                                            class="rounded-md border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 py-1.5 ps-3 pe-8 text-sm text-ink-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
                                         {% for field in filter.fields %}
                                             <option value="{{ field.name }}" {% if field.name == rule.field %}selected{% endif %}>{{ field.label|trans }}</option>
                                         {% endfor %}
                                     </select>
                                     <select data-model="on(change)|filters.{{ filter.name }}.rules.{{ loop.index0 }}.operator"
                                             aria-label="{{ 'filter.query_builder.operator'|trans({}, 'LumineAdminBundle') }}"
-                                            class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 ps-3 pe-8 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                                            class="rounded-md border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 py-1.5 ps-3 pe-8 text-sm text-ink-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
                                         {% for operator in operators %}
                                             <option value="{{ operator }}" {% if operator == rule.operator %}selected{% endif %}>{{ ('filter.query_builder.operator.' ~ operator)|trans({}, 'LumineAdminBundle') }}</option>
                                         {% endfor %}
                                     </select>
 
                                     {% if rule.operator in ['is_null', 'is_not_null', 'is_true', 'is_false'] %}
-                                        <span class="rounded-md bg-gray-50 dark:bg-gray-700 px-3 py-1.5 text-sm text-gray-400">—</span>
+                                        <span class="rounded-md bg-ink-50 dark:bg-ink-700 px-3 py-1.5 text-sm text-ink-400">—</span>
                                     {% elseif fieldDefinition and fieldDefinition.type == 'relation' %}
                                         {% set relationData = queryBuilderRelationChoices[filter.name][fieldDefinition.name] ?? {choices: [], idField: 'id', choiceLabel: '__toString'} %}
                                         <select data-model="on(change)|filters.{{ filter.name }}.rules.{{ loop.index0 }}.value"
                                                 aria-label="{{ 'filter.query_builder.value'|trans({}, 'LumineAdminBundle') }}"
-                                                class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 ps-3 pe-8 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                                                class="rounded-md border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 py-1.5 ps-3 pe-8 text-sm text-ink-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
                                             <option value="">{{ 'filter.any'|trans({}, 'LumineAdminBundle') }}</option>
                                             {% for entity in relationData.choices %}
                                                 {% set entityId = attribute(entity, relationData.idField) %}
@@ -360,13 +360,13 @@
                                             {% endfor %}
                                         </select>
                                     {% elseif fieldDefinition and fieldDefinition.type == 'boolean' %}
-                                        <span class="rounded-md bg-gray-50 dark:bg-gray-700 px-3 py-1.5 text-sm text-gray-400">—</span>
+                                        <span class="rounded-md bg-ink-50 dark:bg-ink-700 px-3 py-1.5 text-sm text-ink-400">—</span>
                                     {% else %}
                                         <input type="{{ fieldDefinition and fieldDefinition.type == 'number' ? 'number' : (fieldDefinition and fieldDefinition.type == 'date' ? 'date' : 'text') }}"
                                                data-model="{{ fieldDefinition and fieldDefinition.type == 'text' ? 'on(input)|debounce(300)|' : 'on(change)|' }}filters.{{ filter.name }}.rules.{{ loop.index0 }}.value"
                                                value="{{ rule.value ?? '' }}"
                                                aria-label="{{ 'filter.query_builder.value'|trans({}, 'LumineAdminBundle') }}"
-                                               class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 px-3 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                                               class="rounded-md border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 py-1.5 px-3 text-sm text-ink-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
                                     {% endif %}
                                     <button type="button"
                                             data-action="live#action"
@@ -384,14 +384,14 @@
                                     data-action="live#action"
                                     data-live-action-param="addQueryBuilderRule"
                                     data-live-filter-param="{{ filter.name }}"
-                                    class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-1.5 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700">
+                                    class="rounded-md border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-3 py-1.5 text-sm font-medium text-ink-600 dark:text-ink-300 hover:bg-ink-50 dark:hover:bg-ink-700">
                                 {{ 'filter.query_builder.add_rule'|trans({}, 'LumineAdminBundle') }}
                             </button>
                         </div>
 
                     {% elseif filter.type == 'boolean' %}
                         <select data-model="on(change)|filters.{{ filter.name }}"
-                                class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 ps-3 pe-8 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                                class="rounded-md border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 py-1.5 ps-3 pe-8 text-sm text-ink-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
                             <option value="">{{ 'filter.any'|trans({}, 'LumineAdminBundle') }}</option>
                             <option value="1" {% if (filters[filter.name] ?? '') == '1' %}selected{% endif %}>{{ 'filter.yes'|trans({}, 'LumineAdminBundle') }}</option>
                             <option value="0" {% if (filters[filter.name] ?? '') == '0' %}selected{% endif %}>{{ 'filter.no'|trans({}, 'LumineAdminBundle') }}</option>
@@ -400,7 +400,7 @@
                     {% elseif filter.type == 'entity' %}
                         {% set choiceData = entityChoices[filter.name] ?? {choices: [], idField: 'id'} %}
                         <select data-model="on(change)|filters.{{ filter.name }}"
-                                class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 ps-3 pe-8 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                                class="rounded-md border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 py-1.5 ps-3 pe-8 text-sm text-ink-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
                             <option value="">{{ 'filter.any'|trans({}, 'LumineAdminBundle') }}</option>
                             {% for entity in choiceData.choices %}
                                 {% set entityId = attribute(entity, choiceData.idField) %}
@@ -415,12 +415,12 @@
                             <input type="date"
                                    data-model="on(change)|filters.{{ filter.name }}_from"
                                    value="{{ filters[filter.name ~ '_from'] ?? '' }}"
-                                   class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 px-3 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
-                            <span class="text-xs text-gray-400">→</span>
+                                   class="rounded-md border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 py-1.5 px-3 text-sm text-ink-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                            <span class="text-xs text-ink-400">→</span>
                             <input type="date"
                                    data-model="on(change)|filters.{{ filter.name }}_to"
                                    value="{{ filters[filter.name ~ '_to'] ?? '' }}"
-                                   class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 px-3 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                                   class="rounded-md border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 py-1.5 px-3 text-sm text-ink-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
                         </div>
 
                     {% elseif filter.type == 'number_range' %}
@@ -431,15 +431,15 @@
                                    {% if filter.min is not null %}min="{{ filter.min }}"{% endif %}
                                    {% if filter.max is not null %}max="{{ filter.max }}"{% endif %}
                                    placeholder="{{ 'filter.min'|trans({}, 'LumineAdminBundle') }}"
-                                   class="w-24 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 px-3 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
-                            <span class="text-xs text-gray-400">→</span>
+                                   class="w-24 rounded-md border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 py-1.5 px-3 text-sm text-ink-900 dark:text-white placeholder-ink-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                            <span class="text-xs text-ink-400">→</span>
                             <input type="number"
                                    data-model="on(change)|filters.{{ filter.name }}_max"
                                    value="{{ filters[filter.name ~ '_max'] ?? '' }}"
                                    {% if filter.min is not null %}min="{{ filter.min }}"{% endif %}
                                    {% if filter.max is not null %}max="{{ filter.max }}"{% endif %}
                                    placeholder="{{ 'filter.max'|trans({}, 'LumineAdminBundle') }}"
-                                   class="w-24 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 px-3 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                                   class="w-24 rounded-md border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 py-1.5 px-3 text-sm text-ink-900 dark:text-white placeholder-ink-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
                         </div>
 
                     {% elseif filter.type == 'select' %}
@@ -447,14 +447,14 @@
                         {% if filter.isMultiple %}
                             <select multiple
                                     data-model="on(change)|filters.{{ filter.name }}"
-                                    class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 ps-3 pe-2 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 min-w-[8rem] max-h-32">
+                                    class="rounded-md border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 py-1.5 ps-3 pe-2 text-sm text-ink-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 min-w-[8rem] max-h-32">
                                 {% for value, label in choices %}
                                     <option value="{{ value }}" {% if value in (filters[filter.name] ?? []) %}selected{% endif %}>{{ label }}</option>
                                 {% endfor %}
                             </select>
                         {% else %}
                             <select data-model="on(change)|filters.{{ filter.name }}"
-                                    class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 ps-3 pe-8 text-sm text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                                    class="rounded-md border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 py-1.5 ps-3 pe-8 text-sm text-ink-900 dark:text-white focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
                                 <option value="">{{ 'filter.any'|trans({}, 'LumineAdminBundle') }}</option>
                                 {% for value, label in choices %}
                                     <option value="{{ value }}" {% if (filters[filter.name] ?? '') == value %}selected{% endif %}>{{ label }}</option>
@@ -467,14 +467,14 @@
                                data-model="on(input)|debounce(300)|filters.{{ filter.name }}"
                                value="{{ filters[filter.name] ?? '' }}"
                                placeholder="{{ filter.label|trans }}"
-                               class="rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 py-1.5 px-3 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                               class="rounded-md border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 py-1.5 px-3 text-sm text-ink-900 dark:text-white placeholder-ink-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
                     {% endif %}
                 </div>
             {% endfor %}
 
             {% if activeCount > 0 %}
                 <button data-action="live#action" data-live-action-param="resetFilters"
-                        class="self-end rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-1.5 text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                        class="self-end rounded-md border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-3 py-1.5 text-sm font-medium text-ink-500 dark:text-ink-400 hover:bg-ink-50 dark:hover:bg-ink-700 transition">
                     {{ 'filter.reset'|trans({}, 'LumineAdminBundle') }}
                 </button>
             {% endif %}
@@ -482,7 +482,7 @@
 
         {% if filterLayout == 'collapsible_panel' %}
             <div data-lumine-filter-bar
-                 class="mb-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800"
+                 class="mb-4 rounded-lg border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800"
                  data-controller="lumine-collapsible"
                  data-lumine-collapsible-open-value="false"
                  data-lumine-collapsible-body-hidden-class="hidden"
@@ -493,12 +493,12 @@
                  data-lumine-collapsible-label-expand-value="{{ 'filter.panel.expand'|trans({}, 'LumineAdminBundle') }}">
                 <div class="flex items-center justify-between p-4">
                     <div class="flex items-center gap-2">
-                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                        <span class="text-sm font-medium text-ink-700 dark:text-ink-300">
                             {{ 'filter.label'|trans({}, 'LumineAdminBundle') }}
                         </span>
                         {% if activeCount > 0 %}
                             <span aria-label="{{ 'filter.active_count'|trans({'%count%': activeCount}, 'LumineAdminBundle') }}"
-                                  class="inline-flex items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-900 px-2 py-0.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+                                  class="inline-flex items-center justify-center rounded-full bg-primary-100 dark:bg-primary-900 px-2 py-0.5 text-xs font-semibold text-primary-700 dark:text-primary-300">
                                 {{ activeCount }}
                             </span>
                         {% endif %}
@@ -507,7 +507,7 @@
                             aria-controls="filter-panel-body-{{ resourceSlug }}"
                             data-lumine-collapsible-target="button"
                             data-action="click->lumine-collapsible#toggle"
-                            class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                            class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-ink-500 dark:text-ink-400 hover:bg-ink-50 dark:hover:bg-ink-700 focus:outline-none focus:ring-2 focus:ring-primary-500 transition">
                         <svg data-lumine-collapsible-target="icon"
                              class="h-4 w-4"
                              fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
@@ -526,17 +526,17 @@
 
         {% elseif filterLayout == 'above_content' %}
             <div data-lumine-filter-bar
-                 class="mb-6 rounded-xl border border-indigo-100 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-900/20 p-4">
+                 class="mb-6 rounded-xl border border-primary-100 dark:border-primary-800 bg-primary-50 dark:bg-primary-900/20 p-4">
                 <div class="mb-3 flex items-center gap-2">
-                    <svg class="h-4 w-4 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                    <svg class="h-4 w-4 text-primary-500" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591L15 12.75l-1.58 1.58A3.75 3.75 0 0 0 12.25 16.5h-.5a3.75 3.75 0 0 0-1.17.33L9 18l-1.58-1.58A3.75 3.75 0 0 0 6.25 15.75H6a2.25 2.25 0 0 1-2.25-2.25V5.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
                     </svg>
-                    <span class="text-sm font-semibold text-indigo-700 dark:text-indigo-300">
+                    <span class="text-sm font-semibold text-primary-700 dark:text-primary-300">
                         {{ 'filter.label'|trans({}, 'LumineAdminBundle') }}
                     </span>
                     {% if activeCount > 0 %}
                         <span aria-label="{{ 'filter.active_count'|trans({'%count%': activeCount}, 'LumineAdminBundle') }}"
-                              class="inline-flex items-center justify-center rounded-full bg-indigo-200 dark:bg-indigo-800 px-2 py-0.5 text-xs font-semibold text-indigo-800 dark:text-indigo-200">
+                              class="inline-flex items-center justify-center rounded-full bg-primary-200 dark:bg-primary-800 px-2 py-0.5 text-xs font-semibold text-primary-800 dark:text-primary-200">
                             {{ activeCount }}
                         </span>
                     {% endif %}
@@ -547,10 +547,10 @@
             </div>
 
         {% else %}
-            <div data-lumine-filter-bar class="mb-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
+            <div data-lumine-filter-bar class="mb-4 rounded-lg border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 p-4">
                 <div class="flex flex-wrap items-end gap-3">
                     <div class="flex items-center gap-2 me-1 self-end pb-1.5">
-                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                        <span class="text-sm font-medium text-ink-700 dark:text-ink-300">
                             {{ 'filter.label'|trans({}, 'LumineAdminBundle') }}
                         </span>
                         {% if activeCount > 0 %}
@@ -593,14 +593,14 @@
                                         data-lumine-confirm-modal-message-param="{{ 'modal.action_warning'|trans({}, 'LumineAdminBundle') }}"
                                         data-lumine-confirm-modal-confirm-label-param="{{ bulkAction.label|trans }}"
                                     {% endif %}
-                                    class="{{ bulkAction.name == 'bulk_delete' ? 'text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-700' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white' }} rounded-md px-3 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50">
+                                    class="{{ bulkAction.name == 'bulk_delete' ? 'text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-700' : 'text-ink-600 dark:text-ink-400 hover:bg-ink-100 dark:hover:bg-ink-700 hover:text-ink-900 dark:hover:text-white' }} rounded-md px-3 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50">
                                 {{ bulkAction.label|trans }}
                             </button>
                         </form>
                         {% endif %}
                     {% endfor %}
                     <button type="button" data-action="click->lumine-bulk#clear"
-                            class="rounded-md px-3 py-1.5 text-xs font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
+                            class="rounded-md px-3 py-1.5 text-xs font-medium text-ink-500 dark:text-ink-400 hover:bg-ink-100 dark:hover:bg-ink-700 transition">
                         {{ 'bulk.clear'|trans({}, 'LumineAdminBundle') }}
                     </button>
                 </div>

@@ -64,8 +64,8 @@ final class ChoiceFieldTest extends TestCase
     public static function renderValueProvider(): array
     {
         return [
-            'null' => [null, '<span class="text-gray-400">—</span>'],
-            'empty string' => ['', '<span class="text-gray-400">—</span>'],
+            'null' => [null, '<span class="text-ink-400">—</span>'],
+            'empty string' => ['', '<span class="text-ink-400">—</span>'],
             'known value returns label' => ['active', 'Active'],
             'known value inactive' => ['inactive', 'Inactive'],
             'unknown value passes through' => ['unknown', 'unknown'],
@@ -91,7 +91,7 @@ final class ChoiceFieldTest extends TestCase
     public function testRenderValueWithMultipleEmptyArrayReturnsDash(): void
     {
         self::assertSame(
-            '<span class="text-gray-400">—</span>',
+            '<span class="text-ink-400">—</span>',
             $this->field->renderValue([]),
         );
     }

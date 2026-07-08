@@ -27,7 +27,7 @@ final class DateTimeFieldTest extends TestCase
     public function testRenderValueNull(): void
     {
         self::assertSame(
-            '<span class="text-gray-400">—</span>',
+            '<span class="text-ink-400">—</span>',
             DateTimeField::new('createdAt')->renderValue(null),
         );
     }
@@ -38,7 +38,7 @@ final class DateTimeFieldTest extends TestCase
         $result = DateTimeField::new('createdAt')->renderValue($date);
 
         self::assertStringContainsString('15/06/2024 14:30', $result);
-        self::assertStringContainsString('<span class="text-gray-600', $result);
+        self::assertStringContainsString('<span class="text-ink-600', $result);
     }
 
     public function testRenderValueCustomFormat(): void

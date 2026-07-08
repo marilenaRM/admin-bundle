@@ -78,7 +78,7 @@ final class RelationFieldTest extends TestCase
     public function testRenderValueNull(): void
     {
         self::assertSame(
-            '<span class="text-gray-400">—</span>',
+            '<span class="text-ink-400">—</span>',
             $this->field->renderValue(null),
         );
     }
@@ -152,7 +152,7 @@ final class RelationFieldTest extends TestCase
     public function testRenderValueWithEmptyCollection(): void
     {
         self::assertSame(
-            '<span class="text-gray-400">—</span>',
+            '<span class="text-ink-400">—</span>',
             $this->field->renderValue([]),
         );
     }

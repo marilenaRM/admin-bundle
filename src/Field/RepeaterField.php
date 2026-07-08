@@ -118,13 +118,13 @@ final class RepeaterField extends AbstractField
     public function renderValue(mixed $value): string
     {
         if ($value === null) {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
 
         $items = is_iterable($value) ? iterator_to_array($value, false) : [$value];
 
         if ($items === []) {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
 
         $columnKeys = array_keys($this->columns);
@@ -143,7 +143,7 @@ final class RepeaterField extends AbstractField
         $accessor = PropertyAccess::createPropertyAccessor();
 
         $thead = '<thead><tr>' . implode('', array_map(
-            fn (string $label): string => '<th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">' . htmlspecialchars($this->translator !== null ? $this->translator->trans($label) : $label, ENT_QUOTES) . '</th>',
+            fn (string $label): string => '<th class="px-2 py-1 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">' . htmlspecialchars($this->translator !== null ? $this->translator->trans($label) : $label, ENT_QUOTES) . '</th>',
             array_values($this->columns),
         )) . '</tr></thead>';
 
@@ -157,9 +157,9 @@ final class RepeaterField extends AbstractField
                 } catch (\Exception) {
                     $escaped = '';
                 }
-                $cells .= '<td class="px-2 py-1 text-sm text-gray-900">' . $escaped . '</td>';
+                $cells .= '<td class="px-2 py-1 text-sm text-ink-900">' . $escaped . '</td>';
             }
-            $rows .= '<tr class="border-t border-gray-100">' . $cells . '</tr>';
+            $rows .= '<tr class="border-t border-ink-100">' . $cells . '</tr>';
         }
 
         return '<table class="min-w-full text-left">' . $thead . '<tbody>' . $rows . '</tbody></table>';

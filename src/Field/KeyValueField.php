@@ -32,7 +32,7 @@ final class KeyValueField extends AbstractField
     public function renderValue(mixed $value): string
     {
         if ($value === null || $value === [] || !is_array($value)) {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
 
         $rows = [];
@@ -44,7 +44,7 @@ final class KeyValueField extends AbstractField
                 ENT_QUOTES
             );
             $rows[] = sprintf(
-                '<tr><td class="font-mono text-xs text-gray-500 pr-3 py-0.5">%s</td><td class="text-sm py-0.5">%s</td></tr>',
+                '<tr><td class="font-mono text-xs text-ink-500 pr-3 py-0.5">%s</td><td class="text-sm py-0.5">%s</td></tr>',
                 $escapedK,
                 $escapedV
             );

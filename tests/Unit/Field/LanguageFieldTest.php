@@ -32,8 +32,8 @@ final class LanguageFieldTest extends TestCase
     public static function renderValueProvider(): array
     {
         return [
-            'null' => [null, '<span class="text-gray-400">—</span>'],
-            'empty string' => ['', '<span class="text-gray-400">—</span>'],
+            'null' => [null, '<span class="text-ink-400">—</span>'],
+            'empty string' => ['', '<span class="text-ink-400">—</span>'],
             'known value returns localized name' => ['fr', 'French'],
             'invalid code falls back to raw escaped value' => ['xx', 'xx'],
             'malformed code falls back to raw escaped value' => ['zzzzz', 'zzzzz'],

@@ -109,7 +109,7 @@ final class SettingsInfolistTest extends WebTestCase
         // palette. Asserting on the whole page would match unrelated blue chrome
         // (showcase banner, sidebar) and give a false negative.
         $swatchClass = $crawler->filter('dd span.rounded-full')->attr('class');
-        $this->assertStringContainsString('bg-gray-100', $swatchClass);
+        $this->assertStringContainsString('bg-ink-100', $swatchClass);
         $this->assertStringNotContainsString('bg-blue-100', $swatchClass);
     }
 }

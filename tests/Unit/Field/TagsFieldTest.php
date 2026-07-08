@@ -31,7 +31,7 @@ final class TagsFieldTest extends TestCase
     public function testRenderValueNull(): void
     {
         self::assertSame(
-            '<span class="text-gray-400">—</span>',
+            '<span class="text-ink-400">—</span>',
             TagsField::make('keywords')->renderValue(null),
         );
     }
@@ -39,7 +39,7 @@ final class TagsFieldTest extends TestCase
     public function testRenderValueEmptyArray(): void
     {
         self::assertSame(
-            '<span class="text-gray-400">—</span>',
+            '<span class="text-ink-400">—</span>',
             TagsField::make('keywords')->renderValue([]),
         );
     }
@@ -47,7 +47,7 @@ final class TagsFieldTest extends TestCase
     public function testRenderValueNonArray(): void
     {
         self::assertSame(
-            '<span class="text-gray-400">—</span>',
+            '<span class="text-ink-400">—</span>',
             TagsField::make('keywords')->renderValue('php,symfony'),
         );
     }
@@ -102,7 +102,7 @@ final class TagsFieldTest extends TestCase
     public function testRenderValueArrayOfOnlyEmptyStrings(): void
     {
         self::assertSame(
-            '<span class="text-gray-400">—</span>',
+            '<span class="text-ink-400">—</span>',
             TagsField::make('keywords')->renderValue(['', '']),
         );
     }
