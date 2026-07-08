@@ -16,7 +16,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | feature P2 🔄 | [BKL-253](#bkl-253---featurep2-alignement-ea5--fields-intl-country-currency-language-locale-timezone) | Alignement EA5 — fields Intl (Country, Currency, Language, Locale, Timezone) |
 | feature P3 🔄 | [BKL-254](#bkl-254---featurep3-alignement-ea5--fields-riches-codeeditor-avatar-array) | Alignement EA5 — fields riches (CodeEditor, Avatar, Array) |
 | i18n P2 ✅ | [BKL-255](#bkl-255---i18np2-alignement-ea5--locales-du-bundle-au-delà-de-enfr) | Alignement EA5 — locales du bundle au-delà de EN/FR |
-| feature P3 🔄 | [BKL-256](#bkl-256---featurep3-alignement-ea5--form-theme-admin-pour-formulaires-symfony-arbitraires) | Alignement EA5 — form theme admin pour formulaires Symfony arbitraires |
+| feature P3 ✅ | [BKL-256](#bkl-256---featurep3-alignement-ea5--form-theme-admin-pour-formulaires-symfony-arbitraires) | Alignement EA5 — form theme admin pour formulaires Symfony arbitraires |
 | ux P3 ✅ | [BKL-257](#bkl-257---uxp3-alignement-ea5--split-buttons-sur-actiongroup) | Alignement EA5 — split buttons sur `ActionGroup` |
 | ux P3 🔄 | [BKL-258](#bkl-258---uxp3-alignement-ea5--support-rtl) | Alignement EA5 — support RTL |
 | demo P2 ✅ | [BKL-251](#bkl-251---demop2-page-de-comparaison-lumineadminbundle-vs-easyadminbundle-5) | Page de comparaison LumineAdminBundle vs EasyAdminBundle 5 |
@@ -4061,7 +4061,7 @@ $manager->persist($product);
 
 ### BKL-256 - [feature/P3] Alignement EA5 — form theme admin pour formulaires Symfony arbitraires
 
-**Statut : ouvert (2026-07-08)** — Issu de la matrice BKL-251. EasyAdmin 5.0.14 permet de rendre n'importe quel formulaire Symfony avec le design du backend. Lumine a `#[AdminAction]` (BKL-224) pour intégrer une action controller dans le layout, mais un `FormType` Symfony arbitraire rendu dans une telle page n'hérite pas du style admin (inputs Tailwind, labels, erreurs, dark mode).
+**Statut : ✅ Livré (2026-07-08, PR #296)** — Form theme public `@LumineAdmin/form_theme.html.twig` + page démo contact-form + doc. Matrice ComparisonPage à mettre à jour par l'orchestrateur (ligne Config/Pages). — Issu de la matrice BKL-251. EasyAdmin 5.0.14 permet de rendre n'importe quel formulaire Symfony avec le design du backend. Lumine a `#[AdminAction]` (BKL-224) pour intégrer une action controller dans le layout, mais un `FormType` Symfony arbitraire rendu dans une telle page n'hérite pas du style admin (inputs Tailwind, labels, erreurs, dark mode).
 
 **Comportement attendu :**
 
