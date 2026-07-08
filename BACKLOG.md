@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-07-06 (BKL-250 livré — fixtures démo évolutives ; backlog sans item ouvert — cf. [DEMO-SHOWCASE-AUDIT.md](DEMO-SHOWCASE-AUDIT.md))
+Derniere mise a jour : 2026-07-08 (BKL-251 livré — page de comparaison vs EasyAdminBundle 5 ; backlog sans item ouvert — cf. [DEMO-SHOWCASE-AUDIT.md](DEMO-SHOWCASE-AUDIT.md))
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,10 +8,11 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-97 items — 97 ✅ · 0 ouvert (vitrine des fonctionnalités BKL-241→249 toutes livrées)
+98 items — 98 ✅ · 0 ouvert (vitrine des fonctionnalités BKL-241→249 toutes livrées)
 
 | Priorité | ID | Sujet |
 |---|---|---|
+| demo P2 ✅ | [BKL-251](#bkl-251---demop2-page-de-comparaison-lumineadminbundle-vs-easyadminbundle-5) | Page de comparaison LumineAdminBundle vs EasyAdminBundle 5 |
 | demo P3 ✅ | [BKL-250](#bkl-250---demop3-fixtures-démo-évolutives--dates-relatives--catalogue-produits-étoffé) | Fixtures démo évolutives : dates relatives + catalogue produits étoffé |
 | demo P3 ✅ | [BKL-244](#bkl-244---demop3-démontrer-filterlayout-non-défaut-collapsiblepanel--abovecontent) | Démontrer les `FilterLayout` non-défaut (`CollapsiblePanel` / `AboveContent`) |
 | feature P2 ✅ | [BKL-242](#bkl-242---featurep2-peupler-getshowcasedfeatures-sur-les-resources-de-la-démo) | Peupler `getShowcasedFeatures()` sur les resources de la démo |
@@ -3990,6 +3991,58 @@ $manager->persist($product);
 **Dépend de :** aucune.
 
 ---
+
+### BKL-251 - [demo/P2] Page de comparaison LumineAdminBundle vs EasyAdminBundle 5 ✅
+
+**Statut : ✅ Livré (2026-07-08)** — `ComparisonPage` (`/admin/comparison`, groupe Configuration, order 11, icône `squares-2x2`) + `comparison.html.twig` + traductions EN/FR + `ComparisonPageTest` (suite verte : 2150 tests, 0 échec). URL du dashboard widgets générée via `admin_dashboard_slug` (slug `ecommerce`). — La démo dispose d'une FeaturesPage (BKL-243) qui indexe les capacités du bundle, mais rien ne positionne LumineAdminBundle face à la référence du marché Symfony. Objectif : une **vraie page de comparaison honnête** (les deux colonnes gagnent chacune des lignes) versus **EasyAdminBundle 5.1.0** (dernière version, sortie 2026-06-20).
+
+**Comportement attendu :**
+
+1. **Nouvelle page statique** `ComparisonPage` (`app/src/Admin/ComparisonPage.php`) suivant exactement le pattern de `FeaturesPage` (BKL-243) :
+   - `#[AsAdminPage(route: '/comparison', title: 'page.comparison.title', label: 'page.comparison.label', icon: 'scale', group: 'nav.group.configuration', order: ...)]` — placée juste après la FeaturesPage dans le groupe Configuration.
+   - Route auto-générée `admin_page_comparison` → `/admin/comparison` (aucun routing manuel, `AdminRouteLoader` s'en charge).
+   - Les données de comparaison vivent dans `getContext()` sous forme de structure PHP typée (liste de catégories → liste de lignes `{aspect, lumine, easyadmin, advantage}`), labels via clés i18n. `advantage` ∈ `lumine|easyadmin|tie` pour le rendu visuel.
+2. **Template** `app/templates/admin/comparison.html.twig` (`{% extends '@LumineAdmin/layout.html.twig' %}`) :
+   - En-tête : positionnement (« LumineAdminBundle vs EasyAdminBundle 5.1 »), date de la comparaison et versions comparées affichées (EasyAdmin 5.1.0 — juin 2026), lien vers <https://github.com/EasyCorp/EasyAdminBundle>.
+   - Une table par catégorie (voir matrice ci-dessous), 3 colonnes : Aspect / LumineAdminBundle / EasyAdminBundle 5, avec badge visuel sur la colonne avantagée (✓ vert des deux côtés quand `tie`). Dark mode Tailwind respecté (classes `dark:` comme `features.html.twig`).
+   - Encart final honnête « Quand choisir EasyAdmin ? » (maturité, écosystème, communauté) et « Quand choisir Lumine ? ».
+   - Liens croisés : chaque ligne où Lumine a une démo pointe vers la resource/dashboard de démo (réutiliser les URLs connues : `/admin/product`, `/admin/order`, dashboards, etc.) — au minimum pour les lignes différenciantes (wizard, relation manager, widgets, import/export, soft delete, recherche globale).
+3. **Traductions** EN + FR (`app/translations/messages.{en,fr}.yaml`) : `page.comparison.title`, `page.comparison.label`, intro, libellés de catégories/lignes/notes. Apostrophes FR → guillemets doubles YAML.
+4. **Test fonctionnel** `tests/Functional/ComparisonPageTest.php` (WebTestCase, pattern `ShopClusterPageTest`) : page 200 en admin, 302 anonyme, `h1` attendu, présence des tables de catégories (ancres/ids), présence d'au moins un badge « avantage » de chaque type, lien vers le repo EasyAdmin.
+
+**Matrice de comparaison à embarquer (données vérifiées le 2026-07-08 — sources : doc officielle EasyAdmin 5.x sur symfony.com, annonce EasyAdmin 5.0 de J. Eguiluz, releases GitHub v5.0.0→v5.1.0) :**
+
+| Catégorie | Aspect | LumineAdminBundle | EasyAdminBundle 5.1 | Avantage |
+|---|---|---|---|---|
+| Prérequis & stack | PHP / Symfony | PHP 8.3+, Symfony 7.x | PHP 8.2+, Symfony 6.4/7.x/8.x | easyadmin (couverture versions) |
+| Prérequis & stack | Couche données | ORM-agnostique (`DataProviderInterface`, DEC-017) — Doctrine ORM optionnel, démo DTO météo sans Doctrine | Doctrine ORM uniquement (ODM non supporté) | lumine |
+| Prérequis & stack | Frontend | Tailwind CSS v4, Symfony UX LiveComponent + Stimulus, Chart.js | Bootstrap 5, Twig Components, RTL natif | tie (Tailwind/UX moderne vs RTL + maturité) |
+| Configuration | Déclaration | Attributs `#[AsAdminResource]` / `#[AsDashboard]` / `#[AsAdminPage]`, auto-discovery + registres | CRUD controllers hérités (`configureFields()` etc.), `#[AdminDashboard]`, pretty URLs | tie |
+| Configuration | Pages custom | `#[AsAdminPage]` (sidebar auto) + `#[AdminAction]` + cluster landing pages | `#[AdminRoute]` (nouveauté 5.0) intègre tout contrôleur Symfony dans le layout | tie |
+| Fields | Types fournis | 27 types dont différenciants : `BuilderField` (page builder), `RepeaterField`, `KeyValueField`, `TagsField`, `RangeField`, `MediaField`, `EnumField` natif | ~30 types dont différenciants : `CountryField`, `CurrencyField`, `LanguageField`, `LocaleField`, `TimezoneField`, `PercentField`, `CodeEditorField`, `AvatarField`, `ArrayField` | tie (périmètres différents — l'annoncer tel quel) |
+| Fields | Capacités transverses | Traits : copyable, groupable (lignes), réactif (`ReactiveFieldTrait`), résumable (`TableSummary`), stacked columns, visibilité conditionnelle `hideWhen/showWhen` | Visibilité par page (`hideOnIndex`, `onlyOnDetail`…), configurators | lumine |
+| Formulaires | Layouts | `Section`, `Tabs` (persistance hash), **`Wizard` multi-étapes avec validation progressive** | Tabs, columns, fieldsets, rows (grille Bootstrap) — pas de wizard | lumine |
+| Listes | Tableaux | Table tabs, groupes de lignes, colonnes toggleables, résumés de colonnes, réordonnancement drag & drop, polling | Tri multi-colonnes, pagination classique | lumine |
+| Filtres | Types & rendu | 8 filtres + `QueryBuilderFilter` custom, 3 layouts (`Inline`, `CollapsiblePanel`, `AboveContent`), état URL via LiveComponent | Filtres prêts à l'emploi (texte, bool, date, num, entité) + filtres custom, y c. propriétés non mappées | tie |
+| Actions | Palette | 17 types : CRUD, bulk custom, `ModalAction` (formulaire en modale), `ReplicateAction`, `ActionGroup`, force delete | CRUD, custom, batch ; 5.0 : groupes en dropdown, split buttons, messages de confirmation custom | lumine |
+| Import/Export | Natif | Export CSV natif + XLSX (phpspreadsheet optionnel, protection injection CSV), `ImportAction` CSV avec mapping | Rien en natif — bundles tiers/extensions requis | lumine |
+| Détail (show) | Infolist | 10 types d'entries (`BadgeEntry`, `TableEntry`, `RepeatableEntry`, `KeyValueEntry`…), sections collapsibles | Page detail = mêmes fields en lecture seule | lumine |
+| Relations | Gestion | `RelationField`, `OneToManyField` inline, **`RelationManager`** (CRUD complet de la relation depuis la fiche, contrôle ownership) | `AssociationField` (+ autocomplete configurable en 5.0), `CollectionField` — pas de relation manager | lumine |
+| Dashboards | Widgets | Widgets natifs : stats cards (tendance), Line/Bar/Pie (Chart.js), tableaux, widgets service-aware (DI), **filtres de dashboard partagés**, multi-dashboards par domaine | Multi-dashboards supportés, mais aucun widget natif — contenu du dashboard à templater soi-même (chart.js à intégrer manuellement) | lumine |
+| Recherche | Portée | Live search par resource (debounce) + **recherche globale cross-resources** (soft-delete aware) | Recherche par CRUD (multi-champs, y c. relations) — pas de recherche globale native | lumine |
+| Sécurité | Permissions | `guard_role` global, hooks resource + record-level (`canEditRecord`…), rôle par action, voters Symfony | Permissions menu/action/field/entité + voters custom — granularité équivalente | tie |
+| Cycle de vie | Soft delete | Natif : `SoftDeletableInterface` (ou duck-typing `deletedAt`), corbeille, restore, force delete | Absent — à implémenter soi-même (events Doctrine) | lumine |
+| UX | Thème | Dark mode (persistance localStorage), a11y travaillée (ARIA, inert, prefers-reduced-motion) | Dark mode natif, RTL natif, personnalisation via variables CSS | tie |
+| i18n | Langues UI | EN + FR fournis | ~20+ locales fournies par la communauté | easyadmin |
+| Écosystème | Maturité | Bundle récent, démo exhaustive, mais communauté naissante | Référence de facto depuis 2015, dizaines de milliers de projets, doc symfony.com, releases sécurité régulières | easyadmin |
+| Tests | Outillage | WebTestCase + suite fonctionnelle/unitaire, Vitest pour les contrôleurs Stimulus | Utilitaires de test dédiés + assertions fournies par le bundle | tie |
+
+**Contraintes :**
+- Honnêteté : conserver les lignes où EasyAdmin gagne (versions supportées, i18n, RTL, maturité/écosystème) — pas une page marketing à sens unique.
+- Aucune modification du bundle (`src/`) : uniquement l'app démo + tests.
+- `getShowcasedFeatures()` non requis (la page n'est pas une resource) mais la page doit apparaître dans la sidebar, groupe Configuration.
+
+**Dépend de :** BKL-243 (pattern FeaturesPage, livré).
 
 ### BKL-250 - [demo/P3] Fixtures démo évolutives : dates relatives + catalogue produits étoffé ✅
 
