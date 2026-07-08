@@ -32,6 +32,7 @@ use Sensiolabs\LumineAdminBundle\Field\ImageField;
 use Sensiolabs\LumineAdminBundle\Field\MediaField;
 use Sensiolabs\LumineAdminBundle\Field\MoneyField;
 use Sensiolabs\LumineAdminBundle\Field\NumberField;
+use Sensiolabs\LumineAdminBundle\Field\PercentField;
 use Sensiolabs\LumineAdminBundle\Field\RelationField;
 use Sensiolabs\LumineAdminBundle\Field\Section;
 use Sensiolabs\LumineAdminBundle\Field\TextareaField;
@@ -75,6 +76,7 @@ final class ProductResource extends AbstractResource
             ShowcaseFeature::ModalAction,
             ShowcaseFeature::ExportXlsx,
             ShowcaseFeature::GlobalSearch,
+            ShowcaseFeature::PercentField,
         );
     }
 
@@ -109,6 +111,9 @@ final class ProductResource extends AbstractResource
                         ->setCurrency('EUR')
                         ->setSortable()
                         ->hideOnIndex(),
+                    PercentField::make('discountPercent')
+                        ->setLabel('product.field.discount_percent')
+                        ->hideOnForm(),
                     BooleanField::new('inStock')
                         ->setLabel('product.field.in_stock'),
                 ]),

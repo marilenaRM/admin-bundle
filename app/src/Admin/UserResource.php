@@ -19,10 +19,14 @@ use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
 use Sensiolabs\LumineAdminBundle\Field\EmailField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\Field\HiddenField;
+use Sensiolabs\LumineAdminBundle\Field\IdField;
 use Sensiolabs\LumineAdminBundle\Field\PasswordField;
 use Sensiolabs\LumineAdminBundle\Field\StackedColumn;
 use Sensiolabs\LumineAdminBundle\Field\Tabs;
+use Sensiolabs\LumineAdminBundle\Field\TelephoneField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
+use Sensiolabs\LumineAdminBundle\Field\UrlField;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Symfony\Component\Translation\TranslatableMessage;
 
@@ -44,12 +48,18 @@ final class UserResource extends AbstractResource
             ShowcaseFeature::GlobalSearch,
             ShowcaseFeature::RequireRole,
             ShowcaseFeature::ImportCsv,
+            ShowcaseFeature::UrlField,
+            ShowcaseFeature::TelephoneField,
+            ShowcaseFeature::HiddenField,
+            ShowcaseFeature::IdField,
         );
     }
 
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
+            IdField::make('id')
+                ->setLabel('user.field.id'),
             StackedColumn::make('identity')
                 ->withLabel('user.identity')
                 ->withFields([
@@ -71,6 +81,12 @@ final class UserResource extends AbstractResource
                         ->setSortable()
                         ->readOnlyWhen(fn () => true),
                 ])
+                ->tab('user.tab.contact', [
+                    UrlField::make('website')
+                        ->setLabel('user.field.website'),
+                    TelephoneField::make('phone')
+                        ->setLabel('user.field.phone'),
+                ])
                 ->tab('user.tab.security', [
                     PasswordField::make('password')
                         ->setLabel('user.field.password')
@@ -79,6 +95,7 @@ final class UserResource extends AbstractResource
                         ->hideOnIndex()
                         ->hideOnDetail(),
                 ]),
+            HiddenField::make('referralSource'),
         ]);
     }
 

@@ -321,9 +321,13 @@ media.action.delete_files: Delete files
 user.tab.profile: Profile
 user.identity: Identity
 user.tab.status: Status
+user.tab.contact: Contact
 user.tab.security: Security
+user.field.id: ID
 user.field.name: Name
 user.field.is_active: Active
+user.field.website: Website
+user.field.phone: Phone
 user.field.created_at: Created at
 user.field.password: Password
 user.import.error.required_columns: 'Columns "name" and "email" are required.'
@@ -390,6 +394,11 @@ showcase.builder_field: 'Content builder field'
 showcase.table_summary: 'Column summaries'
 showcase.form_tabs: 'Form tabs'
 showcase.one_to_many_field: 'One-to-many relation field'
+showcase.url_field: 'URL field'
+showcase.telephone_field: 'Telephone field'
+showcase.percent_field: 'Percent field'
+showcase.hidden_field: 'Hidden field'
+showcase.id_field: 'Identifier field'
 showcase.wizard: 'Multi-step wizard'
 showcase.repeater_field: 'Repeater field'
 showcase.table_tabs: 'Table tabs'

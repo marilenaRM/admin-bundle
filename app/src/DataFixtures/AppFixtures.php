@@ -41,20 +41,26 @@ final class AppFixtures extends Fixture
         $admin->setRoles(['ROLE_ADMIN', 'ROLE_SUPER_ADMIN']);
         $admin->setPassword($this->hasher->hashPassword($admin, 'admin'));
         $admin->setIsActive(true);
+        $admin->setWebsite('https://example.com');
+        $admin->setPhone('+33102030405');
+        $admin->setReferralSource('internal');
         $manager->persist($admin);
 
         $users = [
-            ['Alice Dupont', 'alice@example.com', true],
-            ['Bob Martin', 'bob@example.com', true],
-            ['Carol Smith', 'carol@example.com', false],
+            ['Alice Dupont', 'alice@example.com', true, 'https://alice-dupont.example.com', '+33612345678', 'organic_search'],
+            ['Bob Martin', 'bob@example.com', true, null, '01 23 45 67 89', 'referral'],
+            ['Carol Smith', 'carol@example.com', false, 'https://carolsmith.example.com', null, null],
         ];
-        foreach ($users as [$name, $email, $active]) {
+        foreach ($users as [$name, $email, $active, $website, $phone, $referralSource]) {
             $user = new User();
             $user->setName($name);
             $user->setEmail($email);
             $user->setRoles(['ROLE_USER']);
             $user->setPassword($this->hasher->hashPassword($user, 'password'));
             $user->setIsActive($active);
+            $user->setWebsite($website);
+            $user->setPhone($phone);
+            $user->setReferralSource($referralSource);
             $manager->persist($user);
         }
 

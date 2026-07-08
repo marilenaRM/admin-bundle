@@ -34,6 +34,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private bool $isActive = true;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $website = null;
+
+    #[ORM\Column(length: 30, nullable: true)]
+    private ?string $phone = null;
+
+    #[ORM\Column(length: 50, nullable: true)]
+    private ?string $referralSource = null;
+
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
@@ -58,6 +67,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setRoles(array $roles): static { $this->roles = $roles; return $this; }
     public function isActive(): bool { return $this->isActive; }
     public function setIsActive(bool $isActive): static { $this->isActive = $isActive; return $this; }
+    public function getWebsite(): ?string { return $this->website; }
+    public function setWebsite(?string $website): static { $this->website = $website; return $this; }
+    public function getPhone(): ?string { return $this->phone; }
+    public function setPhone(?string $phone): static { $this->phone = $phone; return $this; }
+    public function getReferralSource(): ?string { return $this->referralSource; }
+    public function setReferralSource(?string $referralSource): static { $this->referralSource = $referralSource; return $this; }
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
     public function getUserIdentifier(): string { return $this->email; }
     public function eraseCredentials(): void {}

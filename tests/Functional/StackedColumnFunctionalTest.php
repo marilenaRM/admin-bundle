@@ -43,7 +43,9 @@ final class StackedColumnFunctionalTest extends WebTestCase
         $this->client->request('GET', '/admin/user');
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('thead th', 'Identity');
+        // Target the whole thead rather than the first "th" — the identity StackedColumn
+        // is no longer the first list column now that UserResource also exposes IdField (BKL-252).
+        $this->assertSelectorTextContains('thead', 'Identity');
     }
 
     public function testUserListRendersStackedCellWithChildValues(): void

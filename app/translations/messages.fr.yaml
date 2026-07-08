@@ -322,9 +322,13 @@ media.action.delete_files: Supprimer les fichiers
 user.tab.profile: Profil
 user.identity: Identité
 user.tab.status: Statut
+user.tab.contact: Contact
 user.tab.security: Sécurité
+user.field.id: ID
 user.field.name: Nom
 user.field.is_active: Actif
+user.field.website: Site web
+user.field.phone: Téléphone
 user.field.created_at: Créé le
 user.field.password: Mot de passe
 user.import.error.required_columns: 'Les colonnes « name » et « email » sont obligatoires.'
@@ -391,6 +395,11 @@ showcase.builder_field: 'Champ constructeur de contenu'
 showcase.table_summary: 'Totaux de colonne'
 showcase.form_tabs: 'Onglets de formulaire'
 showcase.one_to_many_field: 'Champ de relation un-à-plusieurs'
+showcase.url_field: 'Champ URL'
+showcase.telephone_field: 'Champ téléphone'
+showcase.percent_field: 'Champ pourcentage'
+showcase.hidden_field: 'Champ caché'
+showcase.id_field: 'Champ identifiant'
 showcase.wizard: 'Assistant multi-étapes'
 showcase.repeater_field: 'Champ répéteur'
 showcase.table_tabs: 'Onglets de tableau'

@@ -69,13 +69,14 @@ Generated record routes accept any non-slash identifier segment. `findDataItem()
 
 The field classes in `Sensiolabs\LumineAdminBundle\Field` are stable value objects/builders:
 
-- `TextField`, `EmailField`, `TextareaField`
-- `NumberField`, `MoneyField`, `RangeField`
+- `TextField`, `EmailField`, `TextareaField`, `UrlField`, `TelephoneField`
+- `NumberField`, `MoneyField`, `RangeField`, `PercentField`
 - `BooleanField`, `ChoiceField`, `EnumField`
 - `DateTimeField`
 - `RelationField`, `OneToManyField`, `CollectionField`
 - `FileField`, `ImageField`
 - `RichTextField`, `ColorField`, `PasswordField`, `TagsField`, `SlugField`, `KeyValueField`
+- `HiddenField`, `IdField`
 - layout objects: `Section`, `Tabs`, `Tab`, `Wizard`, `Step`
 - collections/interfaces used by resources: `FieldCollection`, `FieldInterface`, `FieldOrSectionInterface`, `ToggleableFieldInterface`, `GroupableFieldInterface`
 - table grouping: `Table\TableGroup`, `Table\TableGroupCollection`

@@ -9,6 +9,11 @@
 | `TextareaField` | `TextareaType` | Escaped string | `->setRows(int)` |
 | `NumberField` | `NumberType` | Number (monospace) | Handles null, int, float, string |
 | `MoneyField` | `MoneyType` | `1 299,00 €` (monospace) | `->setCurrency('EUR')` |
+| `PercentField` | `PercentType` | `15%` (monospace) | `->withStoredAsFractional(bool)`, `->withDecimals(int)` |
+| `UrlField` | `UrlType` | Clickable link, truncated | Opens in a new tab (`target="_blank" rel="noopener noreferrer"`) — `->withTruncateLength(int)` |
+| `TelephoneField` | `TelType` | Clickable `tel:` link | — |
+| `HiddenField` | `HiddenType` | *(never rendered)* | Always hidden from index and detail, regardless of layout modifiers |
+| `IdField` | `TextType` | `<code>` monospace or `—` | Always read-only, hidden from forms, and copyable — for primary key display |
 | `BooleanField` | `CheckboxType` | `Oui` / `Non` badge | Handles null as `—` |
 | `DateTimeField` | `DateTimeType` | `dd/mm/yyyy HH:mm` | Configurable format |
 | `DateField` | `DateType` | `dd/mm/yyyy` | `->withFormat(string)` — default `d/m/Y` |
@@ -248,6 +253,67 @@ Supported operations are `sum`, `avg`, `min`, `max` and `count`. Each summarized
 All filtered-query summaries are selected in one aggregate query per component render. Page summaries reuse the entities already loaded for the visible table page. Summary rows are UI metadata and are not appended to CSV or XLSX exports; exports continue to contain one row per record.
 
 Renders as `1 299,00 €` (French format, non-breaking thousands separator). Uses `input=string` internally to preserve decimal precision on Doctrine `decimal` columns.
+
+### PercentField
+
+```php
+PercentField::make('discountPercent')
+    ->setLabel('Discount')
+    ->summarize()
+```
+
+Renders `null` as `—`, otherwise the value followed by a `%` suffix (e.g. `20%`).
+
+By default the underlying value is treated as a plain percentage number — `20` is stored and displayed as `20%`. Call `->withStoredAsFractional()` when the column stores a fraction of 1 instead (`0.15` stored ↔ `15%` displayed):
+
+```php
+PercentField::make('vatRate')
+    ->withStoredAsFractional()   // 0.15 in the database, "15%" on screen
+    ->withDecimals(1)            // number of decimals shown — default 0
+```
+
+`->withDecimals(int)` controls both the display precision (`renderValue()`) and the `PercentType` `scale` form option. Supports `->badge()` and `->summarize()` like `NumberField`/`MoneyField`.
+
+### UrlField
+
+```php
+UrlField::make('website')
+    ->setLabel('Website')
+    ->withTruncateLength(60)   // default: 40 — display text only, the href keeps the full URL
+```
+
+Renders `null`/empty as `—`, otherwise a clickable `<a>` opening in a new tab (`target="_blank" rel="noopener noreferrer"`). The visible link text is truncated beyond `->withTruncateLength()` characters (ellipsis appended); the `href` attribute always contains the untruncated, escaped URL.
+
+### TelephoneField
+
+```php
+TelephoneField::make('phone')
+    ->setLabel('Phone')
+```
+
+Renders `null`/empty as `—`, otherwise a clickable `tel:` link. The link text preserves the original formatting (spaces, dashes); the `tel:` URI strips everything except digits and a leading `+`.
+
+### HiddenField
+
+```php
+HiddenField::make('referralSource')
+```
+
+Renders using `HiddenType` — submitted with the form but never displayed as a visible widget. Always excluded from the index and detail views, regardless of `hideOnIndex()`/`hideOnDetail()`/`onlyOnDetail()` calls. Typical use: silently carrying a technical value (a tracking token, a computed default) through the form round-trip without exposing it in the UI.
+
+### IdField
+
+```php
+IdField::make('id')
+    ->setLabel('ID')
+```
+
+Renders the raw identifier value in monospace (`null` as `—`). Intended for displaying a primary key:
+
+- Always read-only (`isReadOnly()` returns `true` — independent of `readOnlyWhen()`).
+- Always hidden from forms (`isShownOnForm()` returns `false` — an identifier is assigned by the persistence layer, never user-editable).
+- Always copyable (`isCopyable()` returns `true`) via `CopyableFieldInterface`, without needing an explicit `->copyable()` call.
+- Shown on index and detail views by default, like any other field.
 
 ### ChoiceField
 
