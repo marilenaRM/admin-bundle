@@ -73,6 +73,8 @@ enum ShowcaseFeature: string
     case ImportCsv = 'import_csv';
     case ActionGroups = 'action_groups';
     case ForceDelete = 'force_delete';
+    case ActionLifecycle = 'action_lifecycle';
+    case Notifications = 'notifications';
 
     // Filters
     case Filters = 'filters';
@@ -155,7 +157,8 @@ enum ShowcaseFeature: string
             self::Polling, self::CustomDataProvider, self::QueryBuilderAlias => 'crud',
 
             self::ModalAction, self::BulkDelete, self::BulkAction, self::ExportCsv,
-            self::ExportXlsx, self::ImportCsv, self::ActionGroups, self::ForceDelete => 'actions',
+            self::ExportXlsx, self::ImportCsv, self::ActionGroups, self::ForceDelete,
+            self::ActionLifecycle, self::Notifications => 'actions',
 
             self::Filters => 'filters',
 
@@ -191,7 +194,7 @@ enum ShowcaseFeature: string
 
             self::ModalAction, self::BulkDelete, self::BulkAction, self::ExportCsv,
             self::ExportXlsx, self::ImportCsv, self::ActionGroups,
-            self::ForceDelete => 'actions.md',
+            self::ForceDelete, self::ActionLifecycle, self::Notifications => 'actions.md',
 
             self::Filters => 'filters.md',
 

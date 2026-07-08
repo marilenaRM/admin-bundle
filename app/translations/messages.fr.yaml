@@ -437,6 +437,8 @@ showcase.export_xlsx: 'Export XLSX'
 showcase.import_csv: 'Import CSV'
 showcase.action_groups: 'Groupes d''actions'
 showcase.force_delete: 'Suppression définitive'
+showcase.action_lifecycle: "Points d'accroche du cycle de vie d'une action"
+showcase.notifications: 'Centre de notifications'
 showcase.filters: 'Filtres'
 showcase.infolist: 'Vue détail Infolist'
 showcase.require_role: 'Accès restreint par rôle'

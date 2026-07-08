@@ -70,6 +70,8 @@ final class OrderResource extends AbstractResource
             ShowcaseFeature::BadgeIcons,
             ShowcaseFeature::RelationManager,
             ShowcaseFeature::ActionGroups,
+            ShowcaseFeature::ActionLifecycle,
+            ShowcaseFeature::Notifications,
         );
     }
 
@@ -199,13 +201,38 @@ final class OrderResource extends AbstractResource
             ->setLabel('order.action.cancel_order')
             ->setIcon('x-circle')
             ->form([
-                TextareaField::new('reason')->setLabel('order.field.cancel_reason'),
+                TextareaField::make('reason')->setLabel('order.field.cancel_reason'),
             ])
             ->visibleWhen(fn (Order $record): bool => OrderStatus::Cancelled !== $record->getStatus())
             ->disabledWhen(fn (Order $record): bool => \in_array($record->getStatus(), [OrderStatus::Shipped, OrderStatus::Delivered], true))
             ->requiresConfirmation()
+            ->before(fn (Order $record) => $this->logger?->info('Order #{id} is about to be cancelled.', ['id' => $record->getId()]))
             ->handle(fn (object $record, array $data, DataProviderInterface $dataProvider) => $record->cancel($data['reason']))
+            ->after(function (Order $record): void {
+                // Defensive re-check rather than assuming the handler succeeded: keeps this
+                // hook idempotent if the action is ever replayed or reordered.
+                if (OrderStatus::Cancelled === $record->getStatus()) {
+                    $this->logger?->info('Order #{id} was cancelled.', ['id' => $record->getId()]);
+                }
+            })
+            ->withBadge(fn (): int => $this->countPendingOrders())
+            ->withBadgeColor('yellow')
             ->requireRole('ROLE_SUPER_ADMIN');
+    }
+
+    private function countPendingOrders(): int
+    {
+        if (null === $this->em) {
+            return 0;
+        }
+
+        return (int) $this->em->createQueryBuilder()
+            ->select('COUNT(o.id)')
+            ->from(Order::class, 'o')
+            ->andWhere('o.status = :status')
+            ->setParameter('status', OrderStatus::Pending)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
     public function configureActionGroups(): ActionGroupCollection
