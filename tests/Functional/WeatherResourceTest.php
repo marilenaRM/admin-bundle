@@ -57,9 +57,10 @@ final class WeatherResourceTest extends WebTestCase
         $this->loginAdmin();
         $this->client->request('GET', '/admin/weatherforecast');
         $this->assertResponseIsSuccessful();
-        // The initial fixtures include cities from multiple countries
-        $this->assertSelectorTextContains('body', 'Paris');
-        $this->assertSelectorTextContains('body', 'London');
+        // The enriched fixtures (BKL-263) include cities from multiple countries;
+        // assert two that appear on the first list page (default id DESC order).
+        $this->assertSelectorTextContains('body', 'Athens');
+        $this->assertSelectorTextContains('body', 'Lisbon');
     }
 
     public function testWeatherForecastShowIsAccessible(): void
