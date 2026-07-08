@@ -15,7 +15,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | feature P2 🔄 | [BKL-252](#bkl-252---featurep2-alignement-ea5--fields-triviaux-manquants-url-telephone-percent-hidden-id) | Alignement EA5 — fields triviaux manquants (Url, Telephone, Percent, Hidden, Id) |
 | feature P2 🔄 | [BKL-253](#bkl-253---featurep2-alignement-ea5--fields-intl-country-currency-language-locale-timezone) | Alignement EA5 — fields Intl (Country, Currency, Language, Locale, Timezone) |
 | feature P3 🔄 | [BKL-254](#bkl-254---featurep3-alignement-ea5--fields-riches-codeeditor-avatar-array) | Alignement EA5 — fields riches (CodeEditor, Avatar, Array) |
-| i18n P2 🔄 | [BKL-255](#bkl-255---i18np2-alignement-ea5--locales-du-bundle-au-delà-de-enfr) | Alignement EA5 — locales du bundle au-delà de EN/FR |
+| i18n P2 ✅ | [BKL-255](#bkl-255---i18np2-alignement-ea5--locales-du-bundle-au-delà-de-enfr) | Alignement EA5 — locales du bundle au-delà de EN/FR |
 | feature P3 🔄 | [BKL-256](#bkl-256---featurep3-alignement-ea5--form-theme-admin-pour-formulaires-symfony-arbitraires) | Alignement EA5 — form theme admin pour formulaires Symfony arbitraires |
 | ux P3 🔄 | [BKL-257](#bkl-257---uxp3-alignement-ea5--split-buttons-sur-actiongroup) | Alignement EA5 — split buttons sur `ActionGroup` |
 | ux P3 🔄 | [BKL-258](#bkl-258---uxp3-alignement-ea5--support-rtl) | Alignement EA5 — support RTL |
@@ -4047,7 +4047,7 @@ $manager->persist($product);
 
 ### BKL-255 - [i18n/P2] Alignement EA5 — locales du bundle au-delà de EN/FR
 
-**Statut : ouvert (2026-07-08)** — Issu de la matrice BKL-251 (ligne « i18n », avantage EasyAdmin : ~20+ locales communautaires vs 2). Le domaine `LumineAdminBundle` n'existe qu'en `en` et `fr` (`translations/LumineAdminBundle.{en,fr}.yaml`).
+**Statut : ✅ Livré (2026-07-08, PR #293)** — 6 locales (de, es, it, pt, nl, pl) + test de parité des clés. Matrice ComparisonPage à mettre à jour par l'orchestrateur (ligne i18n). — Issu de la matrice BKL-251 (ligne « i18n », avantage EasyAdmin : ~20+ locales communautaires vs 2). Le domaine `LumineAdminBundle` n'existe qu'en `en` et `fr` (`translations/LumineAdminBundle.{en,fr}.yaml`).
 
 **Comportement attendu :**
 
