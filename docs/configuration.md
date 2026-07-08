@@ -157,7 +157,39 @@ Renders a "Demonstrated features" callout on top of each page, exposed to Twig a
 |---|---|---|
 | `lumine_admin.locales` | `['en', 'fr']` | `string[]` |
 
-Locales exposed in the navbar language switcher. The selected locale is stored in the user's session and applied to later admin requests.
+Locales exposed in the navbar language switcher. The selected locale is stored in the user's session and applied to later admin requests. Only list locales your application actually supports here — this key does not need to match the full set of locales the bundle ships translations for (see below).
+
+#### Locales shipped with the bundle
+
+The `LumineAdminBundle` translation domain (`translations/LumineAdminBundle.*.yaml`) ships complete translations for:
+
+| Code | Language |
+|---|---|
+| `en` | English (reference locale) |
+| `fr` | French |
+| `de` | German |
+| `es` | Spanish |
+| `it` | Italian |
+| `pt` | Portuguese |
+| `nl` | Dutch |
+| `pl` | Polish |
+
+`en` is the reference locale: every other locale file is guaranteed, by an automated test, to expose the exact same set of translation keys — no missing or extra keys, and no empty values. Add any of these codes to `lumine_admin.locales` to expose them in the language switcher; no further setup is required.
+
+#### Contributing a locale
+
+To add a new locale to the bundle:
+
+1. Copy `translations/LumineAdminBundle.en.yaml` to `translations/LumineAdminBundle.<locale>.yaml` (e.g. `LumineAdminBundle.ja.yaml`).
+2. Translate every value, keeping the key on the left untouched — the key tree must stay identical to the `en` file.
+3. Preserve placeholders exactly as written (`%count%`, `%label%`, `%field%`, `__item__`, etc.) — only translate the surrounding text.
+4. YAML quoting: wrap any value containing an apostrophe (`'`) in double quotes (`"..."`) instead of single quotes, since an unescaped `'` inside single-quoted YAML breaks parsing. Values without an apostrophe can use single or no quotes, matching the style of the surrounding file.
+5. Mind admin-specific vocabulary (record, soft delete, bulk action, slug, impersonation…) — prefer the idiomatic term used by admin/back-office tools in the target language over a literal translation.
+6. Run the parity test to confirm the new file is complete and well-formed:
+   ```bash
+   php vendor/bin/phpunit tests/Unit/Translation/LocaleParityTest.php
+   ```
+   It fails with the exact list of missing, extra, or empty keys if anything is off.
 
 ### `security.guard_role`
 

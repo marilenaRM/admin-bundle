@@ -1,0 +1,237 @@
+action.new: Nieuw
+action.create: Aanmaken
+action.edit: Bewerken
+action.save: Opslaan
+action.delete: Verwijderen
+action.restore: Herstellen
+action.force_delete: 'Definitief verwijderen'
+action.force_delete_confirm: 'Deze actie is onomkeerbaar. Het item wordt permanent uit de database verwijderd en kan niet worden hersteld.'
+action.replicate: Dupliceren
+action.cancel: Annuleren
+action.reset: Resetten
+action.back: Terug
+action.show: Bekijken
+action.export: Exporteren
+action.export_csv: 'CSV exporteren'
+action.export_xlsx: 'Excel exporteren'
+action.import: 'CSV importeren'
+action.save_and_continue: 'Opslaan en verder bewerken'
+action.save_and_new: 'Opslaan en nieuwe aanmaken'
+action.save_and_show: 'Opslaan en bekijken'
+action.prev: Vorige
+action.next: Volgende
+
+nav.dashboard: Dashboard
+nav.dashboards: Dashboards
+nav.resources: Bronnen
+nav.logout: Afmelden
+
+impersonation.label: 'Gebruiker wisselen'
+impersonation.placeholder: 'E-mail of gebruikersnaam…'
+impersonation.switch: 'Wisselen'
+impersonation.active: 'Identiteitswissel actief'
+impersonation.exit: 'Identiteitswissel beëindigen'
+
+language.switch: 'Taal wijzigen'
+language.english: Engels
+language.french: Frans
+
+theme.toggle: 'Donkere modus wisselen'
+
+dashboard.subtitle: "Overzicht van je bronnen"
+dashboard.no_resource: 'Geen bron geconfigureerd'
+dashboard.run_command: Voer
+dashboard.run_command_suffix: 'uit om te beginnen.'
+dashboard.no_widget: 'Geen widget geconfigureerd in je dashboard.'
+
+dashboard.filter.apply: Toepassen
+dashboard.filter.reset: Resetten
+dashboard.filter.all: Alle
+
+resource.count_singular: '%count% item in totaal'
+resource.count_plural: '%count% items in totaal'
+
+placeholder.search: 'Zoeken…'
+
+table.empty: 'Nog geen items'
+table.no_results: 'Geen resultaten voor "%query%"'
+table.actions_header: Acties
+table.summary_page: 'Deze pagina'
+table.summary_total: 'Gefilterd totaal'
+table.columns: Kolommen
+table.columns_legend: 'Zichtbare kolommen kiezen'
+
+pagination.page: Pagina
+pagination.of: van
+pagination.previous: '← Vorige'
+pagination.next: 'Volgende →'
+
+modal_action.submit: 'Verzenden'
+
+modal.confirm_deletion: 'Verwijdering bevestigen'
+modal.delete_warning: 'Deze actie is onomkeerbaar. Het item wordt permanent verwijderd.'
+modal.confirm_action: 'Actie bevestigen'
+modal.action_warning: 'Deze actie wordt toegepast op de geselecteerde records. Doorgaan?'
+modal.record_action_warning: 'Controleer de formulierwaarden voordat je deze actie bevestigt.'
+
+status.loading: 'Bezig met laden…'
+list.poll.pause: 'Automatisch vernieuwen onderbreken'
+list.poll.resume: 'Automatisch vernieuwen hervatten'
+list.poll.interval: 'Automatisch vernieuwen: %s%s'
+
+page.detail: Detail
+
+flash.created: '"%label%" succesvol aangemaakt.'
+flash.updated: '"%label%" succesvol bijgewerkt.'
+flash.deleted: 'Item succesvol verwijderd.'
+flash.soft_deleted: 'Item naar de prullenbak verplaatst.'
+flash.restored: 'Item succesvol hersteld.'
+flash.force_deleted: 'Item permanent verwijderd.'
+flash.replicated: '"%label%" succesvol gedupliceerd.'
+flash.dismiss: 'Sluiten'
+
+filter.label: Filters
+filter.any: Alle
+filter.yes: 'Ja'
+filter.no: 'Nee'
+filter.reset: 'Filters resetten'
+filter.min: 'Min'
+filter.max: 'Max'
+filter.query_builder.match: Overeenkomst
+filter.query_builder.combinator: Regelcombinatie
+filter.query_builder.all: alle
+filter.query_builder.any: minstens één
+filter.query_builder.rules: 'van de volgende regels'
+filter.query_builder.field: Veld
+filter.query_builder.operator: Operator
+filter.query_builder.value: Waarde
+filter.query_builder.add_rule: 'Regel toevoegen'
+filter.query_builder.remove: Verwijderen
+filter.query_builder.remove_rule: 'Regel verwijderen'
+filter.query_builder.operator.equals: 'is gelijk aan'
+filter.query_builder.operator.not_equals: 'is niet gelijk aan'
+filter.query_builder.operator.contains: bevat
+filter.query_builder.operator.not_contains: 'bevat niet'
+filter.query_builder.operator.starts_with: 'begint met'
+filter.query_builder.operator.ends_with: 'eindigt met'
+filter.query_builder.operator.greater_than: 'is groter dan'
+filter.query_builder.operator.greater_than_or_equal: 'is groter dan of gelijk aan'
+filter.query_builder.operator.less_than: 'is kleiner dan'
+filter.query_builder.operator.less_than_or_equal: 'is kleiner dan of gelijk aan'
+filter.query_builder.operator.is_null: 'is leeg'
+filter.query_builder.operator.is_not_null: 'is niet leeg'
+filter.query_builder.operator.is_true: 'is waar'
+filter.query_builder.operator.is_false: 'is onwaar'
+filter.panel.collapse: 'Filters inklappen'
+filter.panel.expand: 'Filters uitklappen'
+filter.active_count: '%count% actieve filter(s)'
+
+soft_delete.show_deleted: 'Verwijderde items tonen'
+
+collection.add: 'Item toevoegen'
+
+wizard.previous: Vorige
+wizard.next: Volgende
+
+section.collapse: 'Sectie inklappen'
+section.expand: 'Sectie uitklappen'
+
+bulk.items_selected: 'item(s) geselecteerd'
+bulk.clear: 'Selectie wissen'
+flash.bulk_done: 'Bulkactie succesvol uitgevoerd.'
+flash.bulk_action_error: 'Er is een onverwachte fout opgetreden tijdens de bulkactie. Probeer het opnieuw.'
+
+tags.add_tag: 'Label toevoegen'
+tags.remove_tag: '%tag% verwijderen'
+tags.add_placeholder: 'Voeg een label toe…'
+slug.regenerate: 'Slug opnieuw genereren'
+showcase.title: 'Gedemonstreerde functies'
+password.show_toggle: 'Wachtwoord tonen'
+password.hide_toggle: 'Wachtwoord verbergen'
+form.password_label: 'Wachtwoord'
+form.password_confirm_label: 'Wachtwoord bevestigen'
+form.password_mismatch_error: 'De wachtwoorden komen niet overeen.'
+rich_text.bold: 'Vet'
+rich_text.italic: 'Cursief'
+rich_text.underline: 'Onderstreept'
+rich_text.strike: 'Doorgehaald'
+rich_text.ordered_list: 'Genummerde lijst'
+rich_text.unordered_list: 'Opsommingslijst'
+bulk.delete_selection: 'Selectie verwijderen'
+bulk.force_delete_selection: 'Selectie definitief verwijderen'
+flash.modal_action_done: '"%label%" succesvol uitgevoerd.'
+flash.modal_action_error: 'Er is een onverwachte fout opgetreden. Probeer het opnieuw.'
+flash.import_done: '%count% rij(en) succesvol geïmporteerd.'
+
+import.title: 'CSV importeren'
+import.choose_file: 'Kies een CSV-bestand'
+import.expected_columns: 'Verwachte kolommen'
+import.submit: 'Importeren'
+import.results: 'Importresultaten'
+import.success_count: '%count% rij(en) geïmporteerd'
+import.error_count: '%count% fout(en)'
+import.errors_title: 'Fouten'
+import.no_errors: 'Geen fouten — import geslaagd.'
+import.error.line: 'Regel %line%: %message%'
+import.error.invalid_file: 'Er is geen geldig bestand geüpload.'
+import.error.invalid_configuration: 'ImportAction is niet correct geconfigureerd (kolommen of handler ontbreken).'
+import.error.open_file: 'Het geüploade bestand kon niet worden geopend.'
+import.error.batch_flush_failed: 'Opslaan van batch mislukt op regel %line%: %message%. Import gestopt.'
+import.error.final_flush_failed: 'Definitief opslaan mislukt: %message%. Import gestopt.'
+import.error.more_errors: '+%count% extra fouten niet weergegeven.'
+import.dry_run_badge: 'Simulatie — er zijn geen gegevens opgeslagen'
+flash.relation_created: 'Gekoppeld item succesvol aangemaakt.'
+flash.relation_updated: 'Gekoppeld item succesvol bijgewerkt.'
+flash.relation_deleted: 'Gekoppeld item succesvol verwijderd.'
+relation.add: 'Toevoegen'
+relation.empty: 'Nog geen gekoppelde items'
+relation.view_all: 'Alles bekijken'
+global_search.placeholder: 'Algemeen zoeken…'
+global_search.no_results: 'Geen resultaten voor "%term%"'
+global_search.max_per_resource: 'Toont maximaal 5 resultaten per bron'
+table_tab.all: Alle
+autocomplete.placeholder: 'Typ om te zoeken…'
+autocomplete.no_results: 'Geen resultaten'
+autocomplete.remove_label: '__item__ verwijderen'
+inline_create.submit: 'Aanmaken'
+inline_create.add_new: 'Nieuw aanmaken'
+inline_create.title: 'Nieuw: %label%'
+inline_create.cancel: 'Annuleren'
+inline_create.error: 'Er is een fout opgetreden. Probeer het opnieuw.'
+repeater.add: 'Rij toevoegen'
+repeater.remove: 'Rij verwijderen'
+repeater.total: 'Totaal'
+repeater.empty: 'Nog geen rijen'
+media_upload.pick_files: 'Bestanden kiezen'
+media_upload.remove_file: '%filename% verwijderen'
+media_upload.drag_handle: 'Slepen om te herschikken'
+media_upload.files_selected: '%count% bestand(en) geselecteerd'
+media_upload.max_files_exceeded: 'Maximaal %max% bestand(en) toegestaan'
+boolean.switch_on: 'Ingeschakeld'
+boolean.switch_off: 'Uitgeschakeld'
+field.copy.button: 'Waarde kopiëren'
+field.copy.success: 'Gekopieerd!'
+field.copy.error: 'Kopiëren mislukt'
+builder.add_block: 'Blok toevoegen'
+builder.choose_type: 'Bloktype kiezen'
+builder.remove_block: 'Blok verwijderen'
+builder.move_up: 'Omhoog verplaatsen'
+builder.move_down: 'Omlaag verplaatsen'
+builder.no_blocks: 'Nog geen blokken'
+notifications.title: 'Meldingen'
+notifications.toggle: 'Meldingen bekijken'
+notifications.empty: 'Geen meldingen'
+notifications.mark_all_read: 'Alles als gelezen markeren'
+notifications.clear_all: 'Alles wissen'
+
+modal_crud.title: 'Record'
+modal_crud.create_title: 'Aanmaken'
+modal_crud.edit_title: 'Bewerken'
+
+group.label: 'Groeperen op'
+group.none: 'Geen groepering'
+group.empty: '(leeg)'
+group.direction: 'Groeperingsrichting'
+group.dir.asc: 'A → Z'
+group.dir.desc: 'Z → A'
+group.grouped_by: 'Gegroepeerd op: %field%'

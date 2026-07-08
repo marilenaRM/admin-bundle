@@ -1,0 +1,237 @@
+action.new: Nowy
+action.create: Utwórz
+action.edit: Edytuj
+action.save: Zapisz
+action.delete: Usuń
+action.restore: Przywróć
+action.force_delete: 'Usuń trwale'
+action.force_delete_confirm: 'Ta czynność jest nieodwracalna. Wpis zostanie trwale usunięty z bazy danych i nie będzie można go odzyskać.'
+action.replicate: Duplikuj
+action.cancel: Anuluj
+action.reset: Zresetuj
+action.back: Wstecz
+action.show: Podgląd
+action.export: Eksportuj
+action.export_csv: 'Eksportuj CSV'
+action.export_xlsx: 'Eksportuj Excel'
+action.import: 'Importuj CSV'
+action.save_and_continue: 'Zapisz i kontynuuj edycję'
+action.save_and_new: 'Zapisz i utwórz kolejny'
+action.save_and_show: 'Zapisz i wyświetl'
+action.prev: Poprzedni
+action.next: Następny
+
+nav.dashboard: Pulpit
+nav.dashboards: Pulpity
+nav.resources: Zasoby
+nav.logout: Wyloguj
+
+impersonation.label: 'Przełącz użytkownika'
+impersonation.placeholder: 'Email lub nazwa użytkownika…'
+impersonation.switch: 'Przełącz'
+impersonation.active: 'Podszywanie się aktywne'
+impersonation.exit: 'Zakończ podszywanie się'
+
+language.switch: 'Zmień język'
+language.english: Angielski
+language.french: Francuski
+
+theme.toggle: 'Przełącz tryb ciemny'
+
+dashboard.subtitle: 'Przegląd Twoich zasobów'
+dashboard.no_resource: 'Nie skonfigurowano żadnego zasobu'
+dashboard.run_command: Uruchom
+dashboard.run_command_suffix: 'aby rozpocząć.'
+dashboard.no_widget: 'Nie skonfigurowano żadnego widżetu na pulpicie.'
+
+dashboard.filter.apply: Zastosuj
+dashboard.filter.reset: Zresetuj
+dashboard.filter.all: Wszystkie
+
+resource.count_singular: '%count% wpis łącznie'
+resource.count_plural: '%count% wpisów łącznie'
+
+placeholder.search: 'Szukaj…'
+
+table.empty: 'Brak wpisów'
+table.no_results: 'Brak wyników dla "%query%"'
+table.actions_header: Akcje
+table.summary_page: 'Ta strona'
+table.summary_total: 'Suma po filtrowaniu'
+table.columns: Kolumny
+table.columns_legend: 'Wybierz widoczne kolumny'
+
+pagination.page: Strona
+pagination.of: z
+pagination.previous: '← Poprzednia'
+pagination.next: 'Następna →'
+
+modal_action.submit: 'Zatwierdź'
+
+modal.confirm_deletion: 'Potwierdź usunięcie'
+modal.delete_warning: 'Ta czynność jest nieodwracalna. Wpis zostanie trwale usunięty.'
+modal.confirm_action: 'Potwierdź akcję'
+modal.action_warning: 'Ta akcja zostanie zastosowana do wybranych rekordów. Kontynuować?'
+modal.record_action_warning: 'Sprawdź wartości formularza przed potwierdzeniem tej akcji.'
+
+status.loading: 'Wczytywanie…'
+list.poll.pause: 'Wstrzymaj automatyczne odświeżanie'
+list.poll.resume: 'Wznów automatyczne odświeżanie'
+list.poll.interval: 'Automatyczne odświeżanie: %s%s'
+
+page.detail: Szczegóły
+
+flash.created: '"%label%" utworzono pomyślnie.'
+flash.updated: '"%label%" zaktualizowano pomyślnie.'
+flash.deleted: 'Wpis usunięto pomyślnie.'
+flash.soft_deleted: 'Wpis przeniesiono do kosza.'
+flash.restored: 'Wpis przywrócono pomyślnie.'
+flash.force_deleted: 'Wpis trwale usunięto.'
+flash.replicated: '"%label%" zduplikowano pomyślnie.'
+flash.dismiss: 'Zamknij'
+
+filter.label: Filtry
+filter.any: Wszystkie
+filter.yes: 'Tak'
+filter.no: 'Nie'
+filter.reset: 'Zresetuj filtry'
+filter.min: 'Min'
+filter.max: 'Maks'
+filter.query_builder.match: Dopasowanie
+filter.query_builder.combinator: 'Łączenie reguł'
+filter.query_builder.all: wszystkich
+filter.query_builder.any: dowolnej
+filter.query_builder.rules: 'z poniższych reguł'
+filter.query_builder.field: Pole
+filter.query_builder.operator: Operator
+filter.query_builder.value: Wartość
+filter.query_builder.add_rule: 'Dodaj regułę'
+filter.query_builder.remove: Usuń
+filter.query_builder.remove_rule: 'Usuń regułę'
+filter.query_builder.operator.equals: 'jest równe'
+filter.query_builder.operator.not_equals: 'nie jest równe'
+filter.query_builder.operator.contains: zawiera
+filter.query_builder.operator.not_contains: 'nie zawiera'
+filter.query_builder.operator.starts_with: 'zaczyna się od'
+filter.query_builder.operator.ends_with: 'kończy się na'
+filter.query_builder.operator.greater_than: 'jest większe niż'
+filter.query_builder.operator.greater_than_or_equal: 'jest większe lub równe'
+filter.query_builder.operator.less_than: 'jest mniejsze niż'
+filter.query_builder.operator.less_than_or_equal: 'jest mniejsze lub równe'
+filter.query_builder.operator.is_null: 'jest puste'
+filter.query_builder.operator.is_not_null: 'nie jest puste'
+filter.query_builder.operator.is_true: 'jest prawdziwe'
+filter.query_builder.operator.is_false: 'jest fałszywe'
+filter.panel.collapse: 'Zwiń filtry'
+filter.panel.expand: 'Rozwiń filtry'
+filter.active_count: '%count% aktywnych filtrów'
+
+soft_delete.show_deleted: 'Pokaż usunięte'
+
+collection.add: 'Dodaj wpis'
+
+wizard.previous: Poprzedni
+wizard.next: Następny
+
+section.collapse: 'Zwiń sekcję'
+section.expand: 'Rozwiń sekcję'
+
+bulk.items_selected: 'wybrano element(ów)'
+bulk.clear: 'Wyczyść zaznaczenie'
+flash.bulk_done: 'Akcja zbiorcza zakończona pomyślnie.'
+flash.bulk_action_error: 'Wystąpił nieoczekiwany błąd podczas wykonywania akcji zbiorczej. Spróbuj ponownie.'
+
+tags.add_tag: 'Dodaj tag'
+tags.remove_tag: 'Usuń %tag%'
+tags.add_placeholder: 'Dodaj tag…'
+slug.regenerate: 'Wygeneruj slug ponownie'
+showcase.title: 'Zademonstrowane funkcje'
+password.show_toggle: 'Pokaż hasło'
+password.hide_toggle: 'Ukryj hasło'
+form.password_label: 'Hasło'
+form.password_confirm_label: 'Potwierdź hasło'
+form.password_mismatch_error: 'Hasła nie są zgodne.'
+rich_text.bold: 'Pogrubienie'
+rich_text.italic: 'Kursywa'
+rich_text.underline: 'Podkreślenie'
+rich_text.strike: 'Przekreślenie'
+rich_text.ordered_list: 'Lista numerowana'
+rich_text.unordered_list: 'Lista punktowana'
+bulk.delete_selection: 'Usuń zaznaczone'
+bulk.force_delete_selection: 'Usuń trwale zaznaczone'
+flash.modal_action_done: '"%label%" wykonano pomyślnie.'
+flash.modal_action_error: 'Wystąpił nieoczekiwany błąd. Spróbuj ponownie.'
+flash.import_done: 'Pomyślnie zaimportowano %count% wiersz(y).'
+
+import.title: 'Importuj CSV'
+import.choose_file: 'Wybierz plik CSV'
+import.expected_columns: 'Oczekiwane kolumny'
+import.submit: 'Importuj'
+import.results: 'Wyniki importu'
+import.success_count: 'Zaimportowano %count% wiersz(y)'
+import.error_count: '%count% błąd(ów)'
+import.errors_title: 'Błędy'
+import.no_errors: 'Brak błędów — import zakończony pomyślnie.'
+import.error.line: 'Wiersz %line%: %message%'
+import.error.invalid_file: 'Nie przesłano prawidłowego pliku.'
+import.error.invalid_configuration: 'ImportAction nie jest poprawnie skonfigurowana (brak kolumn lub handlera).'
+import.error.open_file: 'Nie można otworzyć przesłanego pliku.'
+import.error.batch_flush_failed: 'Zapis wsadowy nie powiódł się w wierszu %line%: %message%. Import przerwany.'
+import.error.final_flush_failed: 'Ostateczny zapis nie powiódł się: %message%. Import przerwany.'
+import.error.more_errors: '+%count% kolejnych błędów nie pokazano.'
+import.dry_run_badge: 'Symulacja — nie zapisano żadnych danych'
+flash.relation_created: 'Powiązany wpis utworzono pomyślnie.'
+flash.relation_updated: 'Powiązany wpis zaktualizowano pomyślnie.'
+flash.relation_deleted: 'Powiązany wpis usunięto pomyślnie.'
+relation.add: 'Dodaj'
+relation.empty: 'Brak powiązanych wpisów'
+relation.view_all: 'Zobacz wszystkie'
+global_search.placeholder: 'Wyszukiwanie globalne…'
+global_search.no_results: 'Brak wyników dla "%term%"'
+global_search.max_per_resource: 'Wyświetlanie do 5 wyników na zasób'
+table_tab.all: Wszystkie
+autocomplete.placeholder: 'Wpisz, aby wyszukać…'
+autocomplete.no_results: 'Brak wyników'
+autocomplete.remove_label: 'Usuń __item__'
+inline_create.submit: 'Utwórz'
+inline_create.add_new: 'Utwórz nowy'
+inline_create.title: 'Nowy: %label%'
+inline_create.cancel: 'Anuluj'
+inline_create.error: 'Wystąpił błąd. Spróbuj ponownie.'
+repeater.add: 'Dodaj wiersz'
+repeater.remove: 'Usuń wiersz'
+repeater.total: 'Suma'
+repeater.empty: 'Brak wierszy'
+media_upload.pick_files: 'Wybierz pliki'
+media_upload.remove_file: 'Usuń %filename%'
+media_upload.drag_handle: 'Przeciągnij, aby zmienić kolejność'
+media_upload.files_selected: 'Wybrano %count% plik(ów)'
+media_upload.max_files_exceeded: 'Dozwolone maksymalnie %max% plik(ów)'
+boolean.switch_on: 'Włączone'
+boolean.switch_off: 'Wyłączone'
+field.copy.button: 'Kopiuj wartość'
+field.copy.success: 'Skopiowano!'
+field.copy.error: 'Kopiowanie nie powiodło się'
+builder.add_block: 'Dodaj blok'
+builder.choose_type: 'Wybierz typ bloku'
+builder.remove_block: 'Usuń blok'
+builder.move_up: 'Przesuń w górę'
+builder.move_down: 'Przesuń w dół'
+builder.no_blocks: 'Brak bloków'
+notifications.title: 'Powiadomienia'
+notifications.toggle: 'Pokaż powiadomienia'
+notifications.empty: 'Brak powiadomień'
+notifications.mark_all_read: 'Oznacz wszystkie jako przeczytane'
+notifications.clear_all: 'Wyczyść wszystkie'
+
+modal_crud.title: 'Rekord'
+modal_crud.create_title: 'Utwórz'
+modal_crud.edit_title: 'Edytuj'
+
+group.label: 'Grupuj według'
+group.none: 'Bez grupowania'
+group.empty: '(puste)'
+group.direction: 'Kierunek grupowania'
+group.dir.asc: 'A → Z'
+group.dir.desc: 'Z → A'
+group.grouped_by: 'Zgrupowano według: %field%'

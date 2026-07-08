@@ -1,0 +1,237 @@
+action.new: Neu
+action.create: Erstellen
+action.edit: Bearbeiten
+action.save: Speichern
+action.delete: Löschen
+action.restore: Wiederherstellen
+action.force_delete: 'Endgültig löschen'
+action.force_delete_confirm: 'Diese Aktion ist unumkehrbar. Der Eintrag wird dauerhaft aus der Datenbank gelöscht und kann nicht wiederhergestellt werden.'
+action.replicate: Duplizieren
+action.cancel: Abbrechen
+action.reset: Zurücksetzen
+action.back: Zurück
+action.show: Anzeigen
+action.export: Export
+action.export_csv: 'CSV exportieren'
+action.export_xlsx: 'Excel exportieren'
+action.import: 'CSV importieren'
+action.save_and_continue: 'Speichern und weiter bearbeiten'
+action.save_and_new: 'Speichern und neuen Eintrag erstellen'
+action.save_and_show: 'Speichern und anzeigen'
+action.prev: Zurück
+action.next: Weiter
+
+nav.dashboard: Dashboard
+nav.dashboards: Dashboards
+nav.resources: Ressourcen
+nav.logout: Abmelden
+
+impersonation.label: 'Benutzer wechseln'
+impersonation.placeholder: 'E-Mail oder Benutzername…'
+impersonation.switch: 'Wechseln'
+impersonation.active: 'Identitätswechsel aktiv'
+impersonation.exit: 'Identitätswechsel beenden'
+
+language.switch: 'Sprache ändern'
+language.english: Englisch
+language.french: Französisch
+
+theme.toggle: 'Dunklen Modus umschalten'
+
+dashboard.subtitle: 'Übersicht Ihrer Ressourcen'
+dashboard.no_resource: 'Keine Ressource konfiguriert'
+dashboard.run_command: Führen Sie
+dashboard.run_command_suffix: 'aus, um zu starten.'
+dashboard.no_widget: 'Kein Widget in Ihrem Dashboard konfiguriert.'
+
+dashboard.filter.apply: Anwenden
+dashboard.filter.reset: Zurücksetzen
+dashboard.filter.all: Alle
+
+resource.count_singular: '%count% Eintrag insgesamt'
+resource.count_plural: '%count% Einträge insgesamt'
+
+placeholder.search: 'Suchen…'
+
+table.empty: 'Noch keine Einträge'
+table.no_results: 'Keine Ergebnisse für "%query%"'
+table.actions_header: Aktionen
+table.summary_page: 'Diese Seite'
+table.summary_total: 'Gefiltert insgesamt'
+table.columns: Spalten
+table.columns_legend: 'Sichtbare Spalten auswählen'
+
+pagination.page: Seite
+pagination.of: von
+pagination.previous: '← Zurück'
+pagination.next: 'Weiter →'
+
+modal_action.submit: 'Absenden'
+
+modal.confirm_deletion: 'Löschung bestätigen'
+modal.delete_warning: 'Diese Aktion ist unumkehrbar. Der Eintrag wird dauerhaft gelöscht.'
+modal.confirm_action: 'Aktion bestätigen'
+modal.action_warning: 'Diese Aktion wird auf die ausgewählten Datensätze angewendet. Fortfahren?'
+modal.record_action_warning: 'Überprüfen Sie die Formularwerte, bevor Sie diese Aktion bestätigen.'
+
+status.loading: 'Wird geladen…'
+list.poll.pause: 'Automatische Aktualisierung pausieren'
+list.poll.resume: 'Automatische Aktualisierung fortsetzen'
+list.poll.interval: 'Automatische Aktualisierung: %s%s'
+
+page.detail: Detail
+
+flash.created: '"%label%" erfolgreich erstellt.'
+flash.updated: '"%label%" erfolgreich aktualisiert.'
+flash.deleted: 'Eintrag erfolgreich gelöscht.'
+flash.soft_deleted: 'Eintrag in den Papierkorb verschoben.'
+flash.restored: 'Eintrag erfolgreich wiederhergestellt.'
+flash.force_deleted: 'Eintrag endgültig gelöscht.'
+flash.replicated: '"%label%" erfolgreich dupliziert.'
+flash.dismiss: 'Schließen'
+
+filter.label: Filter
+filter.any: Alle
+filter.yes: 'Ja'
+filter.no: 'Nein'
+filter.reset: 'Filter zurücksetzen'
+filter.min: 'Min'
+filter.max: 'Max'
+filter.query_builder.match: Übereinstimmung
+filter.query_builder.combinator: Regelverknüpfung
+filter.query_builder.all: alle
+filter.query_builder.any: eine beliebige
+filter.query_builder.rules: 'der folgenden Regeln'
+filter.query_builder.field: Feld
+filter.query_builder.operator: Operator
+filter.query_builder.value: Wert
+filter.query_builder.add_rule: 'Regel hinzufügen'
+filter.query_builder.remove: Entfernen
+filter.query_builder.remove_rule: 'Regel entfernen'
+filter.query_builder.operator.equals: 'ist gleich'
+filter.query_builder.operator.not_equals: 'ist nicht gleich'
+filter.query_builder.operator.contains: enthält
+filter.query_builder.operator.not_contains: 'enthält nicht'
+filter.query_builder.operator.starts_with: 'beginnt mit'
+filter.query_builder.operator.ends_with: 'endet mit'
+filter.query_builder.operator.greater_than: 'ist größer als'
+filter.query_builder.operator.greater_than_or_equal: 'ist größer oder gleich'
+filter.query_builder.operator.less_than: 'ist kleiner als'
+filter.query_builder.operator.less_than_or_equal: 'ist kleiner oder gleich'
+filter.query_builder.operator.is_null: 'ist leer'
+filter.query_builder.operator.is_not_null: 'ist nicht leer'
+filter.query_builder.operator.is_true: 'ist wahr'
+filter.query_builder.operator.is_false: 'ist falsch'
+filter.panel.collapse: 'Filter einklappen'
+filter.panel.expand: 'Filter ausklappen'
+filter.active_count: '%count% aktive(r) Filter'
+
+soft_delete.show_deleted: 'Gelöschte anzeigen'
+
+collection.add: 'Eintrag hinzufügen'
+
+wizard.previous: Zurück
+wizard.next: Weiter
+
+section.collapse: 'Abschnitt einklappen'
+section.expand: 'Abschnitt ausklappen'
+
+bulk.items_selected: 'Element(e) ausgewählt'
+bulk.clear: 'Auswahl aufheben'
+flash.bulk_done: 'Massenaktion erfolgreich ausgeführt.'
+flash.bulk_action_error: 'Bei der Massenaktion ist ein unerwarteter Fehler aufgetreten. Bitte versuchen Sie es erneut.'
+
+tags.add_tag: 'Tag hinzufügen'
+tags.remove_tag: '%tag% entfernen'
+tags.add_placeholder: 'Tag hinzufügen…'
+slug.regenerate: 'Slug neu generieren'
+showcase.title: 'Demonstrierte Funktionen'
+password.show_toggle: 'Passwort anzeigen'
+password.hide_toggle: 'Passwort verbergen'
+form.password_label: 'Passwort'
+form.password_confirm_label: 'Passwort bestätigen'
+form.password_mismatch_error: 'Die Passwörter stimmen nicht überein.'
+rich_text.bold: 'Fett'
+rich_text.italic: 'Kursiv'
+rich_text.underline: 'Unterstrichen'
+rich_text.strike: 'Durchgestrichen'
+rich_text.ordered_list: 'Nummerierte Liste'
+rich_text.unordered_list: 'Aufzählungsliste'
+bulk.delete_selection: 'Auswahl löschen'
+bulk.force_delete_selection: 'Auswahl endgültig löschen'
+flash.modal_action_done: '"%label%" erfolgreich ausgeführt.'
+flash.modal_action_error: 'Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es erneut.'
+flash.import_done: '%count% Zeile(n) erfolgreich importiert.'
+
+import.title: 'CSV importieren'
+import.choose_file: 'CSV-Datei auswählen'
+import.expected_columns: 'Erwartete Spalten'
+import.submit: 'Importieren'
+import.results: 'Importergebnisse'
+import.success_count: '%count% Zeile(n) importiert'
+import.error_count: '%count% Fehler'
+import.errors_title: 'Fehler'
+import.no_errors: 'Keine Fehler — Import erfolgreich.'
+import.error.line: 'Zeile %line%: %message%'
+import.error.invalid_file: 'Keine gültige Datei hochgeladen.'
+import.error.invalid_configuration: 'ImportAction ist nicht korrekt konfiguriert (Spalten oder Handler fehlen).'
+import.error.open_file: 'Die hochgeladene Datei konnte nicht geöffnet werden.'
+import.error.batch_flush_failed: 'Batch-Speicherung fehlgeschlagen bei Zeile %line%: %message%. Import abgebrochen.'
+import.error.final_flush_failed: 'Endgültige Speicherung fehlgeschlagen: %message%. Import abgebrochen.'
+import.error.more_errors: '+%count% weitere Fehler nicht angezeigt.'
+import.dry_run_badge: 'Simulation — es wurden keine Daten gespeichert'
+flash.relation_created: 'Verknüpfter Eintrag erfolgreich erstellt.'
+flash.relation_updated: 'Verknüpfter Eintrag erfolgreich aktualisiert.'
+flash.relation_deleted: 'Verknüpfter Eintrag erfolgreich gelöscht.'
+relation.add: 'Hinzufügen'
+relation.empty: 'Noch keine verknüpften Einträge'
+relation.view_all: 'Alle anzeigen'
+global_search.placeholder: 'Globale Suche…'
+global_search.no_results: 'Keine Ergebnisse für "%term%"'
+global_search.max_per_resource: 'Zeigt bis zu 5 Ergebnisse pro Ressource'
+table_tab.all: Alle
+autocomplete.placeholder: 'Zum Suchen tippen…'
+autocomplete.no_results: 'Keine Ergebnisse'
+autocomplete.remove_label: '__item__ entfernen'
+inline_create.submit: 'Erstellen'
+inline_create.add_new: 'Neu erstellen'
+inline_create.title: 'Neu: %label%'
+inline_create.cancel: 'Abbrechen'
+inline_create.error: 'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.'
+repeater.add: 'Zeile hinzufügen'
+repeater.remove: 'Zeile entfernen'
+repeater.total: 'Gesamt'
+repeater.empty: 'Noch keine Zeilen'
+media_upload.pick_files: 'Dateien auswählen'
+media_upload.remove_file: '%filename% entfernen'
+media_upload.drag_handle: 'Ziehen zum Umsortieren'
+media_upload.files_selected: '%count% Datei(en) ausgewählt'
+media_upload.max_files_exceeded: 'Maximal %max% Datei(en) erlaubt'
+boolean.switch_on: 'Aktiviert'
+boolean.switch_off: 'Deaktiviert'
+field.copy.button: 'Wert kopieren'
+field.copy.success: 'Kopiert!'
+field.copy.error: 'Kopieren fehlgeschlagen'
+builder.add_block: 'Block hinzufügen'
+builder.choose_type: 'Blocktyp wählen'
+builder.remove_block: 'Block entfernen'
+builder.move_up: 'Nach oben verschieben'
+builder.move_down: 'Nach unten verschieben'
+builder.no_blocks: 'Noch keine Blöcke'
+notifications.title: 'Benachrichtigungen'
+notifications.toggle: 'Benachrichtigungen anzeigen'
+notifications.empty: 'Keine Benachrichtigungen'
+notifications.mark_all_read: 'Alle als gelesen markieren'
+notifications.clear_all: 'Alle löschen'
+
+modal_crud.title: 'Datensatz'
+modal_crud.create_title: 'Erstellen'
+modal_crud.edit_title: 'Bearbeiten'
+
+group.label: 'Gruppieren nach'
+group.none: 'Keine Gruppierung'
+group.empty: '(leer)'
+group.direction: 'Gruppierungsrichtung'
+group.dir.asc: 'A → Z'
+group.dir.desc: 'Z → A'
+group.grouped_by: 'Gruppiert nach: %field%'
