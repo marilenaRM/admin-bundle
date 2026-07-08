@@ -17,3 +17,11 @@
     --color-primary-800: #3730a3;
     --color-primary-900: #312e81;
 }
+
+@layer components {
+    /* Infolist entry column span: value is dynamic (AbstractEntry::getColumnSpan()), so it
+       must stay inline as a CSS custom property rather than a static utility class. */
+    .lumine-col-span {
+        grid-column: span var(--lumine-col-span) / span var(--lumine-col-span);
+    }
+}
