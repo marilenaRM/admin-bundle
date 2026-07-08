@@ -328,7 +328,7 @@ Routes are generated automatically from `route_prefix`:
 `ANY` means the current route loader does not restrict the HTTP method at the routing layer.
 The `id` and `relId` route parameters accept any non-slash string value (numeric IDs, UUIDs, slugs). Override `findDataItem()` in your resource to resolve the identifier accordingly.
 
-Autoconfigured [custom admin pages](pages.md) add GET routes before the resource catch-all route. For example, a page declaring `/features` generates `admin_page_features` at `/admin/features`.
+Autoconfigured [custom admin pages](pages.md) add GET routes before the resource catch-all route. For example, a page declaring `/features` generates `admin_page_features` at `/admin/features`. [`#[AdminAction]`](pages.md#adminaction--existing-controller-methods-in-the-admin-layout) routes are added to the same collection, in the same position — before `admin_resource_list`/`admin_resource_bulk` — which is why they take priority over the resource catch-all even though they live in application code, not in the bundle's own route loader.
 
 Import them in your app:
 
