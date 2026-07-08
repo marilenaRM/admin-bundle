@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-07-08 (BKL-251 livré — page de comparaison vs EasyAdminBundle 5 ; BKL-252→258 ouverts — alignement fonctionnel sur EasyAdmin 5 issu de la comparaison)
+Derniere mise a jour : 2026-07-08 (BKL-252→258 livrés — alignement EasyAdmin 5, PR #293–#299 ; **nouveau lot BKL-259→263 ouvert** — finition de la vitrine démo : permissions niveau champ, hooks/notifications d'actions, passe de design `/frontend-design`, `/twig-declass`, enrichissement Weather)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,10 +8,15 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-105 items — 105 ✅ · 0 ouvert · lot « alignement EasyAdmin 5 » BKL-252→258 livré 2026-07-08 (orchestrate-us, PR #293–#299)
+110 items — 105 ✅ · 5 ouverts · nouveau lot « finition vitrine démo » BKL-259→263 ouvert 2026-07-08 (permissions niveau champ, hooks/notifs d'actions, design `/frontend-design`, `/twig-declass`, Weather enrichi) · lot « alignement EasyAdmin 5 » BKL-252→258 livré (orchestrate-us, PR #293–#299)
 
 | Priorité | ID | Sujet |
 |---|---|---|
+| demo P2 🔲 | [BKL-259](#bkl-259---demop2-démontrer-les-permissions-au-niveau-champ-setpermission-dans-la-démo) | Démontrer les permissions au niveau champ (`setPermission`) dans la démo + fixtures de rôles |
+| demo P3 🔲 | [BKL-260](#bkl-260---demop3-hooks-de-cycle-de-vie-des-actions-before-after--badge-coloré--notifications) | Hooks de cycle de vie des actions (`before`/`after`) + badge coloré + notifications depuis la démo |
+| design P3 🔲 | [BKL-261](#bkl-261---designp3-passe-de-design-de-ladmin-via-frontend-design) | Passe de design de l'admin via `/frontend-design` |
+| chore P3 🔲 | [BKL-262](#bkl-262---chorep3-passer-twig-declass-sur-le-bundle-et-lapp-de-démo) | Passer `/twig-declass` sur le bundle et l'app de démo |
+| demo P2 🔲 | [BKL-263](#bkl-263---demop2-weather--fixtures-enrichies--graphiques-du-dashboard) | Weather — fixtures enrichies + graphiques du dashboard |
 | feature P2 ✅ | [BKL-252](#bkl-252---featurep2-alignement-ea5--fields-triviaux-manquants-url-telephone-percent-hidden-id) | Alignement EA5 — fields triviaux manquants (Url, Telephone, Percent, Hidden, Id) |
 | feature P2 ✅ | [BKL-253](#bkl-253---featurep2-alignement-ea5--fields-intl-country-currency-language-locale-timezone) | Alignement EA5 — fields Intl (Country, Currency, Language, Locale, Timezone) |
 | feature P3 ✅ | [BKL-254](#bkl-254---featurep3-alignement-ea5--fields-riches-codeeditor-avatar-array) | Alignement EA5 — fields riches (CodeEditor, Avatar, Array) |
@@ -3998,6 +4003,82 @@ $manager->persist($product);
 **Dépend de :** aucune.
 
 ---
+
+### BKL-259 - [demo/P2] Démontrer les permissions au niveau champ (setPermission) dans la démo
+
+**Statut : 🔲 Ouvert** — Analyse d'écart 2026-07-08 (post-livraison BKL-258) : la démo exploite désormais quasiment toute la surface du bundle (tous les fields, filtres, entries infolist, layouts de filtres, `visibleWhen`/`disabledWhen`/`requiresConfirmation`/`validateUsing`/`withBadge` sur les actions). **Un vrai gap subsiste côté champs** : `SecuredFieldInterface`/`SecuredFieldTrait` (`setPermission(string $role | Expression $expr)` + `getPermission()`) n'est démontré **nulle part** dans `app/src/` (vérifié : `grep -rn setPermission app/src/Admin/` → aucune occurrence hors cache de build). C'est la dernière capacité transverse de champ sans vitrine. La feature bundle existe et est documentée (sync docs `docs/security.md`, campagne DOC-SYNC-01) — il ne manque que la démonstration + les fixtures de rôles qui la rendent observable.
+
+**Comportement attendu :**
+
+1. Appliquer `setPermission()` sur des champs **sensibles** de resources existantes, avec les **deux formes** de l'API :
+   - forme **rôle** (string) : ex. `EmployeeResource.salary` → visible seulement pour `ROLE_HR` (ou `ROLE_ADMIN`) ; `UserResource.roles` → `ROLE_SUPER_ADMIN`.
+   - forme **expression** (`new \Symfony\Component\ExpressionLanguage\Expression(...)`) : au moins un champ gardé par une expression (ex. `"is_granted('ROLE_HR') or is_granted('ROLE_ADMIN')"`), pour montrer la variante avancée. **Vérifier d'abord** que `symfony/expression-language` est bien installé (sinon l'ajouter à `app/composer.json`, cf [[feedback_optional_dependency_loadextension]]).
+2. **Fixtures de rôles** (`app/src/DataFixtures/AppFixtures.php`) : ajouter au moins un utilisateur démo au rôle distinct (ex. `hr@example.com` / `ROLE_HR`) **sans renommer** l'existant, pour qu'un visiteur observe la différence de rendu en se connectant tour à tour. Documenter les identifiants dans `website/src/content/docs/demo.mdx` (bloc credentials).
+3. Vérifier **le point d'application** dans le bundle (`grep getPermission src/` — probablement filtré dans `FieldCollection`/`AdminController`/`InfolistRenderer`) pour choisir des champs effectivement gardés dans les contextes voulus (liste, form new/edit, show) et ne pas promettre un masquage non implémenté.
+4. **Afficher la feature dans l'encart « Fonctionnalités démontrées » de chaque page concernée** (mécanisme `getShowcasedFeatures()` → bloc `_page_showcase`, BKL-241/242) : nouveau case `ShowcaseFeature::FieldPermissions` (match exhaustif `category()`/`docPage()` — [[feedback_showcasefeature_match_exhaustive]]), déclaré dans le `getShowcasedFeatures()` des resources concernées + clés `showcase.*` FR/EN + lien doc. Le test fonctionnel asserte la présence du marqueur DOM `data-lumine-showcase` avec le libellé sur la page.
+
+**Contraintes :** démo uniquement (`app/` + fixtures + traductions), **aucune modification de `src/`** — si le masquage s'avère non implémenté dans un contexte visé, re-découper en ticket bundle séparé plutôt que de bricoler. Ne pas casser les e2e existants (les specs cherchent l'employée « alice » et se connectent en `admin@example.com` — ajouter, ne pas renommer ; [[feedback_createadminuser_unique_email]]). Test fonctionnel : le champ gardé est **présent** pour un utilisateur autorisé et **absent** (`assertSelectorNotExists`) pour un utilisateur non autorisé, en show ET en edit. Apostrophes FR → guillemets doubles YAML ([[feedback_yaml_single_quote_apostrophe]]).
+
+**Dépend de :** aucune.
+
+### BKL-260 - [demo/P3] Hooks de cycle de vie des actions (before, after) + badge coloré + notifications
+
+**Statut : 🔲 Ouvert** — Analyse d'écart 2026-07-08 : sur `LifecycleActionInterface`, seule `validateUsing()` est démontrée (`ProductResource`) ; **`before(callable)` et `after(callable)` ne le sont nulle part** (vérifié : `grep -rn '->before(\|->after(' app/src/Admin/` → vide). De même, sur `BadgeCapableInterface`, `withBadge()` est démontré (Order, Employee) mais **`withBadgeColor()` non**. Enfin le bundle embarque un sous-système de notifications complet (`NotificationService`, `NotificationController`, `NotificationExtension` Twig, `SessionNotificationStorage` → cloche + compteur non-lu dans le layout, testé e2e BKL-208) mais **aucune action métier de la démo ne dispatche de notification réelle** (`grep -rn 'NotificationService\|->notify(' app/src/` → vide). Trois finitions cohérentes à regrouper.
+
+**Comportement attendu :**
+
+1. **Hooks `before()`/`after()`** sur une action existante à effet de bord clair — ex. `OrderResource::cancelOrder` (ModalAction) ou `ArticleResource` publish/duplicate : `before()` pour une pré-vérification / journalisation, `after()` pour l'effet de bord post-exécution.
+2. **Notification depuis `after()`** : dispatcher une notification via `NotificationService` (toast + cloche) après l'action, pour que la cloche reflète une **activité réelle** de la démo. **Vérifier d'abord** le wiring/seed existant de la cloche ([[feedback_backlog_status_drift_verify_code]]) : si elle n'est aujourd'hui alimentée que par des données de session/fixtures, ce ticket la rend dynamique.
+3. **`withBadgeColor()`** sur un badge d'action déjà porté par `withBadge()` (ex. compteur de commandes en attente) → badge coloré, pour compléter la vitrine de l'API badge d'action.
+4. **Afficher les features dans l'encart « Fonctionnalités démontrées » des pages concernées** (via `getShowcasedFeatures()` → bloc `_page_showcase`, BKL-241/242) : case(s) `ShowcaseFeature` (`action_lifecycle`, `notifications` — match exhaustif) sur les resources concernées + clés `showcase.*` FR/EN + liens doc. Test : marqueur `data-lumine-showcase` avec le libellé sur la page.
+
+**Contraintes :** démo uniquement, **aucune modification de `src/`**. Vérifier **comment atteindre `NotificationService`** depuis le handler d'action : les closures de `ModalAction`/`RowAction` reçoivent `$em` (pas le service de notif) — si l'injection n'est pas propre depuis la closure, préférer un `EventListener`/`EventSubscriber` sur le changement de statut du domaine ([[feedback_event_subscriber_test_psr4]]) plutôt que de forcer une dépendance. Aucune régression sur les tests d'action existants (comportement de `cancelOrder`/publish inchangé). Test fonctionnel : après l'action, une notification existe en storage / le compteur cloche s'incrémente ; classe de couleur du badge assertée. Idempotence de l'`after()` si l'action peut être rejouée ([[feedback_em_clear_after_catch]]).
+
+**Dépend de :** aucune (indépendante de BKL-259).
+
+### BKL-261 - [design/P3] Passe de design de l'admin via /frontend-design
+
+**Statut : 🔲 Ouvert** — L'UI admin (templates du bundle `templates/` + `app/assets/styles/app.css`, Tailwind CSS v4) a grandi feature-first : elle est fonctionnelle et cohérente mais son identité visuelle reste proche des défauts Tailwind. Objectif : une **passe de design délibérée et distinctive** en s'appuyant sur le skill `/frontend-design`, sans régresser l'accessibilité, le RTL (BKL-258) ni le dark mode.
+
+**Comportement attendu :**
+
+1. Lancer **`/frontend-design`** pour poser une direction assumée (échelle typographique, accents de couleur/marque au-delà du seul `primary`, rythme d'espacement, élévations/ombres, états hover/focus/disabled) et produire une courte note de rationale design.
+2. Appliquer aux surfaces clés : **login**, **dashboard** (cartes stats / widgets / charts), **liste** (toolbar, table, empty states, pagination), **formulaires** (Section/Tabs/Wizard), **sidebar & navigation**, **modales/slide-over**, encarts vitrine (`_page_showcase`, `_callout`).
+3. Préserver strictement : Tailwind v4 + **logical properties** (RTL — ne pas réintroduire de classes physiques `ml-*/pl-*/left-*`, [[feedback_sidebar_css_transition_prefers_reduced]]), **dark mode** (persistance localStorage), **a11y** (ARIA, `inert`, `prefers-reduced-motion` — [[feedback_stimulus_prefers_reduced_motion]]). Styliser par **classes CSS**, jamais d'inline `style` (synergie BKL-262).
+4. Rebuild Tailwind après modifications (`rm -rf app/public/assets` + `tailwind:build` + `importmap:install` — [[feedback_tailwind_assetmap_rebuild]]).
+
+**Contraintes :** **aucun changement de comportement** — marqueurs LiveComponent, attributs `data-*`, cibles Stimulus, blocs Twig et hooks de test préservés → la suite fonctionnelle reste verte (comparer avant/après, [[feedback_test_baseline_comparison]]). Changements concentrés dans `templates/` + `app.css` (+ overrides démo). Vérification visuelle via `/verify` ou preview (`preview_start` — [[reference_preview_launch_json_docker]]) sur login / dashboard / liste / form, en clair ET en dark. Périmètre = rafraîchissement visuel, **pas** une ré-architecture des templates.
+
+**Dépend de :** idéalement après BKL-262 (partir d'une base sans styles inline) ; sinon indépendante.
+
+### BKL-262 - [chore/P3] Passer /twig-declass sur le bundle et l'app de démo
+
+**Statut : 🔲 Ouvert** — Convention projet : pas d'inline `style="..."` sauf valeur réellement dynamique. Audit rapide 2026-07-08 : `app/templates/` = **0** style inline ; `templates/` (bundle) = **1** restant → `templates/infolist/_entry.html.twig:55` (`style="grid-column: span {{ item.entry.getColumnSpan() }} ..."`). Ce cas est **dynamique** (span calculé) → per la règle projet + le skill, il devient une **CSS custom property** (pas une classe statique). Faire tourner `/twig-declass` pour confirmer exhaustivement (le grep manuel peut manquer `style='…'` simple-quote ou des styles posés en JS) et migrer proprement.
+
+**Comportement attendu :**
+
+1. `/twig-declass --check` sur `templates/` (bundle) **et** `app/templates/` (démo) → rapport d'audit (le skill auto-détecte le setup Tailwind/AssetMapper et saute les templates d'email).
+2. Migrer les occurrences trouvées vers des classes ; pour le `grid-column` dynamique de `_entry.html.twig`, exposer une **custom property** (ex. `--lumine-col-span`) consommée par une classe utilitaire, plutôt qu'un `style` inline — le skill gère la conversion dynamique→variable.
+3. Rebuild Tailwind si de nouvelles classes sont introduites ; vérifier que le rendu des column-spans de l'infolist est **inchangé**.
+
+**Contraintes :** ne pas toucher aux templates d'email (le skill les ignore) ; **aucune régression visuelle** (comparer le rendu des spans infolist avant/après) ; suite fonctionnelle verte. Périmètre volontairement petit (1 fichier connu côté bundle) mais il établit la **baseline propre** et documente l'état « 0 inline style » des deux côtés.
+
+**Dépend de :** aucune. À séquencer **avant** BKL-261 pour que la passe de design démarre sur une base déjà « declassée ».
+
+### BKL-263 - [demo/P2] Weather — fixtures enrichies + graphiques du dashboard
+
+**Statut : 🔲 Ouvert** — Le domaine Weather est la **vitrine du DataProvider custom non-Doctrine** (DEC-017, `WeatherDataProvider` in-memory). Pourtant `WeatherDashboard` n'a aujourd'hui **qu'une seule `StatsCard`** (« Cities monitored » = 7) et **aucun graphique** (vérifié : `grep -c Chart app/src/Admin/WeatherDashboard.php` → 0), alors que le bundle fournit Line/Bar/Pie (Chart.js) déjà exploités par `AppDashboard`. Les fixtures (`WeatherDataProvider::buildInitialForecasts`) sont 20 lignes générées procéduralement avec des températures peu réalistes (modulo `% 20`) sur un horizon plat de 7 jours. Le DTO `WeatherForecast` porte pourtant une matière riche (min/max temp, humidité, vent, condition) qui mérite un dashboard aussi vivant que l'e-commerce.
+
+**Comportement attendu :**
+
+1. **Fixtures enrichies** (`WeatherDataProvider::buildInitialForecasts`) : plus de villes + un vrai **prévisionnel multi-jours par ville** (ex. horizon 7 jours × N villes), températures **plausibles** (min < max, humidité/vent cohérents avec la condition, léger réalisme saisonnier), conditions variées. Données **déterministes** (pas d'aléatoire). Préserver les contrats existants : recherche `city`/`country`, filtres `condition`/`city`, tri, et `findOne(id)` (ids stables).
+2. **Graphiques sur `WeatherDashboard`** : `LineChart` (tendance de température sur l'horizon — ex. min/max moyens par jour), `BarChart` (temp max moyenne ou humidité par ville), `PieChart` (répartition des conditions sur le jeu de données), + 2-3 `StatsCard` supplémentaires (temp moyenne, ville la plus humide/ventée, nombre de jours prévus).
+3. **Widgets pilotés par la donnée** : les charts doivent lire la donnée **in-memory**. Les closures de charts de dashboard reçoivent `$em` (Doctrine), pas le provider DTO → réutiliser le **pattern d'injection de service dans les widgets** (BKL-222 / `ServiceAwareWidget`) : un widget custom (ex. `WeatherStatsWidget`, class-string dans `configureWidgets()`) qui reçoit `WeatherDataProvider` par DI et calcule les agrégats. Trancher le wiring le plus propre à l'architecture.
+4. **Afficher les features dans l'encart « Fonctionnalités démontrées » du dashboard** (via `getShowcasedFeatures()` → bloc `_page_showcase`, BKL-241/242 — `WeatherDashboard` implémente déjà le hook : `StatsCards` + `RequireRole`) : y **ajouter** `ShowcaseFeature::Charts`/`LineChart`… (match exhaustif) + clés `showcase.*` FR/EN + note doc ; conserver `requiredRole: ROLE_ADMIN` sur le dashboard. Test : marqueur `data-lumine-showcase` avec les nouveaux libellés.
+
+**Contraintes :** **aucune modification de `src/`** (charts + injection de service dans les widgets sont des capacités bundle déjà livrées ; la démo ne fait que les câbler) — si un chart widget ne peut structurellement pas lire un provider custom, le **documenter** en écho au TODO déjà présent dans `WeatherDataProvider` (registre de provider par resource) et re-découper en ticket bundle. Fixtures : ne pas casser la liste/tri/filtre de `WeatherResource` ni le `findOne` par id. Test fonctionnel : `WeatherDashboard` rend ≥1 chart de chaque type + les stats, avec des **données non vides** ; e2e optionnel. Apostrophes FR → guillemets doubles YAML.
+
+**Dépend de :** aucune (DataProvider custom + widgets charts + injection de service déjà en place).
 
 ### BKL-252 - [feature/P2] Alignement EA5 — fields triviaux manquants (Url, Telephone, Percent, Hidden, Id)
 
