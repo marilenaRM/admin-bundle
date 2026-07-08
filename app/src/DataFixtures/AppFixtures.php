@@ -146,6 +146,7 @@ final class AppFixtures extends Fixture
                 'keywords' => ['catalogue', 'high-tech'],
                 'takeaways' => ['Nouveaux laptops professionnels'],
                 'distributionChannels' => ['web', 'newsletter'],
+                'relatedTopics' => ['produits', 'nouveautes'],
             ],
             [
                 'title' => 'Tendances tech du moment',
@@ -159,6 +160,7 @@ final class AppFixtures extends Fixture
                 'keywords' => ['tech', 'tendances'],
                 'takeaways' => [],
                 'distributionChannels' => ['web'],
+                'relatedTopics' => ['actualite', 'innovation'],
             ],
             [
                 'title' => 'Bien équiper son bureau',
@@ -172,6 +174,7 @@ final class AppFixtures extends Fixture
                 'keywords' => ['rentree', 'bureau'],
                 'takeaways' => [],
                 'distributionChannels' => ['web'],
+                'relatedTopics' => ['ergonomie', 'amenagement'],
             ],
             [
                 'title' => 'Guide d\'achat : choisir son casque audio',
@@ -185,6 +188,7 @@ final class AppFixtures extends Fixture
                 'keywords' => ['audio', 'casque', 'guide'],
                 'takeaways' => ['Comparer autonomie et réduction de bruit'],
                 'distributionChannels' => ['web'],
+                'relatedTopics' => ['comparatif', 'conseils-achat'],
             ],
             [
                 'title' => 'Nouveautés : laptops et moniteurs',
@@ -198,6 +202,7 @@ final class AppFixtures extends Fixture
                 'keywords' => ['laptops', 'moniteurs'],
                 'takeaways' => [],
                 'distributionChannels' => ['web', 'newsletter'],
+                'relatedTopics' => ['produits', 'informatique'],
             ],
             [
                 'title' => 'Comparatif souris gaming',
@@ -211,6 +216,7 @@ final class AppFixtures extends Fixture
                 'keywords' => ['gaming', 'souris'],
                 'takeaways' => [],
                 'distributionChannels' => ['web'],
+                'relatedTopics' => ['comparatif', 'gaming'],
             ],
             [
                 'title' => 'Top 5 des claviers mécaniques',
@@ -224,6 +230,7 @@ final class AppFixtures extends Fixture
                 'keywords' => ['claviers', 'gaming'],
                 'takeaways' => [],
                 'distributionChannels' => ['web'],
+                'relatedTopics' => ['comparatif', 'peripheriques'],
             ],
             [
                 'title' => 'Dossier : travailler à distance efficacement',
@@ -237,6 +244,7 @@ final class AppFixtures extends Fixture
                 'keywords' => ['teletravail', 'productivite'],
                 'takeaways' => [],
                 'distributionChannels' => ['web', 'newsletter'],
+                'relatedTopics' => ['teletravail', 'productivite'],
             ],
             [
                 'title' => 'Ventes flash : nos meilleures offres',
@@ -250,6 +258,7 @@ final class AppFixtures extends Fixture
                 'keywords' => ['promo', 'ventes-flash'],
                 'takeaways' => [],
                 'distributionChannels' => ['web', 'newsletter', 'social'],
+                'relatedTopics' => ['promotions', 'offres'],
             ],
             [
                 'title' => 'Webcams pour visioconférence : comparatif',
@@ -263,6 +272,7 @@ final class AppFixtures extends Fixture
                 'keywords' => ['webcam', 'visio'],
                 'takeaways' => [],
                 'distributionChannels' => ['web'],
+                'relatedTopics' => ['comparatif', 'visioconference'],
             ],
             [
                 'title' => 'Idées cadeaux high-tech',
@@ -276,6 +286,7 @@ final class AppFixtures extends Fixture
                 'keywords' => ['cadeaux', 'high-tech'],
                 'takeaways' => [],
                 'distributionChannels' => ['web', 'newsletter', 'social'],
+                'relatedTopics' => ['cadeaux', 'saisonnier'],
             ],
             [
                 'title' => 'Bilan tech : les innovations qui ont marqué l\'année',
@@ -289,6 +300,7 @@ final class AppFixtures extends Fixture
                 'keywords' => ['bilan', 'innovations'],
                 'takeaways' => [],
                 'distributionChannels' => ['web'],
+                'relatedTopics' => ['bilan-annuel', 'innovation'],
             ],
             [
                 'title' => 'Nouveauté : Hub USB-C 10 ports disponible',
@@ -302,6 +314,8 @@ final class AppFixtures extends Fixture
                 'keywords' => ['USB-C', 'hub', 'Thunderbolt'],
                 'takeaways' => ['Compatibilité Thunderbolt 4'],
                 'distributionChannels' => ['web', 'social'],
+                'relatedTopics' => ['produits', 'connectique'],
+                'codeSnippet' => "navigator.usb.requestDevice({ filters: [] })\n  .then(device => console.log('Connected:', device.productName))\n  .catch(err => console.error('No device selected', err));",
             ],
             [
                 'title' => 'Tendances CES : ce qu\'il faut retenir',
@@ -315,6 +329,7 @@ final class AppFixtures extends Fixture
                 'keywords' => ['CES', 'salon', 'tech'],
                 'takeaways' => [],
                 'distributionChannels' => ['web', 'newsletter'],
+                'relatedTopics' => ['salon', 'innovation'],
             ],
             [
                 'title' => 'Cadeaux tech à offrir en duo',
@@ -328,6 +343,7 @@ final class AppFixtures extends Fixture
                 'keywords' => ['cadeaux', 'duo'],
                 'takeaways' => [],
                 'distributionChannels' => ['web', 'social'],
+                'relatedTopics' => ['cadeaux', 'saisonnier'],
             ],
             [
                 'title' => 'Moniteurs ultrawide : top 3 du moment',
@@ -341,6 +357,7 @@ final class AppFixtures extends Fixture
                 'keywords' => ['moniteurs', 'ultrawide'],
                 'takeaways' => [],
                 'distributionChannels' => ['web'],
+                'relatedTopics' => ['comparatif', 'informatique'],
             ],
             [
                 'title' => 'Nouvelle gamme gaming disponible',
@@ -354,6 +371,7 @@ final class AppFixtures extends Fixture
                 'keywords' => ['gaming', 'nouveautes'],
                 'takeaways' => [],
                 'distributionChannels' => ['web', 'newsletter'],
+                'relatedTopics' => ['produits', 'gaming'],
             ],
             [
                 'title' => 'Tutoriel : optimiser son setup home-office',
@@ -367,6 +385,8 @@ final class AppFixtures extends Fixture
                 'keywords' => ['home-office', 'setup'],
                 'takeaways' => [],
                 'distributionChannels' => ['web'],
+                'relatedTopics' => ['teletravail', 'tutoriel'],
+                'codeSnippet' => "{\n  \"desk_height_cm\": 75,\n  \"monitor_distance_cm\": 60,\n  \"chair_lumbar_support\": true\n}",
             ],
             [
                 'title' => 'Tests audio : nos meilleurs picks du moment',
@@ -380,6 +400,7 @@ final class AppFixtures extends Fixture
                 'keywords' => ['audio', 'tests'],
                 'takeaways' => [],
                 'distributionChannels' => ['web'],
+                'relatedTopics' => ['comparatif', 'audio'],
             ],
             [
                 'title' => 'Guide : choisir son hub USB-C',
@@ -393,6 +414,7 @@ final class AppFixtures extends Fixture
                 'keywords' => ['USB-C', 'hub', 'guide'],
                 'takeaways' => [],
                 'distributionChannels' => ['web'],
+                'relatedTopics' => ['conseils-achat', 'connectique'],
             ],
             [
                 'title' => 'Récap tech : les sorties du semestre',
@@ -406,6 +428,7 @@ final class AppFixtures extends Fixture
                 'keywords' => ['recap', 'sorties'],
                 'takeaways' => [],
                 'distributionChannels' => ['web', 'newsletter'],
+                'relatedTopics' => ['bilan-annuel', 'actualite'],
             ],
             // --- Draft articles (for PieChart diversity) ---
             [
@@ -420,6 +443,7 @@ final class AppFixtures extends Fixture
                 'keywords' => ['ergonomie', 'bureau', 'sante'],
                 'takeaways' => ['Positionner écran et clavier'],
                 'distributionChannels' => ['web'],
+                'relatedTopics' => ['ergonomie', 'sante-travail'],
             ],
             [
                 'title' => 'Dossier : IA générative et productivité',
@@ -433,6 +457,7 @@ final class AppFixtures extends Fixture
                 'keywords' => ['ia', 'productivite'],
                 'takeaways' => [],
                 'distributionChannels' => ['web'],
+                'relatedTopics' => ['intelligence-artificielle', 'productivite'],
             ],
             // --- Archived articles (for PieChart diversity) ---
             [
@@ -447,6 +472,7 @@ final class AppFixtures extends Fixture
                 'keywords' => ['promo', 'peripheriques'],
                 'takeaways' => ['Offre limitée au mois d\'avril'],
                 'distributionChannels' => ['web', 'newsletter', 'social'],
+                'relatedTopics' => ['promotions', 'peripheriques'],
             ],
         ];
 
@@ -464,6 +490,8 @@ final class AppFixtures extends Fixture
             $article->setKeywords($data['keywords']);
             $article->setTakeaways($data['takeaways']);
             $article->setDistributionChannels($data['distributionChannels']);
+            $article->setRelatedTopics($data['relatedTopics']);
+            $article->setCodeSnippet($data['codeSnippet'] ?? null);
             $manager->persist($article);
             $firstArticle ??= $article;
         }
@@ -480,6 +508,8 @@ final class AppFixtures extends Fixture
         $deletedArticle->setKeywords(['demo', 'soft-delete']);
         $deletedArticle->setTakeaways([]);
         $deletedArticle->setDistributionChannels([]);
+        $deletedArticle->setRelatedTopics([]);
+        $deletedArticle->setCodeSnippet(null);
         $deletedArticle->setDeletedAt(self::monthsAgo(16, 1));
         $manager->persist($deletedArticle);
 

@@ -15,6 +15,7 @@ use Sensiolabs\LumineAdminBundle\Action\EditAction;
 use Sensiolabs\LumineAdminBundle\Action\ImportAction;
 use Sensiolabs\LumineAdminBundle\Action\ShowAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
+use Sensiolabs\LumineAdminBundle\Field\AvatarField;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
 use Sensiolabs\LumineAdminBundle\Field\EmailField;
@@ -52,6 +53,7 @@ final class UserResource extends AbstractResource
             ShowcaseFeature::TelephoneField,
             ShowcaseFeature::HiddenField,
             ShowcaseFeature::IdField,
+            ShowcaseFeature::AvatarField,
         );
     }
 
@@ -60,6 +62,11 @@ final class UserResource extends AbstractResource
         return FieldCollection::make([
             IdField::make('id')
                 ->setLabel('user.field.id'),
+            AvatarField::make('avatar')
+                ->setLabel('user.field.avatar')
+                ->withNameField('name')
+                ->withSize(36)
+                ->hideOnForm(),
             StackedColumn::make('identity')
                 ->withLabel('user.identity')
                 ->withFields([

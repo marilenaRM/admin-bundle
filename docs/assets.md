@@ -103,6 +103,7 @@ The bundle controllers live under `assets/controllers/` and are registered throu
 | `chart` | Chart.js dashboard widgets |
 | `lumine-bulk` | Select-all and bulk action state |
 | `lumine-collapsible` | Collapsible form sections |
+| `lumine-code-editor` | CodeMirror 6 code editor field |
 | `lumine-collection` | Collection field row add/remove |
 | `lumine-confirm-modal` | Native confirm dialog for destructive actions |
 | `lumine-layout` | Dark mode and mobile sidebar state |
@@ -135,6 +136,20 @@ php bin/console importmap:require chart.js
 ```
 
 The bundled chart controller imports `chart.js/auto`. Importmap adds the associated `@kurkle/color` package as a transitive dependency. Without those entries, dashboard chart widgets cannot initialize.
+
+## CodeMirror (CodeEditorField)
+
+`CodeEditorField` requires CodeMirror 6 in the consumer application importmap. Require the modular packages individually — **not** the `codemirror` meta-package, whose larger transitive dependency graph currently trips the jsDelivr resolver used by `importmap:require` (fails resolving `crelt` as a nested dependency; requiring the `@codemirror/*` packages directly works cleanly):
+
+```bash
+php bin/console importmap:require \
+    @codemirror/state @codemirror/view @codemirror/commands @codemirror/language \
+    @codemirror/lang-javascript @codemirror/lang-json @codemirror/lang-html \
+    @codemirror/lang-css @codemirror/lang-php @codemirror/lang-markdown \
+    @codemirror/theme-one-dark
+```
+
+This pulls in `@lezer/*` parser packages, `style-mod`, `w3c-keyname`, `crelt` and `@marijn/find-cluster-break` as transitive dependencies. The bundled `lumine-code-editor` controller (`stimulusFetch: 'lazy'`) only downloads on pages that render a `CodeEditorField`; other pages pay zero cost for it. Without these importmap entries, `CodeEditorField` forms fail to mount the editor.
 
 ## Stimulus Controllers
 

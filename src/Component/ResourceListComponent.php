@@ -17,6 +17,7 @@ use Sensiolabs\LumineAdminBundle\Action\RowAction;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
 use Sensiolabs\LumineAdminBundle\Field\GroupableFieldInterface;
 use Sensiolabs\LumineAdminBundle\Field\AbstractField;
+use Sensiolabs\LumineAdminBundle\Field\AvatarField;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
 use Sensiolabs\LumineAdminBundle\Field\RepeaterField;
@@ -475,7 +476,16 @@ final class ResourceListComponent
                 } catch (\Throwable) {
                     $value = null;
                 }
-                $renderedValues[$field->getName()] = $field->renderValue($value);
+                if ($field instanceof AvatarField && $field->getNameField() !== null) {
+                    try {
+                        $nameValue = $this->accessor->getValue($entity, $field->getNameField());
+                    } catch (\Throwable) {
+                        $nameValue = null;
+                    }
+                    $renderedValues[$field->getName()] = $field->renderAvatar($value, $nameValue);
+                } else {
+                    $renderedValues[$field->getName()] = $field->renderValue($value);
+                }
                 $copyValues[$field->getName()] = $field instanceof CopyableFieldInterface && $field->isCopyable()
                     ? $field->getCopyValue($value)
                     : null;

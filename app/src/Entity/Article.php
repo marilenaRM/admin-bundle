@@ -56,6 +56,12 @@ class Article implements SoftDeletableInterface
     #[ORM\Column(type: 'simple_array', nullable: true)]
     private array $distributionChannels = [];
 
+    #[ORM\Column(type: 'simple_array', nullable: true)]
+    private array $relatedTopics = [];
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $codeSnippet = null;
+
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $deletedAt = null;
 
@@ -105,6 +111,12 @@ class Article implements SoftDeletableInterface
 
     public function getDistributionChannels(): array { return $this->distributionChannels; }
     public function setDistributionChannels(array $distributionChannels): static { $this->distributionChannels = $distributionChannels; return $this; }
+
+    public function getRelatedTopics(): array { return $this->relatedTopics; }
+    public function setRelatedTopics(array $relatedTopics): static { $this->relatedTopics = $relatedTopics; return $this; }
+
+    public function getCodeSnippet(): ?string { return $this->codeSnippet; }
+    public function setCodeSnippet(?string $codeSnippet): static { $this->codeSnippet = $codeSnippet; return $this; }
 
     public function getDeletedAt(): ?\DateTimeImmutable { return $this->deletedAt; }
     public function setDeletedAt(?\DateTimeImmutable $deletedAt): static { $this->deletedAt = $deletedAt; return $this; }

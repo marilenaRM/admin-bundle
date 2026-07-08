@@ -108,6 +108,8 @@ article.field.channels: Channels
 article.field.slug: Slug
 article.field.views: Views
 article.field.keywords: Keywords
+article.field.code_snippet: Code snippet
+article.field.related_topics: Related topics
 article.priority.low: Low
 article.priority.medium: Medium
 article.priority.high: High
@@ -329,6 +331,7 @@ user.tab.status: Status
 user.tab.contact: Contact
 user.tab.security: Security
 user.field.id: ID
+user.field.avatar: Avatar
 user.field.name: Name
 user.field.is_active: Active
 user.field.website: Website
@@ -454,3 +457,6 @@ showcase.currency_field: 'Currency field'
 showcase.language_field: 'Language field'
 showcase.locale_field: 'Locale field'
 showcase.timezone_field: 'Timezone field'
+showcase.code_editor_field: 'Code editor field'
+showcase.avatar_field: 'Avatar field with initials fallback'
+showcase.array_field: 'Array field'

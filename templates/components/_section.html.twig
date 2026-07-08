@@ -89,6 +89,20 @@
                     <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ formField.vars.help }}</p>
                 {% endif %}
             </div>
+        {% elseif 'lumine_code_editor' in formField.vars.block_prefixes %}
+            <div data-reactive-wrapper>
+                {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5'}}) }}
+                <div data-controller="lumine-code-editor"
+                     data-lumine-code-editor-language-value="{{ formField.vars.language }}"
+                     data-lumine-code-editor-editor-class="min-h-48 max-h-96 overflow-auto text-sm"
+                     class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 overflow-hidden shadow-sm">
+                    {{ form_widget(formField) }}
+                </div>
+                {{ form_errors(formField) }}
+                {% if formField.vars.help is defined and formField.vars.help %}
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ formField.vars.help }}</p>
+                {% endif %}
+            </div>
         {% elseif 'lumine_repeater' in formField.vars.block_prefixes %}
             <div>
                 {{ form_label(formField, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2'}}) }}

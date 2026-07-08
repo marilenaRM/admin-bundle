@@ -29,11 +29,14 @@
 | `CollectionField` | `CollectionType` | Comma-separated labels | `forType(name, EntryType::class)` — inline editing |
 | `FileField` | `FileUploadType` | Download link | `->setUploadDir()`, `->setAllowedMimeTypes()`, `->setMaxSize()` |
 | `ImageField` | `ImageUploadType` | `<img>` thumbnail | Extends FileField — `->setThumbnailWidth()`, `->setThumbnailHeight()` |
+| `AvatarField` | `ImageUploadType` | Round `<img>` or initials badge | Round variant of ImageField — `->withSize(int)`, `->withNameField(string)` for the initials fallback when no image is set |
 | `RichTextField` | `RichTextType` (textarea + Stimulus) | List: plain text excerpt (150 chars) · Detail: sanitized HTML | `->withToolbar(['bold','italic',...])` — uses `document.execCommand`; detail view strips unsafe tags/attrs |
+| `CodeEditorField` | `CodeEditorType` (textarea + Stimulus, CodeMirror 6) | `<code>` monospace excerpt (150 chars) | `->withLanguage(string)` — see [CodeEditorField](#codeeditorfield) below; requires CodeMirror in the app importmap (see [assets.md](assets.md#codemirror-codeeditorfield)) |
 | `ColorField` | `TextType` (`type=color`) | Color swatch + hex code | Validates `#RGB` / `#RRGGBB` format on render |
 | `RangeField` | `RangeType` | Numeric value (monospace) | `->min()`, `->max()`, `->step()` — HTML5 attrs only, no server-side constraint |
 | `KeyValueField` | `KeyValueType` (JSON textarea) | Key/value table | `->setRows(int)` — invalid JSON raises a form error |
 | `TagsField` | `TagsType` (hidden JSON + Stimulus) | Indigo pills | `separator` option (default `,`) — tags containing the separator are silently rejected; use `separator: ''` for JSON storage |
+| `ArrayField` | `RepeaterType` (add/remove rows) | Gray badges, truncated | `->withTruncateAt(int)` (default 6, `0` disables) — a list of scalars; unlike TagsField (single pill input) it reuses RepeaterField's add/remove-row Stimulus controller; unlike KeyValueField, entries have no key |
 | `SlugField` | `SlugType` (text, `lumine_slug` block) | `<code>` monospace or `—` | `->generatedFrom('fieldName')` — auto-generates from source field via Stimulus; locked when non-empty, regenerate button to reset |
 
 ---
@@ -596,6 +599,50 @@ The form shows the current image preview + a replacement file input.
 > ```
 >
 > **Warning:** Never serve user-uploaded SVG files directly without sanitization.
+
+### AvatarField
+
+Round variant of `ImageField` (extends `FileField` directly — `ImageField` is `final` — mirroring its image MIME allowlist and Vich detection). Renders a round thumbnail, with an initials badge fallback when no image is set.
+
+```php
+AvatarField::make('photo')
+    ->setLabel('Photo')
+    ->withSize(48)               // diameter in px, default: 40
+    ->withNameField('name')      // property read for the initials fallback
+```
+
+`->withNameField(string $field)` names a *sibling* property on the same entity (not a nested path) — e.g. `'name'` or `'fullName'`. The initials are the first letter of the first and last words of that property's value (`"Alice Dupont"` → `AD`; a single word uses its first two letters; a blank/missing name falls back to `?`).
+
+Because `FieldInterface::renderValue()` only ever receives the avatar field's own value — never the parent entity — the initials fallback is resolved by the list and detail pages specifically (where the entity is in scope), via `AvatarField::renderAvatar($imageValue, $nameValue)`. Contexts that only have the raw field value (CSV export, dashboard table widgets, embedded `OneToMany` tables) fall back to the plain image-only rendering and show nothing when there is no image.
+
+### CodeEditorField
+
+Code editor with syntax highlighting, backed by [CodeMirror 6](https://codemirror.net/). Requires CodeMirror in the application's importmap — see [assets.md](assets.md#codemirror-codeeditorfield).
+
+```php
+CodeEditorField::make('snippet')
+    ->setLabel('Snippet')
+    ->withLanguage(CodeEditorField::LANG_PHP)  // default: 'plain'
+    ->hideOnIndex()
+```
+
+Supported languages (`CodeEditorField::LANG_*` constants): `plain`, `javascript`, `json`, `html`, `css`, `php`, `markdown`. `->withLanguage()` throws `InvalidArgumentException` on any other value. The editor theme (light/dark) follows the admin's dark-mode toggle automatically, live — no page reload needed.
+
+The `lumine-code-editor` Stimulus controller (`stimulusFetch: 'lazy'`) only imports the specific `@codemirror/lang-*` package matching the configured language, so a `plain` editor never downloads a language-mode bundle. On submit, the controller syncs CodeMirror's document back into the underlying (visually hidden) `<textarea>` before the form posts.
+
+### ArrayField
+
+Editable list of scalar values — add/remove rows of plain text. Distinct from `TagsField` (single pill-style input) and `KeyValueField` (key/value pairs, no add/remove rows).
+
+```php
+ArrayField::make('relatedTopics')
+    ->setLabel('Related topics')
+    ->allowAdd()           // default: true
+    ->allowDelete()        // default: true
+    ->withTruncateAt(6)    // list-page badge cap before collapsing into "+N" — default: 6, 0 disables
+```
+
+Reuses `RepeaterType` and the bundled `lumine-repeater` Stimulus controller as-is — entries are a bare `TextType` with no configured columns, which already renders through `RepeaterField`'s existing non-compound row path. No new form type or controller was needed for the add/remove-row UI.
 
 ### VichUploaderBundle integration (optional)
 

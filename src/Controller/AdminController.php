@@ -18,6 +18,7 @@ use Sensiolabs\LumineAdminBundle\Dashboard\Filter\DashboardFilters;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\AbstractTableWidget;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\ResolvableWidgetInterface;
 use Sensiolabs\LumineAdminBundle\Field\AbstractField;
+use Sensiolabs\LumineAdminBundle\Field\AvatarField;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
 use Sensiolabs\LumineAdminBundle\Field\RepeaterField;
@@ -315,9 +316,18 @@ final class AdminController extends AbstractController
                 } catch (\Throwable) {
                     $raw = null;
                 }
-                $values[$field->getName()] = method_exists($field, 'renderDetailValue')
-                    ? $field->renderDetailValue($raw)
-                    : $field->renderValue($raw);
+                if ($field instanceof AvatarField && $field->getNameField() !== null) {
+                    try {
+                        $nameValue = $this->accessor->getValue($entity, $field->getNameField());
+                    } catch (\Throwable) {
+                        $nameValue = null;
+                    }
+                    $values[$field->getName()] = $field->renderAvatar($raw, $nameValue);
+                } else {
+                    $values[$field->getName()] = method_exists($field, 'renderDetailValue')
+                        ? $field->renderDetailValue($raw)
+                        : $field->renderValue($raw);
+                }
             }
         } else {
             $infolistSections = $this->infolistRenderer->buildSections($infolist, $entity);
