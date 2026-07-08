@@ -43,7 +43,7 @@
                 <h2 class="text-base font-semibold {% if results.errors|length > 0 %}text-red-800 dark:text-red-300{% else %}text-green-800 dark:text-green-300{% endif %} mb-3">
                     {{ 'import.results'|trans({}, 'LumineAdminBundle') }}
                     {% if results.dry_run %}
-                        <span class="ml-2 inline-flex items-center rounded-full bg-yellow-100 dark:bg-yellow-900/40 px-2.5 py-0.5 text-xs font-medium text-yellow-800 dark:text-yellow-300">
+                        <span class="ms-2 inline-flex items-center rounded-full bg-yellow-100 dark:bg-yellow-900/40 px-2.5 py-0.5 text-xs font-medium text-yellow-800 dark:text-yellow-300">
                             {{ 'import.dry_run_badge'|trans({}, 'LumineAdminBundle') }}
                         </span>
                     {% endif %}
@@ -104,7 +104,7 @@
                                name="csv_file"
                                accept=".csv,text/csv"
                                required
-                               class="block w-full text-sm text-gray-700 dark:text-gray-300 file:mr-4 file:rounded-lg file:border-0 file:bg-primary-50 dark:file:bg-primary-900/30 file:px-4 file:py-2 file:text-sm file:font-medium file:text-primary-700 dark:file:text-primary-300 hover:file:bg-primary-100 dark:hover:file:bg-primary-900/50 transition">
+                               class="block w-full text-sm text-gray-700 dark:text-gray-300 file:me-4 file:rounded-lg file:border-0 file:bg-primary-50 dark:file:bg-primary-900/30 file:px-4 file:py-2 file:text-sm file:font-medium file:text-primary-700 dark:file:text-primary-300 hover:file:bg-primary-100 dark:hover:file:bg-primary-900/50 transition">
                     </div>
                 </div>
 
