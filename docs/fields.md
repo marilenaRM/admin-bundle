@@ -19,6 +19,11 @@
 | `DateField` | `DateType` | `dd/mm/yyyy` | `->withFormat(string)` — default `d/m/Y` |
 | `TimeField` | `TimeType` | `HH:mm` | `->withFormat(string)` — default `H:i` |
 | `ChoiceField` | `ChoiceType` | Label of selected value | `->setChoices()`, `->expanded()`, `->multiple()` |
+| `CountryField` | `ChoiceType` | Localized country name (+ optional flag emoji) | `->withFlag()`, `->withLocale(string)` |
+| `CurrencyField` | `ChoiceType` | Code / name / symbol per `->withDisplayFormat()` | `->withDisplayFormat('code'\|'name'\|'symbol')` |
+| `LanguageField` | `ChoiceType` | Localized language name | `->withLocale(string)` |
+| `LocaleField` | `ChoiceType` | Localized locale name | `->withLocale(string)` |
+| `TimezoneField` | `TimezoneType` | Localized timezone name | Grouped by continent (native Symfony); `->withLocale(string)` |
 | `EnumField` | `EnumType` | `->label()` or `->value` | `forEnum(name, FQN)` — PHP 8.1+ BackedEnum |
 | `RelationField` | `EntityType` | `__toString()` of related entity | ManyToOne, ManyToMany, OneToMany |
 | `CollectionField` | `CollectionType` | Comma-separated labels | `forType(name, EntryType::class)` — inline editing |
@@ -324,6 +329,56 @@ ChoiceField::make('status')
     ->expanded()       // renders as radio buttons instead of select
     ->multiple()       // renders as checkboxes; renderValue handles array values
 ```
+
+> **Architectural note:** `CountryField`, `CurrencyField`, `LanguageField`, `LocaleField` and `TimezoneField` extend `AbstractField` directly rather than `ChoiceField` (which is `final` and cannot be extended) — they duplicate ChoiceField's rendering pattern (escaped label, `—` fallback, badge support) instead of inheriting it.
+
+### CountryField
+
+```php
+CountryField::make('country')
+    ->setLabel('Country')
+    ->withFlag()          // prefixes the localized name with an emoji flag
+    ->withLocale('en')    // override display locale — defaults to \Locale::getDefault()
+```
+
+Requires the ISO 3166-1 alpha-2 code as the stored value (e.g. `FR`). Labels and the emoji flag are resolved via `symfony/intl`'s `Countries` class. Invalid/legacy codes fall back to the raw escaped value instead of crashing.
+
+### CurrencyField
+
+```php
+CurrencyField::make('currency')
+    ->setLabel('Currency')
+    ->withDisplayFormat('symbol')  // 'code' | 'name' | 'symbol' — default 'name'
+```
+
+Requires the ISO 4217 code as the stored value (e.g. `EUR`). `->withDisplayFormat()` throws `\InvalidArgumentException` for any value outside `code`/`name`/`symbol`.
+
+### LanguageField
+
+```php
+LanguageField::make('language')
+    ->setLabel('Language')
+```
+
+Requires an ISO 639-1/639-2 code as the stored value (e.g. `fr`).
+
+### LocaleField
+
+```php
+LocaleField::make('locale')
+    ->setLabel('Locale')
+```
+
+Requires a locale code as the stored value (e.g. `fr_FR`). `->withLocale()` here configures the *display* locale for the rendered label — not the stored value, which stays the raw locale code.
+
+### TimezoneField
+
+```php
+TimezoneField::make('timezone')
+    ->setLabel('Timezone')
+```
+
+Uses Symfony's native `TimezoneType` (grouped by continent, e.g. `Europe/`, `America/`) with `intl: true` — the stored value is the raw IANA identifier (e.g. `Europe/Paris`).
 
 ### EnumField
 

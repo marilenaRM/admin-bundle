@@ -305,6 +305,11 @@ settings.field.id: ID
 settings.field.brand_color: Brand color
 settings.field.items_per_page: Items per page
 settings.field.metadata: Metadata
+settings.field.country: Country
+settings.field.currency: Currency
+settings.field.language: Language
+settings.field.locale: Locale
+settings.field.timezone: Timezone
 settings.detail.branding: Branding
 settings.detail.branding_description: Read-only view of the application branding and defaults.
 settings.detail.brand_swatch: Brand swatch
@@ -444,3 +449,8 @@ contact.field.preferred_date: 'Preferred date'
 contact.field.urgent: 'This is urgent'
 contact.submit: 'Send'
 contact.flash.sent: 'Your message has been sent.'
+showcase.country_field: 'Country field'
+showcase.currency_field: 'Currency field'
+showcase.language_field: 'Language field'
+showcase.locale_field: 'Locale field'
+showcase.timezone_field: 'Timezone field'

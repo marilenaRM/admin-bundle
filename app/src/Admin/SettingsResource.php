@@ -11,10 +11,15 @@ use Sensiolabs\LumineAdminBundle\Action\EditAction;
 use Sensiolabs\LumineAdminBundle\Action\ShowAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Field\ColorField;
+use Sensiolabs\LumineAdminBundle\Field\CountryField;
+use Sensiolabs\LumineAdminBundle\Field\CurrencyField;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\KeyValueField;
+use Sensiolabs\LumineAdminBundle\Field\LanguageField;
+use Sensiolabs\LumineAdminBundle\Field\LocaleField;
 use Sensiolabs\LumineAdminBundle\Field\RangeField;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
+use Sensiolabs\LumineAdminBundle\Field\TimezoneField;
 use Sensiolabs\LumineAdminBundle\Infolist\BadgeEntry;
 use Sensiolabs\LumineAdminBundle\Infolist\Infolist;
 use Sensiolabs\LumineAdminBundle\Infolist\KeyValueEntry;
@@ -52,6 +57,11 @@ final class SettingsResource extends AbstractResource
             ShowcaseFeature::ColorField,
             ShowcaseFeature::RangeField,
             ShowcaseFeature::KeyValueField,
+            ShowcaseFeature::CountryField,
+            ShowcaseFeature::CurrencyField,
+            ShowcaseFeature::LanguageField,
+            ShowcaseFeature::LocaleField,
+            ShowcaseFeature::TimezoneField,
         );
     }
 
@@ -72,6 +82,18 @@ final class SettingsResource extends AbstractResource
                 ->setLabel('settings.field.metadata')
                 ->setRows(10)
                 ->hideOnIndex(),
+            CountryField::make('country')
+                ->setLabel('settings.field.country')
+                ->withFlag(),
+            CurrencyField::make('currency')
+                ->setLabel('settings.field.currency')
+                ->withDisplayFormat('symbol'),
+            LanguageField::make('language')
+                ->setLabel('settings.field.language'),
+            LocaleField::make('locale')
+                ->setLabel('settings.field.locale'),
+            TimezoneField::make('timezone')
+                ->setLabel('settings.field.timezone'),
         ]);
     }
 
@@ -88,6 +110,16 @@ final class SettingsResource extends AbstractResource
                     ->label('settings.field.items_per_page'),
                 KeyValueEntry::make('metadata')
                     ->label('settings.field.metadata'),
+                TextEntry::make('country')
+                    ->label('settings.field.country'),
+                TextEntry::make('currency')
+                    ->label('settings.field.currency'),
+                TextEntry::make('language')
+                    ->label('settings.field.language'),
+                TextEntry::make('locale')
+                    ->label('settings.field.locale'),
+                TextEntry::make('timezone')
+                    ->label('settings.field.timezone'),
             ])->description('settings.detail.branding_description')->columns(2),
         ]);
     }
