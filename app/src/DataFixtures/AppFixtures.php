@@ -46,6 +46,20 @@ final class AppFixtures extends Fixture
         $admin->setReferralSource('internal');
         $manager->persist($admin);
 
+        // BKL-259: HR-scoped admin, demonstrates field-level permissions
+        // (setPermission()) — can see Employee salary/hireDate, unlike a
+        // plain ROLE_ADMIN user.
+        $hrUser = new User();
+        $hrUser->setName('RH Manager');
+        $hrUser->setEmail('hr@example.com');
+        $hrUser->setRoles(['ROLE_ADMIN', 'ROLE_HR']);
+        $hrUser->setPassword($this->hasher->hashPassword($hrUser, 'hr'));
+        $hrUser->setIsActive(true);
+        $hrUser->setWebsite(null);
+        $hrUser->setPhone(null);
+        $hrUser->setReferralSource('internal');
+        $manager->persist($hrUser);
+
         $users = [
             ['Alice Dupont', 'alice@example.com', true, 'https://alice-dupont.example.com', '+33612345678', 'organic_search'],
             ['Bob Martin', 'bob@example.com', true, null, '01 23 45 67 89', 'referral'],

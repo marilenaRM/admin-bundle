@@ -82,6 +82,7 @@ enum ShowcaseFeature: string
 
     // Security
     case RequireRole = 'require_role';
+    case FieldPermissions = 'field_permissions';
 
     // Relations
     case RelationManager = 'relation_manager';
@@ -162,7 +163,7 @@ enum ShowcaseFeature: string
 
             self::Infolist => 'infolist',
 
-            self::RequireRole => 'security',
+            self::RequireRole, self::FieldPermissions => 'security',
 
             self::StatsCards, self::DashboardWidgets, self::DashboardCharts,
             self::ServiceWidget, self::DashboardFilters => 'dashboards',
@@ -196,7 +197,7 @@ enum ShowcaseFeature: string
 
             self::Infolist => 'infolists.md',
 
-            self::RequireRole => 'security.md',
+            self::RequireRole, self::FieldPermissions => 'security.md',
 
             self::RelationManager => 'relations.md',
 

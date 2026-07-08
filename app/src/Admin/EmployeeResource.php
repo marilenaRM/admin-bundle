@@ -28,6 +28,7 @@ use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Sensiolabs\LumineAdminBundle\TableTab\TableTab;
 use Sensiolabs\LumineAdminBundle\TableTab\TableTabCollection;
+use Symfony\Component\ExpressionLanguage\Expression;
 
 #[AsAdminResource(label: 'resource.employee.label', icon: 'users', order: 21)]
 final class EmployeeResource extends AbstractResource
@@ -46,6 +47,7 @@ final class EmployeeResource extends AbstractResource
             ShowcaseFeature::Filters,
             ShowcaseFeature::TableTabs,
             ShowcaseFeature::GlobalSearch,
+            ShowcaseFeature::FieldPermissions,
         );
     }
 
@@ -75,10 +77,12 @@ final class EmployeeResource extends AbstractResource
                     RelationField::forEntity('department', Department::class, 'name'),
                     DateField::new('hireDate')
                         ->setSortable()
-                        ->required(),
+                        ->required()
+                        ->setPermission(new Expression("is_granted('ROLE_HR') or is_granted('ROLE_ADMIN')")),
                     MoneyField::new('salary')
                         ->required()
-                        ->summarize('sum'),
+                        ->summarize('sum')
+                        ->setPermission('ROLE_HR'),
                     BooleanField::new('isActive')
                         ->withSwitch(),
                 ]),
