@@ -225,10 +225,24 @@ final class ResourcePermissionVoterTest extends TestCase
             'is_granted("ROLE_EDITOR") and user.isActive()'
         );
 
-        $user = new class {
+        $user = new class implements \Symfony\Component\Security\Core\User\UserInterface {
             public function isActive(): bool
             {
                 return true;
+            }
+
+            public function getRoles(): array
+            {
+                return ['ROLE_EDITOR'];
+            }
+
+            public function getUserIdentifier(): string
+            {
+                return 'test-editor';
+            }
+
+            public function eraseCredentials(): void
+            {
             }
         };
 

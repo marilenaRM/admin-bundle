@@ -202,7 +202,7 @@ final class HrResourceTest extends WebTestCase
         $user = (new User())
             ->setName('HR Admin')
             ->setEmail('hr-admin@test.com')
-            ->setRoles(['ROLE_ADMIN', 'ROLE_SUPER_ADMIN'])
+            ->setRoles(['ROLE_ADMIN', 'ROLE_SUPER_ADMIN', 'ROLE_HR'])
             ->setPassword('admin');
         $this->em->persist($user);
         $this->em->flush();
