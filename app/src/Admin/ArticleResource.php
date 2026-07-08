@@ -25,9 +25,11 @@ use Sensiolabs\LumineAdminBundle\Action\ExportAction;
 use Sensiolabs\LumineAdminBundle\Action\LinkAction;
 use Sensiolabs\LumineAdminBundle\Action\ShowAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
+use Sensiolabs\LumineAdminBundle\Field\ArrayField;
 use Sensiolabs\LumineAdminBundle\Field\BooleanField;
 use Sensiolabs\LumineAdminBundle\Field\Callout;
 use Sensiolabs\LumineAdminBundle\Field\ChoiceField;
+use Sensiolabs\LumineAdminBundle\Field\CodeEditorField;
 use Sensiolabs\LumineAdminBundle\Field\CollectionField;
 use Sensiolabs\LumineAdminBundle\Field\TagsField;
 use Sensiolabs\LumineAdminBundle\Field\DateTimeField;
@@ -82,6 +84,8 @@ final class ArticleResource extends AbstractResource
             ShowcaseFeature::ActionGroups,
             ShowcaseFeature::ForceDelete,
             ShowcaseFeature::RelationManager,
+            ShowcaseFeature::CodeEditorField,
+            ShowcaseFeature::ArrayField,
         );
     }
 
@@ -100,6 +104,11 @@ final class ArticleResource extends AbstractResource
                     RichTextField::new('content')
                         ->setLabel('article.field.content')
                         ->withToolbar(['bold', 'italic', 'underline', 'insertOrderedList', 'insertUnorderedList'])
+                        ->hideOnIndex(),
+                    CodeEditorField::make('codeSnippet')
+                        ->setLabel('article.field.code_snippet')
+                        ->withLanguage(CodeEditorField::LANG_JAVASCRIPT)
+                        ->withHelp('Optional code example embedded in the article.')
                         ->hideOnIndex(),
                     CollectionField::forType('takeaways', TextType::class)
                         ->setLabel('article.field.key_points')
@@ -161,6 +170,10 @@ final class ArticleResource extends AbstractResource
                         ->hideWhen(fn ($security): bool => !$security->isGranted('ROLE_SUPER_ADMIN')),
                     TagsField::make('keywords')
                         ->setLabel('article.field.keywords')
+                        ->hideOnIndex(),
+                    ArrayField::make('relatedTopics')
+                        ->setLabel('article.field.related_topics')
+                        ->withHelp('Broader subject areas this article relates to.')
                         ->hideOnIndex(),
                 ]),
         ]);

@@ -1,6 +1,6 @@
 # Stimulus Controllers
 
-LumineAdminBundle ships 32 Stimulus controllers located in `assets/controllers/`.
+LumineAdminBundle ships 33 Stimulus controllers located in `assets/controllers/`.
 
 ## Eager vs. Lazy loading
 
@@ -18,7 +18,7 @@ Loaded on every page, immediately at bootstrap. These controllers are wired dire
 | `lumine-modal-crud` | CRUD create/edit modal rendered in the layout |
 | `lumine-toast` | Flash message display (`flash_messages.html.twig`) |
 
-### Lazy (27 controllers)
+### Lazy (28 controllers)
 
 Loaded on-demand via `stimulusFetch: 'lazy'`. The browser downloads the controller JS only when a matching `data-controller` attribute is detected in the DOM. Pages that do not use a given feature pay zero cost for it.
 
@@ -29,6 +29,7 @@ Loaded on-demand via `stimulusFetch: 'lazy'`. The browser downloads the controll
 | `lumine-builder` | `BuilderField` |
 | `lumine-bulk` | List pages with bulk actions |
 | `lumine-clipboard` | `ClipboardField` |
+| `lumine-code-editor` | `CodeEditorField` (imports CodeMirror 6) |
 | `lumine-collapsible` | Collapsible sections and filter panels |
 | `lumine-collection` | `CollectionField` |
 | `lumine-dirty-form` | Edit pages (disables submit until change) |
@@ -67,7 +68,7 @@ export default class extends Controller {
 
 The AssetMapper / UX Stimulus bridge reads this comment at bundle-generation time and registers the controller as a dynamic `import()` instead of a static one in `controllers.json`. Simple pages (e.g. a list view with no `RepeaterField`, no dashboard chart) never download the JS for controllers they don't use, which keeps the initial JS payload small.
 
-27 of the bundle's 32 controllers are annotated this way. The remaining 5 stay eager because they back universal, layout-level UI that must be initialized before any interaction — deferring them would risk a flash of uninitialized content:
+28 of the bundle's 33 controllers are annotated this way. The remaining 5 stay eager because they back universal, layout-level UI that must be initialized before any interaction — deferring them would risk a flash of uninitialized content:
 
 | Controller | Why it stays eager |
 |---|---|

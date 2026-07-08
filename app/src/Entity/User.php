@@ -43,6 +43,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 50, nullable: true)]
     private ?string $referralSource = null;
 
+    #[ORM\Column(length: 200, nullable: true)]
+    private ?string $avatar = null;
+
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
@@ -73,6 +76,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setPhone(?string $phone): static { $this->phone = $phone; return $this; }
     public function getReferralSource(): ?string { return $this->referralSource; }
     public function setReferralSource(?string $referralSource): static { $this->referralSource = $referralSource; return $this; }
+    public function getAvatar(): ?string { return $this->avatar; }
+    public function setAvatar(?string $avatar): static { $this->avatar = $avatar; return $this; }
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
     public function getUserIdentifier(): string { return $this->email; }
     public function eraseCredentials(): void {}

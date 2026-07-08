@@ -108,6 +108,8 @@ article.field.channels: Canaux
 article.field.slug: Slug
 article.field.views: Vues
 article.field.keywords: Mots-clés
+article.field.code_snippet: "Extrait de code"
+article.field.related_topics: "Sujets associés"
 article.priority.low: Basse
 article.priority.medium: Moyenne
 article.priority.high: Haute
@@ -330,6 +332,7 @@ user.tab.status: Statut
 user.tab.contact: Contact
 user.tab.security: Sécurité
 user.field.id: ID
+user.field.avatar: Avatar
 user.field.name: Nom
 user.field.is_active: Actif
 user.field.website: Site web
@@ -455,3 +458,6 @@ showcase.currency_field: 'Champ devise'
 showcase.language_field: 'Champ langue'
 showcase.locale_field: 'Champ locale'
 showcase.timezone_field: 'Champ fuseau horaire'
+showcase.code_editor_field: "Champ éditeur de code"
+showcase.avatar_field: "Champ avatar avec repli sur les initiales"
+showcase.array_field: "Champ tableau"
