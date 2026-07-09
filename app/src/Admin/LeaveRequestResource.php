@@ -51,9 +51,9 @@ final class LeaveRequestResource extends AbstractResource
     {
         return FieldCollection::make([
             RelationField::forEntity('employee', Employee::class, 'lastName'),
-            DateField::new('startDate')
+            DateField::make('startDate')
                 ->setSortable(),
-            DateField::new('endDate')
+            DateField::make('endDate')
                 ->setSortable(),
             TextareaField::make('reason')
                 ->hideOnIndex(),
@@ -95,7 +95,7 @@ final class LeaveRequestResource extends AbstractResource
     public function configureFilters(): FilterCollection
     {
         return FilterCollection::make([
-            SelectFilter::new('status')
+            SelectFilter::make('status')
                 ->options(LeaveStatus::class),
         ]);
     }

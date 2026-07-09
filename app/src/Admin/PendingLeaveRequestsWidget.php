@@ -40,9 +40,9 @@ final class PendingLeaveRequestsWidget extends AbstractTableWidget
     public function configureColumns(): array
     {
         return [
-            TextField::new('employee')->setLabel('leave_request.field.employee'),
-            DateField::new('startDate')->setLabel('leave_request.field.start_date'),
-            DateField::new('endDate')->setLabel('leave_request.field.end_date'),
+            TextField::make('employee')->setLabel('leave_request.field.employee'),
+            DateField::make('startDate')->setLabel('leave_request.field.start_date'),
+            DateField::make('endDate')->setLabel('leave_request.field.end_date'),
             EnumField::forEnum('status', LeaveStatus::class)->setLabel('leave_request.field.status')
                 ->colors([
                     'pending'  => 'yellow',

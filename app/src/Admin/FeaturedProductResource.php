@@ -33,7 +33,7 @@ final class FeaturedProductResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('name')->setLabel('product.field.name')->setSortable()->setSearchable(),
+            TextField::make('name')->setLabel('product.field.name')->setSortable()->setSearchable(),
         ]);
     }
 

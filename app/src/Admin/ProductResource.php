@@ -83,11 +83,11 @@ final class ProductResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('name')
+            TextField::make('name')
                 ->setLabel('product.field.name')
                 ->setSortable()
                 ->setSearchable(),
-            ImageField::new('coverImage')
+            ImageField::make('coverImage')
                 ->setLabel('product.field.image')
                 ->toggleable()
                 ->setUploadDir('uploads/images/products')
@@ -102,11 +102,11 @@ final class ProductResource extends AbstractResource
                 ->withDescription('product.section.pricing_description')
                 ->withColumns(2)
                 ->withFields([
-                    ProductPriceField::new('priceListing')
+                    ProductPriceField::make('priceListing')
                         ->setLabel('product.field.price_listing')
                         ->hideOnForm()
                         ->hideOnDetail(),
-                    MoneyField::new('price')
+                    MoneyField::make('price')
                         ->setLabel('product.field.price')
                         ->setCurrency('EUR')
                         ->setSortable()
@@ -114,7 +114,7 @@ final class ProductResource extends AbstractResource
                     PercentField::make('discountPercent')
                         ->setLabel('product.field.discount_percent')
                         ->hideOnForm(),
-                    BooleanField::new('inStock')
+                    BooleanField::make('inStock')
                         ->setLabel('product.field.in_stock'),
                 ]),
             Section::make('product.section.classification')
@@ -136,13 +136,13 @@ final class ProductResource extends AbstractResource
                         ->withAllowCreate('tag')
                         ->setQueryBuilder(fn ($repo) => $repo->createQueryBuilder('t')->orderBy('t.name', 'ASC')),
                 ]),
-            DateTimeField::new('createdAt')
+            DateTimeField::make('createdAt')
                 ->setLabel('product.field.created_at')
                 ->toggleable()
                 ->setFormat('Y-m-d H:i')
                 ->setSortable()
                 ->hideOnForm(),
-            MediaField::new('mediaFiles')
+            MediaField::make('mediaFiles')
                 ->withUploadDir('uploads/products')
                 ->withAllowedMimeTypes(['image/jpeg', 'image/png', 'image/webp'])
                 ->withMaxFiles(5)
@@ -155,18 +155,18 @@ final class ProductResource extends AbstractResource
     public function configureFilters(): FilterCollection
     {
         return FilterCollection::make([
-            TextFilter::new('name')->setLabel('product.filter.name'),
-            BooleanFilter::new('inStock')->setLabel('product.filter.in_stock'),
-            NumberRangeFilter::new('price')->setLabel('product.filter.price')->withMin(0),
-            DateRangeFilter::new('createdAt')->setLabel('product.filter.created_at'),
-            EntityFilter::new('category')->setLabel('product.filter.category'),
-            SelectFilter::new('tags_filter')
+            TextFilter::make('name')->setLabel('product.filter.name'),
+            BooleanFilter::make('inStock')->setLabel('product.filter.in_stock'),
+            NumberRangeFilter::make('price')->setLabel('product.filter.price')->withMin(0),
+            DateRangeFilter::make('createdAt')->setLabel('product.filter.created_at'),
+            EntityFilter::make('category')->setLabel('product.filter.category'),
+            SelectFilter::make('tags_filter')
                 ->withField('tags')
                 ->setLabel('product.filter.tags')
                 ->options(fn (EntityManagerInterface $em) => $em->getRepository(Tag::class)->findAll())
                 ->multiple()
                 ->asCollectionRelation(),
-            QueryBuilderFilter::new('advanced')
+            QueryBuilderFilter::make('advanced')
                 ->setLabel('product.filter.advanced')
                 ->addTextField('name', 'product.field.name')
                 ->addBooleanField('inStock', 'product.field.in_stock')
@@ -184,7 +184,7 @@ final class ProductResource extends AbstractResource
     public function configureListWidgets(): array
     {
         return [
-            StatsCard::new('product.widget.total')
+            StatsCard::make('product.widget.total')
                 ->withIcon('shopping-bag')
                 ->withDescription('product.widget.filtered_description')
                 ->withValue(function (EntityManagerInterface $em, ResourceListState $state): int {
@@ -196,7 +196,7 @@ final class ProductResource extends AbstractResource
                         ->getQuery()
                         ->getSingleScalarResult();
                 }),
-            StatsCard::new('product.widget.in_stock')
+            StatsCard::make('product.widget.in_stock')
                 ->withIcon('check-circle')
                 ->withDescription('product.widget.filtered_description')
                 ->withValue(function (EntityManagerInterface $em, ResourceListState $state): int {
@@ -210,7 +210,7 @@ final class ProductResource extends AbstractResource
                         ->getQuery()
                         ->getSingleScalarResult();
                 }),
-            StatsCard::new('product.widget.average_price')
+            StatsCard::make('product.widget.average_price')
                 ->withIcon('currency-euro')
                 ->withDescription('product.widget.filtered_description')
                 ->withValue(function (EntityManagerInterface $em, ResourceListState $state): string {
@@ -277,7 +277,7 @@ final class ProductResource extends AbstractResource
                 ->setLabel('product.action.apply_discount')
                 ->setIcon('percent')
                 ->form([
-                    NumberField::new('percent')
+                    NumberField::make('percent')
                         ->setLabel('product.field.discount_percent')
                         ->setMin(1)
                         ->setMax(100),

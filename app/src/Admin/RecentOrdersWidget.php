@@ -30,8 +30,8 @@ final class RecentOrdersWidget extends AbstractTableWidget
     public function configureColumns(): array
     {
         return [
-            TextField::new('customer.name')->setLabel('order.field.customer'),
-            MoneyField::new('total')->setLabel('order.field.total')->setCurrency('EUR'),
+            TextField::make('customer.name')->setLabel('order.field.customer'),
+            MoneyField::make('total')->setLabel('order.field.total')->setCurrency('EUR'),
             EnumField::forEnum('status', OrderStatus::class)->setLabel('order.field.status'),
         ];
     }

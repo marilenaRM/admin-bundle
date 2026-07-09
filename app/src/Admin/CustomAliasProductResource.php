@@ -41,16 +41,16 @@ final class CustomAliasProductResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('name')->setLabel('product.field.name')->setSortable()->setSearchable(),
-            BooleanField::new('inStock')->setLabel('product.field.in_stock'),
+            TextField::make('name')->setLabel('product.field.name')->setSortable()->setSearchable(),
+            BooleanField::make('inStock')->setLabel('product.field.in_stock'),
         ]);
     }
 
     public function configureFilters(): FilterCollection
     {
         return FilterCollection::make([
-            TextFilter::new('name')->setLabel('product.filter.name'),
-            BooleanFilter::new('inStock')->setLabel('product.filter.in_stock'),
+            TextFilter::make('name')->setLabel('product.filter.name'),
+            BooleanFilter::make('inStock')->setLabel('product.filter.in_stock'),
         ]);
     }
 

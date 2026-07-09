@@ -23,7 +23,7 @@ final class OrderItemRelationManager extends AbstractRelationManager
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            ImageField::new('productCoverImage')
+            ImageField::make('productCoverImage')
                 ->setLabel('order_item.field.image')
                 ->setUploadDir('uploads/images/products')
                 ->setThumbnailWidth(56)
@@ -32,9 +32,9 @@ final class OrderItemRelationManager extends AbstractRelationManager
                 ->hideOnDetail(),
             RelationField::forEntity('product', Product::class)
                 ->setLabel('order_item.field.product'),
-            NumberField::new('quantity')
+            NumberField::make('quantity')
                 ->setLabel('order_item.field.quantity'),
-            MoneyField::new('unitPrice')
+            MoneyField::make('unitPrice')
                 ->setLabel('order_item.field.unit_price'),
         ]);
     }

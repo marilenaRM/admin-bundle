@@ -44,13 +44,13 @@ final class AppDashboard extends AbstractDashboard
     public function configureFilters(): array
     {
         return [
-            DashboardFilter::new('start_date')
+            DashboardFilter::make('start_date')
                 ->withLabel('dashboard.filter.start_date')
                 ->withType('date'),
-            DashboardFilter::new('end_date')
+            DashboardFilter::make('end_date')
                 ->withLabel('dashboard.filter.end_date')
                 ->withType('date'),
-            DashboardFilter::new('order_status')
+            DashboardFilter::make('order_status')
                 ->withLabel('dashboard.filter.order_status')
                 ->withType('select')
                 ->withOptions(OrderStatus::class),
@@ -61,7 +61,7 @@ final class AppDashboard extends AbstractDashboard
     {
         return [
             // --- Filter-aware Shop stats ---
-            StatsCard::new('dashboard.widget.total_orders')
+            StatsCard::make('dashboard.widget.total_orders')
                 ->withIcon('shopping-cart')
                 ->withValue(function ($em, ?DashboardFilters $filters) {
                     $qb = $em->getRepository(Order::class)
@@ -81,7 +81,7 @@ final class AppDashboard extends AbstractDashboard
                     }
                     return (int) $qb->getQuery()->getSingleScalarResult();
                 }),
-            StatsCard::new('dashboard.widget.delivered_orders')
+            StatsCard::make('dashboard.widget.delivered_orders')
                 ->withIcon('check-circle')
                 ->withTrend(12.5)
                 ->withValue(function ($em, ?DashboardFilters $filters) {
@@ -100,7 +100,7 @@ final class AppDashboard extends AbstractDashboard
                     }
                     return (int) $qb->getQuery()->getSingleScalarResult();
                 }),
-            StatsCard::new('dashboard.widget.pending_orders')
+            StatsCard::make('dashboard.widget.pending_orders')
                 ->withIcon('clock')
                 ->withValue(function ($em, ?DashboardFilters $filters) {
                     $qb = $em->getRepository(Order::class)
@@ -118,34 +118,34 @@ final class AppDashboard extends AbstractDashboard
                     }
                     return (int) $qb->getQuery()->getSingleScalarResult();
                 }),
-            StatsCard::new('dashboard.widget.products_in_catalogue')
+            StatsCard::make('dashboard.widget.products_in_catalogue')
                 ->withIcon('shopping-bag')
                 ->withDescription('dashboard.widget.products_description')
                 ->withValue(fn($em) => $em->getRepository(Product::class)->count([])),
 
             // --- Pre-existing widgets ---
-            StatsCard::new('dashboard.widget.users')
+            StatsCard::make('dashboard.widget.users')
                 ->withValue(fn($em) => $em->getRepository(User::class)->count([]))
                 ->withIcon('users'),
-            StatsCard::new('dashboard.widget.published_articles')
+            StatsCard::make('dashboard.widget.published_articles')
                 ->withValue(fn($em) => $em->getRepository(Article::class)->count(['status' => ArticleStatus::Published]))
                 ->withIcon('document-text'),
-            StatsCard::new('dashboard.widget.media')
+            StatsCard::make('dashboard.widget.media')
                 ->withValue(fn($em) => $em->getRepository(Media::class)->count([]))
                 ->withIcon('photo'),
-            LineChart::new('dashboard.chart.articles_by_month')
+            LineChart::make('dashboard.chart.articles_by_month')
                 ->withData(fn($em) => $em->getRepository(Article::class)->countByMonth(12))
                 ->withColors(['#6366f1']),
-            PieChart::new('dashboard.chart.articles_by_status')
+            PieChart::make('dashboard.chart.articles_by_status')
                 ->withData(fn($em) => $em->getRepository(Article::class)->countByStatus())
                 ->withColors(['#94a3b8', '#6366f1', '#64748b']),
-            PieChart::new('dashboard.chart.products_in_stock')
+            PieChart::make('dashboard.chart.products_in_stock')
                 ->withData(fn($em) => [
                     'En stock' => $em->getRepository(Product::class)->count(['inStock' => true]),
                     'Hors stock' => $em->getRepository(Product::class)->count(['inStock' => false]),
                 ])
                 ->withColors(['#10b981', '#f43f5e']),
-            BarChart::new('dashboard.chart.orders_by_status')
+            BarChart::make('dashboard.chart.orders_by_status')
                 ->withData(fn($em) => [
                     OrderStatus::Pending->label() => $em->getRepository(Order::class)->count(['status' => OrderStatus::Pending]),
                     OrderStatus::Confirmed->label() => $em->getRepository(Order::class)->count(['status' => OrderStatus::Confirmed]),
@@ -154,7 +154,7 @@ final class AppDashboard extends AbstractDashboard
                     OrderStatus::Cancelled->label() => $em->getRepository(Order::class)->count(['status' => OrderStatus::Cancelled]),
                 ])
                 ->withColors(['#f59e0b', '#3b82f6', '#8b5cf6', '#10b981', '#f43f5e']),
-            PieChart::new('dashboard.chart.user_roles')
+            PieChart::make('dashboard.chart.user_roles')
                 ->withData(['Admin' => 3, 'Editor' => 12, 'Viewer' => 27])
                 ->withColors(['#6366f1', '#06b6d4', '#a3e635']),
             new RecentOrdersWidget(),
