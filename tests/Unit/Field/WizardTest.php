@@ -37,8 +37,8 @@ final class WizardTest extends TestCase
     public function testStepFluentBuilderAddsStep(): void
     {
         $wizard = Wizard::make()
-            ->step('Informations', [TextField::new('title')])
-            ->step('Confirmation', [TextField::new('summary')]);
+            ->step('Informations', [TextField::make('title')])
+            ->step('Confirmation', [TextField::make('summary')]);
 
         self::assertCount(2, $wizard->getSteps());
         self::assertContainsOnlyInstancesOf(Step::class, $wizard->getSteps());
@@ -64,8 +64,8 @@ final class WizardTest extends TestCase
     {
         $collection = FieldCollection::make([
             Wizard::make()
-                ->step('Infos', [TextField::new('title')])
-                ->step('Détails', [TextField::new('summary'), TextField::new('description')]),
+                ->step('Infos', [TextField::make('title')])
+                ->step('Détails', [TextField::make('summary'), TextField::make('description')]),
         ]);
 
         self::assertTrue($collection->has('title'));
@@ -75,7 +75,7 @@ final class WizardTest extends TestCase
 
     public function testFieldCollectionStoresWizardInItems(): void
     {
-        $wizard = Wizard::make()->step('X', [TextField::new('a')]);
+        $wizard = Wizard::make()->step('X', [TextField::make('a')]);
         $collection = FieldCollection::make([$wizard]);
 
         $items = iterator_to_array($collection);
@@ -86,10 +86,10 @@ final class WizardTest extends TestCase
     public function testFieldCollectionCountReturnsNumberOfTopLevelItems(): void
     {
         $collection = FieldCollection::make([
-            TextField::new('top'),
+            TextField::make('top'),
             Wizard::make()
-                ->step('A', [TextField::new('x')])
-                ->step('B', [TextField::new('y'), TextField::new('z')]),
+                ->step('A', [TextField::make('x')])
+                ->step('B', [TextField::make('y'), TextField::make('z')]),
         ]);
 
         self::assertSame(2, \count($collection));
@@ -101,8 +101,8 @@ final class WizardTest extends TestCase
         $this->expectExceptionMessage('"title"');
 
         FieldCollection::make([
-            Wizard::make()->step('A', [TextField::new('title')]),
-            Wizard::make()->step('B', [TextField::new('title')]),
+            Wizard::make()->step('A', [TextField::make('title')]),
+            Wizard::make()->step('B', [TextField::make('title')]),
         ]);
     }
 
@@ -112,8 +112,8 @@ final class WizardTest extends TestCase
         $this->expectExceptionMessage('"slug"');
 
         FieldCollection::make([
-            TextField::new('slug'),
-            Wizard::make()->step('T', [TextField::new('slug')]),
+            TextField::make('slug'),
+            Wizard::make()->step('T', [TextField::make('slug')]),
         ]);
     }
 
@@ -121,8 +121,8 @@ final class WizardTest extends TestCase
     {
         $collection = FieldCollection::make([
             Wizard::make()->step('T', [
-                TextField::new('visible'),
-                TextField::new('hidden')->hideOnForm(),
+                TextField::make('visible'),
+                TextField::make('hidden')->hideOnForm(),
             ]),
         ]);
 

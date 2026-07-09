@@ -57,7 +57,7 @@ final class CollectionFieldTest extends TestCase
     {
         $this->expectException(\LogicException::class);
 
-        CollectionField::new('tags')->getFormOptions();
+        CollectionField::make('tags')->getFormOptions();
     }
 
     public function testRenderValueNull(): void

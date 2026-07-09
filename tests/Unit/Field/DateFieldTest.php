@@ -12,12 +12,12 @@ final class DateFieldTest extends TestCase
 {
     public function testGetFormType(): void
     {
-        self::assertSame(DateType::class, DateField::new('birthDate')->getFormType());
+        self::assertSame(DateType::class, DateField::make('birthDate')->getFormType());
     }
 
     public function testGetFormOptions(): void
     {
-        $options = DateField::new('birthDate')->setLabel('Date de naissance')->getFormOptions();
+        $options = DateField::make('birthDate')->setLabel('Date de naissance')->getFormOptions();
 
         self::assertSame('Date de naissance', $options['label']);
         self::assertFalse($options['required']);
@@ -28,13 +28,13 @@ final class DateFieldTest extends TestCase
     {
         self::assertSame(
             '<span class="text-gray-400">—</span>',
-            DateField::new('birthDate')->renderValue(null),
+            DateField::make('birthDate')->renderValue(null),
         );
     }
 
     public function testRenderValueDateTimeInterface(): void
     {
-        $result = DateField::new('birthDate')->renderValue(new \DateTimeImmutable('2024-06-15'));
+        $result = DateField::make('birthDate')->renderValue(new \DateTimeImmutable('2024-06-15'));
 
         self::assertStringContainsString('15/06/2024', $result);
         self::assertStringContainsString('text-gray-600', $result);
@@ -42,26 +42,26 @@ final class DateFieldTest extends TestCase
 
     public function testRenderValueCustomFormat(): void
     {
-        $result = DateField::new('birthDate')->withFormat('Y-m-d')->renderValue(new \DateTimeImmutable('2024-06-15'));
+        $result = DateField::make('birthDate')->withFormat('Y-m-d')->renderValue(new \DateTimeImmutable('2024-06-15'));
 
         self::assertStringContainsString('2024-06-15', $result);
     }
 
     public function testRenderValueRawString(): void
     {
-        self::assertSame('2024-06-15', DateField::new('birthDate')->renderValue('2024-06-15'));
+        self::assertSame('2024-06-15', DateField::make('birthDate')->renderValue('2024-06-15'));
     }
 
     public function testRenderValueXssEscapedInRawString(): void
     {
-        $result = DateField::new('birthDate')->renderValue('<b>bold</b>');
+        $result = DateField::make('birthDate')->renderValue('<b>bold</b>');
 
         self::assertStringContainsString('&lt;b&gt;bold&lt;/b&gt;', $result);
     }
 
     public function testBadgeModeRendersSpan(): void
     {
-        $html = DateField::new('birthDate')->badge()->renderValue(new \DateTimeImmutable('2024-06-15'));
+        $html = DateField::make('birthDate')->badge()->renderValue(new \DateTimeImmutable('2024-06-15'));
 
         self::assertStringContainsString('badge', $html);
         self::assertStringContainsString('15/06/2024', $html);

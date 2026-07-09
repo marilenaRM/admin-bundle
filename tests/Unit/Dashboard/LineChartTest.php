@@ -114,7 +114,7 @@ final class LineChartTest extends TestCase
     {
         $triggered = false;
         set_error_handler(static function (int $errno, string $errstr) use (&$triggered): bool {
-            if ($errno === \E_USER_DEPRECATED && str_contains($errstr, 'LineChart::new()')) {
+            if ($errno === \E_USER_DEPRECATED && str_contains($errstr, 'LineChart::make()')) {
                 $triggered = true;
             }
 
@@ -122,12 +122,12 @@ final class LineChartTest extends TestCase
         });
 
         try {
-            LineChart::new('Revenue');
+            LineChart::make('Revenue');
         } finally {
             restore_error_handler();
         }
 
-        self::assertTrue($triggered, 'Expected E_USER_DEPRECATED for LineChart::new()');
+        self::assertTrue($triggered, 'Expected E_USER_DEPRECATED for LineChart::make()');
     }
 
     public function testWithDataReturnsSelf(): void

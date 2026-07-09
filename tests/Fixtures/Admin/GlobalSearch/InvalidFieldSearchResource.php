@@ -22,7 +22,7 @@ final class InvalidFieldSearchResource extends AbstractResource
 
     public function configureFields(): FieldCollection
     {
-        return FieldCollection::make([TextField::new('name')]);
+        return FieldCollection::make([TextField::make('name')]);
     }
 
     public function configureActions(): ActionCollection

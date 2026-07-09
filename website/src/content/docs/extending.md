@@ -104,9 +104,9 @@ use Sensiolabs\LumineAdminBundle\Field\AbstractField;
 
 final class ColorField extends AbstractField
 {
-    public static function new(string $name): static
+    public static function make(string $name): static
     {
-        return parent::new($name)->setFormType(ColorType::class);
+        return parent::make($name)->setFormType(ColorType::class);
     }
 
     public function renderValue(mixed $value): string
@@ -122,5 +122,5 @@ final class ColorField extends AbstractField
 Then use it in any resource:
 
 ```php
-ColorField::new('primaryColor')->setLabel('Brand color')
+ColorField::make('primaryColor')->setLabel('Brand color')
 ```

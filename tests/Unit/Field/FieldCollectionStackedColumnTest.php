@@ -21,8 +21,8 @@ final class FieldCollectionStackedColumnTest extends TestCase
             StackedColumn::make('identity')
                 ->withLabel('Identity')
                 ->withFields([
-                    TextField::new('name'),
-                    TextField::new('email'),
+                    TextField::make('name'),
+                    TextField::make('email'),
                 ]),
         ]);
 
@@ -36,7 +36,7 @@ final class FieldCollectionStackedColumnTest extends TestCase
     public function testGetColumnLayoutReturnsFlatFieldSlot(): void
     {
         $collection = FieldCollection::make([
-            TextField::new('name'),
+            TextField::make('name'),
         ]);
 
         $layout = $collection->getColumnLayout();
@@ -52,9 +52,9 @@ final class FieldCollectionStackedColumnTest extends TestCase
             StackedColumn::make('identity')
                 ->withLabel('Identity')
                 ->withFields([
-                    TextField::new('name'),
+                    TextField::make('name'),
                 ]),
-            TextField::new('status'),
+            TextField::make('status'),
         ]);
 
         $layout = $collection->getColumnLayout();
@@ -70,7 +70,7 @@ final class FieldCollectionStackedColumnTest extends TestCase
             StackedColumn::make('identity')
                 ->withLabel('Identity')
                 ->withFields([
-                    TextField::new('name'),
+                    TextField::make('name'),
                 ])
                 ->hideOnIndex(),
         ]);
@@ -86,7 +86,7 @@ final class FieldCollectionStackedColumnTest extends TestCase
             StackedColumn::make('identity')
                 ->withLabel('Identity')
                 ->withFields([
-                    TextField::new('name')->hideOnIndex(),
+                    TextField::make('name')->hideOnIndex(),
                 ]),
         ]);
 
@@ -101,8 +101,8 @@ final class FieldCollectionStackedColumnTest extends TestCase
             StackedColumn::make('identity')
                 ->withLabel('Identity')
                 ->withFields([
-                    TextField::new('name'),
-                    TextField::new('email'),
+                    TextField::make('name'),
+                    TextField::make('email'),
                 ]),
         ]);
 
@@ -118,11 +118,11 @@ final class FieldCollectionStackedColumnTest extends TestCase
         $collection = FieldCollection::make([
             Tabs::make()
                 ->tab('Tab A', [
-                    TextField::new('name'),
-                    TextField::new('email')->hideOnIndex(),
+                    TextField::make('name'),
+                    TextField::make('email')->hideOnIndex(),
                 ])
                 ->tab('Tab B', [
-                    TextField::new('status'),
+                    TextField::make('status'),
                 ]),
         ]);
 

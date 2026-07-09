@@ -33,7 +33,7 @@ final class FormSectionBuilderTest extends TestCase
         // Section whose only field is hidden on form → section must be dropped
         $collection = FieldCollection::make([
             Section::make('Hidden section')->withFields([
-                TextField::new('name')->hideOnForm(),
+                TextField::make('name')->hideOnForm(),
             ]),
         ]);
 
@@ -44,7 +44,7 @@ final class FormSectionBuilderTest extends TestCase
 
     public function testVisibleSectionIsIncluded(): void
     {
-        $field = TextField::new('title');
+        $field = TextField::make('title');
         $collection = FieldCollection::make([
             Section::make('Main')->withFields([$field]),
         ]);
@@ -58,8 +58,8 @@ final class FormSectionBuilderTest extends TestCase
 
     public function testTabsWithEmptyTabDropped(): void
     {
-        $visible = TextField::new('name');
-        $hidden  = TextField::new('secret')->hideOnForm();
+        $visible = TextField::make('name');
+        $hidden  = TextField::make('secret')->hideOnForm();
 
         $collection = FieldCollection::make([
             Tabs::make()
@@ -79,7 +79,7 @@ final class FormSectionBuilderTest extends TestCase
     {
         $collection = FieldCollection::make([
             Tabs::make()
-                ->tab('Empty', [TextField::new('x')->hideOnForm()]),
+                ->tab('Empty', [TextField::make('x')->hideOnForm()]),
         ]);
 
         $result = $this->builder->buildFormSections($collection);
@@ -102,7 +102,7 @@ final class FormSectionBuilderTest extends TestCase
 
     public function testWizardWithVisibleStep(): void
     {
-        $field = TextField::new('step_field');
+        $field = TextField::make('step_field');
         $collection = FieldCollection::make([
             Wizard::make()->step('Step 1', [$field]),
         ]);
@@ -118,7 +118,7 @@ final class FormSectionBuilderTest extends TestCase
     public function testWizardDroppedWhenAllStepsEmpty(): void
     {
         $collection = FieldCollection::make([
-            Wizard::make()->step('Step 1', [TextField::new('x')->hideOnForm()]),
+            Wizard::make()->step('Step 1', [TextField::make('x')->hideOnForm()]),
         ]);
 
         $result = $this->builder->buildFormSections($collection);
@@ -128,8 +128,8 @@ final class FormSectionBuilderTest extends TestCase
 
     public function testStackedColumnExpandsToIndividualFieldEntries(): void
     {
-        $f1 = TextField::new('a');
-        $f2 = TextField::new('b');
+        $f1 = TextField::make('a');
+        $f2 = TextField::make('b');
         $column = StackedColumn::make('col')->withFields([$f1, $f2]);
         $collection = FieldCollection::make([$column]);
 
@@ -143,8 +143,8 @@ final class FormSectionBuilderTest extends TestCase
 
     public function testStackedColumnHiddenFieldsFiltered(): void
     {
-        $visible = TextField::new('a');
-        $hidden  = TextField::new('b')->hideOnForm();
+        $visible = TextField::make('a');
+        $hidden  = TextField::make('b')->hideOnForm();
         $column = StackedColumn::make('col')->withFields([$visible, $hidden]);
         $collection = FieldCollection::make([$column]);
 
@@ -168,7 +168,7 @@ final class FormSectionBuilderTest extends TestCase
 
     public function testBareFieldIsIncluded(): void
     {
-        $field = TextField::new('name');
+        $field = TextField::make('name');
         $collection = FieldCollection::make([$field]);
 
         $result = $this->builder->buildFormSections($collection);
@@ -180,7 +180,7 @@ final class FormSectionBuilderTest extends TestCase
 
     public function testBareFieldHiddenOnFormIsExcluded(): void
     {
-        $collection = FieldCollection::make([TextField::new('secret')->hideOnForm()]);
+        $collection = FieldCollection::make([TextField::make('secret')->hideOnForm()]);
 
         $result = $this->builder->buildFormSections($collection);
 
@@ -191,8 +191,8 @@ final class FormSectionBuilderTest extends TestCase
 
     public function testBuildDetailSectionsFiltersHideOnDetail(): void
     {
-        $visible = TextField::new('name');
-        $hidden  = TextField::new('internal')->hideOnDetail();
+        $visible = TextField::make('name');
+        $hidden  = TextField::make('internal')->hideOnDetail();
         $collection = FieldCollection::make([$visible, $hidden]);
 
         $result = $this->builder->buildDetailSections($collection);
@@ -204,7 +204,7 @@ final class FormSectionBuilderTest extends TestCase
     public function testBuildDetailSectionsIncludesFormHiddenField(): void
     {
         // A field hidden on form but visible on detail must appear in detail sections
-        $field = TextField::new('readonly_detail')->hideOnForm();
+        $field = TextField::make('readonly_detail')->hideOnForm();
         $collection = FieldCollection::make([$field]);
 
         $result = $this->builder->buildDetailSections($collection);
@@ -221,7 +221,7 @@ final class FormSectionBuilderTest extends TestCase
             ->method('isGranted')
             ->willReturn(true);
 
-        $field = TextField::new('admin_only')->hideWhen(fn (Security $s) => true);
+        $field = TextField::make('admin_only')->hideWhen(fn (Security $s) => true);
         $collection = FieldCollection::make([$field]);
 
         $result = $this->builder->buildFormSections($collection);

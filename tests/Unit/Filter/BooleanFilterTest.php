@@ -24,7 +24,7 @@ final class BooleanFilterTest extends TestCase
             ->with('filter_isActive', true)
             ->willReturnSelf();
 
-        BooleanFilter::new('isActive')->apply(new DoctrineDataQuery($qb), '1');
+        BooleanFilter::make('isActive')->apply(new DoctrineDataQuery($qb), '1');
     }
 
     public function testApplyWithFalsyStringValue(): void
@@ -39,7 +39,7 @@ final class BooleanFilterTest extends TestCase
             ->with('filter_isActive', false)
             ->willReturnSelf();
 
-        BooleanFilter::new('isActive')->apply(new DoctrineDataQuery($qb), '0');
+        BooleanFilter::make('isActive')->apply(new DoctrineDataQuery($qb), '0');
     }
 
     public function testApplyWithBoolTrue(): void
@@ -54,7 +54,7 @@ final class BooleanFilterTest extends TestCase
             ->with('filter_isActive', true)
             ->willReturnSelf();
 
-        BooleanFilter::new('isActive')->apply(new DoctrineDataQuery($qb), true);
+        BooleanFilter::make('isActive')->apply(new DoctrineDataQuery($qb), true);
     }
 
     public function testApplyWithBoolFalse(): void
@@ -69,7 +69,7 @@ final class BooleanFilterTest extends TestCase
             ->with('filter_isActive', false)
             ->willReturnSelf();
 
-        BooleanFilter::new('isActive')->apply(new DoctrineDataQuery($qb), false);
+        BooleanFilter::make('isActive')->apply(new DoctrineDataQuery($qb), false);
     }
 
     public function testApplyWithStringFalseIsInterpretedAsFalsy(): void
@@ -84,7 +84,7 @@ final class BooleanFilterTest extends TestCase
             ->with('filter_isActive', false)
             ->willReturnSelf();
 
-        BooleanFilter::new('isActive')->apply(new DoctrineDataQuery($qb), 'false');
+        BooleanFilter::make('isActive')->apply(new DoctrineDataQuery($qb), 'false');
     }
 
     public function testApplyWithStringTrueIsTruthy(): void
@@ -98,7 +98,7 @@ final class BooleanFilterTest extends TestCase
             ->with('filter_isActive', true)
             ->willReturnSelf();
 
-        BooleanFilter::new('isActive')->apply(new DoctrineDataQuery($qb), 'true');
+        BooleanFilter::make('isActive')->apply(new DoctrineDataQuery($qb), 'true');
     }
 
     public function testApplyWithStringOnIsTruthy(): void
@@ -112,7 +112,7 @@ final class BooleanFilterTest extends TestCase
             ->with('filter_isActive', true)
             ->willReturnSelf();
 
-        BooleanFilter::new('isActive')->apply(new DoctrineDataQuery($qb), 'on');
+        BooleanFilter::make('isActive')->apply(new DoctrineDataQuery($qb), 'on');
     }
 
     public function testApplyWithStringOffIsFalsy(): void
@@ -126,7 +126,7 @@ final class BooleanFilterTest extends TestCase
             ->with('filter_isActive', false)
             ->willReturnSelf();
 
-        BooleanFilter::new('isActive')->apply(new DoctrineDataQuery($qb), 'off');
+        BooleanFilter::make('isActive')->apply(new DoctrineDataQuery($qb), 'off');
     }
 
     public function testApplyWithIntOneIsTruthy(): void
@@ -140,7 +140,7 @@ final class BooleanFilterTest extends TestCase
             ->with('filter_isActive', true)
             ->willReturnSelf();
 
-        BooleanFilter::new('isActive')->apply(new DoctrineDataQuery($qb), 1);
+        BooleanFilter::make('isActive')->apply(new DoctrineDataQuery($qb), 1);
     }
 
     public function testApplyWithIntZeroIsFalsy(): void
@@ -154,7 +154,7 @@ final class BooleanFilterTest extends TestCase
             ->with('filter_isActive', false)
             ->willReturnSelf();
 
-        BooleanFilter::new('isActive')->apply(new DoctrineDataQuery($qb), 0);
+        BooleanFilter::make('isActive')->apply(new DoctrineDataQuery($qb), 0);
     }
 
     public function testApplyUsesCustomAlias(): void
@@ -166,7 +166,7 @@ final class BooleanFilterTest extends TestCase
             ->willReturnSelf();
         $qb->method('setParameter')->willReturnSelf();
 
-        BooleanFilter::new('published')->setAlias('p')->apply(new DoctrineDataQuery($qb), '1');
+        BooleanFilter::make('published')->setAlias('p')->apply(new DoctrineDataQuery($qb), '1');
     }
 
     /** @return array<string, array{mixed, bool}> */
@@ -185,6 +185,6 @@ final class BooleanFilterTest extends TestCase
     #[DataProvider('isEmptyProvider')]
     public function testIsEmpty(mixed $value, bool $expected): void
     {
-        self::assertSame($expected, BooleanFilter::new('isActive')->isEmpty($value));
+        self::assertSame($expected, BooleanFilter::make('isActive')->isEmpty($value));
     }
 }

@@ -14,27 +14,27 @@ final class TernaryFilterTest extends TestCase
 {
     public function testDefaultTrueLabel(): void
     {
-        self::assertSame('filter.yes', TernaryFilter::new('featured')->getTrueLabel());
+        self::assertSame('filter.yes', TernaryFilter::make('featured')->getTrueLabel());
     }
 
     public function testDefaultFalseLabel(): void
     {
-        self::assertSame('filter.no', TernaryFilter::new('featured')->getFalseLabel());
+        self::assertSame('filter.no', TernaryFilter::make('featured')->getFalseLabel());
     }
 
     public function testDefaultNullLabel(): void
     {
-        self::assertSame('filter.any', TernaryFilter::new('featured')->getNullLabel());
+        self::assertSame('filter.any', TernaryFilter::make('featured')->getNullLabel());
     }
 
     public function testGetType(): void
     {
-        self::assertSame('ternary', TernaryFilter::new('featured')->getType());
+        self::assertSame('ternary', TernaryFilter::make('featured')->getType());
     }
 
     public function testWithTrueLabel(): void
     {
-        $original = TernaryFilter::new('featured');
+        $original = TernaryFilter::make('featured');
         $clone = $original->withTrueLabel('Published');
 
         self::assertNotSame($original, $clone);
@@ -44,7 +44,7 @@ final class TernaryFilterTest extends TestCase
 
     public function testWithFalseLabel(): void
     {
-        $original = TernaryFilter::new('featured');
+        $original = TernaryFilter::make('featured');
         $clone = $original->withFalseLabel('Draft');
 
         self::assertNotSame($original, $clone);
@@ -54,7 +54,7 @@ final class TernaryFilterTest extends TestCase
 
     public function testWithNullLabel(): void
     {
-        $original = TernaryFilter::new('featured');
+        $original = TernaryFilter::make('featured');
         $clone = $original->withNullLabel('All articles');
 
         self::assertNotSame($original, $clone);
@@ -74,7 +74,7 @@ final class TernaryFilterTest extends TestCase
             ->with('filter_featured', true)
             ->willReturnSelf();
 
-        TernaryFilter::new('featured')->apply(new DoctrineDataQuery($qb), '1');
+        TernaryFilter::make('featured')->apply(new DoctrineDataQuery($qb), '1');
     }
 
     public function testApplyWithFalsyStringValue(): void
@@ -89,7 +89,7 @@ final class TernaryFilterTest extends TestCase
             ->with('filter_featured', false)
             ->willReturnSelf();
 
-        TernaryFilter::new('featured')->apply(new DoctrineDataQuery($qb), '0');
+        TernaryFilter::make('featured')->apply(new DoctrineDataQuery($qb), '0');
     }
 
     public function testApplyWithBoolTrue(): void
@@ -104,7 +104,7 @@ final class TernaryFilterTest extends TestCase
             ->with('filter_featured', true)
             ->willReturnSelf();
 
-        TernaryFilter::new('featured')->apply(new DoctrineDataQuery($qb), true);
+        TernaryFilter::make('featured')->apply(new DoctrineDataQuery($qb), true);
     }
 
     public function testApplyWithBoolFalse(): void
@@ -119,7 +119,7 @@ final class TernaryFilterTest extends TestCase
             ->with('filter_featured', false)
             ->willReturnSelf();
 
-        TernaryFilter::new('featured')->apply(new DoctrineDataQuery($qb), false);
+        TernaryFilter::make('featured')->apply(new DoctrineDataQuery($qb), false);
     }
 
     public function testApplyWithStringFalseIsInterpretedAsFalsy(): void
@@ -134,7 +134,7 @@ final class TernaryFilterTest extends TestCase
             ->with('filter_featured', false)
             ->willReturnSelf();
 
-        TernaryFilter::new('featured')->apply(new DoctrineDataQuery($qb), 'false');
+        TernaryFilter::make('featured')->apply(new DoctrineDataQuery($qb), 'false');
     }
 
     public function testApplyWithStringTrueIsTruthy(): void
@@ -148,7 +148,7 @@ final class TernaryFilterTest extends TestCase
             ->with('filter_featured', true)
             ->willReturnSelf();
 
-        TernaryFilter::new('featured')->apply(new DoctrineDataQuery($qb), 'true');
+        TernaryFilter::make('featured')->apply(new DoctrineDataQuery($qb), 'true');
     }
 
     public function testApplyWithStringOnIsTruthy(): void
@@ -162,7 +162,7 @@ final class TernaryFilterTest extends TestCase
             ->with('filter_featured', true)
             ->willReturnSelf();
 
-        TernaryFilter::new('featured')->apply(new DoctrineDataQuery($qb), 'on');
+        TernaryFilter::make('featured')->apply(new DoctrineDataQuery($qb), 'on');
     }
 
     public function testApplyWithStringOffIsFalsy(): void
@@ -176,7 +176,7 @@ final class TernaryFilterTest extends TestCase
             ->with('filter_featured', false)
             ->willReturnSelf();
 
-        TernaryFilter::new('featured')->apply(new DoctrineDataQuery($qb), 'off');
+        TernaryFilter::make('featured')->apply(new DoctrineDataQuery($qb), 'off');
     }
 
     public function testApplyUsesCustomAlias(): void
@@ -188,7 +188,7 @@ final class TernaryFilterTest extends TestCase
             ->willReturnSelf();
         $qb->method('setParameter')->willReturnSelf();
 
-        TernaryFilter::new('published')->withAlias('p')->apply(new DoctrineDataQuery($qb), '1');
+        TernaryFilter::make('published')->withAlias('p')->apply(new DoctrineDataQuery($qb), '1');
     }
 
     /** @return array<string, array{mixed, bool}> */
@@ -207,6 +207,6 @@ final class TernaryFilterTest extends TestCase
     #[DataProvider('isEmptyProvider')]
     public function testIsEmpty(mixed $value, bool $expected): void
     {
-        self::assertSame($expected, TernaryFilter::new('featured')->isEmpty($value));
+        self::assertSame($expected, TernaryFilter::make('featured')->isEmpty($value));
     }
 }

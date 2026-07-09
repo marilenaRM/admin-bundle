@@ -15,7 +15,7 @@ final class ChoiceFieldTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->field = ChoiceField::new('status')
+        $this->field = ChoiceField::make('status')
             ->setChoices(['Active' => 'active', 'Inactive' => 'inactive']);
     }
 
@@ -74,14 +74,14 @@ final class ChoiceFieldTest extends TestCase
 
     public function testRenderValueEscapesXss(): void
     {
-        $field = ChoiceField::new('x')->setChoices(['<b>Bold</b>' => 'bold']);
+        $field = ChoiceField::make('x')->setChoices(['<b>Bold</b>' => 'bold']);
 
         self::assertSame('&lt;b&gt;Bold&lt;/b&gt;', $field->renderValue('bold'));
     }
 
     public function testRenderValueWithMultipleArrayReturnsLabels(): void
     {
-        $field = ChoiceField::new('roles')
+        $field = ChoiceField::make('roles')
             ->setChoices(['Admin' => 'admin', 'User' => 'user', 'Viewer' => 'viewer'])
             ->multiple();
 
@@ -98,7 +98,7 @@ final class ChoiceFieldTest extends TestCase
 
     public function testRenderValueWithMultipleUnknownValuesFallThrough(): void
     {
-        $field = ChoiceField::new('x')->setChoices(['Active' => 'active'])->multiple();
+        $field = ChoiceField::make('x')->setChoices(['Active' => 'active'])->multiple();
 
         // known value 'active' → label 'Active'; unknown value falls back to raw value
         self::assertSame('Active, unknown', $field->renderValue(['active', 'unknown']));
@@ -113,7 +113,7 @@ final class ChoiceFieldTest extends TestCase
 
     public function testBadgeMultipleValuesRendersMultipleSpans(): void
     {
-        $field = ChoiceField::new('roles')
+        $field = ChoiceField::make('roles')
             ->setChoices(['Admin' => 'admin', 'User' => 'user'])
             ->multiple()
             ->badge();
@@ -125,7 +125,7 @@ final class ChoiceFieldTest extends TestCase
 
     public function testBadgeColorMapOnChoiceField(): void
     {
-        $field = ChoiceField::new('status')
+        $field = ChoiceField::make('status')
             ->setChoices(['Active' => 'active'])
             ->badge()
             ->colors(['active' => 'green']);

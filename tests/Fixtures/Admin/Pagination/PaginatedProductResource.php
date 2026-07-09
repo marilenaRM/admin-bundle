@@ -23,7 +23,7 @@ final class PaginatedProductResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('name')->setSearchable()->setSortable(),
+            TextField::make('name')->setSearchable()->setSortable(),
         ]);
     }
 

@@ -23,7 +23,7 @@ final class TextFilterTest extends TestCase
             ->with('filter_name', '%foo%')
             ->willReturnSelf();
 
-        TextFilter::new('name')->apply(new DoctrineDataQuery($qb), 'foo');
+        TextFilter::make('name')->apply(new DoctrineDataQuery($qb), 'foo');
     }
 
     public function testApplyUsesCustomAlias(): void
@@ -38,7 +38,7 @@ final class TextFilterTest extends TestCase
             ->with('filter_title', '%bar%')
             ->willReturnSelf();
 
-        TextFilter::new('title')->setAlias('p')->apply(new DoctrineDataQuery($qb), 'bar');
+        TextFilter::make('title')->setAlias('p')->apply(new DoctrineDataQuery($qb), 'bar');
     }
 
     public function testApplyWrapsValueWithWildcards(): void
@@ -50,7 +50,7 @@ final class TextFilterTest extends TestCase
             ->with('filter_email', '%@example.com%')
             ->willReturnSelf();
 
-        TextFilter::new('email')->apply(new DoctrineDataQuery($qb), '@example.com');
+        TextFilter::make('email')->apply(new DoctrineDataQuery($qb), '@example.com');
     }
 
     public function testApplyEscapesLikeWildcards(): void
@@ -65,7 +65,7 @@ final class TextFilterTest extends TestCase
             ->with('filter_name', '%100\\%\\_ready\\\\soon%')
             ->willReturnSelf();
 
-        TextFilter::new('name')->apply(new DoctrineDataQuery($qb), '100%_ready\\soon');
+        TextFilter::make('name')->apply(new DoctrineDataQuery($qb), '100%_ready\\soon');
     }
 
     public function testApplyIsCaseInsensitive(): void
@@ -80,16 +80,16 @@ final class TextFilterTest extends TestCase
             ->with('filter_name', '%FOO%')
             ->willReturnSelf();
 
-        TextFilter::new('name')->apply(new DoctrineDataQuery($qb), 'FOO');
+        TextFilter::make('name')->apply(new DoctrineDataQuery($qb), 'FOO');
     }
 
     public function testIsEmptyReturnsTrueForEmptyString(): void
     {
-        self::assertTrue(TextFilter::new('field')->isEmpty(''));
+        self::assertTrue(TextFilter::make('field')->isEmpty(''));
     }
 
     public function testIsEmptyReturnsFalseForNonEmptyString(): void
     {
-        self::assertFalse(TextFilter::new('field')->isEmpty('x'));
+        self::assertFalse(TextFilter::make('field')->isEmpty('x'));
     }
 }

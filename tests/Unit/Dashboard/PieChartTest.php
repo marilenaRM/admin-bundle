@@ -115,7 +115,7 @@ final class PieChartTest extends TestCase
     {
         $triggered = false;
         set_error_handler(static function (int $errno, string $errstr) use (&$triggered): bool {
-            if ($errno === \E_USER_DEPRECATED && str_contains($errstr, 'PieChart::new()')) {
+            if ($errno === \E_USER_DEPRECATED && str_contains($errstr, 'PieChart::make()')) {
                 $triggered = true;
             }
 
@@ -123,12 +123,12 @@ final class PieChartTest extends TestCase
         });
 
         try {
-            PieChart::new('Status');
+            PieChart::make('Status');
         } finally {
             restore_error_handler();
         }
 
-        self::assertTrue($triggered, 'Expected E_USER_DEPRECATED for PieChart::new()');
+        self::assertTrue($triggered, 'Expected E_USER_DEPRECATED for PieChart::make()');
     }
 
     public function testWithDataReturnsSelf(): void

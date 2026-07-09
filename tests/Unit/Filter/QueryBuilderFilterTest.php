@@ -14,7 +14,7 @@ final class QueryBuilderFilterTest extends TestCase
 {
     public function testConfiguredFieldsExposeOnlyTheirSupportedOperators(): void
     {
-        $filter = QueryBuilderFilter::new('advanced')
+        $filter = QueryBuilderFilter::make('advanced')
             ->addTextField('name', 'Product name')
             ->addBooleanField('inStock')
             ->addNumberField('price')
@@ -44,7 +44,7 @@ final class QueryBuilderFilterTest extends TestCase
             ->with('(LOWER(e.name) LIKE LOWER(:qb_d21f85ea_0) AND e.price >= :qb_d21f85ea_1 AND IDENTITY(e.category) = :qb_d21f85ea_2)')
             ->willReturnSelf();
 
-        QueryBuilderFilter::new('advanced')
+        QueryBuilderFilter::make('advanced')
             ->addTextField('name')
             ->addNumberField('price')
             ->addRelationField('category')
@@ -71,7 +71,7 @@ final class QueryBuilderFilterTest extends TestCase
             ->with('(e.inStock = false OR e.deletedAt IS NULL)')
             ->willReturnSelf();
 
-        QueryBuilderFilter::new('advanced')
+        QueryBuilderFilter::make('advanced')
             ->addBooleanField('inStock')
             ->addDateField('deletedAt')
             ->apply(new DoctrineDataQuery($qb), [
@@ -89,7 +89,7 @@ final class QueryBuilderFilterTest extends TestCase
         $qb->expects(self::never())->method('setParameter');
         $qb->expects(self::never())->method('andWhere');
 
-        QueryBuilderFilter::new('advanced')
+        QueryBuilderFilter::make('advanced')
             ->addTextField('name')
             ->addNumberField('price')
             ->addDateField('createdAt')
@@ -109,12 +109,12 @@ final class QueryBuilderFilterTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('valid Doctrine identifier');
 
-        QueryBuilderFilter::new('advanced')->addTextField('name) OR 1 = 1');
+        QueryBuilderFilter::make('advanced')->addTextField('name) OR 1 = 1');
     }
 
     public function testEmptyStateRequiresAtLeastOneValidActiveRule(): void
     {
-        $filter = QueryBuilderFilter::new('advanced')->addTextField('name')->addBooleanField('inStock');
+        $filter = QueryBuilderFilter::make('advanced')->addTextField('name')->addBooleanField('inStock');
 
         self::assertTrue($filter->isEmpty(null));
         self::assertTrue($filter->isEmpty(['rules' => []]));

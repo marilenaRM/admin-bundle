@@ -14,7 +14,7 @@ final class FileFieldTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->field = FileField::new('document');
+        $this->field = FileField::make('document');
     }
 
     public function testGetFormType(): void
@@ -35,7 +35,7 @@ final class FileFieldTest extends TestCase
 
     public function testSetUploadDir(): void
     {
-        $options = FileField::new('doc')->setUploadDir('/files/docs/')->getFormOptions();
+        $options = FileField::make('doc')->setUploadDir('/files/docs/')->getFormOptions();
 
         self::assertSame('files/docs', $options['upload_dir']);
     }
@@ -43,26 +43,26 @@ final class FileFieldTest extends TestCase
     public function testSetUploadDirRejectsPathTraversal(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        FileField::new('doc')->setUploadDir('../../config');
+        FileField::make('doc')->setUploadDir('../../config');
     }
 
     public function testSetUploadDirRejectsEmbeddedDotDot(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        FileField::new('doc')->setUploadDir('uploads/../secret');
+        FileField::make('doc')->setUploadDir('uploads/../secret');
     }
 
     public function testSetAllowedMimeTypes(): void
     {
         $mimes = ['application/pdf', 'application/zip'];
-        $options = FileField::new('doc')->setAllowedMimeTypes($mimes)->getFormOptions();
+        $options = FileField::make('doc')->setAllowedMimeTypes($mimes)->getFormOptions();
 
         self::assertSame($mimes, $options['allowed_mime_types']);
     }
 
     public function testSetMaxSize(): void
     {
-        $options = FileField::new('doc')->setMaxSize('10M')->getFormOptions();
+        $options = FileField::make('doc')->setMaxSize('10M')->getFormOptions();
 
         self::assertSame('10M', $options['max_size']);
     }
@@ -103,7 +103,7 @@ final class FileFieldTest extends TestCase
 
     public function testRenderValueUsesCustomUploadDir(): void
     {
-        $field = FileField::new('doc')->setUploadDir('private/files');
+        $field = FileField::make('doc')->setUploadDir('private/files');
         $html = $field->renderValue('contract.pdf');
 
         self::assertStringContainsString('/private/files/contract.pdf', $html);

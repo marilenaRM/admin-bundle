@@ -17,16 +17,6 @@ abstract class AbstractFilter implements FilterInterface
         return new static($name);
     }
 
-    /**
-     * @deprecated since LumineAdminBundle 1.x, use make() instead.
-     */
-    public static function new(string $name): static
-    {
-        trigger_error(sprintf('Calling %s::new() is deprecated, use %s::make() instead.', static::class, static::class), \E_USER_DEPRECATED);
-
-        return static::make($name);
-    }
-
     public function setAlias(string $alias): static
     {
         $this->alias = $alias;

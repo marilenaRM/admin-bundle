@@ -14,12 +14,12 @@ final class NumberFieldTest extends TestCase
 {
     public function testGetFormType(): void
     {
-        self::assertSame(NumberType::class, NumberField::new('price')->getFormType());
+        self::assertSame(NumberType::class, NumberField::make('price')->getFormType());
     }
 
     public function testGetFormOptions(): void
     {
-        $options = NumberField::new('price')->setLabel('Prix')->getFormOptions();
+        $options = NumberField::make('price')->setLabel('Prix')->getFormOptions();
 
         self::assertSame('Prix', $options['label']);
         self::assertFalse($options['required']);
@@ -28,7 +28,7 @@ final class NumberFieldTest extends TestCase
     #[DataProvider('renderValueProvider')]
     public function testRenderValue(mixed $value, string $expected): void
     {
-        self::assertSame($expected, NumberField::new('price')->renderValue($value));
+        self::assertSame($expected, NumberField::make('price')->renderValue($value));
     }
 
     public static function renderValueProvider(): array
@@ -44,41 +44,41 @@ final class NumberFieldTest extends TestCase
 
     public function testBadgeModeRendersSpan(): void
     {
-        $html = NumberField::new('priority')->badge()->renderValue(5);
+        $html = NumberField::make('priority')->badge()->renderValue(5);
         self::assertStringContainsString('badge', $html);
         self::assertStringContainsString('5.00', $html);
     }
 
     public function testBadgeWithCallbackColor(): void
     {
-        $html = NumberField::new('priority')->badge()->color(fn ($v) => $v > 5 ? 'red' : 'green')->renderValue(8);
+        $html = NumberField::make('priority')->badge()->color(fn ($v) => $v > 5 ? 'red' : 'green')->renderValue(8);
         self::assertSame('<span class="badge badge-red">8.00</span>', $html);
     }
 
     public function testSummaryConfiguration(): void
     {
-        $field = NumberField::new('quantity')->summarize(TableSummary::avg());
+        $field = NumberField::make('quantity')->summarize(TableSummary::avg());
 
         self::assertSame('avg', $field->getSummary()?->getOperation());
     }
 
     public function testWithMinAddsAttrToFormOptions(): void
     {
-        $options = NumberField::new('price')->withMin(0.0)->getFormOptions();
+        $options = NumberField::make('price')->withMin(0.0)->getFormOptions();
 
         self::assertSame(0.0, $options['attr']['min']);
     }
 
     public function testWithMaxAddsAttrToFormOptions(): void
     {
-        $options = NumberField::new('price')->withMax(999.99)->getFormOptions();
+        $options = NumberField::make('price')->withMax(999.99)->getFormOptions();
 
         self::assertSame(999.99, $options['attr']['max']);
     }
 
     public function testWithMinAndWithMaxTogetherAddBothAttrs(): void
     {
-        $options = NumberField::new('price')->withMin(1.0)->withMax(100.0)->getFormOptions();
+        $options = NumberField::make('price')->withMin(1.0)->withMax(100.0)->getFormOptions();
 
         self::assertSame(1.0, $options['attr']['min']);
         self::assertSame(100.0, $options['attr']['max']);
@@ -88,7 +88,7 @@ final class NumberFieldTest extends TestCase
     {
         $this->expectUserDeprecationMessage('"Sensiolabs\LumineAdminBundle\Field\NumberField::setMin()" is deprecated, use "withMin()" instead.');
 
-        $field = NumberField::new('price')->setMin(5.0);
+        $field = NumberField::make('price')->setMin(5.0);
 
         self::assertSame(5.0, $field->getFormOptions()['attr']['min']);
     }

@@ -70,7 +70,7 @@ public function canEdit(): bool|string
 Hides the field completely from all views (index, form, detail) when the condition is true:
 
 ```php
-TextField::new('internalNote')
+TextField::make('internalNote')
     ->hideWhen(fn (Security $s) => !$s->isGranted('ROLE_SUPER_ADMIN'))
 ```
 
@@ -79,7 +79,7 @@ TextField::new('internalNote')
 Makes the field visible but disables the form input:
 
 ```php
-TextField::new('email')
+TextField::make('email')
     ->readOnlyWhen(fn (Security $s) => !$s->isGranted('ROLE_ADMIN'))
 ```
 

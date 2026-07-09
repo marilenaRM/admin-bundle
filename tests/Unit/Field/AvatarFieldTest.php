@@ -15,7 +15,7 @@ final class AvatarFieldTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->field = AvatarField::new('photo');
+        $this->field = AvatarField::make('photo');
     }
 
     public function testExtendsFileField(): void
@@ -49,7 +49,7 @@ final class AvatarFieldTest extends TestCase
 
     public function testSetAllowedMimeTypesOverridesDefaults(): void
     {
-        $options = AvatarField::new('photo')
+        $options = AvatarField::make('photo')
             ->setAllowedMimeTypes(['image/svg+xml'])
             ->getFormOptions();
 
@@ -65,7 +65,7 @@ final class AvatarFieldTest extends TestCase
 
     public function testRenderValueUsesCustomUploadDir(): void
     {
-        $field = AvatarField::new('photo')->setUploadDir('media/avatars');
+        $field = AvatarField::make('photo')->setUploadDir('media/avatars');
         $html = $field->renderValue('avatar.png');
 
         self::assertStringContainsString('/media/avatars/avatar.png', $html);
@@ -81,7 +81,7 @@ final class AvatarFieldTest extends TestCase
 
     public function testWithSizeChangesImageDimensions(): void
     {
-        $html = AvatarField::new('photo')->withSize(80)->renderValue('avatar.png');
+        $html = AvatarField::make('photo')->withSize(80)->renderValue('avatar.png');
 
         self::assertStringContainsString('width="80"', $html);
         self::assertStringContainsString('height="80"', $html);
@@ -195,7 +195,7 @@ final class AvatarFieldTest extends TestCase
 
     public function testRenderAvatarInitialsRespectsCustomSize(): void
     {
-        $html = AvatarField::new('photo')->withSize(96)->renderAvatar(null, 'Alice Dupont');
+        $html = AvatarField::make('photo')->withSize(96)->renderAvatar(null, 'Alice Dupont');
 
         self::assertStringContainsString('width:96px', $html);
         self::assertStringContainsString('height:96px', $html);

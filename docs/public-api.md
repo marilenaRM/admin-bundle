@@ -166,7 +166,7 @@ Dashboard services are discovered through autoconfiguration. Widget classes impl
 
 Widget closures may receive the active `DashboardFilters` instance as an optional second argument when the dashboard defines filters.
 
-Widget and filter factories now use `make()` as the canonical name. `StatsCard::new()`, `PieChart::new()`, `LineChart::new()`, `BarChart::new()` and `DashboardFilter::new()` are deprecated in favour of their `make()` equivalents and emit an `E_USER_DEPRECATED` notice.
+Widget and filter factories expose `make()` as their sole factory name (`StatsCard::make()`, `PieChart::make()`, `LineChart::make()`, `BarChart::make()`, `DashboardFilter::make()`). This matches all fields, filters and infolist entries, which likewise expose only `make()`; the former `new()` alias has been removed (the project is pre-1.0, so no deprecation cycle is kept).
 
 `StatsCard` instances returned by `AbstractResource::configureListWidgets()` instead receive `ResourceListState` through their value closure. `StatsCard::resolveResourceCallable()` is public orchestration used by the list component; applications normally configure the closure through `withValue()` rather than calling the resolver.
 
