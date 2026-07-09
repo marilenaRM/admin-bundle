@@ -1,18 +1,19 @@
 <a href="{{ path('admin_resource_list', {resourceSlug: resource.slug}) }}"
-   class="group relative overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-6 shadow-sm transition hover:shadow-md hover:border-primary-300 dark:hover:border-primary-600">
+   class="group relative overflow-hidden rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 p-6 shadow-[var(--shadow-raised)] transition-all hover:shadow-[var(--shadow-popover)] hover:border-primary-300 dark:hover:border-primary-600 hover:-translate-y-0.5">
+    <span aria-hidden="true" class="absolute inset-x-0 top-0 h-0.5 scale-x-0 bg-primary-500 transition-transform duration-200 group-hover:scale-x-100"></span>
     <div class="flex items-center justify-between">
-        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-50 dark:bg-primary-900/30 group-hover:bg-primary-100 dark:group-hover:bg-primary-900/50 transition">
+        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-50 dark:bg-primary-900/30 group-hover:bg-primary-100 dark:group-hover:bg-primary-900/50 transition-colors">
             <svg class="h-6 w-6 text-primary-600 dark:text-primary-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 0 1 0 3.75H5.625a1.875 1.875 0 0 1 0-3.75Z" />
             </svg>
         </div>
-        <svg class="h-5 w-5 text-gray-300 dark:text-gray-600 group-hover:text-primary-400 transition" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <svg class="h-5 w-5 text-ink-300 dark:text-ink-600 group-hover:text-primary-400 transition-colors" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
         </svg>
     </div>
     <div class="mt-4">
-        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ resource.label|trans }}</p>
-        <p class="mt-1 text-3xl font-bold text-gray-900 dark:text-white">
+        <p class="text-sm font-medium text-ink-500 dark:text-ink-400">{{ resource.label|trans }}</p>
+        <p class="mt-1 font-tabular text-3xl font-semibold tracking-[var(--tracking-tightest)] text-ink-900 dark:text-white">
             {{ stats[resource.slug] ?? 0 }}
         </p>
     </div>

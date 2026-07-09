@@ -66,7 +66,7 @@ final class MoneyFieldTest extends TestCase
     public static function renderValueProvider(): array
     {
         return [
-            'null' => [null, 'EUR', 'en', '<span class="text-gray-400">—</span>'],
+            'null' => [null, 'EUR', 'en', '<span class="text-ink-400">—</span>'],
             'integer EUR fr' => [1299, 'EUR', 'fr', '<span class="font-mono">1&nbsp;299,00&nbsp;€</span>'],
             'float EUR fr' => [49.9, 'EUR', 'fr', '<span class="font-mono">49,90&nbsp;€</span>'],
             'integer EUR en' => [1299, 'EUR', 'en', '<span class="font-mono">1,299.00&nbsp;€</span>'],
@@ -114,7 +114,7 @@ final class MoneyFieldTest extends TestCase
     public function testRenderValueNullReturnsPlaceholder(): void
     {
         self::assertSame(
-            '<span class="text-gray-400">—</span>',
+            '<span class="text-ink-400">—</span>',
             MoneyField::make('price')->withLocale('en')->renderValue(null),
         );
     }

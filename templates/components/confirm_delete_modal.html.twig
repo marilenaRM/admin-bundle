@@ -8,7 +8,7 @@
         data-lumine-confirm-modal-leave-classes="transition duration-200"
         data-lumine-confirm-modal-leave-from-classes="opacity-100 scale-100"
         data-lumine-confirm-modal-leave-to-classes="opacity-0 scale-95"
-        class="rounded-xl shadow-xl bg-white dark:bg-gray-800 p-0 max-w-sm w-full border-0 backdrop:bg-gray-900/60 backdrop:backdrop-blur-sm m-auto">
+        class="rounded-xl shadow-[var(--shadow-popover)] bg-white dark:bg-ink-800 p-0 max-w-sm w-full border-0 backdrop:bg-ink-900/60 backdrop:backdrop-blur-sm m-auto">
     <div class="p-6">
         <div class="flex items-start gap-4">
             <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/40">
@@ -17,10 +17,10 @@
                 </svg>
             </div>
             <div>
-                <h3 id="confirm-delete-title" data-lumine-confirm-modal-target="title" class="text-base font-semibold text-gray-900 dark:text-white">
+                <h3 id="confirm-delete-title" data-lumine-confirm-modal-target="title" class="text-base font-semibold text-ink-900 dark:text-white">
                     {{ 'modal.confirm_deletion'|trans({}, 'LumineAdminBundle') }}
                 </h3>
-                <p data-lumine-confirm-modal-target="message" class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                <p data-lumine-confirm-modal-target="message" class="mt-1 text-sm text-ink-500 dark:text-ink-400">
                     {{ 'modal.delete_warning'|trans({}, 'LumineAdminBundle') }}
                 </p>
             </div>
@@ -29,7 +29,7 @@
             <button type="button"
                     data-lumine-confirm-modal-target="confirmLabel"
                     data-action="click->lumine-confirm-modal#cancel"
-                    class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                    class="rounded-lg border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-4 py-2 text-sm font-medium text-ink-700 dark:text-ink-200 hover:bg-ink-50 dark:hover:bg-ink-700 transition">
                 {{ 'action.cancel'|trans({}, 'LumineAdminBundle') }}
             </button>
             <button type="button"

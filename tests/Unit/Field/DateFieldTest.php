@@ -27,7 +27,7 @@ final class DateFieldTest extends TestCase
     public function testRenderValueNull(): void
     {
         self::assertSame(
-            '<span class="text-gray-400">—</span>',
+            '<span class="text-ink-400">—</span>',
             DateField::new('birthDate')->renderValue(null),
         );
     }
@@ -37,7 +37,7 @@ final class DateFieldTest extends TestCase
         $result = DateField::new('birthDate')->renderValue(new \DateTimeImmutable('2024-06-15'));
 
         self::assertStringContainsString('15/06/2024', $result);
-        self::assertStringContainsString('text-gray-600', $result);
+        self::assertStringContainsString('text-ink-600', $result);
     }
 
     public function testRenderValueCustomFormat(): void

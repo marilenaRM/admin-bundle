@@ -69,13 +69,13 @@ final class CollectionField extends AbstractField
     public function renderValue(mixed $value): string
     {
         if ($value === null) {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
 
         $items = is_iterable($value) ? iterator_to_array($value, false) : [$value];
 
         if ($items === []) {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
 
         $labels = array_map(

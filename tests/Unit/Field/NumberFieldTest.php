@@ -34,7 +34,7 @@ final class NumberFieldTest extends TestCase
     public static function renderValueProvider(): array
     {
         return [
-            'null'    => [null, '<span class="text-gray-400">—</span>'],
+            'null'    => [null, '<span class="text-ink-400">—</span>'],
             'zero'    => [0, '<span class="font-mono">0.00</span>'],
             'integer' => [42, '<span class="font-mono">42.00</span>'],
             'float'   => [42.5, '<span class="font-mono">42.50</span>'],

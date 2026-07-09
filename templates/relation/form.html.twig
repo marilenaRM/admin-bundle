@@ -8,50 +8,50 @@
 {% block title %}{{ (mode == 'new' ? 'action.new' : 'action.edit')|trans({}, 'LumineAdminBundle') }} — {{ relationManager.label|trans }} — {{ admin.title }}{% endblock %}
 
 {% block breadcrumb %}
-    <a href="{{ path('admin_dashboard') }}" class="hover:text-gray-700 dark:hover:text-gray-200">{{ admin.title }}</a>
+    <a href="{{ path('admin_dashboard') }}" class="hover:text-ink-700 dark:hover:text-ink-200">{{ admin.title }}</a>
     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
     </svg>
-    <a href="{{ path('admin_resource_list', {resourceSlug: resource.slug}) }}" class="hover:text-gray-700 dark:hover:text-gray-200">
+    <a href="{{ path('admin_resource_list', {resourceSlug: resource.slug}) }}" class="hover:text-ink-700 dark:hover:text-ink-200">
         {{ resource.label|trans }}
     </a>
     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
     </svg>
-    <a href="{{ backUrl }}" class="hover:text-gray-700 dark:hover:text-gray-200">
+    <a href="{{ backUrl }}" class="hover:text-ink-700 dark:hover:text-ink-200">
         {{ resource.getEntityLabel(parent) }}
     </a>
     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
     </svg>
-    <span class="text-gray-700 dark:text-gray-200 font-medium">{{ (mode == 'new' ? 'action.new' : 'action.edit')|trans({}, 'LumineAdminBundle') }} — {{ relationManager.label|trans }}</span>
+    <span class="text-ink-700 dark:text-ink-200 font-medium">{{ (mode == 'new' ? 'action.new' : 'action.edit')|trans({}, 'LumineAdminBundle') }} — {{ relationManager.label|trans }}</span>
 {% endblock %}
 
 {% block content %}
     <div class="mb-6 flex items-center gap-4">
         <a href="{{ backUrl }}"
-           class="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition">
+           class="inline-flex items-center gap-1.5 text-sm text-ink-500 dark:text-ink-400 hover:text-ink-700 dark:hover:text-ink-200 transition">
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
             </svg>
             {{ 'action.back'|trans({}, 'LumineAdminBundle') }}
         </a>
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+        <h1 class="text-2xl font-semibold tracking-[var(--tracking-tight)] text-ink-900 dark:text-white">
             {{ (mode == 'new' ? 'action.new' : 'action.edit')|trans({}, 'LumineAdminBundle') }} — {{ relationManager.label|trans }}
         </h1>
     </div>
 
     <div class="mx-auto max-w-2xl">
-        <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
-            {{ form_start(form, {attr: {class: 'divide-y divide-gray-100 dark:divide-gray-700'}}) }}
+        <div class="rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-[var(--shadow-raised)]">
+            {{ form_start(form, {attr: {class: 'divide-y divide-ink-100 dark:divide-ink-700'}}) }}
 
             <div class="space-y-5 p-6">
                 {% include '@LumineAdmin/components/_form_fields.html.twig' %}
             </div>
 
-            <div class="flex items-center justify-end gap-3 px-6 py-4 bg-gray-50 dark:bg-gray-900/30 rounded-b-xl">
+            <div class="flex items-center justify-end gap-3 px-6 py-4 bg-ink-50 dark:bg-ink-900/30 rounded-b-xl">
                 <a href="{{ backUrl }}"
-                   class="rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                   class="rounded-lg border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-800 px-4 py-2 text-sm font-medium text-ink-700 dark:text-ink-200 hover:bg-ink-50 dark:hover:bg-ink-700 transition">
                     {{ 'action.cancel'|trans({}, 'LumineAdminBundle') }}
                 </a>
                 <button type="submit"

@@ -153,7 +153,7 @@ final class AdminControllerTest extends WebTestCase
         $this->assertSame('delivered', $crawler->filter('select[name="df[order_status]"] option[selected]')->attr('value'));
         $values = array_map(
             static fn (\DOMElement $node): string => trim($node->textContent),
-            iterator_to_array($crawler->filter('.text-3xl.font-bold')->slice(0, 3)),
+            iterator_to_array($crawler->filter('[data-lumine-stats-card-value]')->slice(0, 3)),
         );
 
         $this->assertSame(['1', '1', '1'], array_values($values));
@@ -1086,11 +1086,13 @@ final class AdminControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
 
         $content = (string) $this->client->getResponse()->getContent();
-        $this->assertStringContainsString('class="fixed inset-y-0 start-0 z-30 flex w-64 transform flex-col -translate-x-full rtl:translate-x-full lg:translate-x-0 bg-slate-900"', $content);
-        $this->assertStringContainsString('class="flex h-16 shrink-0 items-center justify-between px-6 border-b border-slate-700"', $content);
-        $this->assertStringContainsString('class="min-h-0 flex-1 flex flex-col gap-1 p-4 overflow-y-auto"', $content);
-        $this->assertStringContainsString('class="shrink-0 border-t border-slate-700 p-4"', $content);
-        $this->assertStringNotContainsString('absolute bottom-0 left-0 right-0 border-t border-slate-700 p-4', $content);
+        // The sidebar nav scrolls independently of the header/footer: min-height:0 +
+        // flex-1 + overflow-y-auto on the nav, with a non-absolute (flex sibling) footer.
+        // (Neutral colours/spacing are asserted loosely so the design system can evolve.)
+        $this->assertStringContainsString('min-h-0 flex-1 flex flex-col', $content);
+        $this->assertStringContainsString('overflow-y-auto', $content);
+        $this->assertStringContainsString('shrink-0 border-t', $content);
+        $this->assertStringNotContainsString('absolute bottom-0 left-0 right-0 border-t', $content);
     }
 
     // --- Navigation badge ---

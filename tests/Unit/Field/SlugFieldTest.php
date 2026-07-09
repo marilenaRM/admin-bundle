@@ -50,12 +50,12 @@ final class SlugFieldTest extends TestCase
 
     public function testRenderValueNull(): void
     {
-        self::assertSame('<span class="text-gray-400">—</span>', SlugField::make('slug')->renderValue(null));
+        self::assertSame('<span class="text-ink-400">—</span>', SlugField::make('slug')->renderValue(null));
     }
 
     public function testRenderValueEmptyString(): void
     {
-        self::assertSame('<span class="text-gray-400">—</span>', SlugField::make('slug')->renderValue(''));
+        self::assertSame('<span class="text-ink-400">—</span>', SlugField::make('slug')->renderValue(''));
     }
 
     public function testRenderValueNormalSlug(): void

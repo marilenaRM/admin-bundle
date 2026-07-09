@@ -52,14 +52,14 @@
 
 {%- block form_label -%}
     {%- if label is not same as(false) -%}
-        {%- set label_attr = label_attr|merge({class: (label_attr.class|default('') ~ ' block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5')|trim}) -%}
+        {%- set label_attr = label_attr|merge({class: (label_attr.class|default('') ~ ' block text-sm font-medium text-ink-700 dark:text-ink-300 mb-1.5')|trim}) -%}
         {{- parent() -}}
     {%- endif -%}
 {%- endblock form_label -%}
 
 {%- block form_help -%}
     {%- if help is not empty -%}
-        {%- set help_attr = help_attr|merge({class: (help_attr.class|default('') ~ ' mt-1 text-xs text-gray-500 dark:text-gray-400')|trim}) -%}
+        {%- set help_attr = help_attr|merge({class: (help_attr.class|default('') ~ ' mt-1 text-xs text-ink-500 dark:text-ink-400')|trim}) -%}
         {{- parent() -}}
     {%- endif -%}
 {%- endblock form_help -%}
@@ -82,20 +82,20 @@
 {%- block form_widget_simple -%}
     {%- set type = type|default('text') -%}
     {%- if type == 'range' or type == 'color' -%}
-        {%- set attr = attr|merge({class: (attr.class|default('') ~ ' block h-10 w-full cursor-pointer rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 shadow-sm')|trim}) -%}
+        {%- set attr = attr|merge({class: (attr.class|default('') ~ ' block h-10 w-full cursor-pointer rounded-lg border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-900 shadow-sm')|trim}) -%}
     {%- else -%}
-        {%- set attr = attr|merge({class: (attr.class|default('') ~ ' block w-full rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm text-gray-900 dark:text-white placeholder-gray-400 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition disabled:cursor-not-allowed disabled:opacity-60')|trim}) -%}
+        {%- set attr = attr|merge({class: (attr.class|default('') ~ ' block w-full rounded-lg border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-900 px-3 py-2 text-sm text-ink-900 dark:text-white placeholder-ink-400 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition disabled:cursor-not-allowed disabled:opacity-60')|trim}) -%}
     {%- endif -%}
     {{- parent() -}}
 {%- endblock form_widget_simple -%}
 
 {%- block textarea_widget -%}
-    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' block w-full rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm text-gray-900 dark:text-white placeholder-gray-400 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition disabled:cursor-not-allowed disabled:opacity-60')|trim}) -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' block w-full rounded-lg border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-900 px-3 py-2 text-sm text-ink-900 dark:text-white placeholder-ink-400 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition disabled:cursor-not-allowed disabled:opacity-60')|trim}) -%}
     {{- parent() -}}
 {%- endblock textarea_widget -%}
 
 {%- block choice_widget_collapsed -%}
-    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' block w-full rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm text-gray-900 dark:text-white shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition disabled:cursor-not-allowed disabled:opacity-60')|trim}) -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' block w-full rounded-lg border border-ink-200 dark:border-ink-600 bg-white dark:bg-ink-900 px-3 py-2 text-sm text-ink-900 dark:text-white shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition disabled:cursor-not-allowed disabled:opacity-60')|trim}) -%}
     {{- parent() -}}
 {%- endblock choice_widget_collapsed -%}
 
@@ -104,43 +104,43 @@
         {%- for child in form -%}
             <div class="flex items-center gap-2">
                 {{- form_widget(child) -}}
-                {{- form_label(child, null, {label_attr: {class: 'text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer'}}) -}}
+                {{- form_label(child, null, {label_attr: {class: 'text-sm font-medium text-ink-700 dark:text-ink-300 cursor-pointer'}}) -}}
             </div>
         {%- endfor -%}
     </div>
 {%- endblock choice_widget_expanded -%}
 
 {%- block checkbox_widget -%}
-    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' mt-0.5 h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60')|trim}) -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' mt-0.5 h-4 w-4 rounded border-ink-300 dark:border-ink-600 text-primary-600 focus:ring-primary-500 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60')|trim}) -%}
     {{- parent() -}}
 {%- endblock checkbox_widget -%}
 
 {%- block radio_widget -%}
-    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' mt-0.5 h-4 w-4 border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60')|trim}) -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' mt-0.5 h-4 w-4 border-ink-300 dark:border-ink-600 text-primary-600 focus:ring-primary-500 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60')|trim}) -%}
     {{- parent() -}}
 {%- endblock radio_widget -%}
 
 {%- block file_widget -%}
-    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' block w-full text-sm text-gray-700 dark:text-gray-300 file:me-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100 dark:file:bg-primary-900/30 dark:file:text-primary-300 cursor-pointer')|trim}) -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' block w-full text-sm text-ink-700 dark:text-ink-300 file:me-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100 dark:file:bg-primary-900/30 dark:file:text-primary-300 cursor-pointer')|trim}) -%}
     {{- parent() -}}
 {%- endblock file_widget -%}
 
 {%- block collection_widget -%}
-    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' space-y-3 rounded-lg border border-gray-200 dark:border-gray-600 p-3')|trim}) -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' space-y-3 rounded-lg border border-ink-200 dark:border-ink-600 p-3')|trim}) -%}
     {{- parent() -}}
 {%- endblock collection_widget -%}
 
 {%- block button_widget -%}
-    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' inline-flex items-center justify-center rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-600 transition disabled:cursor-not-allowed disabled:opacity-60')|trim}) -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' inline-flex items-center justify-center rounded-lg border border-ink-300 dark:border-ink-600 bg-white dark:bg-ink-700 px-4 py-2 text-sm font-medium text-ink-700 dark:text-ink-200 shadow-sm hover:bg-ink-50 dark:hover:bg-ink-600 transition disabled:cursor-not-allowed disabled:opacity-60')|trim}) -%}
     {{- parent() -}}
 {%- endblock button_widget -%}
 
 {%- block submit_widget -%}
-    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' inline-flex items-center justify-center rounded-lg border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900 transition disabled:cursor-not-allowed disabled:opacity-60')|trim}) -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' inline-flex items-center justify-center rounded-lg border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:focus:ring-offset-ink-900 transition disabled:cursor-not-allowed disabled:opacity-60')|trim}) -%}
     {{- parent() -}}
 {%- endblock submit_widget -%}
 
 {%- block reset_widget -%}
-    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' inline-flex items-center justify-center rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-600 transition')|trim}) -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' inline-flex items-center justify-center rounded-lg border border-ink-300 dark:border-ink-600 bg-white dark:bg-ink-700 px-4 py-2 text-sm font-medium text-ink-700 dark:text-ink-200 shadow-sm hover:bg-ink-50 dark:hover:bg-ink-600 transition')|trim}) -%}
     {{- parent() -}}
 {%- endblock reset_widget -%}

@@ -96,7 +96,7 @@ final class RepeaterFieldTest extends TestCase
     public function testRenderValueNull(): void
     {
         self::assertSame(
-            '<span class="text-gray-400">—</span>',
+            '<span class="text-ink-400">—</span>',
             RepeaterField::forType('items', TextType::class)->renderValue(null),
         );
     }
@@ -104,7 +104,7 @@ final class RepeaterFieldTest extends TestCase
     public function testRenderValueEmptyArray(): void
     {
         self::assertSame(
-            '<span class="text-gray-400">—</span>',
+            '<span class="text-ink-400">—</span>',
             RepeaterField::forType('items', TextType::class)->renderValue([]),
         );
     }

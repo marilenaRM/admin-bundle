@@ -121,7 +121,7 @@ final class AbstractFieldTest extends TestCase
     public static function renderValueProvider(): array
     {
         return [
-            'null'         => [null, '<span class="text-gray-400">—</span>'],
+            'null'         => [null, '<span class="text-ink-400">—</span>'],
             'empty string' => ['', ''],
             'plain string' => ['hello', 'hello'],
             'xss escaped'  => ['<script>alert(1)</script>', '&lt;script&gt;alert(1)&lt;/script&gt;'],
@@ -240,7 +240,7 @@ final class AbstractFieldTest extends TestCase
     public function testBadgeNullAlwaysReturnsDash(): void
     {
         $html = TextField::new('name')->badge()->colors(['active' => 'green'])->renderValue(null);
-        self::assertSame('<span class="text-gray-400">—</span>', $html);
+        self::assertSame('<span class="text-ink-400">—</span>', $html);
     }
 
     public function testBadgeEscapesXssInLabel(): void

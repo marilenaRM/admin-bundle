@@ -34,7 +34,7 @@ final class DateTimeField extends AbstractField
     public function renderValue(mixed $value): string
     {
         if ($value === null) {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
 
         if ($value instanceof \DateTimeInterface) {
@@ -43,7 +43,7 @@ final class DateTimeField extends AbstractField
 
             return $this->isBadge()
                 ? $this->wrapWithBadge($escaped, $formatted)
-                : '<span class="text-gray-600 text-sm">' . $escaped . '</span>';
+                : '<span class="text-ink-600 text-sm">' . $escaped . '</span>';
         }
 
         $escaped = htmlspecialchars((string) $value, ENT_QUOTES);

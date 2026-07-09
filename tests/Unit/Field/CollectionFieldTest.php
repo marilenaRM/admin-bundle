@@ -63,7 +63,7 @@ final class CollectionFieldTest extends TestCase
     public function testRenderValueNull(): void
     {
         self::assertSame(
-            '<span class="text-gray-400">—</span>',
+            '<span class="text-ink-400">—</span>',
             CollectionField::forType('tags', TextType::class)->renderValue(null),
         );
     }
@@ -71,7 +71,7 @@ final class CollectionFieldTest extends TestCase
     public function testRenderValueEmptyCollection(): void
     {
         self::assertSame(
-            '<span class="text-gray-400">—</span>',
+            '<span class="text-ink-400">—</span>',
             CollectionField::forType('tags', TextType::class)->renderValue([]),
         );
     }

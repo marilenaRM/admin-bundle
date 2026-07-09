@@ -2,18 +2,18 @@
         data-action="close->lumine-modal-action#onDialogClose click->lumine-modal-action#backdropClick"
         aria-modal="true"
         aria-labelledby="modal-action-title"
-        class="rounded-xl shadow-xl bg-white dark:bg-gray-800 p-0 max-w-lg w-full border-0 backdrop:bg-gray-900/60 backdrop:backdrop-blur-sm m-auto">
-    <div class="px-6 pt-6 pb-2 border-b border-gray-100 dark:border-gray-700">
+        class="rounded-xl shadow-[var(--shadow-popover)] bg-white dark:bg-ink-800 p-0 max-w-lg w-full border-0 backdrop:bg-ink-900/60 backdrop:backdrop-blur-sm m-auto">
+    <div class="px-6 pt-6 pb-2 border-b border-ink-100 dark:border-ink-700">
         <div class="flex items-center gap-2">
             <span class="hidden" data-lumine-modal-action-target="modalIcon"></span>
             <span class="hidden h-2 w-2 rounded-full" data-lumine-modal-action-target="modalColorBadge"></span>
-            <h2 id="modal-action-title" class="text-lg font-semibold text-gray-900 dark:text-white" data-lumine-modal-action-target="modalTitle"></h2>
+            <h2 id="modal-action-title" class="text-lg font-semibold tracking-[var(--tracking-tight)] text-ink-900 dark:text-white" data-lumine-modal-action-target="modalTitle"></h2>
         </div>
-        <p class="hidden text-sm text-gray-500 dark:text-gray-400 mt-1" data-lumine-modal-action-target="modalHeading"></p>
-        <p class="hidden text-sm text-gray-400 dark:text-gray-500 mt-1" data-lumine-modal-action-target="modalDescription"></p>
+        <p class="hidden text-sm text-ink-500 dark:text-ink-400 mt-1" data-lumine-modal-action-target="modalHeading"></p>
+        <p class="hidden text-sm text-ink-400 dark:text-ink-500 mt-1" data-lumine-modal-action-target="modalDescription"></p>
     </div>
     <turbo-frame id="modal-action-frame" data-lumine-modal-action-target="frame" class="block">
-        <div class="flex items-center justify-center p-12 text-gray-400">
+        <div class="flex items-center justify-center p-12 text-ink-400">
             <svg class="h-6 w-6 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>

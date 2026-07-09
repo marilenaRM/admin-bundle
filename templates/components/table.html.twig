@@ -1,27 +1,27 @@
 {% set actionGroups = actionGroups ?? [] %}
 {% set columnLayout = columnLayout ?? fields %}
 {% set hasActionColumn = actions.has('show') or actions.has('edit') or actions.has('delete') or actions.has('force_delete') or (rowActions is defined and rowActions is not empty) or (modalActions is defined and not modalActions.isEmpty) or (actionGroups is defined and actionGroups is not empty) %}
-<div class="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
+<div class="overflow-hidden rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-[var(--shadow-raised)]">
     {% if rows is empty %}
         <div class="p-12 text-center">
-            <svg class="mx-auto h-12 w-12 text-gray-300 dark:text-gray-600" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor">
+            <svg class="mx-auto h-12 w-12 text-ink-300 dark:text-ink-600" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 0 1 0 3.75H5.625a1.875 1.875 0 0 1 0-3.75Z" />
             </svg>
-            <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-4 text-sm text-ink-500 dark:text-ink-400">
                 {% if q %}{{ 'table.no_results'|trans({'%query%': q}, 'LumineAdminBundle') }}{% else %}{{ 'table.empty'|trans({}, 'LumineAdminBundle') }}{% endif %}
             </p>
         </div>
     {% else %}
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                <thead class="bg-gray-50 dark:bg-gray-900/50">
+            <table class="min-w-full divide-y divide-ink-200 dark:divide-ink-700">
+                <thead class="bg-ink-50 dark:bg-ink-900/50">
                     <tr>
                         {% if bulkActions is defined and not bulkActions.isEmpty %}
                             <th scope="col" class="w-10 px-4 py-3">
                                 <input type="checkbox"
                                        data-lumine-bulk-target="selectAll"
                                        data-action="change->lumine-bulk#toggleAll"
-                                       class="h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500 cursor-pointer">
+                                       class="h-4 w-4 rounded border-ink-300 dark:border-ink-600 text-primary-600 focus:ring-primary-500 cursor-pointer">
                             </th>
                         {% endif %}
                         {% if isReorderable is defined and isReorderable and (sort == '' or sort == resource.reorderField) %}
@@ -30,20 +30,20 @@
                         {% for slot in columnLayout %}
                             {% if slot is instanceof('Sensiolabs\\LumineAdminBundle\\Field\\StackedColumnInterface') %}
                                 <th scope="col"
-                                    class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                    class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-[var(--tracking-label)] text-ink-500 dark:text-ink-400">
                                     {{ slot.label|trans }}
                                 </th>
                             {% else %}
                                 <th scope="col"
                                     {% if slot.name in toggleableFieldNames %}data-lumine-table-columns-target="column" data-column-name="{{ slot.name }}"{% endif %}
-                                    class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                    class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-[var(--tracking-label)] text-ink-500 dark:text-ink-400">
                                     {% if slot.sortable %}
                                         {% set defaultDir = slot.defaultSortDirection ?? 'ASC' %}
                                         {% set nextDir = (sort == slot.name) ? (dir == 'ASC' ? 'DESC' : 'ASC') : defaultDir %}
                                         <a href="{{ path('admin_resource_list', {resourceSlug: resourceSlug, sort: slot.name, dir: nextDir, q: q, filters: filters, showDeleted: showDeleted, groupBy: groupBy ?? '', groupDir: groupDir ?? 'asc'}) }}"
-                                           class="group inline-flex items-center gap-1 hover:text-gray-700 dark:hover:text-gray-200 transition">
+                                           class="group inline-flex items-center gap-1 hover:text-ink-700 dark:hover:text-ink-200 transition">
                                             {{ slot.label|trans }}
-                                            <span class="{{ sort == slot.name ? 'text-primary-500' : 'text-gray-300 dark:text-gray-600 group-hover:text-gray-400' }}">
+                                            <span class="{{ sort == slot.name ? 'text-primary-500' : 'text-ink-300 dark:text-ink-600 group-hover:text-ink-400' }}">
                                                 {% if sort == slot.name and dir == 'ASC' %}↑{% elseif sort == slot.name and dir == 'DESC' %}↓{% else %}↕{% endif %}
                                             </span>
                                         </a>
@@ -58,7 +58,7 @@
                         {% endif %}
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                <tbody class="divide-y divide-ink-100 dark:divide-ink-700">
                     {% set _displayRows = (rowGroups is defined and rowGroups is not null) ? rowGroups : rows %}
                     {% set _prevGroupKey = null %}
                     {% for row in _displayRows %}
@@ -68,8 +68,8 @@
                                 {% if bulkActions is defined and not bulkActions.isEmpty %}{% set _colCount = _colCount + 1 %}{% endif %}
                                 {% if isReorderable is defined and isReorderable and (sort == '' or sort == resource.reorderField) %}{% set _colCount = _colCount + 1 %}{% endif %}
                                 {% if hasActionColumn %}{% set _colCount = _colCount + 1 %}{% endif %}
-                                <tr class="group-header lumine-group-header bg-gray-50 dark:bg-gray-900/40" data-lumine-group-key="{{ row.groupKey }}">
-                                    <td colspan="{{ _colCount }}" class="px-4 py-2 text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400">
+                                <tr class="group-header lumine-group-header bg-ink-50 dark:bg-ink-900/40" data-lumine-group-key="{{ row.groupKey }}">
+                                    <td colspan="{{ _colCount }}" class="px-4 py-2 text-xs font-semibold uppercase tracking-[var(--tracking-label)] text-ink-600 dark:text-ink-400">
                                         {{ row.groupLabel }}
                                     </td>
                                 </tr>
@@ -79,7 +79,7 @@
                         {% set showState = row.actionStates.show ?? {visible: true, disabled: false} %}
                         {% set isRowClickable = actions.has('show') and row.canShow is defined and row.canShow and showState.visible and not showState.disabled %}
                         <tr id="row-{{ row.id }}"
-                            class="group hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors {{ row.isDeleted is defined and row.isDeleted ? 'opacity-60' : '' }}{{ isRowClickable ? ' cursor-pointer' : '' }}"
+                            class="group hover:bg-ink-50 dark:hover:bg-ink-700/50 transition-colors {{ row.isDeleted is defined and row.isDeleted ? 'opacity-60' : '' }}{{ isRowClickable ? ' cursor-pointer' : '' }}"
                             {% if isRowClickable %}
                                 data-controller="lumine-row-link"
                                 data-lumine-row-link-url-value="{{ path('admin_resource_show', {resourceSlug: resourceSlug, id: row.id}) }}"
@@ -94,13 +94,13 @@
                                     <input type="checkbox" value="{{ row.id }}"
                                            data-lumine-bulk-target="checkbox"
                                            data-action="change->lumine-bulk#toggle"
-                                           class="h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500 cursor-pointer">
+                                           class="h-4 w-4 rounded border-ink-300 dark:border-ink-600 text-primary-600 focus:ring-primary-500 cursor-pointer">
                                 </td>
                             {% endif %}
                             {% if isReorderable is defined and isReorderable and (sort == '' or sort == resource.reorderField) %}
                                 {% if row.canEdit %}
                                     <td class="w-8 px-2 py-3 cursor-grab" data-lumine-reorder-target="handle">
-                                        <svg class="h-4 w-4 text-gray-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                        <svg class="h-4 w-4 text-ink-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                             <path d="M8.5 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm7 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm-7 7a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm7 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm-7 7a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm7 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/>
                                         </svg>
                                     </td>
@@ -110,7 +110,7 @@
                             {% endif %}
                             {% for slot in columnLayout %}
                                 {% if slot is instanceof('Sensiolabs\\LumineAdminBundle\\Field\\StackedColumnInterface') %}
-                                    <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+                                    <td class="px-4 py-3 text-sm text-ink-700 dark:text-ink-300">
                                         <div class="flex flex-col gap-0.5">
                                             {% for childField in slot.stackedFields %}
                                                 {% if childField.isShownOnIndex %}
@@ -146,7 +146,7 @@
                                     </td>
                                 {% else %}
                                     <td {% if slot.name in toggleableFieldNames %}data-lumine-table-columns-target="column" data-column-name="{{ slot.name }}"{% endif %}
-                                        class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300 whitespace-nowrap">
+                                        class="px-4 py-3 text-sm text-ink-700 dark:text-ink-300 whitespace-nowrap">
                                         {% set copyText = row.copyValues[slot.name] ?? null %}
                                         {% if copyText is not null %}
                                             <span
@@ -189,15 +189,15 @@
                                                            target="{{ rowAction.target|e('html_attr') }}"
                                                            rel="noopener noreferrer"
                                                            {% if rowActionTooltip %}title="{{ rowActionTooltip|e('html_attr') }}" aria-label="{{ rowActionTooltip|e('html_attr') }}"{% endif %}
-                                                           class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">{{ rowAction.label|trans }}</a>
+                                                           class="rounded-md px-2.5 py-1.5 text-xs font-medium text-ink-600 dark:text-ink-400 hover:bg-ink-100 dark:hover:bg-ink-700 hover:text-ink-900 dark:hover:text-white transition">{{ rowAction.label|trans }}</a>
                                                     {% elseif rowActionState.disabled %}
                                                         <button type="button" disabled aria-disabled="true"
                                                                 {% if rowActionTooltip %}title="{{ rowActionTooltip|e('html_attr') }}" aria-label="{{ rowActionTooltip|e('html_attr') }}"{% endif %}
-                                                                class="cursor-not-allowed rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-400 opacity-60">{{ rowAction.label|trans }}</button>
+                                                                class="cursor-not-allowed rounded-md px-2.5 py-1.5 text-xs font-medium text-ink-400 opacity-60">{{ rowAction.label|trans }}</button>
                                                     {% else %}
                                                         <a href="{{ row.rowActionUrls[rowAction.name] ?? '#' }}"
                                                            {% if rowActionTooltip %}title="{{ rowActionTooltip|e('html_attr') }}" aria-label="{{ rowActionTooltip|e('html_attr') }}"{% endif %}
-                                                           class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">{{ rowAction.label|trans }}</a>
+                                                           class="rounded-md px-2.5 py-1.5 text-xs font-medium text-ink-600 dark:text-ink-400 hover:bg-ink-100 dark:hover:bg-ink-700 hover:text-ink-900 dark:hover:text-white transition">{{ rowAction.label|trans }}</a>
                                                     {% endif %}
                                                 {% endif %}
                                             {% endfor %}
@@ -218,7 +218,7 @@
                                                             data-lumine-modal-action-heading-param="{{ modalAction.modalHeading }}"
                                                             data-lumine-modal-action-description-param="{{ modalAction.modalDescription }}"
                                                             {% if modalActionTooltip %}title="{{ modalActionTooltip|e('html_attr') }}" aria-label="{{ modalActionTooltip|e('html_attr') }}"{% endif %}
-                                                            class="rounded-md px-2.5 py-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 hover:text-indigo-700 dark:hover:text-indigo-300 transition disabled:cursor-not-allowed disabled:opacity-50">
+                                                            class="rounded-md px-2.5 py-1.5 text-xs font-medium text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/30 hover:text-primary-700 dark:hover:text-primary-300 transition disabled:cursor-not-allowed disabled:opacity-50">
                                                         {{ modalAction.label|trans }}
                                                     </button>
                                                 {% endif %}
@@ -238,7 +238,7 @@
                                                             data-action="click->lumine-dropdown#toggle"
                                                             aria-haspopup="menu"
                                                             aria-expanded="false"
-                                                            class="inline-flex items-center rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
+                                                            class="inline-flex items-center rounded-md px-2.5 py-1.5 text-xs font-medium text-ink-600 dark:text-ink-400 hover:bg-ink-100 dark:hover:bg-ink-700 hover:text-ink-900 dark:hover:text-white transition">
                                                         <span class="sr-only">{{ group.label|trans }}</span>
                                                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm8 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm6 2a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>
                                                     </button>
@@ -247,7 +247,7 @@
                                                         aria-label="{{ group.label|trans }}"
                                                         hidden
                                                         inert
-                                                        class="absolute end-0 z-10 mt-1 w-44 origin-top-right rtl:origin-top-left rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 py-1 shadow-lg transition">
+                                                        class="absolute end-0 z-10 mt-1 w-44 origin-top-right rtl:origin-top-left rounded-lg border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 py-1 shadow-[var(--shadow-popover)] transition">
                                                         {% set rowActionNames = group.rowActions|map(a => a.name) %}
                                                         {% for item in visibleGroupItems %}
                                                             {% set groupItemState = row.groupItemStates[group.name][item.name] %}
@@ -257,11 +257,11 @@
                                                                         {% if groupItemState.disabled %}
                                                                             <button type="button" role="menuitem" tabindex="-1" disabled aria-disabled="true"
                                                                                     {% if groupItemTooltip %}title="{{ groupItemTooltip|e('html_attr') }}" aria-label="{{ groupItemTooltip|e('html_attr') }}"{% endif %}
-                                                                                    class="block w-full cursor-not-allowed px-4 py-2 text-start text-xs text-gray-400 opacity-60">{{ item.label|trans }}</button>
+                                                                                    class="block w-full cursor-not-allowed px-4 py-2 text-start text-xs text-ink-400 opacity-60">{{ item.label|trans }}</button>
                                                                         {% else %}
                                                                             <a role="menuitem" tabindex="-1" href="{{ row.groupItemUrls[group.name][item.name] ?? '#' }}"
                                                                                {% if groupItemTooltip %}title="{{ groupItemTooltip|e('html_attr') }}" aria-label="{{ groupItemTooltip|e('html_attr') }}"{% endif %}
-                                                                               class="block px-4 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">{{ item.label|trans }}</a>
+                                                                               class="block px-4 py-2 text-xs text-ink-700 dark:text-ink-300 hover:bg-ink-100 dark:hover:bg-ink-700">{{ item.label|trans }}</a>
                                                                         {% endif %}
                                                                     </li>
                                                                 {% else %}
@@ -280,7 +280,7 @@
                                                                                     data-lumine-modal-action-heading-param="{{ item.modalHeading }}"
                                                                                     data-lumine-modal-action-description-param="{{ item.modalDescription }}"
                                                                                     {% if groupItemTooltip %}title="{{ groupItemTooltip|e('html_attr') }}" aria-label="{{ groupItemTooltip|e('html_attr') }}"{% endif %}
-                                                                                    class="block w-full text-start px-4 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-50">{{ item.label|trans }}</button>
+                                                                                    class="block w-full text-start px-4 py-2 text-xs text-ink-700 dark:text-ink-300 hover:bg-ink-100 dark:hover:bg-ink-700 disabled:cursor-not-allowed disabled:opacity-50">{{ item.label|trans }}</button>
                                                                         </li>
                                                                     {% endif %}
                                                                 {% endif %}
@@ -295,11 +295,11 @@
                                                         {% if primaryState.disabled %}
                                                             <button type="button" disabled aria-disabled="true"
                                                                     {% if primaryTooltip %}title="{{ primaryTooltip|e('html_attr') }}" aria-label="{{ primaryTooltip|e('html_attr') }}"{% endif %}
-                                                                    class="inline-flex items-center rounded-s-md border border-gray-300 dark:border-gray-600 cursor-not-allowed px-2.5 py-1.5 text-xs font-medium text-gray-400 opacity-60">{{ group.primaryAction.label|trans }}</button>
+                                                                    class="inline-flex items-center rounded-s-md border border-ink-300 dark:border-ink-600 cursor-not-allowed px-2.5 py-1.5 text-xs font-medium text-ink-400 opacity-60">{{ group.primaryAction.label|trans }}</button>
                                                         {% else %}
                                                             <a href="{{ row.groupItemUrls[group.name][group.primaryAction.name] ?? '#' }}"
                                                                {% if primaryTooltip %}title="{{ primaryTooltip|e('html_attr') }}" aria-label="{{ primaryTooltip|e('html_attr') }}"{% endif %}
-                                                               class="inline-flex items-center rounded-s-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2.5 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition">{{ group.primaryAction.label|trans }}</a>
+                                                               class="inline-flex items-center rounded-s-md border border-ink-300 dark:border-ink-600 bg-white dark:bg-ink-800 px-2.5 py-1.5 text-xs font-medium text-ink-700 dark:text-ink-300 hover:bg-ink-50 dark:hover:bg-ink-700 transition">{{ group.primaryAction.label|trans }}</a>
                                                         {% endif %}
                                                     {% else %}
                                                         <button type="button"
@@ -313,7 +313,7 @@
                                                                 data-lumine-modal-action-heading-param="{{ group.primaryAction.modalHeading }}"
                                                                 data-lumine-modal-action-description-param="{{ group.primaryAction.modalDescription }}"
                                                                 {% if primaryTooltip %}title="{{ primaryTooltip|e('html_attr') }}" aria-label="{{ primaryTooltip|e('html_attr') }}"{% endif %}
-                                                                class="inline-flex items-center rounded-s-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2.5 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition disabled:cursor-not-allowed disabled:opacity-50">{{ group.primaryAction.label|trans }}</button>
+                                                                class="inline-flex items-center rounded-s-md border border-ink-300 dark:border-ink-600 bg-white dark:bg-ink-800 px-2.5 py-1.5 text-xs font-medium text-ink-700 dark:text-ink-300 hover:bg-ink-50 dark:hover:bg-ink-700 transition disabled:cursor-not-allowed disabled:opacity-50">{{ group.primaryAction.label|trans }}</button>
                                                     {% endif %}
                                                     <div class="relative inline-block text-start" data-controller="lumine-dropdown" data-action="keydown->lumine-dropdown#onKeydown">
                                                         <button type="button"
@@ -321,7 +321,7 @@
                                                                 data-action="click->lumine-dropdown#toggle"
                                                                 aria-haspopup="menu"
                                                                 aria-expanded="false"
-                                                                class="inline-flex items-center rounded-e-md border border-s-0 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
+                                                                class="inline-flex items-center rounded-e-md border border-s-0 border-ink-300 dark:border-ink-600 bg-white dark:bg-ink-800 px-2 py-1.5 text-xs font-medium text-ink-600 dark:text-ink-400 hover:bg-ink-50 dark:hover:bg-ink-700 hover:text-ink-900 dark:hover:text-white transition">
                                                             <span class="sr-only">{{ group.label|trans }}</span>
                                                             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm8 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm6 2a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>
                                                         </button>
@@ -330,7 +330,7 @@
                                                             aria-label="{{ group.label|trans }}"
                                                             hidden
                                                             inert
-                                                            class="absolute end-0 z-10 mt-1 w-44 origin-top-right rtl:origin-top-left rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 py-1 shadow-lg transition">
+                                                            class="absolute end-0 z-10 mt-1 w-44 origin-top-right rtl:origin-top-left rounded-lg border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 py-1 shadow-[var(--shadow-popover)] transition">
                                                             {% set rowActionNames = group.rowActions|map(a => a.name) %}
                                                             {% set caretItems = visibleGroupItems|filter(item => item.name != group.primaryAction.name) %}
                                                             {% for item in caretItems %}
@@ -341,11 +341,11 @@
                                                                             {% if groupItemState.disabled %}
                                                                                 <button type="button" role="menuitem" tabindex="-1" disabled aria-disabled="true"
                                                                                         {% if groupItemTooltip %}title="{{ groupItemTooltip|e('html_attr') }}" aria-label="{{ groupItemTooltip|e('html_attr') }}"{% endif %}
-                                                                                        class="block w-full cursor-not-allowed px-4 py-2 text-start text-xs text-gray-400 opacity-60">{{ item.label|trans }}</button>
+                                                                                        class="block w-full cursor-not-allowed px-4 py-2 text-start text-xs text-ink-400 opacity-60">{{ item.label|trans }}</button>
                                                                             {% else %}
                                                                                 <a role="menuitem" tabindex="-1" href="{{ row.groupItemUrls[group.name][item.name] ?? '#' }}"
                                                                                    {% if groupItemTooltip %}title="{{ groupItemTooltip|e('html_attr') }}" aria-label="{{ groupItemTooltip|e('html_attr') }}"{% endif %}
-                                                                                   class="block px-4 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">{{ item.label|trans }}</a>
+                                                                                   class="block px-4 py-2 text-xs text-ink-700 dark:text-ink-300 hover:bg-ink-100 dark:hover:bg-ink-700">{{ item.label|trans }}</a>
                                                                             {% endif %}
                                                                         </li>
                                                                     {% else %}
@@ -364,7 +364,7 @@
                                                                                         data-lumine-modal-action-heading-param="{{ item.modalHeading }}"
                                                                                         data-lumine-modal-action-description-param="{{ item.modalDescription }}"
                                                                                         {% if groupItemTooltip %}title="{{ groupItemTooltip|e('html_attr') }}" aria-label="{{ groupItemTooltip|e('html_attr') }}"{% endif %}
-                                                                                        class="block w-full text-start px-4 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-50">{{ item.label|trans }}</button>
+                                                                                        class="block w-full text-start px-4 py-2 text-xs text-ink-700 dark:text-ink-300 hover:bg-ink-100 dark:hover:bg-ink-700 disabled:cursor-not-allowed disabled:opacity-50">{{ item.label|trans }}</button>
                                                                             </li>
                                                                         {% endif %}
                                                                     {% endif %}
@@ -378,7 +378,7 @@
                                         {% endif %}
                                         {% if isRowClickable %}
                                             <a href="{{ path('admin_resource_show', {resourceSlug: resourceSlug, id: row.id}) }}"
-                                               class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
+                                               class="rounded-md px-2.5 py-1.5 text-xs font-medium text-ink-600 dark:text-ink-400 hover:bg-ink-100 dark:hover:bg-ink-700 hover:text-ink-900 dark:hover:text-white transition">
                                                 {{ 'action.show'|trans({}, 'LumineAdminBundle') }}
                                             </a>
                                         {% endif %}
@@ -388,12 +388,12 @@
                                                 <button type="button"
                                                         data-action="click->lumine-modal-crud#open"
                                                         data-lumine-modal-crud-url-param="{{ path('admin_resource_modal_form', {resourceSlug: resourceSlug, action: 'edit', id: row.id}) }}"
-                                                        class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
+                                                        class="rounded-md px-2.5 py-1.5 text-xs font-medium text-ink-600 dark:text-ink-400 hover:bg-ink-100 dark:hover:bg-ink-700 hover:text-ink-900 dark:hover:text-white transition">
                                                     {{ 'action.edit'|trans({}, 'LumineAdminBundle') }}
                                                 </button>
                                             {% else %}
                                                 <a href="{{ path('admin_resource_edit', {resourceSlug: resourceSlug, id: row.id, _redirect: app.request.requestUri}) }}"
-                                                   class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition">
+                                                   class="rounded-md px-2.5 py-1.5 text-xs font-medium text-ink-600 dark:text-ink-400 hover:bg-ink-100 dark:hover:bg-ink-700 hover:text-ink-900 dark:hover:text-white transition">
                                                     {{ 'action.edit'|trans({}, 'LumineAdminBundle') }}
                                                 </a>
                                             {% endif %}
@@ -445,7 +445,7 @@
                     {% endfor %}
                 </tbody>
                 {% if summaries is defined and summaries is not empty %}
-                    <tfoot data-lumine-table-summaries class="divide-y divide-gray-200 dark:divide-gray-700 border-t-2 border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/40">
+                    <tfoot data-lumine-table-summaries class="divide-y divide-ink-200 dark:divide-ink-700 border-t-2 border-ink-200 dark:border-ink-700 bg-ink-50/70 dark:bg-ink-900/40">
                         {% for scope, label in {page: 'table.summary_page', total: 'table.summary_total'} %}
                             <tr data-lumine-table-summary="{{ scope }}">
                                 {% if bulkActions is defined and not bulkActions.isEmpty %}
@@ -455,9 +455,9 @@
                                     <td class="px-4 py-2"></td>
                                 {% endif %}
                                 {% for slot in columnLayout %}
-                                    <td class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 whitespace-nowrap">
+                                    <td class="px-4 py-2 text-sm text-ink-700 dark:text-ink-300 whitespace-nowrap">
                                         {% if loop.first %}
-                                            <span class="me-2 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">{{ label|trans({}, 'LumineAdminBundle') }}</span>
+                                            <span class="me-2 text-xs font-semibold uppercase tracking-[var(--tracking-label)] text-ink-500 dark:text-ink-400">{{ label|trans({}, 'LumineAdminBundle') }}</span>
                                         {% endif %}
                                         {% if slot is not instanceof('Sensiolabs\\LumineAdminBundle\\Field\\StackedColumnInterface') and summaries[slot.name] is defined %}
                                             <span data-lumine-table-summary-value="{{ slot.name }}">{{ attribute(summaries[slot.name], scope)|raw }}</span>

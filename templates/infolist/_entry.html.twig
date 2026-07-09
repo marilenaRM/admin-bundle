@@ -1,13 +1,13 @@
 {% set compact = compact|default(false) %}
 {% set content %}
     {% if item.empty %}
-        <span class="text-gray-400">{{ item.entry.getPlaceholder()|trans }}</span>
+        <span class="text-ink-400">{{ item.entry.getPlaceholder()|trans }}</span>
     {% elseif item.type == 'badge' %}
-        {% set badgeClass = item.color == 'green' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' : (item.color == 'red' ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300' : (item.color == 'yellow' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300' : (item.color == 'blue' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300' : (item.color == 'indigo' ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300' : (item.color == 'purple' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300' : (item.color == 'pink' ? 'bg-pink-100 text-pink-800 dark:bg-pink-900/30 dark:text-pink-300' : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300')))))) %}
+        {% set badgeClass = item.color == 'green' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' : (item.color == 'red' ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300' : (item.color == 'yellow' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300' : (item.color == 'blue' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300' : (item.color == 'indigo' ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300' : (item.color == 'purple' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300' : (item.color == 'pink' ? 'bg-pink-100 text-pink-800 dark:bg-pink-900/30 dark:text-pink-300' : 'bg-ink-100 text-ink-800 dark:bg-ink-700 dark:text-ink-300')))))) %}
         <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold {{ badgeClass }}">{{ item.state }}</span>
     {% elseif item.type == 'icon' %}
         {% if item.icon %}
-            {% set iconColorClass = item.color == 'green' ? 'text-green-600 dark:text-green-400' : (item.color == 'red' ? 'text-red-600 dark:text-red-400' : (item.color == 'yellow' ? 'text-yellow-600 dark:text-yellow-400' : (item.color == 'blue' ? 'text-blue-600 dark:text-blue-400' : (item.color == 'indigo' ? 'text-indigo-600 dark:text-indigo-400' : (item.color == 'purple' ? 'text-purple-600 dark:text-purple-400' : (item.color == 'pink' ? 'text-pink-600 dark:text-pink-400' : 'text-gray-600 dark:text-gray-400')))))) %}
+            {% set iconColorClass = item.color == 'green' ? 'text-green-600 dark:text-green-400' : (item.color == 'red' ? 'text-red-600 dark:text-red-400' : (item.color == 'yellow' ? 'text-yellow-600 dark:text-yellow-400' : (item.color == 'blue' ? 'text-blue-600 dark:text-blue-400' : (item.color == 'indigo' ? 'text-indigo-600 dark:text-indigo-400' : (item.color == 'purple' ? 'text-purple-600 dark:text-purple-400' : (item.color == 'pink' ? 'text-pink-600 dark:text-pink-400' : 'text-ink-600 dark:text-ink-400')))))) %}
             <span data-icon="{{ item.icon }}" class="inline-flex items-center gap-2 {{ iconColorClass }}">
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                     {% if item.icon == 'check' %}<path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
@@ -23,7 +23,7 @@
                 <span>{{ item.state }}</span>
             </span>
         {% else %}
-            <span class="text-gray-400">{{ item.entry.getPlaceholder()|trans }}</span>
+            <span class="text-ink-400">{{ item.entry.getPlaceholder()|trans }}</span>
         {% endif %}
     {% elseif item.type == 'image' %}
         <img src="{{ item.url }}" alt="{{ item.alt }}" width="{{ item.width }}" height="{{ item.height }}" loading="lazy" class="rounded-lg object-cover">
@@ -35,15 +35,15 @@
     {% elseif item.type == 'rich_text' %}
         <div class="prose prose-sm max-w-none dark:prose-invert">{{ item.state|raw }}</div>
     {% elseif item.type == 'key_value' %}
-        <dl class="divide-y divide-gray-100 dark:divide-gray-700 rounded-lg border border-gray-100 dark:border-gray-700">
-            {% for key, value in item.pairs %}<div class="grid grid-cols-3 gap-3 px-3 py-2"><dt class="font-mono text-xs text-gray-500">{{ key }}</dt><dd class="col-span-2">{{ value is iterable ? value|json_encode : value }}</dd></div>{% endfor %}
+        <dl class="divide-y divide-ink-100 dark:divide-ink-700 rounded-lg border border-ink-100 dark:border-ink-700">
+            {% for key, value in item.pairs %}<div class="grid grid-cols-3 gap-3 px-3 py-2"><dt class="font-mono text-xs text-ink-500">{{ key }}</dt><dd class="col-span-2">{{ value is iterable ? value|json_encode : value }}</dd></div>{% endfor %}
         </dl>
     {% elseif item.type == 'repeatable' %}
         <div class="space-y-3">
-            {% for row in item.rows %}<dl class="rounded-lg border border-gray-100 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700">{% for child in row %}{% include '@LumineAdmin/infolist/_entry.html.twig' with {item: child} only %}{% endfor %}</dl>{% endfor %}
+            {% for row in item.rows %}<dl class="rounded-lg border border-ink-100 dark:border-ink-700 divide-y divide-ink-100 dark:divide-ink-700">{% for child in row %}{% include '@LumineAdmin/infolist/_entry.html.twig' with {item: child} only %}{% endfor %}</dl>{% endfor %}
         </div>
     {% elseif item.type == 'table' %}
-        <div class="overflow-x-auto rounded-lg border border-gray-100 dark:border-gray-700"><table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700"><thead><tr>{% for column in item.columns %}<th class="px-3 py-2 text-start text-xs font-medium text-gray-500">{{ column.getLabel()|trans }}</th>{% endfor %}</tr></thead><tbody class="divide-y divide-gray-100 dark:divide-gray-700">{% for row in item.rows %}<tr>{% for child in row %}<td class="px-3 py-2">{% include '@LumineAdmin/infolist/_entry.html.twig' with {item: child, compact: true} only %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+        <div class="overflow-x-auto rounded-lg border border-ink-100 dark:border-ink-700"><table class="min-w-full divide-y divide-ink-100 dark:divide-ink-700"><thead><tr>{% for column in item.columns %}<th class="px-3 py-2 text-start text-xs font-medium text-ink-500">{{ column.getLabel()|trans }}</th>{% endfor %}</tr></thead><tbody class="divide-y divide-ink-100 dark:divide-ink-700">{% for row in item.rows %}<tr>{% for child in row %}<td class="px-3 py-2">{% include '@LumineAdmin/infolist/_entry.html.twig' with {item: child, compact: true} only %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
     {% else %}
         {{ item.state is iterable ? item.state|join(', ') : item.state }}
     {% endif %}
@@ -53,7 +53,7 @@
     {{ content }}
 {% else %}
     <div class="px-6 py-4 lumine-col-span" style="--lumine-col-span: {{ item.entry.getColumnSpan() }}">
-        <dt class="mb-1 text-sm font-medium text-gray-500 dark:text-gray-400">{{ item.entry.getLabel()|trans }}</dt>
-        <dd class="text-sm text-gray-900 dark:text-white">{{ content }}</dd>
+        <dt class="mb-1 text-sm font-medium text-ink-500 dark:text-ink-400">{{ item.entry.getLabel()|trans }}</dt>
+        <dd class="text-sm text-ink-900 dark:text-white">{{ content }}</dd>
     </div>
 {% endif %}

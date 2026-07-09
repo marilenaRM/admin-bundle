@@ -39,7 +39,7 @@ final class OneToManyField extends AbstractField
         $items = $this->toList($value);
 
         if ($items === []) {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
 
         return $this->columns !== []
@@ -69,10 +69,10 @@ final class OneToManyField extends AbstractField
             $label = is_object($item) && method_exists($item, '__toString')
                 ? htmlspecialchars((string) $item, ENT_QUOTES)
                 : htmlspecialchars(is_object($item) ? $item::class : (string) $item, ENT_QUOTES);
-            $rows .= sprintf('<li class="py-1 text-sm text-gray-900 dark:text-white">%s</li>', $label);
+            $rows .= sprintf('<li class="py-1 text-sm text-ink-900 dark:text-white">%s</li>', $label);
         }
 
-        return sprintf('<ul class="divide-y divide-gray-100 dark:divide-gray-700 -my-1">%s</ul>', $rows);
+        return sprintf('<ul class="divide-y divide-ink-100 dark:divide-ink-700 -my-1">%s</ul>', $rows);
     }
 
     /** @param list<mixed> $items */
@@ -81,7 +81,7 @@ final class OneToManyField extends AbstractField
         $headers = '';
         foreach ($this->columns as $col) {
             $headers .= sprintf(
-                '<th class="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">%s</th>',
+                '<th class="px-3 py-2 text-left text-xs font-medium text-ink-500 dark:text-ink-400 uppercase tracking-wider whitespace-nowrap">%s</th>',
                 htmlspecialchars(ucfirst($col), ENT_QUOTES),
             );
         }
@@ -94,20 +94,20 @@ final class OneToManyField extends AbstractField
                 try {
                     $raw = $accessor->getValue($item, $col);
                     $cell = $raw === null
-                        ? '<span class="text-gray-400">—</span>'
+                        ? '<span class="text-ink-400">—</span>'
                         : htmlspecialchars((string) $raw, ENT_QUOTES);
                 } catch (\Throwable) {
-                    $cell = '<span class="text-gray-400">—</span>';
+                    $cell = '<span class="text-ink-400">—</span>';
                 }
-                $cells .= sprintf('<td class="px-3 py-2 text-sm text-gray-900 dark:text-white">%s</td>', $cell);
+                $cells .= sprintf('<td class="px-3 py-2 text-sm text-ink-900 dark:text-white">%s</td>', $cell);
             }
-            $rows .= sprintf('<tr class="border-t border-gray-100 dark:border-gray-700">%s</tr>', $cells);
+            $rows .= sprintf('<tr class="border-t border-ink-100 dark:border-ink-700">%s</tr>', $cells);
         }
 
         return sprintf(
-            '<div class="overflow-x-auto rounded border border-gray-200 dark:border-gray-700">'
+            '<div class="overflow-x-auto rounded border border-ink-200 dark:border-ink-700">'
             . '<table class="min-w-full">'
-            . '<thead class="bg-gray-50 dark:bg-gray-900"><tr>%s</tr></thead>'
+            . '<thead class="bg-ink-50 dark:bg-ink-900"><tr>%s</tr></thead>'
             . '<tbody>%s</tbody>'
             . '</table></div>',
             $headers,

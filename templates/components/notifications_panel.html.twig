@@ -15,7 +15,7 @@
     aria-haspopup="true"
     aria-expanded="false"
     aria-label="{{ 'notifications.toggle'|trans({}, 'LumineAdminBundle') }}"
-    class="relative rounded-md p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+    class="relative rounded-md p-2 text-ink-500 hover:bg-ink-100 hover:text-ink-700 dark:text-ink-400 dark:hover:bg-ink-700 dark:hover:text-white"
   >
     <!-- Bell SVG (heroicons outline bell-alert) -->
     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
@@ -40,22 +40,22 @@
     aria-atomic="false"
     hidden
     inert
-    class="absolute end-0 top-full mt-2 w-80 rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800 z-50"
+    class="absolute end-0 top-full mt-2 w-80 rounded-xl border border-ink-200 bg-white shadow-[var(--shadow-popover)] dark:border-ink-700 dark:bg-ink-800 z-50"
   >
     <!-- Header -->
-    <div class="flex items-center justify-between border-b border-gray-100 dark:border-gray-700 px-4 py-3">
-      <span id="lumine-notifications-title" class="text-sm font-semibold text-gray-800 dark:text-gray-100">
+    <div class="flex items-center justify-between border-b border-ink-100 dark:border-ink-700 px-4 py-3">
+      <span id="lumine-notifications-title" class="text-sm font-semibold text-ink-800 dark:text-ink-100">
         {{ 'notifications.title'|trans({}, 'LumineAdminBundle') }}
       </span>
       <div class="flex gap-2">
         <button type="button"
           data-action="click->lumine-notifications#markAllRead"
-          class="text-xs text-indigo-600 hover:underline dark:text-indigo-400">
+          class="text-xs text-primary-600 hover:underline dark:text-primary-400">
           {{ 'notifications.mark_all_read'|trans({}, 'LumineAdminBundle') }}
         </button>
         <button type="button"
           data-action="click->lumine-notifications#clear"
-          class="text-xs text-gray-400 hover:underline dark:text-gray-500">
+          class="text-xs text-ink-400 hover:underline dark:text-ink-500">
           {{ 'notifications.clear_all'|trans({}, 'LumineAdminBundle') }}
         </button>
       </div>
@@ -65,27 +65,27 @@
     <ul
       data-lumine-notifications-target="list"
       role="list"
-      class="max-h-72 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-700"
+      class="max-h-72 overflow-y-auto divide-y divide-ink-100 dark:divide-ink-700"
     >
       {% for notification in notifications %}
         <li
           data-lumine-notifications-target="item"
           data-notification-id="{{ notification.id }}"
-          class="flex gap-3 px-4 py-3 text-sm transition hover:bg-gray-50 dark:hover:bg-gray-700/50{% if notification.isRead %} opacity-60{% endif %}"
+          class="flex gap-3 px-4 py-3 text-sm transition hover:bg-ink-50 dark:hover:bg-ink-700/50{% if notification.isRead %} opacity-60{% endif %}"
         >
-          <span class="flex-1 text-gray-700 dark:text-gray-200">{{ notification.message }}</span>
-          <span class="shrink-0 text-[11px] text-gray-400">{{ notification.createdAt|date('H:i') }}</span>
+          <span class="flex-1 text-ink-700 dark:text-ink-200">{{ notification.message }}</span>
+          <span class="shrink-0 text-[11px] text-ink-400">{{ notification.createdAt|date('H:i') }}</span>
           {% if not notification.isRead %}
-            <span class="mt-1 h-2 w-2 shrink-0 rounded-full bg-indigo-500" aria-hidden="true"></span>
+            <span class="mt-1 h-2 w-2 shrink-0 rounded-full bg-primary-500" aria-hidden="true"></span>
           {% endif %}
         </li>
       {% else %}
         <!-- Empty state -->
         <li class="flex flex-col items-center gap-2 px-4 py-8 text-center">
-          <svg class="h-8 w-8 text-gray-300 dark:text-gray-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+          <svg class="h-8 w-8 text-ink-300 dark:text-ink-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
           </svg>
-          <span class="text-sm text-gray-400 dark:text-gray-500">
+          <span class="text-sm text-ink-400 dark:text-ink-500">
             {{ 'notifications.empty'|trans({}, 'LumineAdminBundle') }}
           </span>
         </li>

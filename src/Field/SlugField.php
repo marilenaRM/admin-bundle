@@ -33,11 +33,11 @@ final class SlugField extends AbstractField
     public function renderValue(mixed $value): string
     {
         if ($value === null || $value === '') {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
 
         $escaped = htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
-        return '<code class="text-sm font-mono text-gray-600 dark:text-gray-300">' . $escaped . '</code>';
+        return '<code class="text-sm font-mono text-ink-600 dark:text-ink-300">' . $escaped . '</code>';
     }
 }

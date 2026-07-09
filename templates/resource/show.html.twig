@@ -9,36 +9,36 @@
 {% endblock %}
 
 {% block breadcrumb %}
-    <a href="{{ path('admin_dashboard') }}" class="hover:text-gray-700 dark:hover:text-gray-200">{{ admin.title }}</a>
+    <a href="{{ path('admin_dashboard') }}" class="hover:text-ink-700 dark:hover:text-ink-200">{{ admin.title }}</a>
     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
     </svg>
-    <a href="{{ path('admin_resource_list', {resourceSlug: resource.slug}) }}" class="hover:text-gray-700 dark:hover:text-gray-200">
+    <a href="{{ path('admin_resource_list', {resourceSlug: resource.slug}) }}" class="hover:text-ink-700 dark:hover:text-ink-200">
         {{ resource.label|trans }}
     </a>
     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
     </svg>
-    <span class="text-gray-700 dark:text-gray-200 font-medium">{{ resource.getEntityLabel(entity) }}</span>
+    <span class="text-ink-700 dark:text-ink-200 font-medium">{{ resource.getEntityLabel(entity) }}</span>
 {% endblock %}
 
 {% block content %}
     <div class="mb-6 flex items-center justify-between gap-4">
         <div class="flex items-center gap-4">
             <a href="{{ path('admin_resource_list', {resourceSlug: resource.slug}) }}"
-               class="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition">
+               class="inline-flex items-center gap-1.5 text-sm text-ink-500 dark:text-ink-400 hover:text-ink-700 dark:hover:text-ink-200 transition">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
                 </svg>
                 {{ 'action.back'|trans({}, 'LumineAdminBundle') }}
             </a>
-            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+            <h1 class="text-2xl font-semibold tracking-[var(--tracking-tight)] text-ink-900 dark:text-white">
                 {{ resource.getEntityLabel(entity) }}
             </h1>
         </div>
 
         {% set badgeClasses = {
-            'gray': 'bg-gray-100 text-gray-700',
+            'gray': 'bg-ink-100 text-ink-700',
             'green': 'bg-green-100 text-green-700',
             'red': 'bg-red-100 text-red-700',
             'yellow': 'bg-yellow-100 text-yellow-700',
@@ -50,33 +50,33 @@
         <div class="inline-flex items-center gap-2" data-controller="lumine-shortcuts">
             {# Prev/next navigation #}
             {% if prevId is not null or nextId is not null %}
-                <div class="inline-flex items-center rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+                <div class="inline-flex items-center rounded-lg border border-ink-200 dark:border-ink-700 overflow-hidden">
                     {% if prevId is not null %}
                         <a href="{{ path('admin_resource_show', {resourceSlug: resource.slug, id: prevId}|merge(app.request.query.all)) }}"
-                           class="inline-flex items-center gap-1 px-2 py-2 text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition"
+                           class="inline-flex items-center gap-1 px-2 py-2 text-sm text-ink-600 dark:text-ink-400 hover:bg-ink-50 dark:hover:bg-ink-700 transition"
                            aria-label="{{ 'action.prev'|trans({}, 'LumineAdminBundle') }}">
                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
                             </svg>
                         </a>
                     {% else %}
-                        <span class="inline-flex items-center gap-1 px-2 py-2 text-sm text-gray-300 dark:text-gray-600 cursor-not-allowed" aria-disabled="true">
+                        <span class="inline-flex items-center gap-1 px-2 py-2 text-sm text-ink-300 dark:text-ink-600 cursor-not-allowed" aria-disabled="true">
                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
                             </svg>
                         </span>
                     {% endif %}
-                    <span class="w-px h-5 bg-gray-200 dark:bg-gray-700"></span>
+                    <span class="w-px h-5 bg-ink-200 dark:bg-ink-700"></span>
                     {% if nextId is not null %}
                         <a href="{{ path('admin_resource_show', {resourceSlug: resource.slug, id: nextId}|merge(app.request.query.all)) }}"
-                           class="inline-flex items-center gap-1 px-2 py-2 text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition"
+                           class="inline-flex items-center gap-1 px-2 py-2 text-sm text-ink-600 dark:text-ink-400 hover:bg-ink-50 dark:hover:bg-ink-700 transition"
                            aria-label="{{ 'action.next'|trans({}, 'LumineAdminBundle') }}">
                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
                             </svg>
                         </a>
                     {% else %}
-                        <span class="inline-flex items-center gap-1 px-2 py-2 text-sm text-gray-300 dark:text-gray-600 cursor-not-allowed" aria-disabled="true">
+                        <span class="inline-flex items-center gap-1 px-2 py-2 text-sm text-ink-300 dark:text-ink-600 cursor-not-allowed" aria-disabled="true">
                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
                             </svg>
@@ -116,7 +116,7 @@
                             data-lumine-shortcuts-target="trigger"
                             data-lumine-shortcuts-key="{{ replicateAction.shortcut }}"
                             {% endif %}
-                            class="inline-flex items-center gap-2 rounded-lg border border-primary-200 dark:border-primary-800 bg-white dark:bg-gray-800 px-3 py-2 text-sm font-medium text-primary-700 dark:text-primary-300 hover:bg-primary-50 dark:hover:bg-primary-900/30 transition">
+                            class="inline-flex items-center gap-2 rounded-lg border border-primary-200 dark:border-primary-800 bg-white dark:bg-ink-800 px-3 py-2 text-sm font-medium text-primary-700 dark:text-primary-300 hover:bg-primary-50 dark:hover:bg-primary-900/30 transition">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" />
                         </svg>
@@ -157,7 +157,7 @@
                             data-lumine-shortcuts-target="trigger"
                             data-lumine-shortcuts-key="{{ deleteAction.shortcut }}"
                             {% endif %}
-                            class="inline-flex items-center gap-2 rounded-lg border border-red-200 dark:border-red-800 bg-white dark:bg-gray-800 px-3 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition">
+                            class="inline-flex items-center gap-2 rounded-lg border border-red-200 dark:border-red-800 bg-white dark:bg-ink-800 px-3 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
                         </svg>
@@ -186,20 +186,20 @@
         {% else %}
         {% for item in fieldSections %}
             {% if item.type == 'section' %}
-                <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
-                    <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
-                        <span class="text-sm font-semibold text-gray-900 dark:text-white">{{ item.section.title }}</span>
+                <div class="rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-[var(--shadow-raised)] overflow-hidden">
+                    <div class="px-6 py-4 border-b border-ink-100 dark:border-ink-700">
+                        <span class="text-sm font-semibold text-ink-900 dark:text-white">{{ item.section.title }}</span>
                         {% if item.section.getDescription %}
-                            <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{{ item.section.getDescription|trans }}</p>
+                            <p class="mt-0.5 text-xs text-ink-500 dark:text-ink-400">{{ item.section.getDescription|trans }}</p>
                         {% endif %}
                     </div>
-                    <div class="divide-y divide-gray-100 dark:divide-gray-700">
+                    <div class="divide-y divide-ink-100 dark:divide-ink-700">
                         {% for field in item.fields %}
                             <div class="flex items-start gap-4 px-6 py-4">
-                                <dt class="w-40 shrink-0 text-sm font-medium text-gray-500 dark:text-gray-400 pt-0.5">
+                                <dt class="w-40 shrink-0 text-sm font-medium text-ink-500 dark:text-ink-400 pt-0.5">
                                     {{ field.label|trans }}
                                 </dt>
-                                <dd class="flex-1 text-sm text-gray-900 dark:text-white">
+                                <dd class="flex-1 text-sm text-ink-900 dark:text-white">
                                     {{ values[field.name]|raw }}
                                 </dd>
                             </div>
@@ -208,17 +208,17 @@
                 </div>
             {% elseif item.type == 'wizard' %}
                 {% for stepEntry in item.stepsData %}
-                    <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
-                        <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
-                            <span class="text-sm font-semibold text-gray-900 dark:text-white">{{ stepEntry.step.getLabel()|trans }}</span>
+                    <div class="rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-[var(--shadow-raised)] overflow-hidden">
+                        <div class="px-6 py-4 border-b border-ink-100 dark:border-ink-700">
+                            <span class="text-sm font-semibold text-ink-900 dark:text-white">{{ stepEntry.step.getLabel()|trans }}</span>
                         </div>
-                        <div class="divide-y divide-gray-100 dark:divide-gray-700">
+                        <div class="divide-y divide-ink-100 dark:divide-ink-700">
                             {% for field in stepEntry.fields %}
                                 <div class="flex items-start gap-4 px-6 py-4">
-                                    <dt class="w-40 shrink-0 text-sm font-medium text-gray-500 dark:text-gray-400 pt-0.5">
+                                    <dt class="w-40 shrink-0 text-sm font-medium text-ink-500 dark:text-ink-400 pt-0.5">
                                         {{ field.label|trans }}
                                     </dt>
-                                    <dd class="flex-1 text-sm text-gray-900 dark:text-white">
+                                    <dd class="flex-1 text-sm text-ink-900 dark:text-white">
                                         {{ values[field.name]|raw }}
                                     </dd>
                                 </div>
@@ -234,9 +234,9 @@
                      data-lumine-tabs-storage-key-value="{{ tabsId }}"
                      data-lumine-tabs-tab-count-value="{{ item.tabsData|length }}"
                      data-lumine-tabs-active-tab-classes="border-primary-600 text-primary-700 dark:text-primary-400 dark:border-primary-400"
-                     data-lumine-tabs-inactive-tab-classes="border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-500"
-                     class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
-                    <div class="flex border-b border-gray-200 dark:border-gray-700 overflow-x-auto" role="tablist">
+                     data-lumine-tabs-inactive-tab-classes="border-transparent text-ink-500 dark:text-ink-400 hover:text-ink-700 dark:hover:text-ink-300 hover:border-ink-300 dark:hover:border-ink-500"
+                     class="rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-[var(--shadow-raised)] overflow-hidden">
+                    <div class="flex border-b border-ink-200 dark:border-ink-700 overflow-x-auto" role="tablist">
                         {% for tabEntry in item.tabsData %}
                             <button type="button"
                                     role="tab"
@@ -255,13 +255,13 @@
                              id="lumine-panel-{{ tabsId }}-{{ loop.index0 }}"
                              role="tabpanel"
                              aria-labelledby="lumine-tab-{{ tabsId }}-{{ loop.index0 }}"
-                             class="divide-y divide-gray-100 dark:divide-gray-700">
+                             class="divide-y divide-ink-100 dark:divide-ink-700">
                             {% for field in tabEntry.fields %}
                                 <div class="flex items-start gap-4 px-6 py-4">
-                                    <dt class="w-40 shrink-0 text-sm font-medium text-gray-500 dark:text-gray-400 pt-0.5">
+                                    <dt class="w-40 shrink-0 text-sm font-medium text-ink-500 dark:text-ink-400 pt-0.5">
                                         {{ field.label|trans }}
                                     </dt>
-                                    <dd class="flex-1 text-sm text-gray-900 dark:text-white">
+                                    <dd class="flex-1 text-sm text-ink-900 dark:text-white">
                                         {{ values[field.name]|raw }}
                                     </dd>
                                 </div>
@@ -270,12 +270,12 @@
                     {% endfor %}
                 </div>
             {% else %}
-                <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
+                <div class="rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-[var(--shadow-raised)]">
                     <div class="flex items-start gap-4 px-6 py-4">
-                        <dt class="w-40 shrink-0 text-sm font-medium text-gray-500 dark:text-gray-400 pt-0.5">
+                        <dt class="w-40 shrink-0 text-sm font-medium text-ink-500 dark:text-ink-400 pt-0.5">
                             {{ item.field.label|trans }}
                         </dt>
-                        <dd class="flex-1 text-sm text-gray-900 dark:text-white">
+                        <dd class="flex-1 text-sm text-ink-900 dark:text-white">
                             {{ values[item.field.name]|raw }}
                         </dd>
                     </div>
@@ -288,7 +288,7 @@
     {% for rm in relationManagers %}
         <div id="relation-{{ rm.relationship }}" class="mx-auto max-w-4xl mt-8">
             <div class="flex items-center justify-between mb-3">
-                <h2 class="text-lg font-semibold text-gray-900 dark:text-white">{{ rm.label|trans }}</h2>
+                <h2 class="text-lg font-semibold text-ink-900 dark:text-white">{{ rm.label|trans }}</h2>
                 <div class="flex items-center gap-2">
                     {% if rm.manager.hasDedicatedPage() %}
                         <a href="{{ path('admin_relation_list', {resourceSlug: resource.slug, id: entityId, relationship: rm.relationship}) }}"
@@ -304,17 +304,17 @@
                     {% endif %}
                 </div>
             </div>
-            <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700 text-sm">
+            <div class="rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-[var(--shadow-raised)] overflow-x-auto">
+                <table class="min-w-full divide-y divide-ink-100 dark:divide-ink-700 text-sm">
                     <thead><tr>
-                        {% for field in rm.fields %}<th scope="col" class="px-4 py-3 text-start font-medium text-gray-500 dark:text-gray-400">{{ field.label|trans }}</th>{% endfor %}
+                        {% for field in rm.fields %}<th scope="col" class="px-4 py-3 text-start font-medium text-ink-500 dark:text-ink-400">{{ field.label|trans }}</th>{% endfor %}
                         <th scope="col" class="px-4 py-3"><span class="sr-only">{{ 'table.actions_header'|trans({}, 'LumineAdminBundle') }}</span></th>
                     </tr></thead>
-                    <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                    <tbody class="divide-y divide-ink-100 dark:divide-ink-700">
                         {% for row in rm.rows %}
                             <tr>
                                 {% for field in rm.fields %}
-                                    <td class="px-4 py-3 text-gray-900 dark:text-white">{{ field.renderValue(attribute(row, field.name) is defined ? attribute(row, field.name) : null)|raw }}</td>
+                                    <td class="px-4 py-3 text-ink-900 dark:text-white">{{ field.renderValue(attribute(row, field.name) is defined ? attribute(row, field.name) : null)|raw }}</td>
                                 {% endfor %}
                                 <td class="px-4 py-3 text-end whitespace-nowrap">
                                     {% if rm.actions.has('edit') %}
@@ -332,7 +332,7 @@
                                 </td>
                             </tr>
                         {% else %}
-                            <tr><td colspan="{{ rm.fields|length + 1 }}" class="px-4 py-6 text-center text-gray-400">{{ 'relation.empty'|trans({}, 'LumineAdminBundle') }}</td></tr>
+                            <tr><td colspan="{{ rm.fields|length + 1 }}" class="px-4 py-6 text-center text-ink-400">{{ 'relation.empty'|trans({}, 'LumineAdminBundle') }}</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>

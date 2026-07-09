@@ -32,7 +32,7 @@ final class RichTextField extends AbstractField
     public function renderValue(mixed $value): string
     {
         if ($value === null || $value === '') {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
         $text = strip_tags((string) $value);
         $excerpt = mb_strlen($text) > 150 ? mb_substr($text, 0, 150) . '…' : $text;
@@ -43,7 +43,7 @@ final class RichTextField extends AbstractField
     public function renderDetailValue(mixed $value): string
     {
         if ($value === null || $value === '') {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
 
         // Allow only safe structural tags; strip all attributes to prevent event-handler injection.

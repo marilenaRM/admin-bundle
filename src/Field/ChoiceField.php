@@ -61,13 +61,13 @@ final class ChoiceField extends AbstractField
     public function renderValue(mixed $value): string
     {
         if ($value === null || $value === '') {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
 
         if (is_array($value) || $value instanceof \Traversable) {
             $items = is_array($value) ? $value : iterator_to_array($value, false);
             if ($items === []) {
-                return '<span class="text-gray-400">—</span>';
+                return '<span class="text-ink-400">—</span>';
             }
             $separator = $this->isBadge() ? ' ' : ', ';
             $rendered = array_map(fn (mixed $v): string => $this->renderSingleChoice($v), $items);

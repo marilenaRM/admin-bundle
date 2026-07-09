@@ -4,13 +4,13 @@
      data-lumine-wizard-step-count-value="{{ stepsData|length }}"
      data-lumine-wizard-storage-key-value="lumine-wizard-{{ wizardKey }}"
      data-lumine-wizard-active-button-classes="border-primary-600 text-primary-700 dark:text-primary-400 dark:border-primary-400"
-     data-lumine-wizard-inactive-button-classes="border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-500"
+     data-lumine-wizard-inactive-button-classes="border-transparent text-ink-500 dark:text-ink-400 hover:text-ink-700 dark:hover:text-ink-300 hover:border-ink-300 dark:hover:border-ink-500"
      data-lumine-wizard-active-badge-classes="bg-primary-600 text-white"
-     data-lumine-wizard-inactive-badge-classes="bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400"
-     class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
+     data-lumine-wizard-inactive-badge-classes="bg-ink-200 dark:bg-ink-700 text-ink-500 dark:text-ink-400"
+     class="rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-[var(--shadow-raised)] overflow-hidden">
 
     {# Stepper header #}
-    <div class="flex border-b border-gray-200 dark:border-gray-700 overflow-x-auto">
+    <div class="flex border-b border-ink-200 dark:border-ink-700 overflow-x-auto">
         {% for stepEntry in stepsData %}
             <button type="button"
                     id="lumine-wizard-{{ wizardKey }}-btn-{{ loop.index0 }}"
@@ -41,12 +41,12 @@
     {% endfor %}
 
     {# Navigation footer — prevBtn is wrapped in a div so justify-between keeps nextBtn right-aligned when prevBtn is hidden #}
-    <div class="flex items-center justify-between px-5 py-4 border-t border-gray-200 dark:border-gray-700">
+    <div class="flex items-center justify-between px-5 py-4 border-t border-ink-200 dark:border-ink-700">
         <div>
             <button type="button"
                     data-lumine-wizard-target="prevBtn"
                     data-action="click->lumine-wizard#goPrev"
-                    class="inline-flex items-center gap-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                    class="inline-flex items-center gap-2 rounded-lg border border-ink-300 dark:border-ink-600 bg-white dark:bg-ink-800 px-3 py-2 text-sm font-medium text-ink-700 dark:text-ink-300 hover:bg-ink-50 dark:hover:bg-ink-700 transition">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
                 </svg>

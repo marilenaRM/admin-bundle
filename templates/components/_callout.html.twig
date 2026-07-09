@@ -37,9 +37,9 @@
         {% endif %}
         <div>
             {% if callout.getTitle() %}
-            <p class="font-semibold text-sm mb-1">{{ callout.getTitle()|trans }}</p>
+            <p class="font-semibold text-sm tracking-[var(--tracking-tight)] mb-1">{{ callout.getTitle()|trans }}</p>
             {% endif %}
-            <p class="text-sm">{{ callout.getMessage()|trans }}</p>
+            <p class="text-sm leading-relaxed">{{ callout.getMessage()|trans }}</p>
         </div>
     </div>
 </div>

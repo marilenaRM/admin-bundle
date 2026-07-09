@@ -84,7 +84,7 @@ final class RangeField extends AbstractField
     public function renderValue(mixed $value): string
     {
         if ($value === null) {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
 
         return '<span class="font-mono">' . htmlspecialchars((string) $value, ENT_QUOTES) . '</span>';

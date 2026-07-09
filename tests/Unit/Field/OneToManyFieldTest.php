@@ -40,18 +40,18 @@ final class OneToManyFieldTest extends TestCase
 
     public function testRenderValueNull(): void
     {
-        self::assertSame('<span class="text-gray-400">—</span>', $this->field->renderValue(null));
+        self::assertSame('<span class="text-ink-400">—</span>', $this->field->renderValue(null));
     }
 
     public function testRenderValueEmptyArray(): void
     {
-        self::assertSame('<span class="text-gray-400">—</span>', $this->field->renderValue([]));
+        self::assertSame('<span class="text-ink-400">—</span>', $this->field->renderValue([]));
     }
 
     public function testRenderValueEmptyDoctrineCollection(): void
     {
         self::assertSame(
-            '<span class="text-gray-400">—</span>',
+            '<span class="text-ink-400">—</span>',
             $this->field->renderValue(new ArrayCollection()),
         );
     }

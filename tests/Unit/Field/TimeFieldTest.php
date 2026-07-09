@@ -27,7 +27,7 @@ final class TimeFieldTest extends TestCase
     public function testRenderValueNull(): void
     {
         self::assertSame(
-            '<span class="text-gray-400">—</span>',
+            '<span class="text-ink-400">—</span>',
             TimeField::new('startTime')->renderValue(null),
         );
     }
@@ -37,7 +37,7 @@ final class TimeFieldTest extends TestCase
         $result = TimeField::new('startTime')->renderValue(new \DateTimeImmutable('2024-06-15 14:30:00'));
 
         self::assertStringContainsString('14:30', $result);
-        self::assertStringContainsString('text-gray-600', $result);
+        self::assertStringContainsString('text-ink-600', $result);
     }
 
     public function testRenderValueCustomFormat(): void

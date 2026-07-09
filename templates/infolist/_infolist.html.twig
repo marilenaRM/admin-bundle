@@ -2,17 +2,17 @@
     {% if item.type == 'section' %}
         {% set columns = item.section.getColumns() %}
         {% set gridClass = columns == 4 ? 'md:grid-cols-4' : (columns == 3 ? 'md:grid-cols-3' : (columns == 2 ? 'md:grid-cols-2' : 'grid-cols-1')) %}
-        <section class="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden dark:border-gray-700 dark:bg-gray-800">
-            <header class="border-b border-gray-100 px-6 py-4 dark:border-gray-700">
-                <h2 class="text-sm font-semibold text-gray-900 dark:text-white">{{ item.section.getHeading()|trans }}</h2>
-                {% if item.section.getDescription() %}<p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{{ item.section.getDescription()|trans }}</p>{% endif %}
+        <section class="rounded-xl border border-ink-200 bg-white shadow-[var(--shadow-raised)] overflow-hidden dark:border-ink-700 dark:bg-ink-800">
+            <header class="border-b border-ink-100 px-6 py-4 dark:border-ink-700">
+                <h2 class="text-sm font-semibold tracking-[var(--tracking-tight)] text-ink-900 dark:text-white">{{ item.section.getHeading()|trans }}</h2>
+                {% if item.section.getDescription() %}<p class="mt-0.5 text-xs text-ink-500 dark:text-ink-400">{{ item.section.getDescription()|trans }}</p>{% endif %}
             </header>
-            <dl class="grid {{ gridClass }} divide-y divide-gray-100 dark:divide-gray-700">
+            <dl class="grid {{ gridClass }} divide-y divide-ink-100 dark:divide-ink-700">
                 {% for entry in item.entries %}{% include '@LumineAdmin/infolist/_entry.html.twig' with {item: entry} only %}{% endfor %}
             </dl>
         </section>
     {% else %}
-        <dl class="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <dl class="rounded-xl border border-ink-200 bg-white shadow-[var(--shadow-raised)] dark:border-ink-700 dark:bg-ink-800">
             {% include '@LumineAdmin/infolist/_entry.html.twig' with {item: item.entry} only %}
         </dl>
     {% endif %}

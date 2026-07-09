@@ -72,13 +72,13 @@ class MediaField extends AbstractField
     public function renderValue(mixed $value): string
     {
         if ($value === null || $value === '') {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
 
         $files = is_array($value) ? $value : (json_decode((string) $value, true) ?? []);
 
         if ($files === []) {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
 
         $uploadDir = $this->getEffectiveUploadDir();

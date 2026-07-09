@@ -74,7 +74,7 @@ final class ArrayField extends AbstractField
     public function renderValue(mixed $value): string
     {
         if (!is_array($value) || $value === []) {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
 
         $items = array_values(array_filter(
@@ -83,7 +83,7 @@ final class ArrayField extends AbstractField
         ));
 
         if ($items === []) {
-            return '<span class="text-gray-400">—</span>';
+            return '<span class="text-ink-400">—</span>';
         }
 
         $visible = $this->truncateAt > 0 && \count($items) > $this->truncateAt
@@ -92,7 +92,7 @@ final class ArrayField extends AbstractField
 
         $badges = array_map(
             static fn (mixed $item): string => sprintf(
-                '<span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-800 dark:bg-gray-700 dark:text-gray-200">%s</span>',
+                '<span class="inline-flex items-center rounded-full bg-ink-100 px-2.5 py-0.5 text-xs font-medium text-ink-800 dark:bg-ink-700 dark:text-ink-200">%s</span>',
                 htmlspecialchars((string) $item, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8'),
             ),
             $visible,
@@ -100,7 +100,7 @@ final class ArrayField extends AbstractField
 
         if ($this->truncateAt > 0 && \count($items) > $this->truncateAt) {
             $badges[] = sprintf(
-                '<span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-500 dark:bg-gray-700 dark:text-gray-400">+%d</span>',
+                '<span class="inline-flex items-center rounded-full bg-ink-100 px-2.5 py-0.5 text-xs font-medium text-ink-500 dark:bg-ink-700 dark:text-ink-400">+%d</span>',
                 \count($items) - $this->truncateAt,
             );
         }
