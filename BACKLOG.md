@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-07-09 (lot « finition vitrine démo » : BKL-259/260/262/263 **livrés** — PR #300-303 mergées, suite verte ; BKL-261 passe de design `/frontend-design` **en attente de revue visuelle** — migration `ink` incomplète à finir avant merge)
+Derniere mise a jour : 2026-07-09 (lot « finition vitrine démo » COMPLET — BKL-259→263 livrés, PR #300-303 + #308 mergées, suite verte, 0 item ouvert)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,13 +8,13 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-110 items — 109 ✅ · 1 ouvert · lot « finition vitrine démo » : **BKL-259/260/262/263 livrés 2026-07-09** (orchestrate-us, PR #300-303 mergées) · **BKL-261 (passe de design) en attente de revue visuelle** (branche `design/bkl-261-frontend-design-pass`, migration `ink` à finir) · lot « alignement EasyAdmin 5 » BKL-252→258 livré (PR #293–#299)
+110 items — 110 ✅ · 0 ouvert · lot « finition vitrine démo » COMPLET : **BKL-259→263 livrés 2026-07-09** (orchestrate-us, PR #300-303 + #308 mergées, suite verte — incl. BKL-261 passe de design « ink palette ») · lot « alignement EasyAdmin 5 » BKL-252→258 livré (PR #293–#299)
 
 | Priorité | ID | Sujet |
 |---|---|---|
 | demo P2 ✅ | [BKL-259](#bkl-259---demop2-démontrer-les-permissions-au-niveau-champ-setpermission-dans-la-démo) | Démontrer les permissions au niveau champ (`setPermission`) dans la démo + fixtures de rôles (PR #301) |
 | demo P3 ✅ | [BKL-260](#bkl-260---demop3-hooks-de-cycle-de-vie-des-actions-before-after--badge-coloré--notifications) | Hooks de cycle de vie des actions (`before`/`after`) + badge coloré + notifications depuis la démo (PR #303) |
-| design P3 🔲 | [BKL-261](#bkl-261---designp3-passe-de-design-de-ladmin-via-frontend-design) | Passe de design de l'admin via `/frontend-design` — **en attente de revue visuelle** (branche poussable, migration `ink` incomplète) |
+| design P3 ✅ | [BKL-261](#bkl-261---designp3-passe-de-design-de-ladmin-via-frontend-design) | Passe de design de l'admin via `/frontend-design` — palette neutre « ink » (PR #308) |
 | chore P3 ✅ | [BKL-262](#bkl-262---chorep3-passer-twig-declass-sur-le-bundle-et-lapp-de-démo) | Passer `/twig-declass` sur le bundle et l'app de démo (PR #300) |
 | demo P2 ✅ | [BKL-263](#bkl-263---demop2-weather--fixtures-enrichies--graphiques-du-dashboard) | Weather — fixtures enrichies + graphiques du dashboard (PR #302) |
 | feature P2 ✅ | [BKL-252](#bkl-252---featurep2-alignement-ea5--fields-triviaux-manquants-url-telephone-percent-hidden-id) | Alignement EA5 — fields triviaux manquants (Url, Telephone, Percent, Hidden, Id) |
@@ -4038,7 +4038,7 @@ $manager->persist($product);
 
 ### BKL-261 - [design/P3] Passe de design de l'admin via /frontend-design
 
-**Statut : 🔲 Ouvert** — L'UI admin (templates du bundle `templates/` + `app/assets/styles/app.css`, Tailwind CSS v4) a grandi feature-first : elle est fonctionnelle et cohérente mais son identité visuelle reste proche des défauts Tailwind. Objectif : une **passe de design délibérée et distinctive** en s'appuyant sur le skill `/frontend-design`, sans régresser l'accessibilité, le RTL (BKL-258) ni le dark mode.
+**Statut : ✅ Livré (PR #308, 2026-07-09)** — L'UI admin (templates du bundle `templates/` + `app/assets/styles/app.css`, Tailwind CSS v4) a grandi feature-first : elle est fonctionnelle et cohérente mais son identité visuelle reste proche des défauts Tailwind. Objectif : une **passe de design délibérée et distinctive** en s'appuyant sur le skill `/frontend-design`, sans régresser l'accessibilité, le RTL (BKL-258) ni le dark mode.
 
 **Comportement attendu :**
 
