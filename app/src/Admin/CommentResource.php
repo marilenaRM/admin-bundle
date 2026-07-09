@@ -29,7 +29,7 @@ final class CommentResource extends AbstractResource
                 ->setLabel('comment.field.author')
                 ->setSortable()
                 ->setSearchable(),
-            TextareaField::new('content')
+            TextareaField::make('content')
                 ->setLabel('comment.field.content')
                 ->setSearchable()
                 ->hideOnIndex(),

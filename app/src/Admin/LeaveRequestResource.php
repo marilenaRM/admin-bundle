@@ -55,7 +55,7 @@ final class LeaveRequestResource extends AbstractResource
                 ->setSortable(),
             DateField::new('endDate')
                 ->setSortable(),
-            TextareaField::new('reason')
+            TextareaField::make('reason')
                 ->hideOnIndex(),
             EnumField::forEnum('status', LeaveStatus::class)
                 ->colors([
