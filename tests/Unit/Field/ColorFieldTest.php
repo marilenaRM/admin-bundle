@@ -12,18 +12,18 @@ final class ColorFieldTest extends TestCase
 {
     public function testGetFormType(): void
     {
-        self::assertSame(ColorType::class, ColorField::new('color')->getFormType());
+        self::assertSame(ColorType::class, ColorField::make('color')->getFormType());
     }
 
     public function testRenderValueReturnsPlaceholderForNull(): void
     {
-        $html = ColorField::new('color')->renderValue(null);
+        $html = ColorField::make('color')->renderValue(null);
         self::assertStringContainsString('—', $html);
     }
 
     public function testRenderValueReturnsPlaceholderForEmptyString(): void
     {
-        $html = ColorField::new('color')->renderValue('');
+        $html = ColorField::make('color')->renderValue('');
         self::assertStringContainsString('—', $html);
     }
 
@@ -32,7 +32,7 @@ final class ColorFieldTest extends TestCase
      */
     public function testRenderValueAcceptsValidFormats(string $color): void
     {
-        $html = ColorField::new('color')->renderValue($color);
+        $html = ColorField::make('color')->renderValue($color);
         self::assertStringContainsString($color, $html);
         self::assertStringContainsString('background-color', $html);
     }
@@ -59,7 +59,7 @@ final class ColorFieldTest extends TestCase
      */
     public function testRenderValueRejectsInvalidFormats(string $color): void
     {
-        $html = ColorField::new('color')->renderValue($color);
+        $html = ColorField::make('color')->renderValue($color);
         self::assertStringContainsString('—', $html);
         self::assertStringNotContainsString('background-color', $html);
     }

@@ -29,7 +29,7 @@ final class NumberRangeFilterTest extends TestCase
                 return $qb;
             });
 
-        NumberRangeFilter::new('price')->apply(new DoctrineDataQuery($qb), ['min' => '10', 'max' => '200']);
+        NumberRangeFilter::make('price')->apply(new DoctrineDataQuery($qb), ['min' => '10', 'max' => '200']);
 
         self::assertCount(2, $calls);
         self::assertSame('filter_price_min', $calls[0][0]);
@@ -56,7 +56,7 @@ final class NumberRangeFilterTest extends TestCase
                 return $qb;
             });
 
-        NumberRangeFilter::new('price')->apply(new DoctrineDataQuery($qb), ['min' => '500', 'max' => '10']);
+        NumberRangeFilter::make('price')->apply(new DoctrineDataQuery($qb), ['min' => '500', 'max' => '10']);
 
         self::assertSame('filter_price_min', $calls[0][0]);
         self::assertSame('10', $calls[0][1]);
@@ -80,7 +80,7 @@ final class NumberRangeFilterTest extends TestCase
                 return $qb;
             });
 
-        NumberRangeFilter::new('price')
+        NumberRangeFilter::make('price')
             ->withMin(0)
             ->withMax(100)
             ->apply(new DoctrineDataQuery($qb), ['min' => '-10', 'max' => '120']);
@@ -95,7 +95,7 @@ final class NumberRangeFilterTest extends TestCase
 
     public function testConfiguredBoundsAreExposed(): void
     {
-        $filter = NumberRangeFilter::new('price')->withMin(0)->withMax(100);
+        $filter = NumberRangeFilter::make('price')->withMin(0)->withMax(100);
 
         self::assertSame(0.0, $filter->getMin());
         self::assertSame(100.0, $filter->getMax());
@@ -113,7 +113,7 @@ final class NumberRangeFilterTest extends TestCase
             ->with('filter_price_min', '50', Types::DECIMAL)
             ->willReturnSelf();
 
-        NumberRangeFilter::new('price')->apply(new DoctrineDataQuery($qb), ['min' => '50', 'max' => '']);
+        NumberRangeFilter::make('price')->apply(new DoctrineDataQuery($qb), ['min' => '50', 'max' => '']);
     }
 
     public function testApplyMaxOnly(): void
@@ -128,7 +128,7 @@ final class NumberRangeFilterTest extends TestCase
             ->with('filter_price_max', '100', Types::DECIMAL)
             ->willReturnSelf();
 
-        NumberRangeFilter::new('price')->apply(new DoctrineDataQuery($qb), ['min' => '', 'max' => '100']);
+        NumberRangeFilter::make('price')->apply(new DoctrineDataQuery($qb), ['min' => '', 'max' => '100']);
     }
 
     public function testApplyUsesCustomAlias(): void
@@ -140,7 +140,7 @@ final class NumberRangeFilterTest extends TestCase
             ->willReturnSelf();
         $qb->method('setParameter')->willReturnSelf();
 
-        NumberRangeFilter::new('amount')->setAlias('p')->apply(new DoctrineDataQuery($qb), ['min' => '1', 'max' => '9']);
+        NumberRangeFilter::make('amount')->setAlias('p')->apply(new DoctrineDataQuery($qb), ['min' => '1', 'max' => '9']);
     }
 
     public function testApplyWithNonArrayDoesNothing(): void
@@ -148,7 +148,7 @@ final class NumberRangeFilterTest extends TestCase
         $qb = $this->createMock(QueryBuilder::class);
         $qb->expects(self::never())->method('andWhere');
 
-        NumberRangeFilter::new('price')->apply(new DoctrineDataQuery($qb), 'not-an-array');
+        NumberRangeFilter::make('price')->apply(new DoctrineDataQuery($qb), 'not-an-array');
     }
 
     public function testApplyWithBothEmptyDoesNothing(): void
@@ -156,7 +156,7 @@ final class NumberRangeFilterTest extends TestCase
         $qb = $this->createMock(QueryBuilder::class);
         $qb->expects(self::never())->method('andWhere');
 
-        NumberRangeFilter::new('price')->apply(new DoctrineDataQuery($qb), ['min' => '', 'max' => '']);
+        NumberRangeFilter::make('price')->apply(new DoctrineDataQuery($qb), ['min' => '', 'max' => '']);
     }
 
     /** @return array<string, array{mixed, bool}> */
@@ -177,12 +177,12 @@ final class NumberRangeFilterTest extends TestCase
     #[DataProvider('isEmptyProvider')]
     public function testIsEmpty(mixed $value, bool $expected): void
     {
-        self::assertSame($expected, NumberRangeFilter::new('price')->isEmpty($value));
+        self::assertSame($expected, NumberRangeFilter::make('price')->isEmpty($value));
     }
 
     public function testExtractFromFilters(): void
     {
-        $filter = NumberRangeFilter::new('price');
+        $filter = NumberRangeFilter::make('price');
         $result = $filter->extractFromFilters(['price_min' => '10', 'price_max' => '200']);
 
         self::assertSame(['min' => '10', 'max' => '200'], $result);
@@ -190,7 +190,7 @@ final class NumberRangeFilterTest extends TestCase
 
     public function testExtractFromFiltersWithMissingKeys(): void
     {
-        $filter = NumberRangeFilter::new('price');
+        $filter = NumberRangeFilter::make('price');
         $result = $filter->extractFromFilters([]);
 
         self::assertSame(['min' => null, 'max' => null], $result);

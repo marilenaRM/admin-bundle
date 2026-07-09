@@ -14,8 +14,8 @@ final class DashboardFiltersTest extends TestCase
     private function makeDefinitions(): array
     {
         return [
-            DashboardFilter::new('start_date')->withType('date'),
-            DashboardFilter::new('order_status')->withType('select'),
+            DashboardFilter::make('start_date')->withType('date'),
+            DashboardFilter::make('order_status')->withType('select'),
         ];
     }
 
@@ -43,7 +43,7 @@ final class DashboardFiltersTest extends TestCase
     public function testFromRequestFallsBackToEmptyString(): void
     {
         $defs = [
-            DashboardFilter::new('end_date')->withType('date'),
+            DashboardFilter::make('end_date')->withType('date'),
         ];
         $dto = DashboardFilters::fromRequest(['df' => []], $defs);
 

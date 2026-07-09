@@ -107,7 +107,7 @@ final class CalloutTest extends TestCase
 
     public function testCalloutNotInFieldMap(): void
     {
-        $col = FieldCollection::make([Callout::make('x'), TextField::new('name')]);
+        $col = FieldCollection::make([Callout::make('x'), TextField::make('name')]);
 
         self::assertFalse($col->has('x'));
         self::assertTrue($col->has('name'));

@@ -24,7 +24,7 @@ final class EntityFilterTest extends TestCase
             ->with('filter_category', 3)
             ->willReturnSelf();
 
-        EntityFilter::new('category')->apply(new DoctrineDataQuery($qb), 3);
+        EntityFilter::make('category')->apply(new DoctrineDataQuery($qb), 3);
     }
 
     public function testApplyPassesValueAsIs(): void
@@ -39,7 +39,7 @@ final class EntityFilterTest extends TestCase
             ->with('filter_category', '5')
             ->willReturnSelf();
 
-        EntityFilter::new('category')->apply(new DoctrineDataQuery($qb), '5');
+        EntityFilter::make('category')->apply(new DoctrineDataQuery($qb), '5');
     }
 
     public function testApplyPassesUuidAsIs(): void
@@ -55,7 +55,7 @@ final class EntityFilterTest extends TestCase
             ->with('filter_owner', $uuid)
             ->willReturnSelf();
 
-        EntityFilter::new('owner')->apply(new DoctrineDataQuery($qb), $uuid);
+        EntityFilter::make('owner')->apply(new DoctrineDataQuery($qb), $uuid);
     }
 
     public function testApplyUsesCustomAlias(): void
@@ -67,17 +67,17 @@ final class EntityFilterTest extends TestCase
             ->willReturnSelf();
         $qb->method('setParameter')->willReturnSelf();
 
-        EntityFilter::new('author')->setAlias('p')->apply(new DoctrineDataQuery($qb), 1);
+        EntityFilter::make('author')->setAlias('p')->apply(new DoctrineDataQuery($qb), 1);
     }
 
     public function testGetChoiceLabelDefaultsToToString(): void
     {
-        self::assertSame('__toString', EntityFilter::new('category')->getChoiceLabel());
+        self::assertSame('__toString', EntityFilter::make('category')->getChoiceLabel());
     }
 
     public function testSetChoiceLabel(): void
     {
-        $filter = EntityFilter::new('category')->setChoiceLabel('name');
+        $filter = EntityFilter::make('category')->setChoiceLabel('name');
 
         self::assertSame('name', $filter->getChoiceLabel());
     }
@@ -98,24 +98,24 @@ final class EntityFilterTest extends TestCase
     #[DataProvider('isEmptyProvider')]
     public function testIsEmpty(mixed $value, bool $expected): void
     {
-        self::assertSame($expected, EntityFilter::new('category')->isEmpty($value));
+        self::assertSame($expected, EntityFilter::make('category')->isEmpty($value));
     }
 
     public function testGetMaxResultsDefaultsTo100(): void
     {
-        self::assertSame(100, EntityFilter::new('category')->getMaxResults());
+        self::assertSame(100, EntityFilter::make('category')->getMaxResults());
     }
 
     public function testSetMaxResultsChangesValue(): void
     {
-        $filter = EntityFilter::new('category')->setMaxResults(50);
+        $filter = EntityFilter::make('category')->setMaxResults(50);
 
         self::assertSame(50, $filter->getMaxResults());
     }
 
     public function testSetMaxResultsReturnsSameInstance(): void
     {
-        $filter = EntityFilter::new('category');
+        $filter = EntityFilter::make('category');
         $returned = $filter->setMaxResults(25);
 
         self::assertSame($filter, $returned);
@@ -125,13 +125,13 @@ final class EntityFilterTest extends TestCase
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        EntityFilter::new('category')->setMaxResults(0);
+        EntityFilter::make('category')->setMaxResults(0);
     }
 
     public function testSetMaxResultsThrowsOnNegative(): void
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        EntityFilter::new('category')->setMaxResults(-1);
+        EntityFilter::make('category')->setMaxResults(-1);
     }
 }

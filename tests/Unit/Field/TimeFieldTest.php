@@ -12,12 +12,12 @@ final class TimeFieldTest extends TestCase
 {
     public function testGetFormType(): void
     {
-        self::assertSame(TimeType::class, TimeField::new('startTime')->getFormType());
+        self::assertSame(TimeType::class, TimeField::make('startTime')->getFormType());
     }
 
     public function testGetFormOptions(): void
     {
-        $options = TimeField::new('startTime')->setLabel('Heure de début')->getFormOptions();
+        $options = TimeField::make('startTime')->setLabel('Heure de début')->getFormOptions();
 
         self::assertSame('Heure de début', $options['label']);
         self::assertFalse($options['required']);
@@ -28,13 +28,13 @@ final class TimeFieldTest extends TestCase
     {
         self::assertSame(
             '<span class="text-gray-400">—</span>',
-            TimeField::new('startTime')->renderValue(null),
+            TimeField::make('startTime')->renderValue(null),
         );
     }
 
     public function testRenderValueDateTimeInterface(): void
     {
-        $result = TimeField::new('startTime')->renderValue(new \DateTimeImmutable('2024-06-15 14:30:00'));
+        $result = TimeField::make('startTime')->renderValue(new \DateTimeImmutable('2024-06-15 14:30:00'));
 
         self::assertStringContainsString('14:30', $result);
         self::assertStringContainsString('text-gray-600', $result);
@@ -42,26 +42,26 @@ final class TimeFieldTest extends TestCase
 
     public function testRenderValueCustomFormat(): void
     {
-        $result = TimeField::new('startTime')->withFormat('H:i:s')->renderValue(new \DateTimeImmutable('2024-06-15 14:30:00'));
+        $result = TimeField::make('startTime')->withFormat('H:i:s')->renderValue(new \DateTimeImmutable('2024-06-15 14:30:00'));
 
         self::assertStringContainsString('14:30:00', $result);
     }
 
     public function testRenderValueRawString(): void
     {
-        self::assertSame('14:30', TimeField::new('startTime')->renderValue('14:30'));
+        self::assertSame('14:30', TimeField::make('startTime')->renderValue('14:30'));
     }
 
     public function testRenderValueXssEscapedInRawString(): void
     {
-        $result = TimeField::new('startTime')->renderValue('<script>');
+        $result = TimeField::make('startTime')->renderValue('<script>');
 
         self::assertStringContainsString('&lt;script&gt;', $result);
     }
 
     public function testBadgeModeRendersSpan(): void
     {
-        $html = TimeField::new('startTime')->badge()->renderValue(new \DateTimeImmutable('2024-06-15 14:30:00'));
+        $html = TimeField::make('startTime')->badge()->renderValue(new \DateTimeImmutable('2024-06-15 14:30:00'));
 
         self::assertStringContainsString('badge', $html);
         self::assertStringContainsString('14:30', $html);

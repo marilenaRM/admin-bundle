@@ -26,9 +26,9 @@ final class ProductResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('name')->setSortable()->setSearchable(),
-            NumberField::new('price')->setLabel('Price (€)'),
-            BooleanField::new('inStock')->setLabel('In stock'),
+            TextField::make('name')->setSortable()->setSearchable(),
+            NumberField::make('price')->setLabel('Price (€)'),
+            BooleanField::make('inStock')->setLabel('In stock'),
             RelationField::forEntity('category', Category::class, 'name'),
         ]);
     }

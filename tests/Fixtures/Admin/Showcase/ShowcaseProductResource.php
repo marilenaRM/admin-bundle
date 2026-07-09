@@ -22,7 +22,7 @@ final class ShowcaseProductResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('name')->setSearchable(),
+            TextField::make('name')->setSearchable(),
         ]);
     }
 

@@ -25,8 +25,8 @@ final class CodeNamedRecordResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('code')->setLabel('Code'),
-            TextField::new('name')->setLabel('Name'),
+            TextField::make('code')->setLabel('Code'),
+            TextField::make('name')->setLabel('Name'),
         ]);
     }
 

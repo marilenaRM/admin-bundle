@@ -12,12 +12,12 @@ final class TextFieldTest extends TestCase
 {
     public function testGetFormType(): void
     {
-        self::assertSame(TextType::class, TextField::new('name')->getFormType());
+        self::assertSame(TextType::class, TextField::make('name')->getFormType());
     }
 
     public function testGetFormOptions(): void
     {
-        $options = TextField::new('title')->setLabel('Titre')->getFormOptions();
+        $options = TextField::make('title')->setLabel('Titre')->getFormOptions();
 
         self::assertSame('Titre', $options['label']);
         self::assertFalse($options['required']);
@@ -26,13 +26,13 @@ final class TextFieldTest extends TestCase
 
     public function testBadgeModeRendersSpan(): void
     {
-        $html = TextField::new('name')->badge()->renderValue('hello');
+        $html = TextField::make('name')->badge()->renderValue('hello');
         self::assertStringContainsString('badge', $html);
     }
 
     public function testBadgeCallbackOnTextField(): void
     {
-        $html = TextField::new('name')->badge()->color(fn ($v) => 'red')->renderValue('x');
+        $html = TextField::make('name')->badge()->color(fn ($v) => 'red')->renderValue('x');
         self::assertSame('<span class="badge badge-red">x</span>', $html);
     }
 }

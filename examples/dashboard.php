@@ -32,17 +32,17 @@ final class AppDashboard extends AbstractDashboard
     {
         return [
             // Stats cards with dynamic values — callable receives EntityManagerInterface
-            StatsCard::new('Users')
+            StatsCard::make('Users')
                 ->withValue(fn($em) => $em->getRepository(User::class)->count([]))
                 ->withTrend(+5.2)
                 ->withIcon('users')
                 ->withDescription('Total registered'),
-            StatsCard::new('Orders this month')
+            StatsCard::make('Orders this month')
                 ->withValue(fn($em) => $em->getRepository(Order::class)->countThisMonth())
                 ->withIcon('shopping-cart'),
 
             // Pie chart — dynamic distribution
-            PieChart::new('User status')
+            PieChart::make('User status')
                 ->withData(fn($em) => [
                     'Active'   => $em->getRepository(User::class)->count(['isActive' => true]),
                     'Inactive' => $em->getRepository(User::class)->count(['isActive' => false]),
@@ -50,12 +50,12 @@ final class AppDashboard extends AbstractDashboard
                 ->withColors(['#6366f1', '#e5e7eb']),
 
             // Line chart — dynamic trend over time
-            LineChart::new('Monthly revenue')
+            LineChart::make('Monthly revenue')
                 ->withData(fn($em) => $em->getRepository(Order::class)->revenueByMonth())
                 ->withColors(['#6366f1']),
 
             // Bar chart — static data (no callable needed)
-            BarChart::new('Orders by status')
+            BarChart::make('Orders by status')
                 ->withData([
                     'Pending'   => 12,
                     'Shipped'   => 38,

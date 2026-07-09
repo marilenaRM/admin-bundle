@@ -17,7 +17,7 @@ final class StructuredEntryTest extends TestCase
 {
     public function testRichTextRemovesExecutableMarkupAndAttributes(): void
     {
-        $entry = RichTextEntry::new('content');
+        $entry = RichTextEntry::make('content');
         $record = new class {
             public string $content = '<p onclick="evil()">Safe <strong>text</strong></p><script>alert(1)</script>';
         };
@@ -30,7 +30,7 @@ final class StructuredEntryTest extends TestCase
 
     public function testRichTextSanitizesMalformedMutationPayloads(): void
     {
-        $entry = RichTextEntry::new('content');
+        $entry = RichTextEntry::make('content');
 
         self::assertStringNotContainsString('onerror', $entry->sanitize('<p><svg><style><img src=x onerror=alert(1)></style></svg>Safe</p>'));
         self::assertStringNotContainsString('<script', $entry->sanitize('<p><scr<script>ipt>alert(1)</scr<script>ipt>Safe</p>'));
@@ -38,7 +38,7 @@ final class StructuredEntryTest extends TestCase
 
     public function testKeyValueAcceptsArraysAndTraversables(): void
     {
-        $entry = KeyValueEntry::new('metadata');
+        $entry = KeyValueEntry::make('metadata');
 
         self::assertSame(['a' => 1], $entry->pairs(['a' => 1]));
         self::assertSame(['a' => 1], $entry->pairs(new ArrayIterator(['a' => 1])));
@@ -46,8 +46,8 @@ final class StructuredEntryTest extends TestCase
 
     public function testRepeatableKeepsItsSchemaAndNormalizesItems(): void
     {
-        $column = TextEntry::new('name');
-        $entry = RepeatableEntry::new('items')->schema([$column]);
+        $column = TextEntry::make('name');
+        $entry = RepeatableEntry::make('items')->schema([$column]);
 
         self::assertSame([$column], $entry->getSchema());
         self::assertSame([1, 2], $entry->items(new ArrayIterator([1, 2])));
@@ -55,8 +55,8 @@ final class StructuredEntryTest extends TestCase
 
     public function testTableKeepsColumnsAndNormalizesRows(): void
     {
-        $column = TextEntry::new('name');
-        $entry = TableEntry::new('items')->columns([$column]);
+        $column = TextEntry::make('name');
+        $entry = TableEntry::make('items')->columns([$column]);
 
         self::assertSame([$column], $entry->getColumns());
         self::assertSame([['name' => 'A']], $entry->rows([['name' => 'A']]));
@@ -65,6 +65,6 @@ final class StructuredEntryTest extends TestCase
     public function testStructuredEntriesRejectScalarState(): void
     {
         $this->expectException(\LogicException::class);
-        RepeatableEntry::new('items')->items('not iterable');
+        RepeatableEntry::make('items')->items('not iterable');
     }
 }

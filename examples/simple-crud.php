@@ -35,14 +35,14 @@ final class ArticleResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('title')
+            TextField::make('title')
                 ->setSortable()
                 ->setSearchable(),
-            TextField::new('slug')
+            TextField::make('slug')
                 ->hideOnIndex(),       // shown on form and detail only
-            BooleanField::new('published')
+            BooleanField::make('published')
                 ->setLabel('Published'),
-            DateTimeField::new('publishedAt')
+            DateTimeField::make('publishedAt')
                 ->setLabel('Published at')
                 ->setSortable()
                 ->hideOnForm(),        // audit field — no form input

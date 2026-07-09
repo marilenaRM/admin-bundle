@@ -26,8 +26,8 @@ final class TabTest extends TestCase
 
     public function testFieldsAreStoredAndReturned(): void
     {
-        $a = TextField::new('a');
-        $b = TextField::new('b');
+        $a = TextField::make('a');
+        $b = TextField::make('b');
         $tab = Tab::make('X', [$a, $b]);
 
         self::assertSame([$a, $b], $tab->getFields());

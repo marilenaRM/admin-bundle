@@ -53,8 +53,8 @@ final class SectionTest extends TestCase
 
     public function testFieldsAreStoredAndReturned(): void
     {
-        $a = TextField::new('a');
-        $b = TextField::new('b');
+        $a = TextField::make('a');
+        $b = TextField::make('b');
         $section = Section::make('X')->withFields([$a, $b]);
 
         self::assertSame([$a, $b], $section->getFields());
@@ -76,7 +76,7 @@ final class SectionTest extends TestCase
             ->withDescription('desc')
             ->withCollapsible()
             ->withColumns(3)
-            ->withFields([TextField::new('f')]);
+            ->withFields([TextField::make('f')]);
 
         self::assertSame('desc', $section->getDescription());
         self::assertTrue($section->isCollapsible());
@@ -87,9 +87,9 @@ final class SectionTest extends TestCase
     public function testFieldCollectionFlattensNestedFields(): void
     {
         $collection = FieldCollection::make([
-            TextField::new('top'),
+            TextField::make('top'),
             Section::make('S')->withFields([
-                TextField::new('nested'),
+                TextField::make('nested'),
             ]),
         ]);
 
@@ -103,8 +103,8 @@ final class SectionTest extends TestCase
     {
         $collection = FieldCollection::make([
             Section::make('S')->withFields([
-                TextField::new('a'),
-                TextField::new('b')->hideOnForm(),
+                TextField::make('a'),
+                TextField::make('b')->hideOnForm(),
             ]),
         ]);
 
@@ -116,8 +116,8 @@ final class SectionTest extends TestCase
 
     public function testFieldCollectionIteratorPreservesSection(): void
     {
-        $section = Section::make('S')->withFields([TextField::new('x')]);
-        $collection = FieldCollection::make([TextField::new('top'), $section]);
+        $section = Section::make('S')->withFields([TextField::make('x')]);
+        $collection = FieldCollection::make([TextField::make('top'), $section]);
 
         $items = iterator_to_array($collection);
 
@@ -128,8 +128,8 @@ final class SectionTest extends TestCase
     public function testFieldCollectionCountReturnsNumberOfTopLevelItems(): void
     {
         $collection = FieldCollection::make([
-            TextField::new('a'),
-            Section::make('S')->withFields([TextField::new('b'), TextField::new('c')]),
+            TextField::make('a'),
+            Section::make('S')->withFields([TextField::make('b'), TextField::make('c')]),
         ]);
 
         self::assertSame(2, \count($collection));
@@ -141,8 +141,8 @@ final class SectionTest extends TestCase
         $this->expectExceptionMessage('"title"');
 
         FieldCollection::make([
-            TextField::new('title'),
-            Section::make('S')->withFields([TextField::new('title')]),
+            TextField::make('title'),
+            Section::make('S')->withFields([TextField::make('title')]),
         ]);
     }
 }

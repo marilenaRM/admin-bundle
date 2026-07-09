@@ -118,7 +118,7 @@ final class BarChartTest extends TestCase
     {
         $triggered = false;
         set_error_handler(static function (int $errno, string $errstr) use (&$triggered): bool {
-            if ($errno === \E_USER_DEPRECATED && str_contains($errstr, 'BarChart::new()')) {
+            if ($errno === \E_USER_DEPRECATED && str_contains($errstr, 'BarChart::make()')) {
                 $triggered = true;
             }
 
@@ -126,12 +126,12 @@ final class BarChartTest extends TestCase
         });
 
         try {
-            BarChart::new('Revenue');
+            BarChart::make('Revenue');
         } finally {
             restore_error_handler();
         }
 
-        self::assertTrue($triggered, 'Expected E_USER_DEPRECATED for BarChart::new()');
+        self::assertTrue($triggered, 'Expected E_USER_DEPRECATED for BarChart::make()');
     }
 
     public function testWithDataReturnsSelf(): void

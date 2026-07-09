@@ -416,8 +416,8 @@ Alternative to `configureFields()` for the show page: a read-only layout with se
 
 ```php
 Infolist::make([Section::make('title', [
-    TextEntry::new('name'),
-    BadgeEntry::new('status')->colors(['active' => 'green']),
+    TextEntry::make('name'),
+    BadgeEntry::make('status')->colors(['active' => 'green']),
 ])->columns(2)])
 ```
 

@@ -14,7 +14,7 @@ final class MediaFieldTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->field = MediaField::new('gallery');
+        $this->field = MediaField::make('gallery');
     }
 
     public function testGetFormType(): void
@@ -37,7 +37,7 @@ final class MediaFieldTest extends TestCase
 
     public function testWithUploadDirTrimsSlashes(): void
     {
-        $options = MediaField::new('gallery')->withUploadDir('/media/files/')->getFormOptions();
+        $options = MediaField::make('gallery')->withUploadDir('/media/files/')->getFormOptions();
 
         self::assertSame('media/files', $options['upload_dir']);
     }
@@ -45,18 +45,18 @@ final class MediaFieldTest extends TestCase
     public function testWithUploadDirRejectsPathTraversal(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        MediaField::new('gallery')->withUploadDir('../../config');
+        MediaField::make('gallery')->withUploadDir('../../config');
     }
 
     public function testWithUploadDirRejectsEmbeddedDotDot(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        MediaField::new('gallery')->withUploadDir('uploads/../secret');
+        MediaField::make('gallery')->withUploadDir('uploads/../secret');
     }
 
     public function testWithMaxFiles(): void
     {
-        $options = MediaField::new('gallery')->withMaxFiles(5)->getFormOptions();
+        $options = MediaField::make('gallery')->withMaxFiles(5)->getFormOptions();
 
         self::assertSame(5, $options['max_files']);
     }
@@ -64,21 +64,21 @@ final class MediaFieldTest extends TestCase
     public function testWithAllowedMimeTypes(): void
     {
         $mimes = ['image/jpeg', 'image/png'];
-        $options = MediaField::new('gallery')->withAllowedMimeTypes($mimes)->getFormOptions();
+        $options = MediaField::make('gallery')->withAllowedMimeTypes($mimes)->getFormOptions();
 
         self::assertSame($mimes, $options['allowed_mime_types']);
     }
 
     public function testWithMaxSize(): void
     {
-        $options = MediaField::new('gallery')->withMaxSize('5M')->getFormOptions();
+        $options = MediaField::make('gallery')->withMaxSize('5M')->getFormOptions();
 
         self::assertSame('5M', $options['max_size']);
     }
 
     public function testWithDeleteOrphans(): void
     {
-        $options = MediaField::new('gallery')->withDeleteOrphans(true)->getFormOptions();
+        $options = MediaField::make('gallery')->withDeleteOrphans(true)->getFormOptions();
 
         self::assertTrue($options['delete_orphans']);
     }
@@ -127,7 +127,7 @@ final class MediaFieldTest extends TestCase
 
     public function testRenderValueUsesCustomUploadDir(): void
     {
-        $field = MediaField::new('gallery')->withUploadDir('media/products');
+        $field = MediaField::make('gallery')->withUploadDir('media/products');
         $html = $field->renderValue(['photo.png']);
 
         self::assertStringContainsString('/media/products/photo.png', $html);
@@ -143,7 +143,7 @@ final class MediaFieldTest extends TestCase
 
     public function testFluentSettersReturnStatic(): void
     {
-        $field = MediaField::new('gallery');
+        $field = MediaField::make('gallery');
 
         self::assertInstanceOf(MediaField::class, $field->withUploadDir('uploads/test'));
         self::assertInstanceOf(MediaField::class, $field->withAllowedMimeTypes(['image/png']));

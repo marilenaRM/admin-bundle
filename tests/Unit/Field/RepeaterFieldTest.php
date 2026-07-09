@@ -23,7 +23,7 @@ final class RepeaterFieldTest extends TestCase
     {
         $this->expectException(\LogicException::class);
 
-        RepeaterField::new('items')->getFormOptions();
+        RepeaterField::make('items')->getFormOptions();
     }
 
     public function testGetFormOptionsDefaults(): void

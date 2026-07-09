@@ -19,8 +19,8 @@ final class RestrictedParentCommentsRelationManager extends AbstractRelationMana
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('author'),
-            TextField::new('content'),
+            TextField::make('author'),
+            TextField::make('content'),
         ]);
     }
 

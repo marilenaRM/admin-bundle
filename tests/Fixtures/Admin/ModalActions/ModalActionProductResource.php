@@ -34,7 +34,7 @@ final class ModalActionProductResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('name'),
+            TextField::make('name'),
         ]);
     }
 
@@ -51,20 +51,20 @@ final class ModalActionProductResource extends AbstractResource
             ModalAction::make('restricted')
                 ->setLabel('Restricted modal')
                 ->form([
-                    TextField::new('name'),
+                    TextField::make('name'),
                 ])
                 ->action(static function (object $record, array $data, DataProviderInterface $dataProvider): void {})
                 ->requireRole('ROLE_SUPER_ADMIN'),
             ModalAction::make('permissionBlocked')
                 ->setLabel('Permission blocked')
                 ->form([
-                    TextField::new('name'),
+                    TextField::make('name'),
                 ])
                 ->action(static function (object $record, array $data, DataProviderInterface $dataProvider): void {}),
             ModalAction::make('validateRequired')
                 ->setLabel('Validate required')
                 ->form([
-                    RequiredTextField::new('name'),
+                    RequiredTextField::make('name'),
                 ])
                 ->action(static function (object $record, array $data, DataProviderInterface $dataProvider): void {
                     if (!$record instanceof Product) {
@@ -77,7 +77,7 @@ final class ModalActionProductResource extends AbstractResource
             ModalAction::make('failDomain')
                 ->setLabel('Fail domain')
                 ->form([
-                    NumberField::new('percent'),
+                    NumberField::make('percent'),
                 ])
                 ->action(static function (object $record, array $data, DataProviderInterface $dataProvider): void {
                     if (!$record instanceof Product) {
@@ -90,7 +90,7 @@ final class ModalActionProductResource extends AbstractResource
             ModalAction::make('rename')
                 ->setLabel('Rename')
                 ->form([
-                    TextField::new('name'),
+                    TextField::make('name'),
                 ])
                 ->action(static function (object $record, array $data, DataProviderInterface $dataProvider): void {
                     if (!$record instanceof Product) {
@@ -107,7 +107,7 @@ final class ModalActionProductResource extends AbstractResource
                 ->setModalIcon('truck')
                 ->setModalColor('green')
                 ->form([
-                    TextField::new('name'),
+                    TextField::make('name'),
                 ])
                 ->action(static function (object $record, array $data, DataProviderInterface $dataProvider): void {
                     if (!$record instanceof Product) {
@@ -132,7 +132,7 @@ final class ModalActionProductResource extends AbstractResource
                 ->setLabel('Slide-over rename')
                 ->slideOver()
                 ->form([
-                    TextField::new('name'),
+                    TextField::make('name'),
                 ])
                 ->action(static function (object $record, array $data, DataProviderInterface $dataProvider): void {
                     if (!$record instanceof Product) {
@@ -145,7 +145,7 @@ final class ModalActionProductResource extends AbstractResource
             ModalAction::make('failSecondary')
                 ->setLabel('Fail secondary')
                 ->form([
-                    TextField::new('name'),
+                    TextField::make('name'),
                 ])
                 ->action(static function (object $record, array $data, DataProviderInterface $dataProvider): void {})
                 ->addSecondaryAction(

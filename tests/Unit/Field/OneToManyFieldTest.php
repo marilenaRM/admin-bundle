@@ -14,7 +14,7 @@ final class OneToManyFieldTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->field = OneToManyField::new('products');
+        $this->field = OneToManyField::make('products');
     }
 
     public function testGetName(): void
@@ -99,7 +99,7 @@ final class OneToManyFieldTest extends TestCase
             public function getPrice(): string { return '9.99'; }
         };
 
-        $result = OneToManyField::new('products')
+        $result = OneToManyField::make('products')
             ->setColumns(['name', 'price'])
             ->renderValue([$item]);
 
@@ -114,7 +114,7 @@ final class OneToManyFieldTest extends TestCase
             public function getName(): string { return 'x'; }
         };
 
-        $result = OneToManyField::new('products')
+        $result = OneToManyField::make('products')
             ->setColumns(['name'])
             ->renderValue([$item]);
 
@@ -127,7 +127,7 @@ final class OneToManyFieldTest extends TestCase
             public function getName(): ?string { return null; }
         };
 
-        $result = OneToManyField::new('products')
+        $result = OneToManyField::make('products')
             ->setColumns(['name'])
             ->renderValue([$item]);
 
@@ -140,7 +140,7 @@ final class OneToManyFieldTest extends TestCase
             public function getName(): string { return '<b>hack</b>'; }
         };
 
-        $result = OneToManyField::new('products')
+        $result = OneToManyField::make('products')
             ->setColumns(['name'])
             ->renderValue([$item]);
 
@@ -156,7 +156,7 @@ final class OneToManyFieldTest extends TestCase
             public function getName(): string { return $this->name; }
         };
 
-        $result = OneToManyField::new('products')
+        $result = OneToManyField::make('products')
             ->setColumns(['name'])
             ->renderValue([$makeItem('Alpha'), $makeItem('Beta')]);
 
