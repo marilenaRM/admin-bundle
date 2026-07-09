@@ -31,6 +31,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docs/configuration.md` — configuration reference
 - `docs/public-api.md` — public API and backward compatibility policy
 - `examples/` — annotated usage examples
+- Demo app: field-level permissions (`setPermission()` with a role and with an `Expression`) demonstrated on `EmployeeResource`/`UserResource`, with a dedicated `ROLE_HR` demo user (BKL-259)
+- Demo app: action lifecycle hooks (`before()`/`after()`), a colored action badge (`withBadgeColor()`) and real `NotificationService` dispatch demonstrated on order cancellation (BKL-260)
+- Demo app: enriched Weather fixtures (10 cities × 7-day forecast) plus a data-driven Weather dashboard with line/bar/pie charts and aggregate stat cards (BKL-263)
+
+### Changed
+
+- Migrated the last inline `style` attribute in a bundle template (`infolist/_entry.html.twig`) to a CSS custom property consumed by a utility class, keeping bundle and demo templates free of static inline styles (BKL-262, `/twig-declass`)
 
 ---
 
