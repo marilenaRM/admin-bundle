@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-07-08 (BKL-252→258 livrés — alignement EasyAdmin 5, PR #293–#299 ; **nouveau lot BKL-259→263 ouvert** — finition de la vitrine démo : permissions niveau champ, hooks/notifications d'actions, passe de design `/frontend-design`, `/twig-declass`, enrichissement Weather)
+Derniere mise a jour : 2026-07-09 (lot « finition vitrine démo » : BKL-259/260/262/263 **livrés** — PR #300-303 mergées, suite verte ; BKL-261 passe de design `/frontend-design` **en attente de revue visuelle** — migration `ink` incomplète à finir avant merge)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,15 +8,15 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-110 items — 105 ✅ · 5 ouverts · nouveau lot « finition vitrine démo » BKL-259→263 ouvert 2026-07-08 (permissions niveau champ, hooks/notifs d'actions, design `/frontend-design`, `/twig-declass`, Weather enrichi) · lot « alignement EasyAdmin 5 » BKL-252→258 livré (orchestrate-us, PR #293–#299)
+110 items — 109 ✅ · 1 ouvert · lot « finition vitrine démo » : **BKL-259/260/262/263 livrés 2026-07-09** (orchestrate-us, PR #300-303 mergées) · **BKL-261 (passe de design) en attente de revue visuelle** (branche `design/bkl-261-frontend-design-pass`, migration `ink` à finir) · lot « alignement EasyAdmin 5 » BKL-252→258 livré (PR #293–#299)
 
 | Priorité | ID | Sujet |
 |---|---|---|
-| demo P2 🔲 | [BKL-259](#bkl-259---demop2-démontrer-les-permissions-au-niveau-champ-setpermission-dans-la-démo) | Démontrer les permissions au niveau champ (`setPermission`) dans la démo + fixtures de rôles |
-| demo P3 🔲 | [BKL-260](#bkl-260---demop3-hooks-de-cycle-de-vie-des-actions-before-after--badge-coloré--notifications) | Hooks de cycle de vie des actions (`before`/`after`) + badge coloré + notifications depuis la démo |
-| design P3 🔲 | [BKL-261](#bkl-261---designp3-passe-de-design-de-ladmin-via-frontend-design) | Passe de design de l'admin via `/frontend-design` |
-| chore P3 🔲 | [BKL-262](#bkl-262---chorep3-passer-twig-declass-sur-le-bundle-et-lapp-de-démo) | Passer `/twig-declass` sur le bundle et l'app de démo |
-| demo P2 🔲 | [BKL-263](#bkl-263---demop2-weather--fixtures-enrichies--graphiques-du-dashboard) | Weather — fixtures enrichies + graphiques du dashboard |
+| demo P2 ✅ | [BKL-259](#bkl-259---demop2-démontrer-les-permissions-au-niveau-champ-setpermission-dans-la-démo) | Démontrer les permissions au niveau champ (`setPermission`) dans la démo + fixtures de rôles (PR #301) |
+| demo P3 ✅ | [BKL-260](#bkl-260---demop3-hooks-de-cycle-de-vie-des-actions-before-after--badge-coloré--notifications) | Hooks de cycle de vie des actions (`before`/`after`) + badge coloré + notifications depuis la démo (PR #303) |
+| design P3 🔲 | [BKL-261](#bkl-261---designp3-passe-de-design-de-ladmin-via-frontend-design) | Passe de design de l'admin via `/frontend-design` — **en attente de revue visuelle** (branche poussable, migration `ink` incomplète) |
+| chore P3 ✅ | [BKL-262](#bkl-262---chorep3-passer-twig-declass-sur-le-bundle-et-lapp-de-démo) | Passer `/twig-declass` sur le bundle et l'app de démo (PR #300) |
+| demo P2 ✅ | [BKL-263](#bkl-263---demop2-weather--fixtures-enrichies--graphiques-du-dashboard) | Weather — fixtures enrichies + graphiques du dashboard (PR #302) |
 | feature P2 ✅ | [BKL-252](#bkl-252---featurep2-alignement-ea5--fields-triviaux-manquants-url-telephone-percent-hidden-id) | Alignement EA5 — fields triviaux manquants (Url, Telephone, Percent, Hidden, Id) |
 | feature P2 ✅ | [BKL-253](#bkl-253---featurep2-alignement-ea5--fields-intl-country-currency-language-locale-timezone) | Alignement EA5 — fields Intl (Country, Currency, Language, Locale, Timezone) |
 | feature P3 ✅ | [BKL-254](#bkl-254---featurep3-alignement-ea5--fields-riches-codeeditor-avatar-array) | Alignement EA5 — fields riches (CodeEditor, Avatar, Array) |
@@ -4006,7 +4006,7 @@ $manager->persist($product);
 
 ### BKL-259 - [demo/P2] Démontrer les permissions au niveau champ (setPermission) dans la démo
 
-**Statut : 🔲 Ouvert** — Analyse d'écart 2026-07-08 (post-livraison BKL-258) : la démo exploite désormais quasiment toute la surface du bundle (tous les fields, filtres, entries infolist, layouts de filtres, `visibleWhen`/`disabledWhen`/`requiresConfirmation`/`validateUsing`/`withBadge` sur les actions). **Un vrai gap subsiste côté champs** : `SecuredFieldInterface`/`SecuredFieldTrait` (`setPermission(string $role | Expression $expr)` + `getPermission()`) n'est démontré **nulle part** dans `app/src/` (vérifié : `grep -rn setPermission app/src/Admin/` → aucune occurrence hors cache de build). C'est la dernière capacité transverse de champ sans vitrine. La feature bundle existe et est documentée (sync docs `docs/security.md`, campagne DOC-SYNC-01) — il ne manque que la démonstration + les fixtures de rôles qui la rendent observable.
+**Statut : ✅ Livré (PR #301, 2026-07-09)** — Analyse d'écart 2026-07-08 (post-livraison BKL-258) : la démo exploite désormais quasiment toute la surface du bundle (tous les fields, filtres, entries infolist, layouts de filtres, `visibleWhen`/`disabledWhen`/`requiresConfirmation`/`validateUsing`/`withBadge` sur les actions). **Un vrai gap subsiste côté champs** : `SecuredFieldInterface`/`SecuredFieldTrait` (`setPermission(string $role | Expression $expr)` + `getPermission()`) n'est démontré **nulle part** dans `app/src/` (vérifié : `grep -rn setPermission app/src/Admin/` → aucune occurrence hors cache de build). C'est la dernière capacité transverse de champ sans vitrine. La feature bundle existe et est documentée (sync docs `docs/security.md`, campagne DOC-SYNC-01) — il ne manque que la démonstration + les fixtures de rôles qui la rendent observable.
 
 **Comportement attendu :**
 
@@ -4023,7 +4023,7 @@ $manager->persist($product);
 
 ### BKL-260 - [demo/P3] Hooks de cycle de vie des actions (before, after) + badge coloré + notifications
 
-**Statut : 🔲 Ouvert** — Analyse d'écart 2026-07-08 : sur `LifecycleActionInterface`, seule `validateUsing()` est démontrée (`ProductResource`) ; **`before(callable)` et `after(callable)` ne le sont nulle part** (vérifié : `grep -rn '->before(\|->after(' app/src/Admin/` → vide). De même, sur `BadgeCapableInterface`, `withBadge()` est démontré (Order, Employee) mais **`withBadgeColor()` non**. Enfin le bundle embarque un sous-système de notifications complet (`NotificationService`, `NotificationController`, `NotificationExtension` Twig, `SessionNotificationStorage` → cloche + compteur non-lu dans le layout, testé e2e BKL-208) mais **aucune action métier de la démo ne dispatche de notification réelle** (`grep -rn 'NotificationService\|->notify(' app/src/` → vide). Trois finitions cohérentes à regrouper.
+**Statut : ✅ Livré (PR #303, 2026-07-09)** — Analyse d'écart 2026-07-08 : sur `LifecycleActionInterface`, seule `validateUsing()` est démontrée (`ProductResource`) ; **`before(callable)` et `after(callable)` ne le sont nulle part** (vérifié : `grep -rn '->before(\|->after(' app/src/Admin/` → vide). De même, sur `BadgeCapableInterface`, `withBadge()` est démontré (Order, Employee) mais **`withBadgeColor()` non**. Enfin le bundle embarque un sous-système de notifications complet (`NotificationService`, `NotificationController`, `NotificationExtension` Twig, `SessionNotificationStorage` → cloche + compteur non-lu dans le layout, testé e2e BKL-208) mais **aucune action métier de la démo ne dispatche de notification réelle** (`grep -rn 'NotificationService\|->notify(' app/src/` → vide). Trois finitions cohérentes à regrouper.
 
 **Comportement attendu :**
 
@@ -4053,7 +4053,7 @@ $manager->persist($product);
 
 ### BKL-262 - [chore/P3] Passer /twig-declass sur le bundle et l'app de démo
 
-**Statut : 🔲 Ouvert** — Convention projet : pas d'inline `style="..."` sauf valeur réellement dynamique. Audit rapide 2026-07-08 : `app/templates/` = **0** style inline ; `templates/` (bundle) = **1** restant → `templates/infolist/_entry.html.twig:55` (`style="grid-column: span {{ item.entry.getColumnSpan() }} ..."`). Ce cas est **dynamique** (span calculé) → per la règle projet + le skill, il devient une **CSS custom property** (pas une classe statique). Faire tourner `/twig-declass` pour confirmer exhaustivement (le grep manuel peut manquer `style='…'` simple-quote ou des styles posés en JS) et migrer proprement.
+**Statut : ✅ Livré (PR #300, 2026-07-09)** — Convention projet : pas d'inline `style="..."` sauf valeur réellement dynamique. Audit rapide 2026-07-08 : `app/templates/` = **0** style inline ; `templates/` (bundle) = **1** restant → `templates/infolist/_entry.html.twig:55` (`style="grid-column: span {{ item.entry.getColumnSpan() }} ..."`). Ce cas est **dynamique** (span calculé) → per la règle projet + le skill, il devient une **CSS custom property** (pas une classe statique). Faire tourner `/twig-declass` pour confirmer exhaustivement (le grep manuel peut manquer `style='…'` simple-quote ou des styles posés en JS) et migrer proprement.
 
 **Comportement attendu :**
 
@@ -4067,7 +4067,7 @@ $manager->persist($product);
 
 ### BKL-263 - [demo/P2] Weather — fixtures enrichies + graphiques du dashboard
 
-**Statut : 🔲 Ouvert** — Le domaine Weather est la **vitrine du DataProvider custom non-Doctrine** (DEC-017, `WeatherDataProvider` in-memory). Pourtant `WeatherDashboard` n'a aujourd'hui **qu'une seule `StatsCard`** (« Cities monitored » = 7) et **aucun graphique** (vérifié : `grep -c Chart app/src/Admin/WeatherDashboard.php` → 0), alors que le bundle fournit Line/Bar/Pie (Chart.js) déjà exploités par `AppDashboard`. Les fixtures (`WeatherDataProvider::buildInitialForecasts`) sont 20 lignes générées procéduralement avec des températures peu réalistes (modulo `% 20`) sur un horizon plat de 7 jours. Le DTO `WeatherForecast` porte pourtant une matière riche (min/max temp, humidité, vent, condition) qui mérite un dashboard aussi vivant que l'e-commerce.
+**Statut : ✅ Livré (PR #302, 2026-07-09)** — Le domaine Weather est la **vitrine du DataProvider custom non-Doctrine** (DEC-017, `WeatherDataProvider` in-memory). Pourtant `WeatherDashboard` n'a aujourd'hui **qu'une seule `StatsCard`** (« Cities monitored » = 7) et **aucun graphique** (vérifié : `grep -c Chart app/src/Admin/WeatherDashboard.php` → 0), alors que le bundle fournit Line/Bar/Pie (Chart.js) déjà exploités par `AppDashboard`. Les fixtures (`WeatherDataProvider::buildInitialForecasts`) sont 20 lignes générées procéduralement avec des températures peu réalistes (modulo `% 20`) sur un horizon plat de 7 jours. Le DTO `WeatherForecast` porte pourtant une matière riche (min/max temp, humidité, vent, condition) qui mérite un dashboard aussi vivant que l'e-commerce.
 
 **Comportement attendu :**
 
