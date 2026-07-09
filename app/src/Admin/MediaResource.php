@@ -58,7 +58,7 @@ final class MediaResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('name')
+            TextField::make('name')
                 ->setLabel('media.field.name')
                 ->setSortable()
                 ->setSearchable(),
@@ -70,7 +70,7 @@ final class MediaResource extends AbstractResource
                     'document' => 'yellow',
                     'video'    => 'purple',
                 ]),
-            ImageField::new('filePath')
+            ImageField::make('filePath')
                 ->setLabel('media.field.image')
                 ->setUploadDir(self::UPLOAD_DIR_IMAGES)
                 ->setDeleteOrphans()
@@ -78,13 +78,13 @@ final class MediaResource extends AbstractResource
                 ->setThumbnailHeight(40)
                 ->setAllowedMimeTypes(['image/jpeg', 'image/png', 'image/webp'])
                 ->setMaxSize('5M'),
-            FileField::new('document')
+            FileField::make('document')
                 ->setLabel('media.field.document')
                 ->setUploadDir(self::UPLOAD_DIR_DOCUMENTS)
                 ->setDeleteOrphans()
                 ->setAllowedMimeTypes(['application/pdf', 'application/zip'])
                 ->hideOnIndex(),
-            DateTimeField::new('createdAt')
+            DateTimeField::make('createdAt')
                 ->setLabel('media.field.created_at')
                 ->setSortable()
                 ->hideOnForm(),

@@ -58,15 +58,15 @@ final class EmployeeResource extends AbstractResource
                 ->withDescription('employee.section.contact_description')
                 ->withColumns(2)
                 ->withFields([
-                    TextField::new('firstName')
+                    TextField::make('firstName')
                         ->setSortable()
                         ->setSearchable()
                         ->required(),
-                    TextField::new('lastName')
+                    TextField::make('lastName')
                         ->setSortable()
                         ->setSearchable()
                         ->required(),
-                    EmailField::new('email')
+                    EmailField::make('email')
                         ->copyable()
                         ->required(),
                 ]),
@@ -75,15 +75,15 @@ final class EmployeeResource extends AbstractResource
                 ->withColumns(2)
                 ->withFields([
                     RelationField::forEntity('department', Department::class, 'name'),
-                    DateField::new('hireDate')
+                    DateField::make('hireDate')
                         ->setSortable()
                         ->required()
                         ->setPermission(new Expression("is_granted('ROLE_HR') or is_granted('ROLE_ADMIN')")),
-                    MoneyField::new('salary')
+                    MoneyField::make('salary')
                         ->required()
                         ->summarize('sum')
                         ->setPermission('ROLE_HR'),
-                    BooleanField::new('isActive')
+                    BooleanField::make('isActive')
                         ->withSwitch(),
                 ]),
         ]);
@@ -102,8 +102,8 @@ final class EmployeeResource extends AbstractResource
     public function configureFilters(): FilterCollection
     {
         return FilterCollection::make([
-            BooleanFilter::new('isActive'),
-            EntityFilter::new('department'),
+            BooleanFilter::make('isActive'),
+            EntityFilter::make('department'),
         ]);
     }
 

@@ -35,11 +35,11 @@ final class CategoryResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('name')
+            TextField::make('name')
                 ->setLabel('category.field.name')
                 ->setSortable()
                 ->setSearchable(),
-            OneToManyField::new('products')
+            OneToManyField::make('products')
                 ->setLabel('category.field.products')
                 ->setColumns(['name', 'price']),
         ]);

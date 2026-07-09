@@ -100,7 +100,7 @@ final class OrderResource extends AbstractResource
                         ->groupable(),
                 ])
                 ->step('order.step.information', [
-                    DateTimeField::new('createdAt')
+                    DateTimeField::make('createdAt')
                         ->setLabel('order.field.date')
                         ->setSortable()
                         ->readOnlyWhen(fn() => true)
@@ -124,7 +124,7 @@ final class OrderResource extends AbstractResource
     public function configureFilters(): FilterCollection
     {
         return FilterCollection::make([
-            TextFilter::new('customerName')
+            TextFilter::make('customerName')
                 ->withField('customer.name')
                 ->setLabel('order.filter.customer_name'),
         ]);

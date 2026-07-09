@@ -97,11 +97,11 @@ final class ArticleResource extends AbstractResource
                     Callout::make('article.callout.content_guidelines')
                         ->withTitle('article.callout.content_guidelines_title')
                         ->withVariant('info'),
-                    TextField::new('title')
+                    TextField::make('title')
                         ->setLabel('article.field.title')
                         ->setSortable()
                         ->setSearchable(),
-                    RichTextField::new('content')
+                    RichTextField::make('content')
                         ->setLabel('article.field.content')
                         ->withToolbar(['bold', 'italic', 'underline', 'insertOrderedList', 'insertUnorderedList'])
                         ->hideOnIndex(),
@@ -114,7 +114,7 @@ final class ArticleResource extends AbstractResource
                         ->setLabel('article.field.key_points')
                         ->setEntryOptions(['label' => false])
                         ->hideOnIndex(),
-                    ImageField::new('coverImage')
+                    ImageField::make('coverImage')
                         ->setLabel('article.field.cover_image')
                         ->setUploadDir('uploads/images')
                         ->setDeleteOrphans()
@@ -134,22 +134,22 @@ final class ArticleResource extends AbstractResource
                             'published' => 'green',
                             'archived'  => 'red',
                         ]),
-                    DateTimeField::new('publishedAt')
+                    DateTimeField::make('publishedAt')
                         ->setLabel('article.field.published_at')
                         ->setFormat('d M Y H:i')
                         ->setSortable()
                         ->hideOnIndex(),
-                    BooleanField::new('featured')
+                    BooleanField::make('featured')
                         ->setLabel('article.field.featured')
                         ->withHelp('Pinned articles appear at the top of the listing page.')
                         ->hideOnIndex(),
-                    ChoiceField::new('priority')
+                    ChoiceField::make('priority')
                         ->setLabel('article.field.priority')
                         ->setChoices(['article.priority.low' => 'low', 'article.priority.medium' => 'medium', 'article.priority.high' => 'high'])
                         ->expanded()
                         ->badge()
                         ->hideOnIndex(),
-                    ChoiceField::new('distributionChannels')
+                    ChoiceField::make('distributionChannels')
                         ->setLabel('article.field.channels')
                         ->setChoices(['article.channel.website' => 'web', 'article.channel.newsletter' => 'newsletter', 'article.channel.social_media' => 'social'])
                         ->expanded()
@@ -162,7 +162,7 @@ final class ArticleResource extends AbstractResource
                         ->generatedFrom('title')
                         ->withHelp('Auto-generated from the title. Edit only if you need a custom URL.')
                         ->hideOnIndex(),
-                    NumberField::new('viewCount')
+                    NumberField::make('viewCount')
                         ->setLabel('article.field.views')
                         ->setSortable()
                         ->summarize()
@@ -183,46 +183,46 @@ final class ArticleResource extends AbstractResource
     {
         return Infolist::make([
             InfolistSection::make('article.detail.overview', [
-                TextEntry::new('title')->label('article.field.title')->columnSpan(2),
-                BadgeEntry::new('status')
+                TextEntry::make('title')->label('article.field.title')->columnSpan(2),
+                BadgeEntry::make('status')
                     ->label('article.field.status')
                     ->formatStateUsing(static fn (ArticleStatus $status): string => $status->value)
                     ->colors(['draft' => 'gray', 'published' => 'green', 'archived' => 'red']),
-                IconEntry::new('featured')
+                IconEntry::make('featured')
                     ->label('article.field.featured')
                     ->formatStateUsing(static fn (bool $featured): string => $featured ? 'Featured' : 'Standard')
                     ->icons(['Featured' => 'star', 'Standard' => 'document'])
                     ->color(static fn (string $state): string => 'Featured' === $state ? 'yellow' : 'gray'),
-                ImageEntry::new('coverImage')
+                ImageEntry::make('coverImage')
                     ->label('article.field.cover_image')
                     ->placeholder('article.detail.no_cover')
                     ->urlUsing(static fn (?string $filename): ?string => null === $filename ? null : '/uploads/images/' . $filename)
                     ->alt(static fn (?string $filename): string => $filename ?? '')
                     ->width(160)
                     ->height(96),
-                MediaEntry::new('coverImage')
+                MediaEntry::make('coverImage')
                     ->label('article.detail.cover_download')
                     ->placeholder('article.detail.no_cover')
                     ->type('download')
                     ->urlUsing(static fn (?string $filename): ?string => null === $filename ? null : '/uploads/images/' . $filename),
-                RichTextEntry::new('content')
+                RichTextEntry::make('content')
                     ->label('article.field.content')
                     ->placeholder('article.detail.no_content')
                     ->columnSpan(2),
             ])->description('article.detail.overview_description')->columns(2),
             InfolistSection::make('article.detail.structured_data', [
-                KeyValueEntry::new('keywords')
+                KeyValueEntry::make('keywords')
                     ->label('article.field.keywords')
                     ->stateUsing(static fn (Article $article): array => array_combine($article->getKeywords(), $article->getKeywords()) ?: []),
-                RepeatableEntry::new('takeaways')
+                RepeatableEntry::make('takeaways')
                     ->label('article.field.key_points')
-                    ->schema([TextEntry::new('value')->label('article.detail.item')]),
-                TableEntry::new('comments')
+                    ->schema([TextEntry::make('value')->label('article.detail.item')]),
+                TableEntry::make('comments')
                     ->label('article.detail.comments')
                     ->columns([
-                        TextEntry::new('author')->label('comment.field.author'),
-                        TextEntry::new('content')->label('comment.field.content'),
-                        TextEntry::new('createdAt')->label('comment.field.created_at'),
+                        TextEntry::make('author')->label('comment.field.author'),
+                        TextEntry::make('content')->label('comment.field.content'),
+                        TextEntry::make('createdAt')->label('comment.field.created_at'),
                     ])
                     ->columnSpan(2),
             ])->columns(2),
@@ -232,16 +232,16 @@ final class ArticleResource extends AbstractResource
     public function configureFilters(): FilterCollection
     {
         return FilterCollection::make([
-            TextFilter::new('title')->setLabel('article.filter.title'),
-            TernaryFilter::new('featured')
+            TextFilter::make('title')->setLabel('article.filter.title'),
+            TernaryFilter::make('featured')
                 ->setLabel('article.filter.featured')
                 ->withTrueLabel('article.filter.featured_yes')
                 ->withFalseLabel('article.filter.featured_no'),
-            SelectFilter::new('status')
+            SelectFilter::make('status')
                 ->setLabel('article.filter.status')
                 ->options(ArticleStatus::class)
                 ->multiple(),
-            DateRangeFilter::new('publishedAt')->setLabel('article.filter.published_between'),
+            DateRangeFilter::make('publishedAt')->setLabel('article.filter.published_between'),
         ]);
     }
 

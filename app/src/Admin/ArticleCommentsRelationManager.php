@@ -26,9 +26,9 @@ final class ArticleCommentsRelationManager extends AbstractRelationManager
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('author')->setLabel('comment.field.author')->hideOnForm(),
+            TextField::make('author')->setLabel('comment.field.author')->hideOnForm(),
             TextareaField::make('content')->setLabel('comment.field.content')->setRows(4),
-            DateTimeField::new('createdAt')->setLabel('comment.field.created_at')->hideOnForm(),
+            DateTimeField::make('createdAt')->setLabel('comment.field.created_at')->hideOnForm(),
         ]);
     }
 
