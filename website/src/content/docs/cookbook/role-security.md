@@ -21,10 +21,10 @@ final class UserResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('name')->setSortable()->setSearchable(),
-            EmailField::new('email')->setSortable()->setSearchable(),
-            BooleanField::new('isActive')->setLabel('Active'),
-            DateTimeField::new('createdAt')->setLabel('Created at')->hideOnForm(),
+            TextField::make('name')->setSortable()->setSearchable(),
+            EmailField::make('email')->setSortable()->setSearchable(),
+            BooleanField::make('isActive')->setLabel('Active'),
+            DateTimeField::make('createdAt')->setLabel('Created at')->hideOnForm(),
         ]);
     }
 
@@ -58,9 +58,9 @@ public function canDelete(): bool|string
 Hide sensitive fields for non-admins:
 
 ```php
-TextField::new('internalNote')
+TextField::make('internalNote')
     ->hideWhen(fn (Security $s) => !$s->isGranted('ROLE_SUPER_ADMIN'))
 
-TextField::new('email')
+TextField::make('email')
     ->readOnlyWhen(fn (Security $s) => !$s->isGranted('ROLE_ADMIN'))
 ```

@@ -43,29 +43,29 @@ final class QuoteResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            ChoiceField::new('billingType')
+            ChoiceField::make('billingType')
                 ->setLabel('Billing type')
                 ->setChoices(['Salary' => 'salary', 'Hourly' => 'hourly']),
 
-            NumberField::new('monthlySalary')
+            NumberField::make('monthlySalary')
                 ->setLabel('Monthly salary')
                 ->withVisibleWhen('billingType', 'eq', 'salary')
                 ->withRequiredWhen('billingType', 'eq', 'salary'),
 
-            NumberField::new('dailyRate')
+            NumberField::make('dailyRate')
                 ->setLabel('Daily rate')
                 ->withVisibleWhen('billingType', 'eq', 'hourly')
                 ->withRequiredWhen('billingType', 'eq', 'hourly'),
 
-            NumberField::new('daysRequested')
+            NumberField::make('daysRequested')
                 ->setLabel('Days requested'),
 
-            NumberField::new('taxRate')
+            NumberField::make('taxRate')
                 ->setLabel('Tax rate (%)')
                 ->withRequiredWhen('billingType', 'eq', 'hourly')
                 ->withDisabledWhen('billingType', 'eq', 'salary'),
 
-            NumberField::new('amount')
+            NumberField::make('amount')
                 ->setLabel('Amount')
                 ->withComputedFrom(
                     ['billingType', 'dailyRate', 'monthlySalary', 'daysRequested'],
@@ -77,7 +77,7 @@ final class QuoteResource extends AbstractResource
                     }
                 ),
 
-            NumberField::new('totalAmount')
+            NumberField::make('totalAmount')
                 ->setLabel('Total amount')
                 ->withComputedFrom(
                     ['billingType', 'dailyRate', 'monthlySalary', 'daysRequested', 'taxRate'],

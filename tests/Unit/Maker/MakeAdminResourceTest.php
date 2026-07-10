@@ -54,11 +54,11 @@ final class MakeAdminResourceTest extends KernelTestCase
 
         $content = file_get_contents($this->generatedFile);
 
-        $this->assertStringContainsString("TextField::new('name')", $content);
-        $this->assertStringContainsString("NumberField::new('price')", $content);
-        $this->assertStringContainsString("TextareaField::new('description')", $content);
-        $this->assertStringContainsString("BooleanField::new('inStock')", $content);
-        $this->assertStringContainsString("DateTimeField::new('createdAt')->hideOnForm()", $content);
+        $this->assertStringContainsString("TextField::make('name')", $content);
+        $this->assertStringContainsString("NumberField::make('price')", $content);
+        $this->assertStringContainsString("TextareaField::make('description')", $content);
+        $this->assertStringContainsString("BooleanField::make('inStock')", $content);
+        $this->assertStringContainsString("DateTimeField::make('createdAt')->hideOnForm()", $content);
     }
 
     public function testGeneratedFileCompilesAndExtendsAbstractResource(): void
@@ -165,10 +165,10 @@ final class MakeAdminResourceTest extends KernelTestCase
 
             $content = file_get_contents($generatedUserFile);
 
-            $this->assertStringContainsString("EmailField::new('email')", $content);
-            $this->assertStringContainsString("BooleanField::new('isActive')", $content);
-            $this->assertStringContainsString("TextField::new('name')", $content);
-            $this->assertStringContainsString("DateTimeField::new('createdAt')->hideOnForm()", $content);
+            $this->assertStringContainsString("EmailField::make('email')", $content);
+            $this->assertStringContainsString("BooleanField::make('isActive')", $content);
+            $this->assertStringContainsString("TextField::make('name')", $content);
+            $this->assertStringContainsString("DateTimeField::make('createdAt')->hideOnForm()", $content);
         } finally {
             if ($originalUserContent !== null) {
                 file_put_contents($generatedUserFile, $originalUserContent);
@@ -197,11 +197,11 @@ final class MakeAdminResourceTest extends KernelTestCase
 
         $content = file_get_contents($this->generatedFile);
 
-        $this->assertStringContainsString("TextFilter::new('name')", $content);
-        $this->assertStringContainsString("NumberRangeFilter::new('price')", $content);
-        $this->assertStringContainsString("BooleanFilter::new('inStock')", $content);
-        $this->assertStringContainsString("DateRangeFilter::new('createdAt')", $content);
-        $this->assertStringNotContainsString("TextFilter::new('description')", $content);
+        $this->assertStringContainsString("TextFilter::make('name')", $content);
+        $this->assertStringContainsString("NumberRangeFilter::make('price')", $content);
+        $this->assertStringContainsString("BooleanFilter::make('inStock')", $content);
+        $this->assertStringContainsString("DateRangeFilter::make('createdAt')", $content);
+        $this->assertStringNotContainsString("TextFilter::make('description')", $content);
         $this->assertStringContainsString('configureFilters()', $content);
     }
 
@@ -221,8 +221,8 @@ final class MakeAdminResourceTest extends KernelTestCase
 
         $content = file_get_contents($this->generatedFile);
 
-        $this->assertStringContainsString("TextareaField::new('description')", $content);
-        $this->assertStringNotContainsString("TextField::new('description')", $content);
+        $this->assertStringContainsString("TextareaField::make('description')", $content);
+        $this->assertStringNotContainsString("TextField::make('description')", $content);
     }
 
     public function testGeneratesEnumFieldForBackedEnum(): void
@@ -255,7 +255,7 @@ final class MakeAdminResourceTest extends KernelTestCase
             $content = file_get_contents($generatedTagFile);
 
             $this->assertStringContainsString("EnumField::forEnum('status', ProductStatus::class)", $content);
-            $this->assertStringContainsString("SelectFilter::new('status')->options(ProductStatus::class)", $content);
+            $this->assertStringContainsString("SelectFilter::make('status')->options(ProductStatus::class)", $content);
         } finally {
             if ($originalTagContent !== null) {
                 file_put_contents($generatedTagFile, $originalTagContent);
@@ -295,7 +295,7 @@ final class MakeAdminResourceTest extends KernelTestCase
             $content = file_get_contents($generatedTagFile);
 
             $this->assertStringContainsString("RelationField::forEntity('product', Product::class)", $content);
-            $this->assertStringContainsString("EntityFilter::new('product')", $content);
+            $this->assertStringContainsString("EntityFilter::make('product')", $content);
         } finally {
             if ($originalTagContent !== null) {
                 file_put_contents($generatedTagFile, $originalTagContent);

@@ -35,11 +35,11 @@ final class NoteResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('title')
+            TextField::make('title')
                 ->setLabel('note.field.title')
                 ->setSortable()
                 ->setSearchable(),
-            TextField::new('content')
+            TextField::make('content')
                 ->setLabel('note.field.content')
                 ->hideOnIndex(),
         ]);

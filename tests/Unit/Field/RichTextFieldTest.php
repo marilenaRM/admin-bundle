@@ -12,19 +12,19 @@ final class RichTextFieldTest extends TestCase
 {
     public function testGetFormType(): void
     {
-        self::assertSame(RichTextType::class, RichTextField::new('content')->getFormType());
+        self::assertSame(RichTextType::class, RichTextField::make('content')->getFormType());
     }
 
     public function testDefaultToolbarIsEmpty(): void
     {
-        $options = RichTextField::new('content')->getFormOptions();
+        $options = RichTextField::make('content')->getFormOptions();
 
         self::assertSame([], $options['toolbar']);
     }
 
     public function testWithToolbar(): void
     {
-        $options = RichTextField::new('content')
+        $options = RichTextField::make('content')
             ->withToolbar(['bold', 'italic'])
             ->getFormOptions();
 
@@ -35,7 +35,7 @@ final class RichTextFieldTest extends TestCase
     {
         self::assertSame(
             '<span class="text-ink-400">—</span>',
-            RichTextField::new('content')->renderValue(null),
+            RichTextField::make('content')->renderValue(null),
         );
     }
 
@@ -43,14 +43,14 @@ final class RichTextFieldTest extends TestCase
     {
         self::assertSame(
             '<span class="text-ink-400">—</span>',
-            RichTextField::new('content')->renderValue(''),
+            RichTextField::make('content')->renderValue(''),
         );
     }
 
     public function testRenderValueStripsHtmlTags(): void
     {
         $value = '<p>Hello <strong>world</strong></p>';
-        $result = RichTextField::new('content')->renderValue($value);
+        $result = RichTextField::make('content')->renderValue($value);
 
         self::assertSame('Hello world', $result);
     }
@@ -58,7 +58,7 @@ final class RichTextFieldTest extends TestCase
     public function testRenderValueTruncatesAt150(): void
     {
         $longText = str_repeat('a', 200);
-        $result = RichTextField::new('content')->renderValue($longText);
+        $result = RichTextField::make('content')->renderValue($longText);
 
         self::assertStringEndsWith('…', $result);
         self::assertSame(mb_strlen($result), 151); // 150 chars + ellipsis
@@ -66,7 +66,7 @@ final class RichTextFieldTest extends TestCase
 
     public function testRenderValueEscapesXss(): void
     {
-        $result = RichTextField::new('content')->renderValue('<script>alert(1)</script>');
+        $result = RichTextField::make('content')->renderValue('<script>alert(1)</script>');
 
         self::assertStringNotContainsString('<script>', $result);
     }
@@ -75,7 +75,7 @@ final class RichTextFieldTest extends TestCase
     {
         self::assertSame(
             '<span class="text-ink-400">—</span>',
-            RichTextField::new('content')->renderDetailValue(null),
+            RichTextField::make('content')->renderDetailValue(null),
         );
     }
 
@@ -83,7 +83,7 @@ final class RichTextFieldTest extends TestCase
     {
         self::assertSame(
             '<span class="text-ink-400">—</span>',
-            RichTextField::new('content')->renderDetailValue(''),
+            RichTextField::make('content')->renderDetailValue(''),
         );
     }
 
@@ -91,12 +91,12 @@ final class RichTextFieldTest extends TestCase
     {
         $html = '<p>Hello <strong>world</strong></p>';
 
-        self::assertSame($html, RichTextField::new('content')->renderDetailValue($html));
+        self::assertSame($html, RichTextField::make('content')->renderDetailValue($html));
     }
 
     public function testRenderDetailValueStripsScriptTags(): void
     {
-        $result = RichTextField::new('content')->renderDetailValue('<p>ok</p><script>alert(1)</script>');
+        $result = RichTextField::make('content')->renderDetailValue('<p>ok</p><script>alert(1)</script>');
 
         self::assertStringNotContainsString('<script>', $result);
         self::assertStringContainsString('<p>ok</p>', $result);
@@ -104,7 +104,7 @@ final class RichTextFieldTest extends TestCase
 
     public function testRenderDetailValueStripsEventHandlerAttributes(): void
     {
-        $result = RichTextField::new('content')->renderDetailValue('<p onclick="alert(1)">text</p>');
+        $result = RichTextField::make('content')->renderDetailValue('<p onclick="alert(1)">text</p>');
 
         self::assertStringNotContainsString('onclick', $result);
         self::assertStringContainsString('<p>text</p>', $result);
@@ -112,7 +112,7 @@ final class RichTextFieldTest extends TestCase
 
     public function testRenderDetailValueStripsEventHandlerOnSelfClosingVariant(): void
     {
-        $result = RichTextField::new('content')->renderDetailValue('<p/onclick=alert(1)>text</p>');
+        $result = RichTextField::make('content')->renderDetailValue('<p/onclick=alert(1)>text</p>');
 
         self::assertStringNotContainsString('onclick', $result);
     }

@@ -53,30 +53,30 @@ final class WeatherResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('city')
+            TextField::make('city')
                 ->setLabel('City')
                 ->setSortable()
                 ->setSearchable(),
-            TextField::new('country')
+            TextField::make('country')
                 ->setLabel('Country')
                 ->setSortable()
                 ->setSearchable(),
-            DateField::new('date')
+            DateField::make('date')
                 ->setLabel('Date')
                 ->setSortable(),
-            NumberField::new('minTemp')
+            NumberField::make('minTemp')
                 ->setLabel('Min °C')
                 ->setSortable(),
-            NumberField::new('maxTemp')
+            NumberField::make('maxTemp')
                 ->setLabel('Max °C')
                 ->setSortable(),
             EnumField::forEnum('condition', WeatherCondition::class)
                 ->setLabel('Condition')
                 ->setSortable(),
-            NumberField::new('humidity')
+            NumberField::make('humidity')
                 ->setLabel('Humidity %')
                 ->setSortable(),
-            NumberField::new('windSpeed')
+            NumberField::make('windSpeed')
                 ->setLabel('Wind km/h')
                 ->setSortable(),
         ]);
@@ -95,10 +95,10 @@ final class WeatherResource extends AbstractResource
     public function configureFilters(): FilterCollection
     {
         return FilterCollection::make([
-            SelectFilter::new('condition')
+            SelectFilter::make('condition')
                 ->setLabel('Condition')
                 ->options(WeatherCondition::class),
-            TextFilter::new('city')
+            TextFilter::make('city')
                 ->setLabel('City'),
         ]);
     }

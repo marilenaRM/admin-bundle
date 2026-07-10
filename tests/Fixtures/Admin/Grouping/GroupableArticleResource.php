@@ -27,7 +27,7 @@ final class GroupableArticleResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('title')
+            TextField::make('title')
                 ->setLabel('Title')
                 ->setSearchable()
                 ->setSortable(),

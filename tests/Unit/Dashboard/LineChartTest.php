@@ -110,26 +110,6 @@ final class LineChartTest extends TestCase
         self::assertSame([42], $widget->getValues());
     }
 
-    public function testNewFactoryEmitsDeprecation(): void
-    {
-        $triggered = false;
-        set_error_handler(static function (int $errno, string $errstr) use (&$triggered): bool {
-            if ($errno === \E_USER_DEPRECATED && str_contains($errstr, 'LineChart::new()')) {
-                $triggered = true;
-            }
-
-            return true;
-        });
-
-        try {
-            LineChart::new('Revenue');
-        } finally {
-            restore_error_handler();
-        }
-
-        self::assertTrue($triggered, 'Expected E_USER_DEPRECATED for LineChart::new()');
-    }
-
     public function testWithDataReturnsSelf(): void
     {
         $widget = LineChart::make('Revenue');

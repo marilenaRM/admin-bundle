@@ -416,8 +416,8 @@ Alternative à `configureFields()` pour la vue show : layout read-only avec sect
 
 ```
 Infolist::make([Section::make('title', [
-    TextEntry::new('name'),
-    BadgeEntry::new('status')->colors(['active' => 'green']),
+    TextEntry::make('name'),
+    BadgeEntry::make('status')->colors(['active' => 'green']),
 ])->columns(2)])
 ```
 
@@ -761,10 +761,10 @@ final class InvoiceResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('number')->setSortable()->setSearchable(),
-            MoneyField::new('total')->setCurrency('EUR')->setSortable(),
-            DateTimeField::new('issuedAt')->setSortable(),
-            BooleanField::new('paid'),
+            TextField::make('number')->setSortable()->setSearchable(),
+            MoneyField::make('total')->setCurrency('EUR')->setSortable(),
+            DateTimeField::make('issuedAt')->setSortable(),
+            BooleanField::make('paid'),
         ]);
     }
 
@@ -800,7 +800,7 @@ public function configureModalActions(): ModalActionCollection
         ModalAction::make('markPaid')
             ->setLabel('Mark as paid')
             ->form([
-                DateField::new('paidAt')->setLabel('Payment date'),
+                DateField::make('paidAt')->setLabel('Payment date'),
             ])
             ->requireRole('ROLE_ACCOUNTANT')
             ->handle(static function (object $record, array $data, EntityManagerInterface $em): void {

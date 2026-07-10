@@ -39,7 +39,7 @@ The `lumine_xlsx_available` Twig global controls the button visibility in the te
 The export includes exactly the fields that are visible on the index view. To exclude a field from exports, use `hideOnIndex()`:
 
 ```php
-TextField::new('internalNote')
+TextField::make('internalNote')
     ->hideOnIndex()    // hidden on index and therefore excluded from exports
 ```
 

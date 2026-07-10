@@ -28,7 +28,7 @@ description: All 14 field types with modifiers, layout tags, and filters.
 All fields extend `AbstractField` and share these modifiers:
 
 ```php
-TextField::new('name')
+TextField::make('name')
     ->setLabel('Full name')      // override auto-generated label
     ->setSortable()              // enable column sorting on index
     ->setSearchable()            // include in full-text search
@@ -53,7 +53,7 @@ TextField::new('name')
 ### TextField
 
 ```php
-TextField::new('name')
+TextField::make('name')
     ->setLabel('Product name')
     ->setSortable()
     ->setSearchable()
@@ -62,7 +62,7 @@ TextField::new('name')
 ### EmailField
 
 ```php
-EmailField::new('email')
+EmailField::make('email')
     ->setSortable()
     ->setSearchable()
 ```
@@ -70,7 +70,7 @@ EmailField::new('email')
 ### TextareaField
 
 ```php
-TextareaField::new('description')
+TextareaField::make('description')
     ->setLabel('Description')
     ->setRows(8)       // default: 4
     ->hideOnIndex()
@@ -81,7 +81,7 @@ TextareaField::new('description')
 Renders `null` as `—`, integers and floats as-is.
 
 ```php
-NumberField::new('quantity')
+NumberField::make('quantity')
     ->setLabel('Quantity')
     ->setSortable()
 ```
@@ -91,7 +91,7 @@ NumberField::new('quantity')
 Renders as `1 299,00 €` (French format, non-breaking thousands separator). Uses `input=string` internally to preserve decimal precision.
 
 ```php
-MoneyField::new('price')
+MoneyField::make('price')
     ->setLabel('Price')
     ->setCurrency('EUR')   // default; also: USD, GBP, CHF
     ->setSortable()
@@ -102,7 +102,7 @@ MoneyField::new('price')
 Renders `true` as **Oui**, `false`/`null`/`0` as **Non**.
 
 ```php
-BooleanField::new('isActive')
+BooleanField::make('isActive')
     ->setLabel('Active')
 ```
 
@@ -111,7 +111,7 @@ BooleanField::new('isActive')
 Default format: `d/m/Y H:i`.
 
 ```php
-DateTimeField::new('createdAt')
+DateTimeField::make('createdAt')
     ->setLabel('Created at')
     ->setSortable()
     ->hideOnForm()
@@ -120,7 +120,7 @@ DateTimeField::new('createdAt')
 ### ChoiceField
 
 ```php
-ChoiceField::new('status')
+ChoiceField::make('status')
     ->setLabel('Status')
     ->setChoices(['Active' => 'active', 'Inactive' => 'inactive'])
     ->expanded()       // renders as radio buttons instead of select
@@ -192,7 +192,7 @@ CollectionField::forType('phoneNumbers', PhoneNumberType::class)
 The entity property stores the **filename** (plain string). The form handles upload automatically.
 
 ```php
-FileField::new('document')
+FileField::make('document')
     ->setLabel('Contract')
     ->setUploadDir('uploads/contracts')       // relative to public/
     ->setAllowedMimeTypes(['application/pdf'])
@@ -205,7 +205,7 @@ FileField::new('document')
 Extends `FileField`. Restricts MIME types to images and renders a thumbnail on index.
 
 ```php
-ImageField::new('photo')
+ImageField::make('photo')
     ->setUploadDir('uploads/images/products')
     ->setMaxSize('5M')
     ->setThumbnailWidth(64)   // default: 48
@@ -217,8 +217,8 @@ ImageField::new('photo')
 If `vich/uploader-bundle` is installed, `FileField` and `ImageField` automatically delegate to `VichFileType` / `VichImageType`. No configuration required — detection via `class_exists()`.
 
 ```php
-FileField::new('documentFile')
-ImageField::new('imageFile')
+FileField::make('documentFile')
+ImageField::make('imageFile')
 ```
 
 ---
@@ -231,10 +231,10 @@ Filters are declared in `configureFilters()` on your resource and applied to the
 public function configureFilters(): FilterCollection
 {
     return FilterCollection::make([
-        TextFilter::new('name')->setLabel('Name'),
-        BooleanFilter::new('isActive')->setLabel('Active'),
-        DateRangeFilter::new('createdAt')->setLabel('Created between'),
-        EntityFilter::new('category')->setChoiceLabel('name'),
+        TextFilter::make('name')->setLabel('Name'),
+        BooleanFilter::make('isActive')->setLabel('Active'),
+        DateRangeFilter::make('createdAt')->setLabel('Created between'),
+        EntityFilter::make('category')->setChoiceLabel('name'),
     ]);
 }
 ```
@@ -244,7 +244,7 @@ public function configureFilters(): FilterCollection
 Appends `WHERE e.field LIKE :val` (prefix/suffix wildcard).
 
 ```php
-TextFilter::new('name')->setLabel('Name')
+TextFilter::make('name')->setLabel('Name')
 ```
 
 ### BooleanFilter
@@ -252,7 +252,7 @@ TextFilter::new('name')->setLabel('Name')
 Three-state select: **All** / **Yes** / **No**.
 
 ```php
-BooleanFilter::new('isActive')->setLabel('Active')
+BooleanFilter::make('isActive')->setLabel('Active')
 ```
 
 ### DateRangeFilter
@@ -264,7 +264,7 @@ Two date inputs (from / to).
 - To only → `WHERE e.field <= :to`
 
 ```php
-DateRangeFilter::new('createdAt')->setLabel('Created between')
+DateRangeFilter::make('createdAt')->setLabel('Created between')
 ```
 
 ### EntityFilter
@@ -272,8 +272,8 @@ DateRangeFilter::new('createdAt')->setLabel('Created between')
 Select populated with all entities of the associated class. Generates `WHERE IDENTITY(e.relation) = :id`.
 
 ```php
-EntityFilter::new('category')->setLabel('Category')
-EntityFilter::new('category')->setChoiceLabel('name')
+EntityFilter::make('category')->setLabel('Category')
+EntityFilter::make('category')->setChoiceLabel('name')
 ```
 
 ### Filter UI

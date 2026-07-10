@@ -37,8 +37,8 @@ final class TabsTest extends TestCase
     public function testTabFluentBuilderAddsTab(): void
     {
         $tabs = Tabs::make()
-            ->tab('Général', [TextField::new('title')])
-            ->tab('SEO', [TextField::new('metaTitle')]);
+            ->tab('Général', [TextField::make('title')])
+            ->tab('SEO', [TextField::make('metaTitle')]);
 
         self::assertCount(2, $tabs->getTabs());
         self::assertContainsOnlyInstancesOf(Tab::class, $tabs->getTabs());
@@ -64,8 +64,8 @@ final class TabsTest extends TestCase
     {
         $collection = FieldCollection::make([
             Tabs::make()
-                ->tab('Général', [TextField::new('title')])
-                ->tab('SEO', [TextField::new('metaTitle'), TextField::new('metaDescription')]),
+                ->tab('Général', [TextField::make('title')])
+                ->tab('SEO', [TextField::make('metaTitle'), TextField::make('metaDescription')]),
         ]);
 
         self::assertTrue($collection->has('title'));
@@ -75,7 +75,7 @@ final class TabsTest extends TestCase
 
     public function testFieldCollectionStoriesTabsInItems(): void
     {
-        $tabs = Tabs::make()->tab('X', [TextField::new('a')]);
+        $tabs = Tabs::make()->tab('X', [TextField::make('a')]);
         $collection = FieldCollection::make([$tabs]);
 
         $items = iterator_to_array($collection);
@@ -86,10 +86,10 @@ final class TabsTest extends TestCase
     public function testFieldCollectionCountReturnsNumberOfTopLevelItems(): void
     {
         $collection = FieldCollection::make([
-            TextField::new('top'),
+            TextField::make('top'),
             Tabs::make()
-                ->tab('A', [TextField::new('x')])
-                ->tab('B', [TextField::new('y'), TextField::new('z')]),
+                ->tab('A', [TextField::make('x')])
+                ->tab('B', [TextField::make('y'), TextField::make('z')]),
         ]);
 
         self::assertSame(2, \count($collection));
@@ -101,8 +101,8 @@ final class TabsTest extends TestCase
         $this->expectExceptionMessage('"title"');
 
         FieldCollection::make([
-            Tabs::make()->tab('A', [TextField::new('title')]),
-            Tabs::make()->tab('B', [TextField::new('title')]),
+            Tabs::make()->tab('A', [TextField::make('title')]),
+            Tabs::make()->tab('B', [TextField::make('title')]),
         ]);
     }
 
@@ -112,8 +112,8 @@ final class TabsTest extends TestCase
         $this->expectExceptionMessage('"slug"');
 
         FieldCollection::make([
-            TextField::new('slug'),
-            Tabs::make()->tab('T', [TextField::new('slug')]),
+            TextField::make('slug'),
+            Tabs::make()->tab('T', [TextField::make('slug')]),
         ]);
     }
 
@@ -121,8 +121,8 @@ final class TabsTest extends TestCase
     {
         $collection = FieldCollection::make([
             Tabs::make()->tab('T', [
-                TextField::new('visible'),
-                TextField::new('hidden')->hideOnForm(),
+                TextField::make('visible'),
+                TextField::make('hidden')->hideOnForm(),
             ]),
         ]);
 

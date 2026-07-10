@@ -26,8 +26,8 @@ final class StepTest extends TestCase
 
     public function testFieldsAreStoredAndReturned(): void
     {
-        $a = TextField::new('a');
-        $b = TextField::new('b');
+        $a = TextField::make('a');
+        $b = TextField::make('b');
         $step = Step::make('X', [$a, $b]);
 
         self::assertSame([$a, $b], $step->getFields());

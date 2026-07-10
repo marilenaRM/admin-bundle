@@ -19,13 +19,13 @@ final class AppDashboard extends AbstractDashboard
     {
         return [
             // Top row — summary stats
-            StatsCard::new('Users', $this->users->count([]))
+            StatsCard::make('Users', $this->users->count([]))
                 ->withDescription('Total registered'),
-            StatsCard::new('Orders this month', $this->orders->countThisMonth())
+            StatsCard::make('Orders this month', $this->orders->countThisMonth())
                 ->withDescription('Since 1st of month'),
 
             // Pie chart — user status distribution
-            PieChart::new('User status')
+            PieChart::make('User status')
                 ->withData([
                     'Active'   => $this->users->countActive(),
                     'Inactive' => $this->users->countInactive(),
@@ -33,12 +33,12 @@ final class AppDashboard extends AbstractDashboard
                 ->withColors(['#6366f1', '#e5e7eb']),
 
             // Line chart — revenue trend
-            LineChart::new('Monthly revenue')
+            LineChart::make('Monthly revenue')
                 ->withData($this->orders->revenueByMonth())  // ['Jan' => 4200, ...]
                 ->withColors(['#6366f1']),
 
             // Bar chart — status breakdown
-            BarChart::new('Orders by status')
+            BarChart::make('Orders by status')
                 ->withData([
                     'Pending'   => 12,
                     'Shipped'   => 38,

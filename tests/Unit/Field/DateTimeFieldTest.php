@@ -12,12 +12,12 @@ final class DateTimeFieldTest extends TestCase
 {
     public function testGetFormType(): void
     {
-        self::assertSame(DateTimeType::class, DateTimeField::new('createdAt')->getFormType());
+        self::assertSame(DateTimeType::class, DateTimeField::make('createdAt')->getFormType());
     }
 
     public function testGetFormOptions(): void
     {
-        $options = DateTimeField::new('createdAt')->setLabel('Créé le')->getFormOptions();
+        $options = DateTimeField::make('createdAt')->setLabel('Créé le')->getFormOptions();
 
         self::assertSame('Créé le', $options['label']);
         self::assertFalse($options['required']);
@@ -28,14 +28,14 @@ final class DateTimeFieldTest extends TestCase
     {
         self::assertSame(
             '<span class="text-ink-400">—</span>',
-            DateTimeField::new('createdAt')->renderValue(null),
+            DateTimeField::make('createdAt')->renderValue(null),
         );
     }
 
     public function testRenderValueDateTimeInterface(): void
     {
         $date = new \DateTimeImmutable('2024-06-15 14:30:00');
-        $result = DateTimeField::new('createdAt')->renderValue($date);
+        $result = DateTimeField::make('createdAt')->renderValue($date);
 
         self::assertStringContainsString('15/06/2024 14:30', $result);
         self::assertStringContainsString('<span class="text-ink-600', $result);
@@ -44,7 +44,7 @@ final class DateTimeFieldTest extends TestCase
     public function testRenderValueCustomFormat(): void
     {
         $date = new \DateTimeImmutable('2024-06-15 14:30:00');
-        $field = DateTimeField::new('createdAt')->setFormat('Y-m-d');
+        $field = DateTimeField::make('createdAt')->setFormat('Y-m-d');
         $result = $field->renderValue($date);
 
         self::assertStringContainsString('2024-06-15', $result);
@@ -52,14 +52,14 @@ final class DateTimeFieldTest extends TestCase
 
     public function testRenderValueRawString(): void
     {
-        $result = DateTimeField::new('createdAt')->renderValue('2024-06-15');
+        $result = DateTimeField::make('createdAt')->renderValue('2024-06-15');
 
         self::assertSame('2024-06-15', $result);
     }
 
     public function testRenderValueXssEscapedInRawString(): void
     {
-        $result = DateTimeField::new('createdAt')->renderValue('<b>bold</b>');
+        $result = DateTimeField::make('createdAt')->renderValue('<b>bold</b>');
 
         self::assertSame('&lt;b&gt;bold&lt;/b&gt;', $result);
     }
@@ -67,7 +67,7 @@ final class DateTimeFieldTest extends TestCase
     public function testBadgeModeRendersSpan(): void
     {
         $date = new \DateTimeImmutable('2024-06-15 14:30:00');
-        $html = DateTimeField::new('createdAt')->badge()->renderValue($date);
+        $html = DateTimeField::make('createdAt')->badge()->renderValue($date);
 
         self::assertStringContainsString('badge', $html);
         self::assertStringContainsString('15/06/2024', $html);

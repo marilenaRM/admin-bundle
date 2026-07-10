@@ -29,23 +29,23 @@ final class AppDashboard extends AbstractDashboard
     public function configureWidgets(): array
     {
         return [
-            StatsCard::new('Users', $this->users->count([]))
+            StatsCard::make('Users', $this->users->count([]))
                 ->withDescription('Total registered'),
-            StatsCard::new('Orders this month', $this->orders->countThisMonth())
+            StatsCard::make('Orders this month', $this->orders->countThisMonth())
                 ->withDescription('Since 1st of month'),
 
-            PieChart::new('User status')
+            PieChart::make('User status')
                 ->withData([
                     'Active'   => $this->users->countActive(),
                     'Inactive' => $this->users->countInactive(),
                 ])
                 ->withColors(['#6366f1', '#e5e7eb']),
 
-            LineChart::new('Monthly revenue')
+            LineChart::make('Monthly revenue')
                 ->withData($this->orders->revenueByMonth())
                 ->withColors(['#6366f1']),
 
-            BarChart::new('Orders by status')
+            BarChart::make('Orders by status')
                 ->withData([
                     'Pending'   => 12,
                     'Shipped'   => 38,
@@ -76,7 +76,7 @@ App\Admin\:
 Displays a large number with an optional description.
 
 ```php
-StatsCard::new('Orders', 38)
+StatsCard::make('Orders', 38)
     ->withDescription('This month')
 ```
 
@@ -85,7 +85,7 @@ StatsCard::new('Orders', 38)
 Pie / donut chart via Chart.js.
 
 ```php
-PieChart::new('Distribution')
+PieChart::make('Distribution')
     ->withData(['Active' => 120, 'Inactive' => 22])
     ->withColors(['#6366f1', '#e5e7eb'])
 ```
@@ -95,7 +95,7 @@ PieChart::new('Distribution')
 Line chart — pass an associative array of `label => value`.
 
 ```php
-LineChart::new('Revenue')
+LineChart::make('Revenue')
     ->withData(['Jan' => 4200, 'Feb' => 5800, 'Mar' => 7100])
     ->withColors(['#6366f1'])
 ```
@@ -105,7 +105,7 @@ LineChart::new('Revenue')
 Bar chart for comparisons.
 
 ```php
-BarChart::new('Sales by category')
+BarChart::make('Sales by category')
     ->withData(['Books' => 45, 'Electronics' => 82, 'Clothing' => 67])
     ->withColors(['#6366f1', '#10b981', '#f59e0b'])
 ```

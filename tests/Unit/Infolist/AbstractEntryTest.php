@@ -19,7 +19,7 @@ final class AbstractEntryTest extends TestCase
             }
         };
 
-        $entry = TextEntry::new('firstName')
+        $entry = TextEntry::make('firstName')
             ->label('Name')
             ->placeholder('Missing')
             ->columnSpan(2)
@@ -34,14 +34,14 @@ final class AbstractEntryTest extends TestCase
     public function testItSupportsComputedState(): void
     {
         $record = new \stdClass();
-        $entry = TextEntry::new('computed')->stateUsing(static fn (object $current): string => $current::class);
+        $entry = TextEntry::make('computed')->stateUsing(static fn (object $current): string => $current::class);
 
         self::assertSame(\stdClass::class, $entry->resolveState($record, PropertyAccess::createPropertyAccessor()));
     }
 
     public function testItFailsClearlyForAnUnknownProperty(): void
     {
-        $entry = TextEntry::new('missing');
+        $entry = TextEntry::make('missing');
 
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('Unable to read infolist entry "missing"');
@@ -50,12 +50,12 @@ final class AbstractEntryTest extends TestCase
 
     public function testItGeneratesAReadableDefaultLabel(): void
     {
-        self::assertSame('Created At', TextEntry::new('createdAt')->getLabel());
+        self::assertSame('Created At', TextEntry::make('createdAt')->getLabel());
     }
 
     public function testItRejectsAnInvalidColumnSpan(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        TextEntry::new('name')->columnSpan(0);
+        TextEntry::make('name')->columnSpan(0);
     }
 }

@@ -36,19 +36,19 @@ final class ProductResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('name')
+            TextField::make('name')
                 ->setLabel('Nom du produit')
                 ->setSortable()
                 ->setSearchable(),
-            NumberField::new('price')
+            NumberField::make('price')
                 ->setLabel('Prix (€)')
                 ->setSortable(),
-            TextField::new('description')
+            TextField::make('description')
                 ->setLabel('Description')
                 ->hideOnIndex(),
-            BooleanField::new('inStock')
+            BooleanField::make('inStock')
                 ->setLabel('En stock'),
-            DateTimeField::new('createdAt')
+            DateTimeField::make('createdAt')
                 ->setLabel('Créé le')
                 ->setSortable()
                 ->hideOnForm(),
@@ -58,9 +58,9 @@ final class ProductResource extends AbstractResource
     public function configureFilters(): FilterCollection
     {
         return FilterCollection::make([
-            TextFilter::new('name')->setLabel('Name'),
-            BooleanFilter::new('inStock')->setLabel('In Stock'),
-            QueryBuilderFilter::new('advanced')
+            TextFilter::make('name')->setLabel('Name'),
+            BooleanFilter::make('inStock')->setLabel('In Stock'),
+            QueryBuilderFilter::make('advanced')
                 ->setLabel('Advanced filters')
                 ->addTextField('name', 'Name')
                 ->addBooleanField('inStock', 'In stock')
@@ -72,7 +72,7 @@ final class ProductResource extends AbstractResource
     public function configureListWidgets(): array
     {
         return [
-            StatsCard::new('Matching products')
+            StatsCard::make('Matching products')
                 ->withValue(function (EntityManagerInterface $em, ResourceListState $state): int {
                     $qb = $this->buildFilteredQueryBuilder($em, $this->configureFields(), $state->toCriteria());
                     $alias = $qb->getRootAliases()[0];

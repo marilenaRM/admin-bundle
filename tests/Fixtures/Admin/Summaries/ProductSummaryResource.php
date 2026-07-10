@@ -25,8 +25,8 @@ final class ProductSummaryResource extends AbstractResource
     {
         return FieldCollection::make([
             MoneyField::make('price')->setCurrency('EUR')->withLocale('fr')->summarize(),
-            NumberField::new('id')->summarize('count'),
-            TextField::new('name')->setSearchable(),
+            NumberField::make('id')->summarize('count'),
+            TextField::make('name')->setSearchable(),
         ]);
     }
 

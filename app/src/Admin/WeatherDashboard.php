@@ -21,10 +21,10 @@ final class WeatherDashboard extends AbstractDashboard
     public function configureWidgets(): array
     {
         return [
-            StatsCard::new('Cities monitored')
+            StatsCard::make('Cities monitored')
                 ->withIcon('squares-2x2')
                 ->withValue($this->countMonitoredCities()),
-            StatsCard::new('dashboard.widget.weather_forecast_days')
+            StatsCard::make('dashboard.widget.weather_forecast_days')
                 ->withIcon('clock')
                 ->withValue(WeatherDataProvider::FORECAST_HORIZON_DAYS),
 

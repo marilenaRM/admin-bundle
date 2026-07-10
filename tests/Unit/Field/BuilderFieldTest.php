@@ -19,7 +19,7 @@ final class BuilderFieldTest extends TestCase
 
     public function testGetFormTypeReturnsBuildersType(): void
     {
-        $field = BuilderField::new('content')->addBlock($this->makeBlock());
+        $field = BuilderField::make('content')->addBlock($this->makeBlock());
 
         self::assertSame(BuilderType::class, $field->getFormType());
     }
@@ -28,13 +28,13 @@ final class BuilderFieldTest extends TestCase
     {
         $this->expectException(\LogicException::class);
 
-        BuilderField::new('content')->getFormOptions();
+        BuilderField::make('content')->getFormOptions();
     }
 
     public function testGetFormOptionsIncludesBlockDefinitions(): void
     {
         $block = $this->makeBlock();
-        $options = BuilderField::new('content')->addBlock($block)->getFormOptions();
+        $options = BuilderField::make('content')->addBlock($block)->getFormOptions();
 
         self::assertArrayHasKey('block_definitions', $options);
         self::assertSame(['text' => $block], $options['block_definitions']);
@@ -43,7 +43,7 @@ final class BuilderFieldTest extends TestCase
 
     public function testAllowReorderIsReflectedInOptions(): void
     {
-        $options = BuilderField::new('content')
+        $options = BuilderField::make('content')
             ->addBlock($this->makeBlock())
             ->allowReorder()
             ->getFormOptions();
@@ -55,7 +55,7 @@ final class BuilderFieldTest extends TestCase
     {
         $blockA = $this->makeBlock('text');
         $blockB = $this->makeBlock('image');
-        $options = BuilderField::new('content')
+        $options = BuilderField::make('content')
             ->addBlock($blockA)
             ->addBlock($blockB)
             ->getFormOptions();
@@ -65,21 +65,21 @@ final class BuilderFieldTest extends TestCase
 
     public function testRenderValueWithNullReturnsEmDash(): void
     {
-        $html = BuilderField::new('content')->addBlock($this->makeBlock())->renderValue(null);
+        $html = BuilderField::make('content')->addBlock($this->makeBlock())->renderValue(null);
 
         self::assertStringContainsString('—', $html);
     }
 
     public function testRenderValueWithEmptyJsonReturnsEmDash(): void
     {
-        $html = BuilderField::new('content')->addBlock($this->makeBlock())->renderValue('[]');
+        $html = BuilderField::make('content')->addBlock($this->makeBlock())->renderValue('[]');
 
         self::assertStringContainsString('—', $html);
     }
 
     public function testRenderValueShowsBlockTypeSummary(): void
     {
-        $field = BuilderField::new('content')
+        $field = BuilderField::make('content')
             ->addBlock(BuilderBlockDefinition::make('text', 'Text block', TextType::class));
 
         $json = json_encode([['_type' => 'text', 'body' => 'Hello'], ['_type' => 'text', 'body' => 'World']]);
@@ -91,7 +91,7 @@ final class BuilderFieldTest extends TestCase
 
     public function testRenderValueEscapesXssInBlockLabel(): void
     {
-        $field = BuilderField::new('content')
+        $field = BuilderField::make('content')
             ->addBlock(BuilderBlockDefinition::make('xss', '<script>alert(1)</script>', TextType::class));
 
         $json = json_encode([['_type' => 'xss', 'body' => 'test']]);

@@ -14,8 +14,8 @@ final class FieldCollectionTest extends TestCase
     public function testGetListFieldsWithoutSecurityReturnsIndexFields(): void
     {
         $collection = FieldCollection::make([
-            TextField::new('name'),
-            TextField::new('secret')->hideOnIndex(),
+            TextField::make('name'),
+            TextField::make('secret')->hideOnIndex(),
         ]);
 
         self::assertCount(1, $collection->getListFields());
@@ -26,8 +26,8 @@ final class FieldCollectionTest extends TestCase
     {
         $security = $this->createMock(Security::class);
         $collection = FieldCollection::make([
-            TextField::new('name'),
-            TextField::new('internal')->hideWhen(fn (Security $s) => true),
+            TextField::make('name'),
+            TextField::make('internal')->hideWhen(fn (Security $s) => true),
         ]);
 
         $fields = $collection->getListFields($security);
@@ -39,8 +39,8 @@ final class FieldCollectionTest extends TestCase
     {
         $security = $this->createMock(Security::class);
         $collection = FieldCollection::make([
-            TextField::new('name'),
-            TextField::new('internal')->hideWhen(fn (Security $s) => false),
+            TextField::make('name'),
+            TextField::make('internal')->hideWhen(fn (Security $s) => false),
         ]);
 
         self::assertCount(2, $collection->getListFields($security));
@@ -49,8 +49,8 @@ final class FieldCollectionTest extends TestCase
     public function testGetFormFieldsWithoutSecurityReturnsFormFields(): void
     {
         $collection = FieldCollection::make([
-            TextField::new('name'),
-            TextField::new('computed')->hideOnForm(),
+            TextField::make('name'),
+            TextField::make('computed')->hideOnForm(),
         ]);
 
         self::assertCount(1, $collection->getFormFields());
@@ -61,8 +61,8 @@ final class FieldCollectionTest extends TestCase
     {
         $security = $this->createMock(Security::class);
         $collection = FieldCollection::make([
-            TextField::new('name'),
-            TextField::new('secret')->hideWhen(fn (Security $s) => true),
+            TextField::make('name'),
+            TextField::make('secret')->hideWhen(fn (Security $s) => true),
         ]);
 
         $fields = $collection->getFormFields($security);
@@ -74,7 +74,7 @@ final class FieldCollectionTest extends TestCase
     {
         $security = $this->createMock(Security::class);
         $collection = FieldCollection::make([
-            TextField::new('detail')->onlyOnDetail(),
+            TextField::make('detail')->onlyOnDetail(),
         ]);
 
         self::assertCount(0, $collection->getListFields($security));
