@@ -4,169 +4,60 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Filter;
 
-use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
 use Sensiolabs\LumineAdminBundle\Filter\BooleanFilter;
+use Sensiolabs\LumineAdminBundle\Tests\Fixtures\InMemoryDataQuery;
 
 final class BooleanFilterTest extends TestCase
 {
-    public function testApplyWithTruthyStringValue(): void
+    /** @return array<string, array{mixed, bool}> */
+    public static function booleanValueProvider(): array
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('e.isActive = :filter_isActive')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_isActive', true)
-            ->willReturnSelf();
-
-        BooleanFilter::new('isActive')->apply(new DoctrineDataQuery($qb), '1');
+        return [
+            'string one'   => ['1', true],
+            'string zero'  => ['0', false],
+            'bool true'    => [true, true],
+            'bool false'   => [false, false],
+            'string false' => ['false', false],
+            'string true'  => ['true', true],
+            'string on'    => ['on', true],
+            'string off'   => ['off', false],
+            'int one'      => [1, true],
+            'int zero'     => [0, false],
+        ];
     }
 
-    public function testApplyWithFalsyStringValue(): void
+    #[DataProvider('booleanValueProvider')]
+    public function testApplyProducesEqualComparisonWithNativeBool(mixed $value, bool $expected): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('e.isActive = :filter_isActive')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_isActive', false)
-            ->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        BooleanFilter::make('isActive')->apply($query, $value);
 
-        BooleanFilter::new('isActive')->apply(new DoctrineDataQuery($qb), '0');
-    }
-
-    public function testApplyWithBoolTrue(): void
-    {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('e.isActive = :filter_isActive')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_isActive', true)
-            ->willReturnSelf();
-
-        BooleanFilter::new('isActive')->apply(new DoctrineDataQuery($qb), true);
-    }
-
-    public function testApplyWithBoolFalse(): void
-    {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('e.isActive = :filter_isActive')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_isActive', false)
-            ->willReturnSelf();
-
-        BooleanFilter::new('isActive')->apply(new DoctrineDataQuery($qb), false);
-    }
-
-    public function testApplyWithStringFalseIsInterpretedAsFalsy(): void
-    {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('e.isActive = :filter_isActive')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_isActive', false)
-            ->willReturnSelf();
-
-        BooleanFilter::new('isActive')->apply(new DoctrineDataQuery($qb), 'false');
-    }
-
-    public function testApplyWithStringTrueIsTruthy(): void
-    {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_isActive', true)
-            ->willReturnSelf();
-
-        BooleanFilter::new('isActive')->apply(new DoctrineDataQuery($qb), 'true');
-    }
-
-    public function testApplyWithStringOnIsTruthy(): void
-    {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_isActive', true)
-            ->willReturnSelf();
-
-        BooleanFilter::new('isActive')->apply(new DoctrineDataQuery($qb), 'on');
-    }
-
-    public function testApplyWithStringOffIsFalsy(): void
-    {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_isActive', false)
-            ->willReturnSelf();
-
-        BooleanFilter::new('isActive')->apply(new DoctrineDataQuery($qb), 'off');
-    }
-
-    public function testApplyWithIntOneIsTruthy(): void
-    {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_isActive', true)
-            ->willReturnSelf();
-
-        BooleanFilter::new('isActive')->apply(new DoctrineDataQuery($qb), 1);
-    }
-
-    public function testApplyWithIntZeroIsFalsy(): void
-    {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_isActive', false)
-            ->willReturnSelf();
-
-        BooleanFilter::new('isActive')->apply(new DoctrineDataQuery($qb), 0);
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame('e.isActive', $comparison->field);
+        self::assertSame(Operator::Equal, $comparison->operator);
+        self::assertSame($expected, $comparison->value);
+        self::assertFalse($comparison->association);
     }
 
     public function testApplyUsesCustomAlias(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('p.published = :filter_published')
-            ->willReturnSelf();
-        $qb->method('setParameter')->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        BooleanFilter::make('published')->setAlias('p')->apply($query, '1');
 
-        BooleanFilter::new('published')->setAlias('p')->apply(new DoctrineDataQuery($qb), '1');
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame('p.published', $comparison->field);
+        self::assertTrue($comparison->value);
+    }
+
+    public function testGetTypeIsBoolean(): void
+    {
+        self::assertSame('boolean', BooleanFilter::make('isActive')->getType());
     }
 
     /** @return array<string, array{mixed, bool}> */
@@ -185,6 +76,6 @@ final class BooleanFilterTest extends TestCase
     #[DataProvider('isEmptyProvider')]
     public function testIsEmpty(mixed $value, bool $expected): void
     {
-        self::assertSame($expected, BooleanFilter::new('isActive')->isEmpty($value));
+        self::assertSame($expected, BooleanFilter::make('isActive')->isEmpty($value));
     }
 }

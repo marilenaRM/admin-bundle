@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Filter;
 
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
 
 final class DateRangeFilter extends AbstractFilter
 {
@@ -16,8 +17,6 @@ final class DateRangeFilter extends AbstractFilter
 
     public function apply(DataQueryInterface $query, mixed $value): void
     {
-        assert($query instanceof DoctrineDataQuery);
-        $qb = $query->getQueryBuilder();
         if (!\is_array($value)) {
             return;
         }
@@ -48,21 +47,13 @@ final class DateRangeFilter extends AbstractFilter
         }
 
         $field = sprintf('%s.%s', $this->getAlias(), $this->getField());
-        $name = $this->getName();
 
         if ($from !== null && $to !== null) {
-            $qb
-                ->andWhere(sprintf('%s BETWEEN :filter_%s_from AND :filter_%s_to', $field, $name, $name))
-                ->setParameter('filter_' . $name . '_from', $from)
-                ->setParameter('filter_' . $name . '_to', $to);
+            $query->where(new Comparison($field, Operator::Between, [$from, $to]));
         } elseif ($from !== null) {
-            $qb
-                ->andWhere(sprintf('%s >= :filter_%s_from', $field, $name))
-                ->setParameter('filter_' . $name . '_from', $from);
+            $query->where(new Comparison($field, Operator::GreaterThanOrEqual, $from));
         } elseif ($to !== null) {
-            $qb
-                ->andWhere(sprintf('%s <= :filter_%s_to', $field, $name))
-                ->setParameter('filter_' . $name . '_to', $to);
+            $query->where(new Comparison($field, Operator::LessThanOrEqual, $to));
         }
     }
 

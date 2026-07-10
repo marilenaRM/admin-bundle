@@ -4,92 +4,68 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Filter;
 
-use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
 use Sensiolabs\LumineAdminBundle\Filter\TextFilter;
+use Sensiolabs\LumineAdminBundle\Tests\Fixtures\InMemoryDataQuery;
 
 final class TextFilterTest extends TestCase
 {
-    public function testApplyAddsLikeCondition(): void
+    public function testApplyProducesContainsComparison(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('LOWER(e.name) LIKE LOWER(:filter_name)')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_name', '%foo%')
-            ->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        TextFilter::make('name')->apply($query, 'foo');
 
-        TextFilter::new('name')->apply(new DoctrineDataQuery($qb), 'foo');
+        $expressions = $query->getExpressions();
+        self::assertCount(1, $expressions);
+        $comparison = $expressions[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame('e.name', $comparison->field);
+        self::assertSame(Operator::Contains, $comparison->operator);
+        self::assertSame('foo', $comparison->value);
+        self::assertFalse($comparison->association);
     }
 
     public function testApplyUsesCustomAlias(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('LOWER(p.title) LIKE LOWER(:filter_title)')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_title', '%bar%')
-            ->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        TextFilter::make('title')->setAlias('p')->apply($query, 'bar');
 
-        TextFilter::new('title')->setAlias('p')->apply(new DoctrineDataQuery($qb), 'bar');
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame('p.title', $comparison->field);
+        self::assertSame('bar', $comparison->value);
     }
 
-    public function testApplyWrapsValueWithWildcards(): void
+    public function testApplyPassesRawValueWithoutEscaping(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->method('andWhere')->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_email', '%@example.com%')
-            ->willReturnSelf();
+        // Escaping now happens in the Doctrine translator, not in the filter.
+        $query = new InMemoryDataQuery();
+        TextFilter::make('name')->apply($query, '100%_ready\\soon');
 
-        TextFilter::new('email')->apply(new DoctrineDataQuery($qb), '@example.com');
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame('100%_ready\\soon', $comparison->value);
     }
 
-    public function testApplyEscapesLikeWildcards(): void
+    public function testApplyCastsValueToString(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('LOWER(e.name) LIKE LOWER(:filter_name)')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_name', '%100\\%\\_ready\\\\soon%')
-            ->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        TextFilter::make('name')->apply($query, 42);
 
-        TextFilter::new('name')->apply(new DoctrineDataQuery($qb), '100%_ready\\soon');
-    }
-
-    public function testApplyIsCaseInsensitive(): void
-    {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('LOWER(e.name) LIKE LOWER(:filter_name)')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_name', '%FOO%')
-            ->willReturnSelf();
-
-        TextFilter::new('name')->apply(new DoctrineDataQuery($qb), 'FOO');
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame('42', $comparison->value);
     }
 
     public function testIsEmptyReturnsTrueForEmptyString(): void
     {
-        self::assertTrue(TextFilter::new('field')->isEmpty(''));
+        self::assertTrue(TextFilter::make('field')->isEmpty(''));
     }
 
     public function testIsEmptyReturnsFalseForNonEmptyString(): void
     {
-        self::assertFalse(TextFilter::new('field')->isEmpty('x'));
+        self::assertFalse(TextFilter::make('field')->isEmpty('x'));
     }
 }

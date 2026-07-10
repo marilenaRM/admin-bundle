@@ -4,158 +4,131 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Filter;
 
-use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\CollectionComparison;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
 use Sensiolabs\LumineAdminBundle\Filter\SelectFilter;
+use Sensiolabs\LumineAdminBundle\Tests\Fixtures\InMemoryDataQuery;
 
 final class SelectFilterTest extends TestCase
 {
     public function testApplySingleValue(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('e.status = :filter_status')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_status', 'draft')
-            ->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        SelectFilter::make('status')->apply($query, 'draft');
 
-        SelectFilter::new('status')->apply(new DoctrineDataQuery($qb), 'draft');
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame('e.status', $comparison->field);
+        self::assertSame(Operator::Equal, $comparison->operator);
+        self::assertSame('draft', $comparison->value);
+        self::assertFalse($comparison->association);
     }
 
     public function testApplyMultipleValues(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('e.status IN (:filter_status)')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_status', ['draft', 'published'])
-            ->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        SelectFilter::make('status')->multiple()->apply($query, ['draft', 'published']);
 
-        SelectFilter::new('status')->multiple()->apply(new DoctrineDataQuery($qb), ['draft', 'published']);
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame('e.status', $comparison->field);
+        self::assertSame(Operator::In, $comparison->operator);
+        self::assertSame(['draft', 'published'], $comparison->value);
     }
 
     public function testApplyMultipleFiltersEmptyValues(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::never())->method('andWhere');
+        $query = new InMemoryDataQuery();
+        SelectFilter::make('status')->multiple()->apply($query, ['', null]);
 
-        SelectFilter::new('status')->multiple()->apply(new DoctrineDataQuery($qb), ['', null]);
+        self::assertSame([], $query->getExpressions());
     }
 
     public function testApplyAsRelationSingle(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('IDENTITY(e.category) = :filter_category')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_category', '1')
-            ->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        SelectFilter::make('category')->asRelation()->apply($query, '1');
 
-        SelectFilter::new('category')->asRelation()->apply(new DoctrineDataQuery($qb), '1');
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame('e.category', $comparison->field);
+        self::assertSame(Operator::Equal, $comparison->operator);
+        self::assertSame('1', $comparison->value);
+        self::assertTrue($comparison->association);
     }
 
     public function testApplyAsRelationMultiple(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('IDENTITY(e.category) IN (:filter_category)')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_category', ['1', '2'])
-            ->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        SelectFilter::make('category')->multiple()->asRelation()->apply($query, ['1', '2']);
 
-        SelectFilter::new('category')->multiple()->asRelation()->apply(new DoctrineDataQuery($qb), ['1', '2']);
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame('e.category', $comparison->field);
+        self::assertSame(Operator::In, $comparison->operator);
+        self::assertSame(['1', '2'], $comparison->value);
+        self::assertTrue($comparison->association);
     }
 
     public function testApplyUsesFieldOverride(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('IDENTITY(e.category) IN (:filter_cat_filter)')
-            ->willReturnSelf();
-        $qb->method('setParameter')->willReturnSelf();
-
-        SelectFilter::new('cat_filter')
+        $query = new InMemoryDataQuery();
+        SelectFilter::make('cat_filter')
             ->withField('category')
             ->multiple()
             ->asRelation()
-            ->apply(new DoctrineDataQuery($qb), ['1', '2']);
+            ->apply($query, ['1', '2']);
+
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame('e.category', $comparison->field);
+        self::assertTrue($comparison->association);
     }
 
     public function testApplyCollectionRelationMultiple(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('innerJoin')
-            ->with('e.tags', 'e_tags_filter')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('distinct')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('e_tags_filter.id IN (:filter_tags)')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_tags', ['1', '2'])
-            ->willReturnSelf();
-
-        SelectFilter::new('tags')
+        $query = new InMemoryDataQuery();
+        SelectFilter::make('tags')
             ->multiple()
             ->asCollectionRelation()
-            ->apply(new DoctrineDataQuery($qb), ['1', '2']);
+            ->apply($query, ['1', '2']);
+
+        $collection = $query->getExpressions()[0];
+        self::assertInstanceOf(CollectionComparison::class, $collection);
+        self::assertSame('e.tags', $collection->association);
+        self::assertSame('id', $collection->property);
+        self::assertSame(Operator::In, $collection->operator);
+        self::assertSame(['1', '2'], $collection->value);
     }
 
     public function testApplyCollectionRelationUsesFieldOverrideAndIdentifier(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('innerJoin')
-            ->with('e.tags', 'e_tag_filter_filter')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('distinct')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('e_tag_filter_filter.uuid = :filter_tag_filter')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_tag_filter', 'tag-1')
-            ->willReturnSelf();
-
-        SelectFilter::new('tag_filter')
+        $query = new InMemoryDataQuery();
+        SelectFilter::make('tag_filter')
             ->withField('tags')
             ->asCollectionRelation('uuid')
-            ->apply(new DoctrineDataQuery($qb), 'tag-1');
+            ->apply($query, 'tag-1');
+
+        $collection = $query->getExpressions()[0];
+        self::assertInstanceOf(CollectionComparison::class, $collection);
+        self::assertSame('e.tags', $collection->association);
+        self::assertSame('uuid', $collection->property);
+        self::assertSame(Operator::Equal, $collection->operator);
+        self::assertSame('tag-1', $collection->value);
     }
 
     public function testApplyUsesCustomAlias(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('a.status = :filter_status')
-            ->willReturnSelf();
-        $qb->method('setParameter')->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        SelectFilter::make('status')->setAlias('a')->apply($query, 'published');
 
-        SelectFilter::new('status')->setAlias('a')->apply(new DoctrineDataQuery($qb), 'published');
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame('a.status', $comparison->field);
+        self::assertSame('published', $comparison->value);
     }
 
     /** @return array<string, array{mixed, bool}> */
@@ -172,7 +145,7 @@ final class SelectFilterTest extends TestCase
     #[DataProvider('isEmptyProviderSingle')]
     public function testIsEmptySingle(mixed $value, bool $expected): void
     {
-        self::assertSame($expected, SelectFilter::new('status')->isEmpty($value));
+        self::assertSame($expected, SelectFilter::make('status')->isEmpty($value));
     }
 
     /** @return array<string, array{mixed, bool}> */
@@ -190,17 +163,17 @@ final class SelectFilterTest extends TestCase
     #[DataProvider('isEmptyProviderMultiple')]
     public function testIsEmptyMultiple(mixed $value, bool $expected): void
     {
-        self::assertSame($expected, SelectFilter::new('status')->multiple()->isEmpty($value));
+        self::assertSame($expected, SelectFilter::make('status')->multiple()->isEmpty($value));
     }
 
     public function testGetTypeIsSelect(): void
     {
-        self::assertSame('select', SelectFilter::new('status')->getType());
+        self::assertSame('select', SelectFilter::make('status')->getType());
     }
 
     public function testIsMultiple(): void
     {
-        $filter = SelectFilter::new('status');
+        $filter = SelectFilter::make('status');
         self::assertFalse($filter->isMultiple());
 
         $filter->multiple();

@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Filter;
 
-use Doctrine\ORM\QueryBuilder;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\CollectionComparison;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
 
 final class SelectFilter extends AbstractFilter
 {
@@ -70,24 +71,17 @@ final class SelectFilter extends AbstractFilter
 
     public function apply(DataQueryInterface $query, mixed $value): void
     {
-        assert($query instanceof DoctrineDataQuery);
-        $qb = $query->getQueryBuilder();
-        $param = 'filter_' . $this->getName();
-        $field = $this->getFilterFieldExpression($qb);
-
         if ($this->isMultiple && \is_array($value)) {
             $values = \array_values(\array_filter($value, static fn ($v) => $v !== '' && $v !== null));
             if ($values === []) {
                 return;
             }
-            $qb
-                ->andWhere(\sprintf('%s IN (:%s)', $field, $param))
-                ->setParameter($param, $values);
-        } else {
-            $qb
-                ->andWhere(\sprintf('%s = :%s', $field, $param))
-                ->setParameter($param, $value);
+            $query->where($this->buildExpression($values, Operator::In));
+
+            return;
         }
+
+        $query->where($this->buildExpression($value, Operator::Equal));
     }
 
     public function isEmpty(mixed $value): bool
@@ -104,25 +98,14 @@ final class SelectFilter extends AbstractFilter
         return parent::isEmpty($value);
     }
 
-    private function joinCollectionRelation(QueryBuilder $qb): string
+    private function buildExpression(mixed $value, Operator $operator): CollectionComparison|Comparison
     {
-        $joinAlias = \sprintf('%s_%s_filter', $this->getAlias(), $this->getName());
-        $qb->innerJoin(\sprintf('%s.%s', $this->getAlias(), $this->getField()), $joinAlias);
-        $qb->distinct();
+        $field = \sprintf('%s.%s', $this->getAlias(), $this->getField());
 
-        return $joinAlias;
-    }
-
-    private function getFilterFieldExpression(QueryBuilder $qb): string
-    {
         if ($this->collectionRelationIdentifier !== null) {
-            return $this->joinCollectionRelation($qb) . '.' . $this->collectionRelationIdentifier;
+            return new CollectionComparison($field, $this->collectionRelationIdentifier, $operator, $value);
         }
 
-        if ($this->isRelation) {
-            return \sprintf('IDENTITY(%s.%s)', $this->getAlias(), $this->getField());
-        }
-
-        return \sprintf('%s.%s', $this->getAlias(), $this->getField());
+        return new Comparison($field, $operator, $value, association: $this->isRelation);
     }
 }

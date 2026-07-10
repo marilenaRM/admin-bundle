@@ -8,11 +8,12 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-111 items — 110 ✅ · **1 ouvert** · **BKL-264** (infra/P2 — DEC-017 suite : boot sans `doctrine/orm`, découpler 8 services à dépendance dure `EntityManagerInterface`) · lot « finition vitrine démo » COMPLET : **BKL-259→263 livrés 2026-07-09** (orchestrate-us, PR #300-303 + #308 mergées, suite verte) · lot « alignement EasyAdmin 5 » BKL-252→258 livré (PR #293–#299)
+112 items — 111 ✅ · **1 ouvert** · **BKL-264** (infra/P2 — DEC-017 suite : boot sans `doctrine/orm`, découpler 8 services à dépendance dure `EntityManagerInterface`) · **BKL-265 livré 2026-07-10** (infra/P3 — critères de filtre neutres ORM-agnostiques, 8 filtres découplés de `DoctrineDataQuery`) · lot « finition vitrine démo » COMPLET : **BKL-259→263 livrés 2026-07-09** (orchestrate-us, PR #300-303 + #308 mergées, suite verte) · lot « alignement EasyAdmin 5 » BKL-252→258 livré (PR #293–#299)
 
 | Priorité | ID | Sujet |
 |---|---|---|
 | infra P2 ⏳ | [BKL-264](#bkl-264---infrap2-dec-017-suite--le-conteneur-doit-démarrer-sans-doctrineorm) | **DEC-017 (suite)** — le conteneur doit démarrer sans `doctrine/orm` : découpler les 8 services à dépendance dure `EntityManagerInterface` (4 cœur → `DataProviderInterface`, 4 extras Doctrine conditionnels) + test de boot sans Doctrine |
+| infra P3 ✅ | [BKL-265](#bkl-265---infrap3-abstraire-les-8-filtres-hors-de-doctrinedataquery--critères-neutres) | Abstraire les 8 filtres hors de `DoctrineDataQuery` — modèle de critères neutre (`Criteria\Expression`) sur `DataQueryInterface::where()`, traduction DQL centralisée, provider in-memory |
 | demo P2 ✅ | [BKL-259](#bkl-259---demop2-démontrer-les-permissions-au-niveau-champ-setpermission-dans-la-démo) | Démontrer les permissions au niveau champ (`setPermission`) dans la démo + fixtures de rôles (PR #301) |
 | demo P3 ✅ | [BKL-260](#bkl-260---demop3-hooks-de-cycle-de-vie-des-actions-before-after--badge-coloré--notifications) | Hooks de cycle de vie des actions (`before`/`after`) + badge coloré + notifications depuis la démo (PR #303) |
 | design P3 ✅ | [BKL-261](#bkl-261---designp3-passe-de-design-de-ladmin-via-frontend-design) | Passe de design de l'admin via `/frontend-design` — palette neutre « ink » (PR #308) |
@@ -4037,6 +4038,23 @@ $manager->persist($product);
 - **BKL-266** — rendre Export/Import/GlobalSearch/Autocomplete réellement *fonctionnels* sur un provider non-Doctrine (au-delà de la dégradation), via `DataProviderInterface` / `DataQueryInterface`.
 
 **Dépend de :** BKL-213→218 (interfaces + composer optionnel, livrés). **Bloque :** la release « ORM-agnostique » annoncée par DEC-017.
+
+### BKL-265 - [infra/P3] Abstraire les 8 filtres hors de DoctrineDataQuery — critères neutres
+
+**Statut : ✅ Livré (2026-07-10, branche `feat/bkl-265-neutral-filter-criteria`)** — suite DEC-017 (initialement hors périmètre BKL-264). Les 8 filtres (`src/Filter/*`) faisaient tous `assert($query instanceof DoctrineDataQuery); $query->getQueryBuilder()`, couplant la couche filtre à Doctrine. Le besoin était d'enrichir `DataQueryInterface` pour exprimer les critères de façon neutre.
+
+**Livré :**
+
+1. **Modèle de critères neutre** — nouveau namespace `Sensiolabs\LumineAdminBundle\DataProvider\Criteria` : `Expression` (interface marqueur), `Comparison` (champ/opérateur/valeur/`association`/`ValueType`), `CompositeExpression` (groupe `AND`/`OR`), `CollectionComparison` (association to-many avec join), et les enums `Operator` (15 cas), `Combinator`, `ValueType` (`Auto`/`Decimal`).
+2. **Interface** — `DataQueryInterface::where(Expression): static` ajouté (additif ; `addCriteria`/`addSort` conservés pour compat).
+3. **Traduction DQL centralisée** — `DoctrineDataQuery::where()` traduit l'arbre en DQL : valeurs **toujours** liées en paramètres, opérateurs issus de l'enum `Operator` (jamais des données requête), échappement `LIKE` centralisé dans `LikePattern` (ajout de `startsWith()`/`endsWith()`), binding `Types::DECIMAL` préservé pour `NumberRange`/number rules (valeur reste une chaîne — pas de `(float)` sur la valeur liée), `IDENTITY()` pour les associations, join + `distinct()` pour les collections.
+4. **8 filtres migrés** — chaque `apply()` ne construit plus que des critères neutres (`$query->where(...)`), sans aucune référence à `DoctrineDataQuery`/`QueryBuilder`. La validation d'identifiants + allowlist d'opérateurs de `QueryBuilderFilter` (`assertIdentifier()`, `OPERATORS`) reste **inchangée**.
+5. **Provider in-memory** — `tests/Fixtures/InMemoryDataQuery` enregistre et **évalue** les critères simples (`matches()`), câblé dans `InMemoryDataProvider::findCollection()` ; les critères association/collection lèvent une `LogicException` explicite (limite « filtres simples » documentée).
+6. **Tests** — 8 tests de filtre réécrits pour asserter l'`Expression` capturée (au lieu des chaînes DQL) ; nouveaux `DoctrineDataQueryTest` (assertions DQL relocalisées), `CriteriaExpressionTest` (value objects), `NeutralApplicationTest` (application in-memory DB-free). Suite complète verte (2434 tests, 0 échec/erreur).
+
+**Contraintes respectées :** PSR-12, strict types, `readonly`, YAGNI/KISS. Sécurité préservée (injection opérateur structurellement impossible, `LIKE` échappé, validation identifiants QB intacte). Aucune modification `AbstractResource` (le call site `$filter->apply(new DoctrineDataQuery($qb), $value)` compile sans changement). Aucun code de query in-memory dans `src/`.
+
+**Dépend de :** BKL-213→218, BKL-264 (contexte DEC-017). **Reste hors périmètre :** BKL-266 (rendre Export/Import/GlobalSearch/Autocomplete fonctionnels sur un provider non-Doctrine).
 
 ### BKL-259 - [demo/P2] Démontrer les permissions au niveau champ (setPermission) dans la démo
 

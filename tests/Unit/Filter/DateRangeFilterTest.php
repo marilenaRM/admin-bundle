@@ -4,151 +4,111 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Filter;
 
-use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
 use Sensiolabs\LumineAdminBundle\Filter\DateRangeFilter;
+use Sensiolabs\LumineAdminBundle\Tests\Fixtures\InMemoryDataQuery;
 
 final class DateRangeFilterTest extends TestCase
 {
     public function testApplyBothDates(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('e.createdAt BETWEEN :filter_createdAt_from AND :filter_createdAt_to')
-            ->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        DateRangeFilter::make('createdAt')->apply($query, ['from' => '2024-01-01', 'to' => '2024-12-31']);
 
-        $calls = [];
-        $qb->method('setParameter')
-            ->willReturnCallback(function (string $name, mixed $value) use ($qb, &$calls): QueryBuilder {
-                $calls[] = [$name, $value];
-
-                return $qb;
-            });
-
-        DateRangeFilter::new('createdAt')->apply(new DoctrineDataQuery($qb), ['from' => '2024-01-01', 'to' => '2024-12-31']);
-
-        self::assertCount(2, $calls);
-        self::assertSame('filter_createdAt_from', $calls[0][0]);
-        self::assertEquals(new \DateTimeImmutable('2024-01-01'), $calls[0][1]);
-        self::assertSame('filter_createdAt_to', $calls[1][0]);
-        self::assertEquals(new \DateTimeImmutable('2024-12-31 23:59:59'), $calls[1][1]);
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame('e.createdAt', $comparison->field);
+        self::assertSame(Operator::Between, $comparison->operator);
+        self::assertIsArray($comparison->value);
+        self::assertEquals(new \DateTimeImmutable('2024-01-01'), $comparison->value[0]);
+        self::assertEquals(new \DateTimeImmutable('2024-12-31 23:59:59'), $comparison->value[1]);
     }
 
     public function testApplyFromOnly(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('e.createdAt >= :filter_createdAt_from')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_createdAt_from', new \DateTimeImmutable('2024-06-01'))
-            ->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        DateRangeFilter::make('createdAt')->apply($query, ['from' => '2024-06-01', 'to' => '']);
 
-        DateRangeFilter::new('createdAt')->apply(new DoctrineDataQuery($qb), ['from' => '2024-06-01', 'to' => '']);
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame('e.createdAt', $comparison->field);
+        self::assertSame(Operator::GreaterThanOrEqual, $comparison->operator);
+        self::assertEquals(new \DateTimeImmutable('2024-06-01'), $comparison->value);
     }
 
     public function testApplyToOnly(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('e.createdAt <= :filter_createdAt_to')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_createdAt_to', new \DateTimeImmutable('2024-12-31 23:59:59'))
-            ->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        DateRangeFilter::make('createdAt')->apply($query, ['from' => '', 'to' => '2024-12-31']);
 
-        DateRangeFilter::new('createdAt')->apply(new DoctrineDataQuery($qb), ['from' => '', 'to' => '2024-12-31']);
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame(Operator::LessThanOrEqual, $comparison->operator);
+        self::assertEquals(new \DateTimeImmutable('2024-12-31 23:59:59'), $comparison->value);
     }
 
     public function testApplyUsesCustomAlias(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('a.publishedAt BETWEEN :filter_publishedAt_from AND :filter_publishedAt_to')
-            ->willReturnSelf();
-        $qb->method('setParameter')->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        DateRangeFilter::make('publishedAt')->setAlias('a')->apply($query, ['from' => '2024-01-01', 'to' => '2024-12-31']);
 
-        DateRangeFilter::new('publishedAt')->setAlias('a')->apply(new DoctrineDataQuery($qb), ['from' => '2024-01-01', 'to' => '2024-12-31']);
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame('a.publishedAt', $comparison->field);
+        self::assertSame(Operator::Between, $comparison->operator);
     }
 
     public function testApplyWithNonArrayDoesNothing(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::never())->method('andWhere');
-        $qb->expects(self::never())->method('setParameter');
+        $query = new InMemoryDataQuery();
+        DateRangeFilter::make('createdAt')->apply($query, 'not-an-array');
 
-        DateRangeFilter::new('createdAt')->apply(new DoctrineDataQuery($qb), 'not-an-array');
+        self::assertSame([], $query->getExpressions());
     }
 
     public function testApplyWithBothEmptyDoesNothing(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::never())->method('andWhere');
+        $query = new InMemoryDataQuery();
+        DateRangeFilter::make('createdAt')->apply($query, ['from' => '', 'to' => '']);
 
-        DateRangeFilter::new('createdAt')->apply(new DoctrineDataQuery($qb), ['from' => '', 'to' => '']);
+        self::assertSame([], $query->getExpressions());
     }
 
     public function testApplyInvertedBoundsSwapped(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('e.createdAt BETWEEN :filter_createdAt_from AND :filter_createdAt_to')
-            ->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        DateRangeFilter::make('createdAt')->apply($query, ['from' => '2026-06-01', 'to' => '2026-01-01']);
 
-        $calls = [];
-        $qb->method('setParameter')
-            ->willReturnCallback(function (string $name, mixed $value) use ($qb, &$calls): QueryBuilder {
-                $calls[] = [$name, $value];
-
-                return $qb;
-            });
-
-        DateRangeFilter::new('createdAt')->apply(new DoctrineDataQuery($qb), ['from' => '2026-06-01', 'to' => '2026-01-01']);
-
-        self::assertCount(2, $calls);
-        self::assertSame('filter_createdAt_from', $calls[0][0]);
-        self::assertEquals(new \DateTimeImmutable('2026-01-01'), $calls[0][1]);
-        self::assertSame('filter_createdAt_to', $calls[1][0]);
-        self::assertEquals(new \DateTimeImmutable('2026-06-01 23:59:59'), $calls[1][1]);
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame(Operator::Between, $comparison->operator);
+        self::assertEquals(new \DateTimeImmutable('2026-01-01'), $comparison->value[0]);
+        self::assertEquals(new \DateTimeImmutable('2026-06-01 23:59:59'), $comparison->value[1]);
     }
 
     public function testApplyToOnlyDateHasEndOfDay(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('e.createdAt <= :filter_createdAt_to')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_createdAt_to', new \DateTimeImmutable('2026-01-01 23:59:59'))
-            ->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        DateRangeFilter::make('createdAt')->apply($query, ['from' => '', 'to' => '2026-01-01']);
 
-        DateRangeFilter::new('createdAt')->apply(new DoctrineDataQuery($qb), ['from' => '', 'to' => '2026-01-01']);
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame(Operator::LessThanOrEqual, $comparison->operator);
+        self::assertEquals(new \DateTimeImmutable('2026-01-01 23:59:59'), $comparison->value);
     }
 
     public function testApplyToWithTimestampUnchanged(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('e.createdAt <= :filter_createdAt_to')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_createdAt_to', new \DateTimeImmutable('2026-01-01T12:00:00'))
-            ->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        DateRangeFilter::make('createdAt')->apply($query, ['from' => '', 'to' => '2026-01-01T12:00:00']);
 
-        DateRangeFilter::new('createdAt')->apply(new DoctrineDataQuery($qb), ['from' => '', 'to' => '2026-01-01T12:00:00']);
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame(Operator::LessThanOrEqual, $comparison->operator);
+        self::assertEquals(new \DateTimeImmutable('2026-01-01T12:00:00'), $comparison->value);
     }
 
     /** @return array<string, array{mixed, bool}> */
@@ -169,6 +129,6 @@ final class DateRangeFilterTest extends TestCase
     #[DataProvider('isEmptyProvider')]
     public function testIsEmpty(mixed $value, bool $expected): void
     {
-        self::assertSame($expected, DateRangeFilter::new('createdAt')->isEmpty($value));
+        self::assertSame($expected, DateRangeFilter::make('createdAt')->isEmpty($value));
     }
 }
