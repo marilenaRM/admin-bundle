@@ -26,7 +26,7 @@ final class NavigationResolver
     public function __construct(
         private readonly DashboardRegistry $dashboardRegistry,
         private readonly ResourceRegistry $registry,
-        private readonly EntityManagerInterface $em,
+        private readonly ?EntityManagerInterface $em,
         private readonly AdminPageRegistry $pageRegistry,
         private readonly Security $security,
         private readonly UrlGeneratorInterface $urlGenerator,
@@ -58,7 +58,9 @@ final class NavigationResolver
                 }
                 $resolved[$filter->getName()] = $map;
             } elseif ($options instanceof \Closure) {
-                $result = $options($this->em);
+                // Closure-based options receive the EntityManager to query choices;
+                // without doctrine/orm (BKL-264) there are no such options.
+                $result = $this->em !== null ? $options($this->em) : [];
                 $resolved[$filter->getName()] = is_array($result) ? $result : [];
             } elseif (is_array($options)) {
                 $resolved[$filter->getName()] = $options;

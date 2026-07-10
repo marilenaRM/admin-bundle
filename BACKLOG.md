@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-07-10 (BKL-264 ouvert — DEC-017 suite : le conteneur doit démarrer sans `doctrine/orm` ; lot « finition vitrine démo » BKL-259→263 livré 2026-07-09)
+Derniere mise a jour : 2026-07-10 (BKL-264 livré — DEC-017 suite : le conteneur démarre désormais sans `doctrine/orm` ; lot « finition vitrine démo » BKL-259→263 livré 2026-07-09)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,11 +8,11 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-111 items — 110 ✅ · **1 ouvert** · **BKL-264** (infra/P2 — DEC-017 suite : boot sans `doctrine/orm`, découpler 8 services à dépendance dure `EntityManagerInterface`) · lot « finition vitrine démo » COMPLET : **BKL-259→263 livrés 2026-07-09** (orchestrate-us, PR #300-303 + #308 mergées, suite verte) · lot « alignement EasyAdmin 5 » BKL-252→258 livré (PR #293–#299)
+111 items — 111 ✅ · **0 ouvert** · dernier livré **BKL-264** (infra/P2 — DEC-017 suite : boot sans `doctrine/orm`, 8 services découplés d'`EntityManagerInterface` + Maker) · lot « finition vitrine démo » COMPLET : **BKL-259→263 livrés 2026-07-09** (orchestrate-us, PR #300-303 + #308 mergées, suite verte) · lot « alignement EasyAdmin 5 » BKL-252→258 livré (PR #293–#299)
 
 | Priorité | ID | Sujet |
 |---|---|---|
-| infra P2 ⏳ | [BKL-264](#bkl-264---infrap2-dec-017-suite--le-conteneur-doit-démarrer-sans-doctrineorm) | **DEC-017 (suite)** — le conteneur doit démarrer sans `doctrine/orm` : découpler les 8 services à dépendance dure `EntityManagerInterface` (4 cœur → `DataProviderInterface`, 4 extras Doctrine conditionnels) + test de boot sans Doctrine |
+| infra P2 ✅ | [BKL-264](#bkl-264---infrap2-dec-017-suite--le-conteneur-doit-démarrer-sans-doctrineorm) | **DEC-017 (suite)** — le conteneur démarre sans `doctrine/orm` : 8 services découplés d'`EntityManagerInterface` (4 cœur → EM optionnel + `DataProviderInterface`, 4 extras Doctrine conditionnels) + Maker gated + test de boot sans Doctrine (branche `feat/bkl-264-boot-without-doctrine`) |
 | demo P2 ✅ | [BKL-259](#bkl-259---demop2-démontrer-les-permissions-au-niveau-champ-setpermission-dans-la-démo) | Démontrer les permissions au niveau champ (`setPermission`) dans la démo + fixtures de rôles (PR #301) |
 | demo P3 ✅ | [BKL-260](#bkl-260---demop3-hooks-de-cycle-de-vie-des-actions-before-after--badge-coloré--notifications) | Hooks de cycle de vie des actions (`before`/`after`) + badge coloré + notifications depuis la démo (PR #303) |
 | design P3 ✅ | [BKL-261](#bkl-261---designp3-passe-de-design-de-ladmin-via-frontend-design) | Passe de design de l'admin via `/frontend-design` — palette neutre « ink » (PR #308) |
@@ -4007,7 +4007,7 @@ $manager->persist($product);
 
 ### BKL-264 - [infra/P2] DEC-017 (suite) — le conteneur doit démarrer sans doctrine/orm
 
-**Statut : ⏳ Ouvert (2026-07-10)** — DEC-017 (`DECISIONS.md#DEC-017`, statut *accepted*) visait l'indépendance vis-à-vis de Doctrine ORM. BKL-217 a déplacé `doctrine/orm` + `doctrine/doctrine-bundle` de `require` vers `suggest` (`composer.json`) et rendu `DoctrineOrmDataProvider` conditionnel (`src/LumineAdminBundle.php:163`, `class_exists(\Doctrine\ORM\EntityManager::class)`). **Mais la promesse est creuse** : 8 services encore enregistrés inconditionnellement gardent un argument de constructeur **non-optionnel** `Doctrine\ORM\EntityManagerInterface`. Sans le paquet installé, ce service n'existe pas → **le conteneur ne compile même pas** (`ServiceNotFoundException`). Le seul provider livré dans `src/` reste `DoctrineOrmDataProvider` (l'`InMemoryDataProvider` vit dans `tests/Fixtures/`, c'est un double de test). Conséquence : le bundle **n'est pas utilisable tel quel** avec ODM / MongoDB natif / event store — contrairement à ce qu'annonce DEC-017.
+**Statut : ✅ Livré (2026-07-10, branche `feat/bkl-264-boot-without-doctrine`)** — **Implémenté** : les 4 services cœur (`AdminController`, `ResourceListComponent`, `InlineCreateController`, `NavigationResolver`) prennent `EntityManagerInterface` en dépendance **optionnelle** (`@?` dans `config/services.yaml` + type `?EntityManagerInterface`, chaque usage null-gardé) ; les 4 extras (`ExportService`, `ImportService`, `GlobalSearchComponent`, `AutocompleteController`) **et** `MakeAdminResource` sont retirés du glob et enregistrés uniquement sous `class_exists(\Doctrine\ORM\EntityManager)` ; dégradation gracieuse (export/import → HTTP 501, recherche globale + autocomplete masqués via le global Twig `lumine_doctrine_available`, liste vide sans Doctrine — le requêtage liste agnostique reste BKL-266) ; boot sans Doctrine prouvé par `CustomDataProviderTest::testContainerCompilesWithoutEntityManagerService`. Suite : 2399 tests verts. Contexte initial : DEC-017 (`DECISIONS.md#DEC-017`, statut *accepted*) visait l'indépendance vis-à-vis de Doctrine ORM. BKL-217 a déplacé `doctrine/orm` + `doctrine/doctrine-bundle` de `require` vers `suggest` (`composer.json`) et rendu `DoctrineOrmDataProvider` conditionnel (`src/LumineAdminBundle.php:163`, `class_exists(\Doctrine\ORM\EntityManager::class)`). **Mais la promesse est creuse** : 8 services encore enregistrés inconditionnellement gardent un argument de constructeur **non-optionnel** `Doctrine\ORM\EntityManagerInterface`. Sans le paquet installé, ce service n'existe pas → **le conteneur ne compile même pas** (`ServiceNotFoundException`). Le seul provider livré dans `src/` reste `DoctrineOrmDataProvider` (l'`InMemoryDataProvider` vit dans `tests/Fixtures/`, c'est un double de test). Conséquence : le bundle **n'est pas utilisable tel quel** avec ODM / MongoDB natif / event store — contrairement à ce qu'annonce DEC-017.
 
 **Inventaire vérifié (2026-07-10) — services enregistrés à dépendance dure `EntityManagerInterface` :**
 

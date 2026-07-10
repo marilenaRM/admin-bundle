@@ -60,6 +60,9 @@ final class AdminExtension extends AbstractExtension implements GlobalsInterface
                 'impersonation_enabled' => $this->impersonation['enabled'],
             ],
             'lumine_xlsx_available' => class_exists(\PhpOffice\PhpSpreadsheet\Spreadsheet::class),
+            // BKL-264: templates feature-detect doctrine/orm to hide the global
+            // search field and relation autocomplete when it is not installed.
+            'lumine_doctrine_available' => class_exists(\Doctrine\ORM\EntityManager::class),
         ];
     }
 }

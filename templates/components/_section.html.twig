@@ -371,7 +371,7 @@
                     <p class="mt-1 text-xs text-ink-500 dark:text-ink-400">{{ formField.vars.help }}</p>
                 {% endif %}
             </div>
-        {% elseif formField.vars.attr['data-lumine-autocomplete'] is defined %}
+        {% elseif lumine_doctrine_available and formField.vars.attr['data-lumine-autocomplete'] is defined %}
             {% set _acMultiple = formField.vars.attr['data-lumine-autocomplete-multiple'] ?? '0' %}
             {% set _acData = formField.vars.data %}
             {% set _acInitial = [] %}
