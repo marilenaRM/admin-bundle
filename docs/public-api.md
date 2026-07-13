@@ -227,6 +227,17 @@ The data provider layer decouples the admin bundle from any specific persistence
 
 `DoctrineOrmDataProvider` is the default implementation and is only registered when `doctrine/orm` is present in the project. When `doctrine/orm` is absent the bundle expects an application-provided implementation.
 
+#### Booting without `doctrine/orm`
+
+The container compiles and boots without `doctrine/orm` installed. The core services (`AdminController`, `ResourceListComponent`, `InlineCreateController`, `NavigationResolver`) treat `EntityManagerInterface` as an optional dependency; the Doctrine-specific services are registered only when `doctrine/orm` is present. What this means in practice:
+
+- **ORM-agnostic (work through `DataProviderInterface`):** create, edit and delete (persist/remove/flush), the show/detail page (`findOne`), and the navigation sidebar.
+- **Requires `doctrine/orm` (degrades gracefully when absent):**
+  - Export and import respond with HTTP `501 Not Implemented` and an explicit "requires doctrine/orm" message (they stream/consume a Doctrine `QueryBuilder`).
+  - The global-search field and relation autocomplete are feature-detected and hidden in the layout (Twig global `lumine_doctrine_available`).
+  - Replicate, relation managers and dashboard/table widgets aggregate through Doctrine metadata/queries; they respond `501` or render unresolved rather than fatally.
+  - The **list** page relies on a Doctrine `QueryBuilder` to apply search, sort, filters and pagination; without `doctrine/orm` it renders empty. Fully ORM-agnostic list querying is tracked separately (it requires enriching `DataQueryInterface`).
+
 To register a custom data provider, implement the interface and declare the service in `config/services.yaml`, explicitly aliasing `DataProviderInterface` to your implementation:
 
 ```php

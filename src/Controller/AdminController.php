@@ -59,6 +59,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Translation\TranslatableMessage;
@@ -71,7 +72,11 @@ final class AdminController extends AbstractController
     public function __construct(
         private readonly ResourceRegistry $registry,
         private readonly DashboardRegistry $dashboardRegistry,
-        private readonly EntityManagerInterface $em,
+        // BKL-264: optional so the container boots without doctrine/orm. Core
+        // reads/writes route through $dataProvider; the remaining Doctrine-only
+        // features (export/import/replicate/relations/dashboard widgets) are
+        // null-guarded and respond 501 when $em is null.
+        private readonly ?EntityManagerInterface $em,
         private readonly DataProviderInterface $dataProvider,
         private readonly PropertyAccessorInterface $accessor,
         private readonly TranslatorInterface $translator,
@@ -84,8 +89,9 @@ final class AdminController extends AbstractController
         #[Autowire(param: 'lumine_admin.events')]
         private readonly array $eventsConfig,
         private readonly AdminPageRegistry $pageRegistry,
-        private readonly ExportService $exportService,
-        private readonly ImportService $importService,
+        // BKL-264: Doctrine-only services, registered conditionally; null without doctrine/orm.
+        private readonly ?ExportService $exportService,
+        private readonly ?ImportService $importService,
         private readonly NavigationResolver $navigationResolver,
         private readonly FormSectionBuilder $formSectionBuilder,
         private readonly InfolistRenderer $infolistRenderer,
@@ -139,11 +145,13 @@ final class AdminController extends AbstractController
                 : null;
 
             $widgets = $this->resolveWidgets($dashboard->configureWidgets());
+            // BKL-264: dashboard widgets aggregate through the EntityManager;
+            // without doctrine/orm they render unresolved rather than fatal.
             foreach ($widgets as $widget) {
-                if ($widget instanceof ResolvableWidgetInterface) {
+                if ($this->em !== null && $widget instanceof ResolvableWidgetInterface) {
                     $widget->resolve($this->em, $filters);
                 }
-                if ($widget instanceof AbstractTableWidget) {
+                if ($this->em !== null && $widget instanceof AbstractTableWidget) {
                     $widget->resolveRows($this->em, $this->registry, $this->accessor, $this->translator, $filters);
                 }
             }
@@ -544,6 +552,11 @@ final class AdminController extends AbstractController
             throw $this->createNotFoundException(sprintf('Export format "%s" is not allowed for this resource.', $format));
         }
 
+        // BKL-264: export streams a Doctrine QueryBuilder; unavailable without doctrine/orm.
+        if ($this->em === null || $this->exportService === null) {
+            throw new HttpException(Response::HTTP_NOT_IMPLEMENTED, 'Export requires doctrine/orm. Install doctrine/orm and doctrine/doctrine-bundle to enable it.');
+        }
+
         $allFields = $resource->configureFields();
         $fields = $allFields->getListFields($this->sfSecurity);
         $this->wireFieldTranslator($fields);
@@ -604,6 +617,11 @@ final class AdminController extends AbstractController
 
         $importAction = $action;
         $results = null;
+
+        // BKL-264: CSV import persists through Doctrine; unavailable without doctrine/orm.
+        if ($this->importService === null) {
+            throw new HttpException(Response::HTTP_NOT_IMPLEMENTED, 'Import requires doctrine/orm. Install doctrine/orm and doctrine/doctrine-bundle to enable it.');
+        }
 
         if ($request->isMethod('POST')) {
             if (!$this->isCsrfTokenValid('import_' . $resourceSlug, $request->request->getString('_token'))) {
@@ -872,6 +890,11 @@ final class AdminController extends AbstractController
         $this->denyConditionalAction($actions->get('replicate'), $entity);
         $this->denyResourcePermission(AdminPermission::Replicate, $resource, $entity);
 
+        // BKL-264: replicate relies on Doctrine metadata to reset identifiers/relations.
+        if ($this->em === null) {
+            throw new HttpException(Response::HTTP_NOT_IMPLEMENTED, 'Replicate requires doctrine/orm.');
+        }
+
         $clone = clone $entity;
 
         $meta = $this->em->getClassMetadata($entity::class);
@@ -965,6 +988,14 @@ final class AdminController extends AbstractController
         $parent = $this->findEntityOrThrow($resource, $id);
         $rm = $this->resolveRelationManager($resource, $relationship);
         $this->denyUnauthorizedRelationAction($rm, 'create', $resource, $parent);
+
+        // BKL-264: relation managers resolve related entities through Doctrine
+        // (explicit guard here mirrors relationEdit()/relationDelete() so safety
+        // does not rely on getRelationAssociationMapping() call ordering).
+        if ($this->em === null) {
+            throw new HttpException(Response::HTTP_NOT_IMPLEMENTED, 'Relation managers require doctrine/orm.');
+        }
+
         $assoc = $this->getRelationAssociationMapping($resource, $rm);
 
         $relatedClass = $rm->getRelatedEntityClass(new DoctrineResourceMetadata($this->em->getClassMetadata($parent::class)));
@@ -1031,6 +1062,11 @@ final class AdminController extends AbstractController
         $rm = $this->resolveRelationManager($resource, $relationship);
         $this->denyUnauthorizedRelationAction($rm, 'edit', $resource, $parent);
 
+        // BKL-264: relation managers resolve related entities through Doctrine.
+        if ($this->em === null) {
+            throw new HttpException(Response::HTTP_NOT_IMPLEMENTED, 'Relation managers require doctrine/orm.');
+        }
+
         $relatedClass = $rm->getRelatedEntityClass(new DoctrineResourceMetadata($this->em->getClassMetadata($parent::class)));
         $child = $this->em->getRepository($relatedClass)->find($relId)
             ?? throw $this->createNotFoundException();
@@ -1079,6 +1115,11 @@ final class AdminController extends AbstractController
         $rm = $this->resolveRelationManager($resource, $relationship);
         $this->denyUnauthorizedRelationAction($rm, 'delete', $resource, $parent);
 
+        // BKL-264: relation managers resolve related entities through Doctrine.
+        if ($this->em === null) {
+            throw new HttpException(Response::HTTP_NOT_IMPLEMENTED, 'Relation managers require doctrine/orm.');
+        }
+
         $relatedClass = $rm->getRelatedEntityClass(new DoctrineResourceMetadata($this->em->getClassMetadata($parent::class)));
         $child = $this->em->getRepository($relatedClass)->find($relId)
             ?? throw $this->createNotFoundException();
@@ -1108,6 +1149,11 @@ final class AdminController extends AbstractController
      */
     private function findAdjacentRecords(AbstractResource $resource, object $entity, Request $request): array
     {
+        // BKL-264: adjacent-record navigation walks a Doctrine query; disabled without doctrine/orm.
+        if ($this->em === null) {
+            return ['prev' => null, 'next' => null];
+        }
+
         $currentId = $resource->getEntityIdentifier($entity);
         $fields = $resource->configureFields();
 
@@ -1259,6 +1305,11 @@ final class AdminController extends AbstractController
 
     private function getRelationAssociationMapping(AbstractResource $resource, AbstractRelationManager $rm): mixed
     {
+        // BKL-264: relation managers require Doctrine metadata.
+        if ($this->em === null) {
+            throw new HttpException(Response::HTTP_NOT_IMPLEMENTED, 'Relation managers require doctrine/orm.');
+        }
+
         $relationship = $rm->getRelationship();
         $metadata = $this->em->getClassMetadata($resource->getEntityClass());
 
@@ -1304,7 +1355,8 @@ final class AdminController extends AbstractController
 
     private function eagerLoadRelationships(object $entity, array $relationships): void
     {
-        if ([] === $relationships) {
+        // BKL-264: eager loading is a Doctrine optimisation; nothing to do without it.
+        if ([] === $relationships || $this->em === null) {
             return;
         }
 
@@ -1435,7 +1487,7 @@ final class AdminController extends AbstractController
 
                 $this->dataProvider->flush();
             } catch (\LogicException|\InvalidArgumentException $e) {
-                $this->em->clear();
+                $this->em?->clear();
                 $this->addFlash('error', $e->getMessage());
 
                 return $this->render('@LumineAdmin/resource/modal_crud_form.html.twig', [
@@ -1582,6 +1634,16 @@ final class AdminController extends AbstractController
 
     private function executeInTransaction(callable $action): void
     {
+        // BKL-264: without doctrine/orm there is no Doctrine transaction — run the
+        // action and let the DataProvider persist. Bulk/modal actions lose
+        // transactional rollback but do not fatal.
+        if ($this->em === null) {
+            $action();
+            $this->dataProvider->flush();
+
+            return;
+        }
+
         try {
             $this->em->getConnection()->transactional(function () use ($action): void {
                 $action();

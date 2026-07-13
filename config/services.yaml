@@ -14,6 +14,12 @@ services:
             - '../src/EventSubscriber/'
             - '../src/DataCollector/'
             - '../src/DataProvider/Doctrine/'
+            # Doctrine-specific extras (BKL-264): registered conditionally in
+            # LumineAdminBundle::loadExtension() only when doctrine/orm is present.
+            - '../src/Service/ExportService.php'
+            - '../src/Service/ImportService.php'
+            - '../src/Component/GlobalSearchComponent.php'
+            - '../src/Controller/AutocompleteController.php'
         autoconfigure: true
         autowire: true
 
@@ -41,6 +47,10 @@ services:
 
     Sensiolabs\LumineAdminBundle\Navigation\NavigationResolver:
         autowire: true
+        # BKL-264: EntityManagerInterface is optional so the container boots
+        # without doctrine/orm ('@?' injects null when the service is absent).
+        arguments:
+            $em: '@?Doctrine\ORM\EntityManagerInterface'
 
     Sensiolabs\LumineAdminBundle\Notification\NotificationStorageInterface:
         alias: Sensiolabs\LumineAdminBundle\Notification\SessionNotificationStorage
@@ -48,3 +58,28 @@ services:
 
     Sensiolabs\LumineAdminBundle\Field\FormSectionBuilder:
         autowire: true
+
+    # BKL-264: core services keep EntityManagerInterface (and the Doctrine-only
+    # export/import services) as optional dependencies so the container boots
+    # without doctrine/orm. '@?' injects null when the service is absent; the
+    # classes null-guard every use. autoconfigure re-applies the controller /
+    # live-component tags the glob would otherwise add.
+    Sensiolabs\LumineAdminBundle\Controller\AdminController:
+        autowire: true
+        autoconfigure: true
+        arguments:
+            $em: '@?Doctrine\ORM\EntityManagerInterface'
+            $exportService: '@?Sensiolabs\LumineAdminBundle\Service\ExportService'
+            $importService: '@?Sensiolabs\LumineAdminBundle\Service\ImportService'
+
+    Sensiolabs\LumineAdminBundle\Component\ResourceListComponent:
+        autowire: true
+        autoconfigure: true
+        arguments:
+            $em: '@?Doctrine\ORM\EntityManagerInterface'
+
+    Sensiolabs\LumineAdminBundle\Controller\InlineCreateController:
+        autowire: true
+        autoconfigure: true
+        arguments:
+            $em: '@?Doctrine\ORM\EntityManagerInterface'

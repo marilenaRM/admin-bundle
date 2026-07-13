@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-07-09 (lot « finition vitrine démo » COMPLET — BKL-259→263 livrés, PR #300-303 + #308 mergées, suite verte, 0 item ouvert)
+Derniere mise a jour : 2026-07-10 (BKL-264 livré — DEC-017 suite : le conteneur démarre désormais sans `doctrine/orm`, PR #312 ; suite DEC-017 ticketée : BKL-265 filtres + BKL-266 extras/liste agnostiques ; lot « finition vitrine démo » BKL-259→263 livré 2026-07-09)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,10 +8,13 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-110 items — 110 ✅ · 0 ouvert · lot « finition vitrine démo » COMPLET : **BKL-259→263 livrés 2026-07-09** (orchestrate-us, PR #300-303 + #308 mergées, suite verte — incl. BKL-261 passe de design « ink palette ») · lot « alignement EasyAdmin 5 » BKL-252→258 livré (PR #293–#299)
+113 items — 111 ✅ · **2 ouverts** (BKL-265 + BKL-266 — suite DEC-017, ticketés depuis BKL-264) · dernier livré **BKL-264** (infra/P2 — DEC-017 suite : boot sans `doctrine/orm`, 8 services découplés d'`EntityManagerInterface` + Maker, PR #312) · lot « finition vitrine démo » COMPLET : **BKL-259→263 livrés 2026-07-09** (orchestrate-us, PR #300-303 + #308 mergées, suite verte) · lot « alignement EasyAdmin 5 » BKL-252→258 livré (PR #293–#299)
 
 | Priorité | ID | Sujet |
 |---|---|---|
+| infra P2 ✅ | [BKL-264](#bkl-264---infrap2-dec-017-suite--le-conteneur-doit-démarrer-sans-doctrineorm) | **DEC-017 (suite)** — le conteneur démarre sans `doctrine/orm` : 8 services découplés d'`EntityManagerInterface` (4 cœur → EM optionnel + `DataProviderInterface`, 4 extras Doctrine conditionnels) + Maker gated + test de boot sans Doctrine (branche `feat/bkl-264-boot-without-doctrine`) |
+| infra P3 ⏳ | [BKL-265](#bkl-265---infrap3-dec-017-suite--abstraire-les-8-filtres-hors-de-doctrinedataquery) | **DEC-017 (suite)** — abstraire les 8 filtres hors de `DoctrineDataQuery` (chacun fait `assert instanceof DoctrineDataQuery` + `getQueryBuilder()`) : enrichir `DataQueryInterface` pour des critères neutres. Dépend de BKL-264 |
+| infra P3 ⏳ | [BKL-266](#bkl-266---infrap3-dec-017-suite--exportimportglobalsearchautocomplete--liste-réellement-agnostiques) | **DEC-017 (suite)** — rendre Export/Import/GlobalSearch/Autocomplete **+ la liste** réellement fonctionnels hors Doctrine (au-delà de la dégradation BKL-264). Dépend de BKL-264 + BKL-265 |
 | demo P2 ✅ | [BKL-259](#bkl-259---demop2-démontrer-les-permissions-au-niveau-champ-setpermission-dans-la-démo) | Démontrer les permissions au niveau champ (`setPermission`) dans la démo + fixtures de rôles (PR #301) |
 | demo P3 ✅ | [BKL-260](#bkl-260---demop3-hooks-de-cycle-de-vie-des-actions-before-after--badge-coloré--notifications) | Hooks de cycle de vie des actions (`before`/`after`) + badge coloré + notifications depuis la démo (PR #303) |
 | design P3 ✅ | [BKL-261](#bkl-261---designp3-passe-de-design-de-ladmin-via-frontend-design) | Passe de design de l'admin via `/frontend-design` — palette neutre « ink » (PR #308) |
@@ -4003,6 +4006,67 @@ $manager->persist($product);
 **Dépend de :** aucune.
 
 ---
+
+### BKL-264 - [infra/P2] DEC-017 (suite) — le conteneur doit démarrer sans doctrine/orm
+
+**Statut : ✅ Livré (2026-07-10, branche `feat/bkl-264-boot-without-doctrine`)** — **Implémenté** : les 4 services cœur (`AdminController`, `ResourceListComponent`, `InlineCreateController`, `NavigationResolver`) prennent `EntityManagerInterface` en dépendance **optionnelle** (`@?` dans `config/services.yaml` + type `?EntityManagerInterface`, chaque usage null-gardé) ; les 4 extras (`ExportService`, `ImportService`, `GlobalSearchComponent`, `AutocompleteController`) **et** `MakeAdminResource` sont retirés du glob et enregistrés uniquement sous `class_exists(\Doctrine\ORM\EntityManager)` ; dégradation gracieuse (export/import → HTTP 501, recherche globale + autocomplete masqués via le global Twig `lumine_doctrine_available`, liste vide sans Doctrine — le requêtage liste agnostique reste BKL-266) ; boot sans Doctrine prouvé par `CustomDataProviderTest::testContainerCompilesWithoutEntityManagerService`. Suite : 2399 tests verts. Contexte initial : DEC-017 (`DECISIONS.md#DEC-017`, statut *accepted*) visait l'indépendance vis-à-vis de Doctrine ORM. BKL-217 a déplacé `doctrine/orm` + `doctrine/doctrine-bundle` de `require` vers `suggest` (`composer.json`) et rendu `DoctrineOrmDataProvider` conditionnel (`src/LumineAdminBundle.php:163`, `class_exists(\Doctrine\ORM\EntityManager::class)`). **Mais la promesse est creuse** : 8 services encore enregistrés inconditionnellement gardent un argument de constructeur **non-optionnel** `Doctrine\ORM\EntityManagerInterface`. Sans le paquet installé, ce service n'existe pas → **le conteneur ne compile même pas** (`ServiceNotFoundException`). Le seul provider livré dans `src/` reste `DoctrineOrmDataProvider` (l'`InMemoryDataProvider` vit dans `tests/Fixtures/`, c'est un double de test). Conséquence : le bundle **n'est pas utilisable tel quel** avec ODM / MongoDB natif / event store — contrairement à ce qu'annonce DEC-017.
+
+**Inventaire vérifié (2026-07-10) — services enregistrés à dépendance dure `EntityManagerInterface` :**
+
+*Chemin cœur (doit fonctionner SANS Doctrine, via `DataProviderInterface`) :*
+- `src/Controller/AdminController.php:74` — CRUD central (a déjà `DataProviderInterface` co-injecté ; l'EM reste un argument obligatoire)
+- `src/Component/ResourceListComponent.php:110` — liste LiveComponent (idem : `DataProviderInterface` + EM co-injectés)
+- `src/Controller/InlineCreateController.php:24` — création inline
+- `src/Navigation/NavigationResolver.php:29` — navigation + badges (enregistré explicitement `config/services.yaml:42`)
+
+*Extras spécifiques Doctrine (dégradation acceptable si le paquet est absent) :*
+- `src/Service/ExportService.php:17` + `src/Service/ImportService.php:15` — export/import via `QueryBuilder`
+- `src/Component/GlobalSearchComponent.php:32` — recherche multi-entités via `createQueryBuilder()`
+- `src/Controller/AutocompleteController.php:23` — autocomplétion de relations via `QueryBuilder`
+
+**Comportement attendu :**
+
+1. **Chemin cœur découplé** — `AdminController`, `ResourceListComponent`, `InlineCreateController`, `NavigationResolver` ne doivent plus dépendre d'un `EntityManagerInterface` résolu inconditionnellement : router persist/find/count/metadata via `DataProviderInterface` + `ResourceMetadataInterface` (patterns BKL-215, [[feedback_dataprovider_alias_not_tag]]). Si un besoin résiduel de metadata/QB subsiste, le rendre **optionnel** (`?EntityManagerInterface $em = null`, injecté par setter `#[Required]` conditionnel) — jamais un argument obligatoire du constructeur.
+2. **Extras conditionnels** — `ExportService`, `ImportService`, `GlobalSearchComponent`, `AutocompleteController` enregistrés uniquement sous `class_exists(\Doctrine\ORM\EntityManager::class)` dans `LumineAdminBundle::loadExtension()` (même mécanique que `DoctrineOrmDataProvider`), et **retirés du glob autowire** de `config/services.yaml` (liste `exclude`, comme `../src/DataProvider/Doctrine/`).
+3. **Dégradation gracieuse** — quand ces extras sont absents : l'action d'export (`ExportAction`), le champ de recherche globale et l'autocomplétion de relations ne doivent pas produire de fatale. Soit masqués (feature-detection), soit `throw` d'un message explicite « requires doctrine/orm ». Trancher au cas par cas, documenter le choix.
+4. **Test de non-régression (boot sans Doctrine)** — prouver que le conteneur se compile sans le service EM. Étendre `tests/Integration/CustomDataProviderTest.php` (précédent BKL-217 : kernel de test fournissant un `DataProviderInterface` custom) : construire le conteneur avec `tests/Fixtures/InMemoryDataProvider.php` et **sans** `EntityManagerInterface`, asserter l'absence de `ServiceNotFoundException` et le bon fonctionnement du chemin liste/show via le provider in-memory.
+5. **Doc** — `docs/public-api.md` (section Data Provider) : lister explicitement les fonctionnalités qui **exigent** `doctrine/orm` (export/import, recherche globale, autocomplete de relations) vs celles **agnostiques** (CRUD, liste, show, navigation). Cocher le point correspondant dans `RELEASE_CHECKLIST.md`.
+
+**Contraintes :** PSR-12, strict types, readonly. Détection Doctrine **toujours** via `class_exists(\Doctrine\ORM\EntityManager::class)` — classe concrète : `EntityManagerInterface` est une interface et renvoie `false` (piège documenté BKL-217, [[feedback_optional_dependency_loadextension]]). Tout CompilerPass éventuel dans `build()`, pas `loadExtension()` ([[feedback_compiler_pass_build_not_loadextension]]). Aucune régression : suite complète verte (2397 tests). **YAGNI** — l'objectif est le *boot* sans Doctrine + chemin cœur fonctionnel, **pas** la réécriture des extras.
+
+**Hors périmètre (suite DEC-017, à ticketiser séparément — ne pas traiter ici) :**
+- **BKL-265** — abstraire les 8 filtres (`src/Filter/*`) hors de `DoctrineDataQuery` : chacun fait aujourd'hui `assert($query instanceof DoctrineDataQuery); $query->getQueryBuilder()`. Requiert d'enrichir `DataQueryInterface` pour exprimer les critères de façon neutre.
+- **BKL-266** — rendre Export/Import/GlobalSearch/Autocomplete réellement *fonctionnels* sur un provider non-Doctrine (au-delà de la dégradation), via `DataProviderInterface` / `DataQueryInterface`.
+
+**Dépend de :** BKL-213→218 (interfaces + composer optionnel, livrés). **Bloque :** la release « ORM-agnostique » annoncée par DEC-017.
+
+### BKL-265 - [infra/P3] DEC-017 (suite) — abstraire les 8 filtres hors de DoctrineDataQuery
+
+**Statut : ⏳ Ouvert (2026-07-10)** — Suite de BKL-264 (boot sans Doctrine, PR #312). Les 8 filtres concrets (`TextFilter`, `BooleanFilter`, `TernaryFilter`, `EntityFilter`, `DateRangeFilter`, `NumberRangeFilter`, `SelectFilter`, `QueryBuilderFilter`) implémentent `FilterInterface::apply(DataQueryInterface $query, mixed $value)` mais font tous, en première ligne, `assert($query instanceof DoctrineDataQuery); $qb = $query->getQueryBuilder();` puis construisent du DQL directement sur le `QueryBuilder` (vérifié 2026-07-10, `grep getQueryBuilder src/Filter/`). Le contrat `DataQueryInterface` est donc une **façade** : les filtres restent couplés à Doctrine, un `DataProvider` non-Doctrine ne peut pas les appliquer.
+
+**Comportement attendu :**
+
+1. **Enrichir `DataQueryInterface`** pour exprimer les critères de façon **neutre** (sans `QueryBuilder`). Au-delà de `addCriteria(field, operator, value)` déjà présent, couvrir les besoins réels des 8 filtres : `LIKE` (TextFilter), booléen/ternaire nullable, `IN` (SelectFilter multiple), FK/association (EntityFilter), `BETWEEN` + bornes ouvertes (DateRange/NumberRange), et surtout le **DSL imbriqué règles + combinateurs `AND`/`OR`** de `QueryBuilderFilter` (le cas dur, 10.5K). Trancher un modèle de critères composables (groupes `AND`/`OR`) exprimable sur l'interface.
+2. **Migrer les 8 filtres** pour n'utiliser QUE l'API neutre de `DataQueryInterface` — supprimer `assert($query instanceof DoctrineDataQuery)` + `getQueryBuilder()`. `DoctrineDataQuery` traduit les critères neutres en DQL (l'allowlist d'opérateurs anti-injection est déjà dans `DoctrineDataQuery::addCriteria`).
+3. **Sécurité conservée** : validation champ/opérateur (anti-injection DQL) et alias de champ (`e.name`) préservés.
+
+**Contraintes :** PSR-12, strict types, readonly. **Aucune régression** (suite complète verte, ~2399 tests). **YAGNI** — si le DSL de `QueryBuilderFilter` ne peut pas être exprimé neutrement sans sur-ingénierie, documenter la limite et le laisser Doctrine-only plutôt que de tordre l'interface. Test : un `DataProvider` in-memory doit pouvoir appliquer au moins les filtres simples via l'API neutre (étendre `tests/Integration/CustomDataProviderTest.php` ou un test dédié).
+
+**Dépend de :** BKL-264 (PR #312). **Bloque :** BKL-266 (liste/extras agnostiques).
+
+### BKL-266 - [infra/P3] DEC-017 (suite) — Export/Import/GlobalSearch/Autocomplete + liste réellement agnostiques
+
+**Statut : ⏳ Ouvert (2026-07-10)** — Suite de BKL-264, qui a rendu le **boot** possible mais a laissé ces fonctionnalités **dégradées** sans Doctrine (export/import → HTTP 501, recherche globale + autocomplete masqués, liste vide). Ce ticket les rend **réellement fonctionnelles** sur un `DataProvider` non-Doctrine.
+
+**Comportement attendu :**
+
+1. **Liste** : `ResourceListComponent::getPageEntities()`/`getTotal()` construisent aujourd'hui un `DoctrineDataQuery` (nécessite l'EM) — d'où la dégradation « liste vide » de BKL-264. Fournir un `DataQueryInterface` non-Doctrine (via l'enrichissement **BKL-265**) que le composant construit quand `$em === null`, exécuté par le `DataProvider` custom (tri/pagination/filtres via l'API neutre). Idem `getSummaries()`/`getTabBadgeCounts()` (agrégats) — ou documenter la dégradation si hors de portée.
+2. **Export/Import** : `ExportService`/`ImportService` prennent un `QueryBuilder`/EM. Les faire travailler via `DataProviderInterface` (itérer la collection du provider) pour un export agnostique ; import via `persist`/`flush` du provider. Retirer alors le `501` de `AdminController::export()`/`import()` (BKL-264) au profit du chemin réel.
+3. **GlobalSearch/Autocomplete** : recherche multi-entités + autocomplétion de relations via `DataProviderInterface`/`ResourceMetadataInterface` au lieu de `createQueryBuilder()`. Retirer alors le masquage Twig `lumine_doctrine_available` (BKL-264) là où la fonctionnalité redevient disponible.
+
+**Contraintes :** PSR-12, strict types, readonly. **YAGNI** — ne pas réécrire ce qui marche déjà via le provider ; réutiliser les seams DEC-017 (`DataProviderInterface`, `DataQueryInterface` enrichi, `ResourceMetadataInterface`). Chaque fonctionnalité re-rendue agnostique doit être **prouvée par un test** avec le provider in-memory. Aucune régression Doctrine.
+
+**Dépend de :** BKL-264 (PR #312) + BKL-265 (`DataQueryInterface` enrichi). **Clôt :** l'arc DEC-017 « ORM-agnostique ».
 
 ### BKL-259 - [demo/P2] Démontrer les permissions au niveau champ (setPermission) dans la démo
 
