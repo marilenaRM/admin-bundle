@@ -113,11 +113,13 @@ final class AutocompleteController extends AbstractController
             }
         } else {
             // BKL-266: ORM-agnostic path. Validate the field against neutral metadata
-            // (must be a known non-association mapped field — preserves the anti-injection
-            // allowlist), then query + paginate through the DataProvider. hasMore is derived
-            // from countCollection so it is correct on every page.
+            // (must be a known text-searchable field — preserves the anti-injection
+            // allowlist and, since BKL-267, matches the Doctrine path by excluding
+            // non-text scalar fields such as int/bool/datetime), then query + paginate
+            // through the DataProvider. hasMore is derived from countCollection so it
+            // is correct on every page.
             $metadata = $this->dataProvider->getResourceMetadata($resource->getEntityClass());
-            $allowedFields = array_values(array_filter($metadata->getFieldNames(), static fn (string $f) => !$metadata->isAssociation($f)));
+            $allowedFields = array_values(array_filter($metadata->getFieldNames(), static fn (string $f) => $metadata->isTextSearchable($f)));
             if (!in_array($field, $allowedFields, strict: true)) {
                 throw $this->createNotFoundException(sprintf('Field "%s" is not a valid searchable string field.', $field));
             }

@@ -171,4 +171,64 @@ final class DoctrineResourceMetadataTest extends TestCase
     {
         self::assertFalse($this->productMetadata()->isNullable('name'));
     }
+
+    // --- isTextSearchable() ---
+
+    public function testIsTextSearchableTrueForStringField(): void
+    {
+        // Product::name is a Doctrine 'string' column.
+        self::assertTrue($this->productMetadata()->isTextSearchable('name'));
+    }
+
+    public function testIsTextSearchableTrueForTextField(): void
+    {
+        // Product::description is a Doctrine 'text' column (and nullable —
+        // nullability must not affect the result, same as Doctrine's own
+        // getTypeOfField()).
+        self::assertTrue($this->productMetadata()->isTextSearchable('description'));
+    }
+
+    public function testIsTextSearchableFalseForIntegerField(): void
+    {
+        self::assertFalse($this->productMetadata()->isTextSearchable('id'));
+    }
+
+    public function testIsTextSearchableFalseForDecimalField(): void
+    {
+        self::assertFalse($this->productMetadata()->isTextSearchable('price'));
+    }
+
+    public function testIsTextSearchableFalseForBooleanField(): void
+    {
+        self::assertFalse($this->productMetadata()->isTextSearchable('inStock'));
+    }
+
+    public function testIsTextSearchableFalseForDatetimeField(): void
+    {
+        self::assertFalse($this->productMetadata()->isTextSearchable('createdAt'));
+    }
+
+    public function testIsTextSearchableFalseForAssociation(): void
+    {
+        self::assertFalse($this->productTagMetadata()->isTextSearchable('product'));
+    }
+
+    public function testIsTextSearchableFalseForUnknownField(): void
+    {
+        self::assertFalse($this->productMetadata()->isTextSearchable('doesNotExist'));
+    }
+
+    public function testIsTextSearchableMatchesAutocompleteControllerDoctrineCriterion(): void
+    {
+        $classMetadata = self::$em->getClassMetadata(Product::class);
+        $metadata = new DoctrineResourceMetadata($classMetadata);
+
+        foreach ($classMetadata->getFieldNames() as $field) {
+            self::assertSame(
+                in_array($classMetadata->getTypeOfField($field), ['string', 'text'], strict: true),
+                $metadata->isTextSearchable($field),
+                sprintf('isTextSearchable("%s") must match AutocompleteController\'s Doctrine-path criterion.', $field),
+            );
+        }
+    }
 }

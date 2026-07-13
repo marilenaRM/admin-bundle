@@ -297,6 +297,35 @@ final class CustomDataProviderTest extends TestCase
     }
 
     /**
+     * BKL-267 — proves AutocompleteController's ORM-agnostic allowlist
+     * (`array_filter($metadata->getFieldNames(), fn ($f) => $metadata->isTextSearchable($f))`)
+     * accepts a text field and rejects int/bool/datetime fields, exactly like
+     * the Doctrine path already does via `getTypeOfField()`. Exercises the
+     * real InMemoryDataProvider + InMemoryResourceMetadata wiring rather than
+     * a mock, so a regression in either would fail this test.
+     */
+    public function testAutocompleteAllowlistAcceptsTextFieldAndRejectsNonTextFields(): void
+    {
+        $provider = new InMemoryDataProvider();
+        $provider->persist(new AutocompleteMixedTypeRecord(1, 'Alice', true, new \DateTimeImmutable(), 42));
+        $provider->flush();
+
+        // Same predicate as AutocompleteController's `else` (BKL-266/$em === null) branch.
+        $metadata = $provider->getResourceMetadata(AutocompleteMixedTypeRecord::class);
+        $allowedFields = array_values(array_filter(
+            $metadata->getFieldNames(),
+            static fn (string $f): bool => $metadata->isTextSearchable($f),
+        ));
+
+        self::assertSame(['name'], $allowedFields, 'Only the text field must pass the allowlist.');
+        self::assertContains('name', $allowedFields);
+        self::assertNotContains('id', $allowedFields, 'int field must be rejected.');
+        self::assertNotContains('active', $allowedFields, 'bool field must be rejected.');
+        self::assertNotContains('createdAt', $allowedFields, 'datetime field must be rejected.');
+        self::assertNotContains('score', $allowedFields, 'int field must be rejected.');
+    }
+
+    /**
      * @param iterable<CustomDataProviderTestRecord> $records
      *
      * @return list<string>
@@ -357,6 +386,24 @@ final class CustomDataProviderTestRecord
     public function __construct(
         public int $id,
         public string $name,
+    ) {
+    }
+}
+
+/**
+ * Local fixture record mixing a text field with non-text scalar types, used
+ * by the BKL-267 allowlist test above.
+ *
+ * @internal
+ */
+final class AutocompleteMixedTypeRecord
+{
+    public function __construct(
+        public int $id,
+        public string $name,
+        public bool $active,
+        public \DateTimeImmutable $createdAt,
+        public int $score,
     ) {
     }
 }

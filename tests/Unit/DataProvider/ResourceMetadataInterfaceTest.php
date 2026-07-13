@@ -26,6 +26,7 @@ final class ResourceMetadataInterfaceTest extends TestCase
         self::assertContains('getAssociationTargetClass', $methods);
         self::assertContains('isAssociation', $methods);
         self::assertContains('isNullable', $methods);
+        self::assertContains('isTextSearchable', $methods);
     }
 
     public function testMockImplementsInterface(): void
@@ -74,6 +75,15 @@ final class ResourceMetadataInterfaceTest extends TestCase
     public function testIsNullableReturnsBool(): void
     {
         $r = new \ReflectionMethod(ResourceMetadataInterface::class, 'isNullable');
+        $returnType = $r->getReturnType();
+
+        self::assertInstanceOf(\ReflectionNamedType::class, $returnType);
+        self::assertSame('bool', $returnType->getName());
+    }
+
+    public function testIsTextSearchableReturnsBool(): void
+    {
+        $r = new \ReflectionMethod(ResourceMetadataInterface::class, 'isTextSearchable');
         $returnType = $r->getReturnType();
 
         self::assertInstanceOf(\ReflectionNamedType::class, $returnType);

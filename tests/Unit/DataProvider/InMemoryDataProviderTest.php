@@ -248,6 +248,75 @@ final class InMemoryDataProviderTest extends TestCase
         self::assertSame([], $this->provider->getResourceMetadata(InMemoryDataProviderTestRecord::class)->getFieldNames());
     }
 
+    // -------------------------------------------------------------------------
+    // getResourceMetadata() -> isTextSearchable() (BKL-267)
+    // -------------------------------------------------------------------------
+
+    public function testGetResourceMetadataIsTextSearchableTrueForStringField(): void
+    {
+        $this->provider->persist(new MixedTypeTestRecord(1, 'Alice', true, new \DateTimeImmutable(), 1.5));
+        $this->provider->flush();
+
+        $metadata = $this->provider->getResourceMetadata(MixedTypeTestRecord::class);
+
+        self::assertTrue($metadata->isTextSearchable('name'));
+    }
+
+    public function testGetResourceMetadataIsTextSearchableFalseForIntegerField(): void
+    {
+        $this->provider->persist(new MixedTypeTestRecord(1, 'Alice', true, new \DateTimeImmutable(), 1.5));
+        $this->provider->flush();
+
+        $metadata = $this->provider->getResourceMetadata(MixedTypeTestRecord::class);
+
+        self::assertFalse($metadata->isTextSearchable('id'));
+    }
+
+    public function testGetResourceMetadataIsTextSearchableFalseForBooleanField(): void
+    {
+        $this->provider->persist(new MixedTypeTestRecord(1, 'Alice', true, new \DateTimeImmutable(), 1.5));
+        $this->provider->flush();
+
+        $metadata = $this->provider->getResourceMetadata(MixedTypeTestRecord::class);
+
+        self::assertFalse($metadata->isTextSearchable('active'));
+    }
+
+    public function testGetResourceMetadataIsTextSearchableFalseForDatetimeField(): void
+    {
+        $this->provider->persist(new MixedTypeTestRecord(1, 'Alice', true, new \DateTimeImmutable(), 1.5));
+        $this->provider->flush();
+
+        $metadata = $this->provider->getResourceMetadata(MixedTypeTestRecord::class);
+
+        self::assertFalse($metadata->isTextSearchable('createdAt'));
+    }
+
+    public function testGetResourceMetadataIsTextSearchableFalseForFloatField(): void
+    {
+        $this->provider->persist(new MixedTypeTestRecord(1, 'Alice', true, new \DateTimeImmutable(), 1.5));
+        $this->provider->flush();
+
+        $metadata = $this->provider->getResourceMetadata(MixedTypeTestRecord::class);
+
+        self::assertFalse($metadata->isTextSearchable('score'));
+    }
+
+    public function testGetResourceMetadataIsTextSearchableFalseForUnknownField(): void
+    {
+        $this->provider->persist(new MixedTypeTestRecord(1, 'Alice', true, new \DateTimeImmutable(), 1.5));
+        $this->provider->flush();
+
+        $metadata = $this->provider->getResourceMetadata(MixedTypeTestRecord::class);
+
+        self::assertFalse($metadata->isTextSearchable('doesNotExist'));
+    }
+
+    public function testGetResourceMetadataIsTextSearchableFalseWhenStoreIsEmpty(): void
+    {
+        self::assertFalse($this->provider->getResourceMetadata(MixedTypeTestRecord::class)->isTextSearchable('name'));
+    }
+
     /**
      * Seeds $count InMemoryDataProviderTestRecord instances with score = 0, 10, 20, ...
      */
@@ -290,6 +359,26 @@ final class InMemoryDataProviderTestRecord
     public function __construct(
         public int $id,
         public int $score,
+    ) {
+    }
+}
+
+/**
+ * Local fixture record mixing a text field with non-text scalar types
+ * (int, bool, datetime, float), used to exercise
+ * {@see \Sensiolabs\LumineAdminBundle\DataProvider\ResourceMetadataInterface::isTextSearchable()}
+ * (BKL-267).
+ *
+ * @internal
+ */
+final class MixedTypeTestRecord
+{
+    public function __construct(
+        public int $id,
+        public string $name,
+        public bool $active,
+        public \DateTimeImmutable $createdAt,
+        public float $score,
     ) {
     }
 }

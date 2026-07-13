@@ -105,12 +105,30 @@ final class InMemoryDataProvider implements DataProviderInterface
             return new InMemoryResourceMetadata([]);
         }
 
+        $properties = (new \ReflectionObject($first))->getProperties(\ReflectionProperty::IS_PUBLIC);
+
         $fieldNames = array_map(
             static fn (\ReflectionProperty $property): string => $property->getName(),
-            (new \ReflectionObject($first))->getProperties(\ReflectionProperty::IS_PUBLIC),
+            $properties,
         );
 
-        return new InMemoryResourceMetadata($fieldNames);
+        // BKL-267: only a `string`-typed property (nullable or not — Doctrine's
+        // getTypeOfField() ignores nullability too) is text-searchable, mirroring
+        // DoctrineResourceMetadata restricting to the 'string'/'text' column types.
+        // int/bool/DateTime/enum/union properties are excluded.
+        $textFieldNames = array_values(array_map(
+            static fn (\ReflectionProperty $property): string => $property->getName(),
+            array_filter(
+                $properties,
+                static function (\ReflectionProperty $property): bool {
+                    $type = $property->getType();
+
+                    return $type instanceof \ReflectionNamedType && $type->getName() === 'string';
+                },
+            ),
+        ));
+
+        return new InMemoryResourceMetadata($fieldNames, textFieldNames: $textFieldNames);
     }
 
     /**

@@ -21,10 +21,14 @@ final class InMemoryResourceMetadata implements ResourceMetadataInterface
     /**
      * @param list<string> $fieldNames
      * @param list<string> $identifierFieldNames
+     * @param list<string> $textFieldNames        Subset of $fieldNames that are text-searchable.
+     *                                             Defaults to none — fail-safe, since callers use
+     *                                             {@see isTextSearchable()} to build search allowlists.
      */
     public function __construct(
         private readonly array $fieldNames = [],
         private readonly array $identifierFieldNames = ['id'],
+        private readonly array $textFieldNames = [],
     ) {
     }
 
@@ -51,5 +55,10 @@ final class InMemoryResourceMetadata implements ResourceMetadataInterface
     public function isNullable(string $field): bool
     {
         return true;
+    }
+
+    public function isTextSearchable(string $field): bool
+    {
+        return \in_array($field, $this->textFieldNames, true);
     }
 }
