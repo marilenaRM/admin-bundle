@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Security\AdminAuthorizationSubject;
 use Sensiolabs\LumineAdminBundle\Security\AdminPermission;
@@ -21,7 +22,10 @@ final class InlineCreateController extends AbstractController
 {
     public function __construct(
         private readonly ResourceRegistry $registry,
-        private readonly EntityManagerInterface $em,
+        private readonly DataProviderInterface $dataProvider,
+        // BKL-264: optional so the container boots without doctrine/orm; only
+        // used for Doctrine-specific error recovery (clear()).
+        private readonly ?EntityManagerInterface $em,
         private readonly Security $sfSecurity,
         #[Autowire(param: 'lumine_admin.security')]
         private readonly array $securityConfig,
@@ -74,11 +78,11 @@ final class InlineCreateController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $this->em->persist($entity);
-                $this->em->flush();
+                $this->dataProvider->persist($entity);
+                $this->dataProvider->flush();
             } catch (\LogicException|\InvalidArgumentException $e) {
                 $this->addFlash('error', $e->getMessage());
-                $this->em->clear();
+                $this->em?->clear();
 
                 return $this->render('@LumineAdmin/resource/inline_create_form.html.twig', [
                     'form' => $form,
@@ -87,7 +91,7 @@ final class InlineCreateController extends AbstractController
                 ], new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY));
             } catch (\Exception $e) {
                 $this->addFlash('error', $this->translator->trans('flash.modal_action_error', [], 'LumineAdminBundle'));
-                $this->em->clear();
+                $this->em?->clear();
 
                 return $this->render('@LumineAdmin/resource/inline_create_form.html.twig', [
                     'form' => $form,

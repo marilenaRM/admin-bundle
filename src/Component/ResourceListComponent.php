@@ -107,7 +107,10 @@ final class ResourceListComponent
 
     public function __construct(
         private readonly ResourceRegistry $registry,
-        private readonly EntityManagerInterface $em,
+        // BKL-264: optional so the container boots without doctrine/orm. When
+        // null (no Doctrine), the list degrades to empty and reads route through
+        // the DataProvider; every $this->em use below is null-guarded.
+        private readonly ?EntityManagerInterface $em,
         private readonly DataProviderInterface $dataProvider,
         private readonly PropertyAccessorInterface $accessor,
         private readonly UrlGeneratorInterface $urlGenerator,
@@ -205,6 +208,10 @@ final class ResourceListComponent
             return null;
         }
 
+        if ($this->em === null) {
+            return null;
+        }
+
         $meta = $this->em->getClassMetadata($this->getResource()->getEntityClass());
         $validFields = array_merge($meta->getFieldNames(), $meta->getAssociationNames());
         if (!in_array($groupBy, $validFields, true)) {
@@ -290,6 +297,10 @@ final class ResourceListComponent
     /** @return array<string, int> */
     public function getTabBadgeCounts(): array
     {
+        if ($this->em === null) {
+            return [];
+        }
+
         $counts = [];
         $resource = $this->getResource();
         $tabs = $resource->configureTableTabs();
@@ -388,7 +399,9 @@ final class ResourceListComponent
                 ));
             }
 
-            $widget->resolveResourceCallable($this->em, $state);
+            if ($this->em !== null) {
+                $widget->resolveResourceCallable($this->em, $state);
+            }
         }
 
         return $widgets;
@@ -426,6 +439,10 @@ final class ResourceListComponent
 
     public function getIdField(): string
     {
+        if ($this->em === null) {
+            return 'id';
+        }
+
         return $this->em->getClassMetadata($this->getResource()->getEntityClass())
             ->getSingleIdentifierFieldName();
     }
@@ -434,6 +451,12 @@ final class ResourceListComponent
     {
         if (null !== $this->total) {
             return $this->total;
+        }
+
+        // BKL-264: the count is built from a Doctrine QueryBuilder; without
+        // doctrine/orm the list degrades to empty (see getPageEntities()).
+        if ($this->em === null) {
+            return $this->total = 0;
         }
 
         $dataQuery = new DoctrineDataQuery(clone $this->buildQueryBuilder());
@@ -574,6 +597,10 @@ final class ResourceListComponent
     {
         if (null !== $this->summaries) {
             return $this->summaries;
+        }
+
+        if ($this->em === null) {
+            return $this->summaries = [];
         }
 
         $fields = array_values(array_filter(
@@ -847,7 +874,7 @@ final class ResourceListComponent
                 return $resolved;
             }
             try {
-                $idField = $this->em->getClassMetadata($first::class)->getSingleIdentifierFieldName();
+                $idField = ($this->em?->getClassMetadata($first::class)->getSingleIdentifierFieldName()) ?? 'id';
             } catch (\Exception) {
                 $idField = 'id';
             }
@@ -954,6 +981,11 @@ final class ResourceListComponent
 
     private function buildQueryBuilder(): \Doctrine\ORM\QueryBuilder
     {
+        // BKL-264: guarded contract — every caller checks $this->em first.
+        if ($this->em === null) {
+            throw new \LogicException('buildQueryBuilder() requires doctrine/orm; callers must guard on a null EntityManager.');
+        }
+
         $resource = $this->getResource();
 
         $sort = $this->sort;
@@ -978,6 +1010,13 @@ final class ResourceListComponent
     {
         if (null !== $this->pageEntities) {
             return $this->pageEntities;
+        }
+
+        // BKL-264: building the query requires a Doctrine QueryBuilder. Without
+        // doctrine/orm the list degrades to empty (fully agnostic list querying
+        // is deferred to BKL-266); show still works through findDataItem().
+        if ($this->em === null) {
+            return $this->pageEntities = [];
         }
 
         $this->normalizePage();
