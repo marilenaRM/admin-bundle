@@ -39,14 +39,9 @@ use Sensiolabs\LumineAdminBundle\Event\BeforeCreate;
 use Sensiolabs\LumineAdminBundle\Event\BeforeDelete;
 use Sensiolabs\LumineAdminBundle\Event\BeforeReplicate;
 use Sensiolabs\LumineAdminBundle\Event\BeforeUpdate;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Combinator;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\CompositeExpression;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
 use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineResourceMetadata;
-use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Relation\AbstractRelationManager;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
@@ -577,44 +572,11 @@ final class AdminController extends AbstractController
         if ($this->em !== null) {
             $query = new DoctrineDataQuery($resource->buildFilteredQueryBuilder($this->em, $allFields, $criteria));
         } else {
-            // BKL-266: agnostic export query (no doctrine/orm). Mirrors the neutral
-            // list path; tab narrowing and relation filters/sorts require Doctrine and
-            // are unsupported here (documented degradation).
-            $query = new GenericDataQuery($resource->getEntityClass());
-            if ($resource->isSoftDeletable() && !$criteria['showDeleted']) {
-                $query->where(new Comparison('e.deletedAt', Operator::IsNull));
-            }
-            $q = trim($criteria['q']);
-            $searchableFields = $allFields->getSearchableFields($this->sfSecurity);
-            if ($q !== '' && $searchableFields !== []) {
-                $conditions = [];
-                foreach ($searchableFields as $searchField) {
-                    $conditions[] = new Comparison('e.' . $searchField->getName(), Operator::Contains, $q);
-                }
-                $query->where(new CompositeExpression(Combinator::Or, $conditions));
-            }
-            foreach ($resource->configureFilters()->all() as $filter) {
-                $value = $filter->extractFromFilters($criteria['filters']);
-                if (!$filter->isEmpty($value)) {
-                    $filter->apply($query, $value);
-                }
-            }
-            $sort = $criteria['sort'];
-            $dir = strtoupper($criteria['dir']) === 'DESC' ? 'DESC' : 'ASC';
-            $sortApplied = false;
-            if ($sort !== '' && !str_contains($sort, '.') && $allFields->has($sort)) {
-                $sortField = $allFields->get($sort);
-                if ($sortField->isSortable() && !$sortField->isHidden($this->sfSecurity)) {
-                    $query->addSort('e.' . $sort, $dir);
-                    $sortApplied = true;
-                }
-            }
-            if (!$sortApplied) {
-                // Deterministic default order, matching the Doctrine export
-                // (buildFilteredQueryBuilder orders by the id field DESC) and the
-                // agnostic list path when no explicit sort applies.
-                $query->addSort('e.id', 'DESC');
-            }
+            // BKL-266: agnostic export query (no doctrine/orm). BKL-268: delegates
+            // to AbstractResource::buildGenericDataQuery(), shared with the neutral
+            // list path; tab narrowing and relation filters/sorts require Doctrine
+            // and are unsupported here (documented degradation).
+            $query = $resource->buildGenericDataQuery($allFields, $criteria);
         }
 
         if ($format === 'xlsx') {

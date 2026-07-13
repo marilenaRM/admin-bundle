@@ -5,10 +5,6 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Component;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Combinator;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\CompositeExpression;
-use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
 use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
@@ -996,9 +992,9 @@ final class ResourceListComponent
 
     /**
      * BKL-266: neutral counterpart to buildQueryBuilder(), used when
-     * $this->em is null. Mirrors AbstractResource::buildFilteredQueryBuilder()
-     * in ORM-agnostic form so getTotal()/getPageEntities() can execute through
-     * the injected DataProviderInterface instead of a Doctrine QueryBuilder.
+     * $this->em is null. Delegates to AbstractResource::buildGenericDataQuery()
+     * (BKL-268) so getTotal()/getPageEntities() can execute through the
+     * injected DataProviderInterface instead of a Doctrine QueryBuilder.
      *
      * Table tabs apply a Doctrine QueryBuilder callback
      * (configureTableTabs()->get($tab)->getQueryCallback()), which cannot be
@@ -1009,57 +1005,23 @@ final class ResourceListComponent
     private function buildGenericDataQuery(): GenericDataQuery
     {
         $resource = $this->getResource();
-        $query = new GenericDataQuery($resource->getEntityClass());
-        $idField = $this->getIdField();
 
-        // Soft-delete guard (mirrors buildFilteredQueryBuilder).
-        if ($resource->isSoftDeletable() && !$this->showDeleted) {
-            $query->where(new Comparison('e.deletedAt', Operator::IsNull));
-        }
-
-        // Free-text search over the resource's searchable fields (RAW value —
-        // LIKE escaping is centralized in the query translator, do NOT escape
-        // here).
-        $q = trim($this->q);
-        $searchableFields = $resource->configureFields()->getSearchableFields($this->security);
-        if ($q !== '' && $searchableFields !== []) {
-            $conditions = [];
-            foreach ($searchableFields as $field) {
-                $conditions[] = new Comparison('e.' . $field->getName(), Operator::Contains, $q);
-            }
-            $query->where(new CompositeExpression(Combinator::Or, $conditions));
-        }
-
-        // Filters build neutral Expressions since BKL-265, so they work on any
-        // DataQueryInterface. No Doctrine join/alias rewrite on this path.
-        foreach ($resource->configureFilters()->all() as $filter) {
-            $value = $filter->extractFromFilters($this->filters);
-            if (!$filter->isEmpty($value)) {
-                $filter->apply($query, $value);
-            }
-        }
-
-        // Sort (mirror buildQueryBuilder's reorderable default + buildFilteredQueryBuilder).
+        // Reorderable default, resolved here (not in the extracted method) to
+        // mirror buildQueryBuilder()'s handling of the Doctrine path.
         $sort = $this->sort;
-        $dir = strtoupper($this->dir) === 'DESC' ? 'DESC' : 'ASC';
+        $dir = $this->dir;
         if ($resource->isReorderable() && $sort === '') {
             $sort = $resource->getReorderField();
             $dir = 'ASC';
         }
-        $fields = $resource->configureFields();
-        $applied = false;
-        if ($sort !== '' && !str_contains($sort, '.') && $fields->has($sort)) {
-            $sortField = $fields->get($sort);
-            if ($sortField->isSortable() && !$sortField->isHidden($this->security)) {
-                $query->addSort('e.' . $sort, $dir);
-                $applied = true;
-            }
-        }
-        if (!$applied) {
-            $query->addSort('e.' . $idField, 'DESC');
-        }
 
-        return $query;
+        return $resource->buildGenericDataQuery($resource->configureFields(), [
+            'q' => $this->q,
+            'sort' => $sort,
+            'dir' => $dir,
+            'filters' => $this->filters,
+            'showDeleted' => $this->showDeleted,
+        ]);
     }
 
     private function buildQueryBuilder(): \Doctrine\ORM\QueryBuilder
