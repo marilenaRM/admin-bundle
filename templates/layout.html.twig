@@ -93,10 +93,7 @@
 
             {% block header_actions %}{% endblock %}
 
-            {# BKL-264: global search relies on Doctrine QueryBuilder; hide it when doctrine/orm is absent. #}
-            {% if lumine_doctrine_available %}
-                {{ component('Admin:GlobalSearch') }}
-            {% endif %}
+            {{ component('Admin:GlobalSearch') }}
 
             {% include '@LumineAdmin/components/notifications_panel.html.twig' with {
                 notifications: lumine_notifications(),

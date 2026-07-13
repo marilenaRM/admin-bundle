@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\ImportExport;
 
 use App\Entity\User;
-use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\ImportAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
@@ -37,9 +37,9 @@ final class ColumnMappingUserImportResource extends AbstractResource
         ]);
     }
 
-    private function createUser(array $row, EntityManagerInterface $em): ?string
+    private function createUser(array $row, DataProviderInterface $provider): ?string
     {
-        $em->persist((new User())
+        $provider->persist((new User())
             ->setName($row['name'])
             ->setEmail($row['email'])
             ->setPassword('')

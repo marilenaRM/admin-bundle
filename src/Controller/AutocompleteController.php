@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
 use Sensiolabs\LumineAdminBundle\Doctrine\LikePattern;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Security\AdminAuthorizationSubject;
@@ -20,10 +24,11 @@ final class AutocompleteController extends AbstractController
 {
     public function __construct(
         private readonly ResourceRegistry $registry,
-        private readonly EntityManagerInterface $em,
+        private readonly ?EntityManagerInterface $em,
         private readonly Security $sfSecurity,
         #[Autowire(param: 'lumine_admin.security')]
         private readonly array $security,
+        private readonly DataProviderInterface $dataProvider,
     ) {}
 
     public function autocomplete(string $resourceSlug, string $field, Request $request): JsonResponse
@@ -73,36 +78,60 @@ final class AutocompleteController extends AbstractController
         $page = max(1, $request->query->getInt('page', 1));
         $offset = ($page - 1) * $limit;
 
-        $metadata = $this->em->getClassMetadata($resource->getEntityClass());
-        $allowedFields = array_filter(
-            $metadata->getFieldNames(),
-            static fn (string $f) => in_array($metadata->getTypeOfField($f), ['string', 'text'], strict: true),
-        );
-        if (!in_array($field, $allowedFields, strict: true)) {
-            throw $this->createNotFoundException(sprintf('Field "%s" is not a valid searchable string field.', $field));
-        }
+        if ($this->em !== null) {
+            // Existing Doctrine path — byte-for-byte:
+            $metadata = $this->em->getClassMetadata($resource->getEntityClass());
+            $allowedFields = array_filter(
+                $metadata->getFieldNames(),
+                static fn (string $f) => in_array($metadata->getTypeOfField($f), ['string', 'text'], strict: true),
+            );
+            if (!in_array($field, $allowedFields, strict: true)) {
+                throw $this->createNotFoundException(sprintf('Field "%s" is not a valid searchable string field.', $field));
+            }
 
-        $qb = $resource->findDataCollection();
-        $rootAliases = $qb->getRootAliases();
-        $alias = $rootAliases[0] ?? 'e';
+            $qb = $resource->findDataCollection();
+            $rootAliases = $qb->getRootAliases();
+            $alias = $rootAliases[0] ?? 'e';
 
-        $idField = $metadata->getSingleIdentifierFieldName();
+            $idField = $metadata->getSingleIdentifierFieldName();
 
-        if ($q !== '') {
-            $qb
-                ->andWhere(sprintf('LOWER(%s.%s) LIKE LOWER(:q)', $alias, $field))
-                ->setParameter('q', LikePattern::contains($q));
-        }
+            if ($q !== '') {
+                $qb
+                    ->andWhere(sprintf('LOWER(%s.%s) LIKE LOWER(:q)', $alias, $field))
+                    ->setParameter('q', LikePattern::contains($q));
+            }
 
-        $qb->orderBy($alias . '.' . $idField, 'ASC');
-        $qb->setFirstResult($offset);
-        $qb->setMaxResults($limit + 1);
+            $qb->orderBy($alias . '.' . $idField, 'ASC');
+            $qb->setFirstResult($offset);
+            $qb->setMaxResults($limit + 1);
 
-        $results = $qb->getQuery()->getResult();
+            $results = $qb->getQuery()->getResult();
 
-        $hasMore = count($results) > $limit;
-        if ($hasMore) {
-            array_pop($results);
+            $hasMore = count($results) > $limit;
+            if ($hasMore) {
+                array_pop($results);
+            }
+        } else {
+            // BKL-266: ORM-agnostic path. Validate the field against neutral metadata
+            // (must be a known non-association mapped field — preserves the anti-injection
+            // allowlist), then query + paginate through the DataProvider. hasMore is derived
+            // from countCollection so it is correct on every page.
+            $metadata = $this->dataProvider->getResourceMetadata($resource->getEntityClass());
+            $allowedFields = array_values(array_filter($metadata->getFieldNames(), static fn (string $f) => !$metadata->isAssociation($f)));
+            if (!in_array($field, $allowedFields, strict: true)) {
+                throw $this->createNotFoundException(sprintf('Field "%s" is not a valid searchable string field.', $field));
+            }
+
+            $idField = $metadata->getIdentifierFieldNames()[0] ?? 'id';
+            $query = new GenericDataQuery($resource->getEntityClass());
+            if ($q !== '') {
+                $query->where(new Comparison('e.' . $field, Operator::Contains, $q));
+            }
+            $query->addSort('e.' . $idField, 'ASC');
+            $query->setPage($page, $limit);
+
+            $results = array_values(iterator_to_array($this->dataProvider->findCollection($query)));
+            $hasMore = $this->dataProvider->countCollection($query) > $page * $limit;
         }
 
         return new JsonResponse([

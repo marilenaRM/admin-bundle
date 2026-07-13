@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Tests\Unit\DataProvider;
 
 use PHPUnit\Framework\TestCase;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
 use Sensiolabs\LumineAdminBundle\Tests\Fixtures\InMemoryDataProvider;
+use Sensiolabs\LumineAdminBundle\Tests\Fixtures\InMemoryDataQuery;
 
 /**
  * Unit tests for the InMemoryDataProvider test fixture.
@@ -163,6 +166,100 @@ final class InMemoryDataProviderTest extends TestCase
     }
 
     // -------------------------------------------------------------------------
+    // GenericDataQuery execution: filter + sort + pagination (BKL-266)
+    // -------------------------------------------------------------------------
+
+    public function testFindCollectionFiltersUsingWhereExpression(): void
+    {
+        $this->seedRecords(3);
+
+        $query = new InMemoryDataQuery(InMemoryDataProviderTestRecord::class);
+        $query->where(new Comparison('score', Operator::GreaterThan, 10));
+
+        $results = iterator_to_array($this->provider->findCollection($query));
+
+        self::assertCount(1, $results);
+        self::assertSame(20, $results[0]->score);
+    }
+
+    public function testFindCollectionAppliesSortDescending(): void
+    {
+        $this->seedRecords(3);
+
+        $query = new InMemoryDataQuery(InMemoryDataProviderTestRecord::class);
+        $query->addSort('e.score', 'DESC');
+
+        $results = array_values(iterator_to_array($this->provider->findCollection($query)));
+
+        self::assertSame([20, 10, 0], array_map(static fn (InMemoryDataProviderTestRecord $r): int => $r->score, $results));
+    }
+
+    public function testFindCollectionAppliesSortAscending(): void
+    {
+        $this->seedRecords(3);
+
+        $query = new InMemoryDataQuery(InMemoryDataProviderTestRecord::class);
+        $query->addSort('e.score', 'ASC');
+
+        $results = array_values(iterator_to_array($this->provider->findCollection($query)));
+
+        self::assertSame([0, 10, 20], array_map(static fn (InMemoryDataProviderTestRecord $r): int => $r->score, $results));
+    }
+
+    public function testSetPageLimitsFindCollectionButCountCollectionReturnsFullFilteredCount(): void
+    {
+        $this->seedRecords(5);
+
+        $query = new InMemoryDataQuery(InMemoryDataProviderTestRecord::class);
+        $query->addSort('e.score', 'ASC');
+        $query->setPage(1, 2);
+
+        $results = array_values(iterator_to_array($this->provider->findCollection($query)));
+
+        self::assertCount(2, $results);
+        self::assertSame(5, $this->provider->countCollection($query));
+    }
+
+    public function testFindCollectionReturnsSecondPage(): void
+    {
+        $this->seedRecords(5);
+
+        $query = new InMemoryDataQuery(InMemoryDataProviderTestRecord::class);
+        $query->addSort('e.score', 'ASC');
+        $query->setPage(2, 2);
+
+        $results = array_values(iterator_to_array($this->provider->findCollection($query)));
+
+        self::assertSame([20, 30], array_map(static fn (InMemoryDataProviderTestRecord $r): int => $r->score, $results));
+    }
+
+    public function testGetResourceMetadataReturnsPublicPropertyNamesOfStoredRecord(): void
+    {
+        $this->seedRecords(1);
+
+        $fieldNames = $this->provider->getResourceMetadata(InMemoryDataProviderTestRecord::class)->getFieldNames();
+
+        self::assertContains('id', $fieldNames);
+        self::assertContains('score', $fieldNames);
+    }
+
+    public function testGetResourceMetadataReturnsEmptyFieldNamesWhenStoreIsEmpty(): void
+    {
+        self::assertSame([], $this->provider->getResourceMetadata(InMemoryDataProviderTestRecord::class)->getFieldNames());
+    }
+
+    /**
+     * Seeds $count InMemoryDataProviderTestRecord instances with score = 0, 10, 20, ...
+     */
+    private function seedRecords(int $count): void
+    {
+        for ($i = 0; $i < $count; ++$i) {
+            $this->provider->persist(new InMemoryDataProviderTestRecord($i + 1, $i * 10));
+        }
+        $this->provider->flush();
+    }
+
+    // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
 
@@ -180,5 +277,19 @@ final class InMemoryDataProviderTest extends TestCase
         $query->method('getResourceClass')->willReturn($class);
 
         return $query;
+    }
+}
+
+/**
+ * Local fixture record with a numeric field, used to exercise sort execution.
+ *
+ * @internal
+ */
+final class InMemoryDataProviderTestRecord
+{
+    public function __construct(
+        public int $id,
+        public int $score,
+    ) {
     }
 }

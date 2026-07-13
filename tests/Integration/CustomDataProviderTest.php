@@ -7,13 +7,20 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Integration;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use Sensiolabs\LumineAdminBundle\Action\ImportAction;
 use Sensiolabs\LumineAdminBundle\Component\ResourceListComponent;
 use Sensiolabs\LumineAdminBundle\Controller\AdminController;
 use Sensiolabs\LumineAdminBundle\Controller\InlineCreateController;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
 use Sensiolabs\LumineAdminBundle\DependencyInjection\Compiler\DataProviderPass;
+use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\LumineAdminBundle;
 use Sensiolabs\LumineAdminBundle\Navigation\NavigationResolver;
+use Sensiolabs\LumineAdminBundle\Service\ExportService;
+use Sensiolabs\LumineAdminBundle\Service\ImportService;
 use Sensiolabs\LumineAdminBundle\Tests\Fixtures\InMemoryDataProvider;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -21,6 +28,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface as DiContainerInter
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\PropertyAccess\PropertyAccessor;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
@@ -154,6 +162,153 @@ final class CustomDataProviderTest extends TestCase
         }
     }
 
+    // -------------------------------------------------------------------------
+    // BKL-266 perimeter E — end-to-end proof that bundle services actually WORK
+    // through DataProviderInterface with no EntityManager, not merely that the
+    // container compiles. Units are constructed directly (no container/kernel);
+    // records are seeded straight into InMemoryDataProvider via persist()+flush().
+    //
+    // Export and Import are proven at the service level (below). The shared
+    // agnostic QUERY mechanism behind the list, global search, autocomplete and
+    // export — production code builds a plain GenericDataQuery and the provider
+    // EXECUTES it (filter by the neutral criteria, sort, paginate) — is proven by
+    // testProviderExecutesPlainGenericDataQueryFilterSortAndPagination(). The
+    // reference InMemoryDataProvider evaluates ANY GenericDataQuery via
+    // InMemoryCriteriaEvaluator (the in-memory counterpart of DoctrineDataQuery's
+    // DQL translation), so the type production actually passes is exercised — not
+    // only the test-only InMemoryDataQuery subtype.
+    // -------------------------------------------------------------------------
+
+    public function testExportStreamsRecordsThroughProviderWithoutDoctrine(): void
+    {
+        $provider = new InMemoryDataProvider();
+        $provider->persist(new CustomDataProviderTestRecord(1, 'Alice'));
+        $provider->persist(new CustomDataProviderTestRecord(2, 'Bob'));
+        $provider->persist(new CustomDataProviderTestRecord(3, 'Carol'));
+        $provider->flush();
+
+        $translator = $this->createMock(TranslatorInterface::class);
+        $translator->method('trans')->willReturnArgument(0);
+
+        $exportService = new ExportService($provider, new PropertyAccessor(), $translator);
+        $fields = [TextField::make('name')];
+
+        $response = $exportService->streamCsv(
+            new GenericDataQuery(CustomDataProviderTestRecord::class),
+            $fields,
+            'records',
+        );
+
+        ob_start();
+        $response->sendContent();
+        $csv = ob_get_clean();
+
+        self::assertStringContainsString('Name', $csv, 'CSV must contain the translated header row (TextField auto-labels "name" as "Name").');
+        self::assertStringContainsString('Alice', $csv);
+        self::assertStringContainsString('Bob', $csv);
+        self::assertStringContainsString('Carol', $csv);
+        self::assertSame(4, substr_count($csv, "\n"), 'CSV must have exactly 1 header row + 3 data rows.');
+    }
+
+    public function testImportPersistsThroughProviderWithoutDoctrine(): void
+    {
+        $provider = new InMemoryDataProvider();
+
+        $csvPath = sys_get_temp_dir() . '/' . uniqid('bkl266-import-', true) . '.csv';
+        file_put_contents($csvPath, "name\nAlice\nBob\nCarol\n");
+
+        try {
+            $importAction = ImportAction::make()
+                ->withColumns(['name'])
+                ->withHandler(static function (array $row, DataProviderInterface $provider): ?string {
+                    $record = new CustomDataProviderTestRecord(0, $row['name']);
+                    $provider->persist($record);
+
+                    return null;
+                });
+
+            $importService = new ImportService($provider);
+            $results = $importService->processCsvImport($importAction, $csvPath);
+
+            self::assertSame(3, $results['total']);
+            self::assertSame(3, $results['success']);
+            self::assertSame([], $results['errors']);
+
+            $stored = iterator_to_array($provider->findCollection(new GenericDataQuery(CustomDataProviderTestRecord::class)));
+            self::assertCount(3, $stored);
+            self::assertSame(
+                ['Alice', 'Bob', 'Carol'],
+                array_map(static fn (CustomDataProviderTestRecord $r): string => $r->name, $stored),
+            );
+        } finally {
+            unlink($csvPath);
+        }
+    }
+
+    /**
+     * Proves the shared ORM-agnostic query mechanism: production code (the list,
+     * global search, autocomplete, export) builds a plain {@see GenericDataQuery}
+     * — never the test-only InMemoryDataQuery subtype — and the provider EXECUTES
+     * it: filtering by the neutral criteria, sorting, and paginating. This is E's
+     * closing proof and a regression guard for the reference in-memory provider.
+     */
+    public function testProviderExecutesPlainGenericDataQueryFilterSortAndPagination(): void
+    {
+        $provider = new InMemoryDataProvider();
+        foreach ([
+            new CustomDataProviderTestRecord(1, 'Alice'),
+            new CustomDataProviderTestRecord(2, 'Alan'),
+            new CustomDataProviderTestRecord(3, 'Bob'),
+            new CustomDataProviderTestRecord(4, 'Alex'),
+        ] as $record) {
+            $provider->persist($record);
+        }
+        $provider->flush();
+
+        // Filter: names containing "al" (case-insensitive) => Alice, Alan, Alex.
+        $filtered = (new GenericDataQuery(CustomDataProviderTestRecord::class))
+            ->where(new Comparison('e.name', Operator::Contains, 'al'));
+
+        self::assertSame(
+            3,
+            $provider->countCollection($filtered),
+            'countCollection filters by the neutral criteria and ignores pagination.',
+        );
+
+        // Filter + sort by name DESC + first page of 2 => Alice, Alex.
+        $firstPage = (new GenericDataQuery(CustomDataProviderTestRecord::class))
+            ->where(new Comparison('e.name', Operator::Contains, 'al'));
+        $firstPage->addSort('e.name', 'DESC');
+        $firstPage->setPage(1, 2);
+
+        self::assertSame(
+            ['Alice', 'Alex'],
+            $this->names($provider->findCollection($firstPage)),
+            'findCollection filters, sorts DESC, and returns only the first page.',
+        );
+
+        // Second page => the remaining match, Alan.
+        $secondPage = (new GenericDataQuery(CustomDataProviderTestRecord::class))
+            ->where(new Comparison('e.name', Operator::Contains, 'al'));
+        $secondPage->addSort('e.name', 'DESC');
+        $secondPage->setPage(2, 2);
+
+        self::assertSame(['Alan'], $this->names($provider->findCollection($secondPage)));
+    }
+
+    /**
+     * @param iterable<CustomDataProviderTestRecord> $records
+     *
+     * @return list<string>
+     */
+    private function names(iterable $records): array
+    {
+        return array_map(
+            static fn (CustomDataProviderTestRecord $r): string => $r->name,
+            iterator_to_array($records),
+        );
+    }
+
     private function loadBundle(array $config = [], bool $withEntityManager = true): ContainerBuilder
     {
         $container = $this->newContainer($withEntityManager);
@@ -187,5 +342,21 @@ final class CustomDataProviderTest extends TestCase
         $container->setAlias(ContainerInterface::class, 'service_container');
 
         return $container;
+    }
+}
+
+/**
+ * Local fixture record for the BKL-266 perimeter E tests above: a plain class
+ * with public properties so InMemoryDataProvider::getResourceMetadata()
+ * reflects them, stored/retrieved purely through DataProviderInterface.
+ *
+ * @internal
+ */
+final class CustomDataProviderTestRecord
+{
+    public function __construct(
+        public int $id,
+        public string $name,
+    ) {
     }
 }

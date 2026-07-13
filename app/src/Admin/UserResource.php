@@ -6,7 +6,6 @@ namespace App\Admin;
 
 use App\Admin\Showcase\ShowcaseFeature;
 use App\Entity\User;
-use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\ActionPlacement;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
@@ -119,7 +118,7 @@ final class UserResource extends AbstractResource
                 ->withPlacement(ActionPlacement::Header)
                 ->withLabel('Import users (CSV)')
                 ->withColumns(['name', 'email', 'roles'])
-                ->withHandler(function (array $row, EntityManagerInterface $em): string|TranslatableMessage|null {
+                ->withHandler(function (array $row, \Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface $provider): string|TranslatableMessage|null {
                     if (empty($row['name']) || empty($row['email'])) {
                         return new TranslatableMessage('user.import.error.required_columns');
                     }
@@ -134,7 +133,7 @@ final class UserResource extends AbstractResource
                     $user->setEmail($row['email']);
                     $user->setPassword('');
                     $user->setRoles($roles);
-                    $em->persist($user);
+                    $provider->persist($user);
                     return null;
                 })
                 ->requireRole('ROLE_SUPER_ADMIN'),

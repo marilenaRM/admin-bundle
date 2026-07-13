@@ -19,6 +19,7 @@ use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
 use Sensiolabs\LumineAdminBundle\Infolist\InfolistRenderer;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider;
 use Sensiolabs\LumineAdminBundle\Service\ExportService;
 use Sensiolabs\LumineAdminBundle\Service\ImportService;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -68,8 +69,8 @@ final class AdminControllerDenyUnauthorizedActionTest extends TestCase
             $this->createMock(EventDispatcherInterface::class),
             ['enabled' => true, 'create' => true, 'update' => true, 'delete' => true],
             new AdminPageRegistry([]),
-            new ExportService($em, new PropertyAccessor(), $this->createMock(TranslatorInterface::class)),
-            new ImportService($em),
+            new ExportService(new DoctrineOrmDataProvider($em), new PropertyAccessor(), $this->createMock(TranslatorInterface::class)),
+            new ImportService(new DoctrineOrmDataProvider($em)),
             new NavigationResolver(new DashboardRegistry([]), $registry, $em, new AdminPageRegistry([]), $security, $this->createStub(UrlGeneratorInterface::class)),
             new FormSectionBuilder($security),
             new InfolistRenderer(new PropertyAccessor()),

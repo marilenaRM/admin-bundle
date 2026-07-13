@@ -105,6 +105,7 @@ Cette checklist doit etre verte avant de tagger une release publique stabilisee.
 - [ ] Relation managers testent ownership.
 - [ ] Composite IDs et UUID/string IDs sont soit supportes, soit explicitement non supportes.
 - [x] Le conteneur compile et demarre sans doctrine/orm (services core sans EntityManagerInterface obligatoire ; export/import/global-search/autocomplete enregistres uniquement si class_exists(Doctrine\ORM\EntityManager)). (BKL-264 / DEC-017)
+- [x] Sans doctrine/orm : liste, export/import, recherche globale et autocomplete de relations fonctionnent via `DataProviderInterface`/`GenericDataQuery` (plus de 501 ni de masque Twig `lumine_doctrine_available` ; export/import/global-search/autocomplete desormais enregistres inconditionnellement, EM optionnel `@?`) ; handler d'import recoit un `DataProviderInterface`. (BKL-266 / DEC-017 — clot l'arc)
 
 ## 9. Frontend et UX
 

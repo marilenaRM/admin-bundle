@@ -6,6 +6,8 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures;
 
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
+use Sensiolabs\LumineAdminBundle\DataProvider\ResourceMetadataInterface;
 
 /**
  * Minimal in-memory DataProviderInterface implementation for testing.
@@ -30,8 +32,13 @@ final class InMemoryDataProvider implements DataProviderInterface
     {
         $records = $this->store[$query->getResourceClass()] ?? [];
 
-        if ($query instanceof InMemoryDataQuery) {
-            return array_values(array_filter($records, static fn (object $record): bool => $query->matches($record)));
+        if ($query instanceof GenericDataQuery) {
+            $filtered = array_values(array_filter($records, static fn (object $record): bool => InMemoryCriteriaEvaluator::matches($query, $record)));
+            $sorted = $this->applySorts($filtered, $query);
+
+            $offset = ($query->getPage() - 1) * $query->getItemsPerPage();
+
+            return array_values(array_slice($sorted, $offset, $query->getItemsPerPage()));
         }
 
         return $records;
@@ -41,8 +48,8 @@ final class InMemoryDataProvider implements DataProviderInterface
     {
         $records = $this->store[$query->getResourceClass()] ?? [];
 
-        if ($query instanceof InMemoryDataQuery) {
-            return \count(array_filter($records, static fn (object $record): bool => $query->matches($record)));
+        if ($query instanceof GenericDataQuery) {
+            return \count(array_filter($records, static fn (object $record): bool => InMemoryCriteriaEvaluator::matches($query, $record)));
         }
 
         return \count($records);
@@ -88,5 +95,69 @@ final class InMemoryDataProvider implements DataProviderInterface
 
         $this->pending = [];
         $this->removed = [];
+    }
+
+    public function getResourceMetadata(string $resourceClass): ResourceMetadataInterface
+    {
+        $first = $this->store[$resourceClass][0] ?? null;
+
+        if ($first === null) {
+            return new InMemoryResourceMetadata([]);
+        }
+
+        $fieldNames = array_map(
+            static fn (\ReflectionProperty $property): string => $property->getName(),
+            (new \ReflectionObject($first))->getProperties(\ReflectionProperty::IS_PUBLIC),
+        );
+
+        return new InMemoryResourceMetadata($fieldNames);
+    }
+
+    /**
+     * Applies all recorded sorts as a stable multi-key sort.
+     *
+     * @param list<object> $records
+     *
+     * @return list<object>
+     */
+    private function applySorts(array $records, GenericDataQuery $query): array
+    {
+        $sorts = $query->getSorts();
+
+        if ($sorts === []) {
+            return $records;
+        }
+
+        $alias = $query->getAlias();
+
+        // Tag each record with its original index so equal keys keep their
+        // relative order (usort() is not guaranteed stable pre-PHP 8, and even
+        // on 8+ this makes the tiebreaker explicit rather than incidental).
+        $tagged = [];
+        foreach ($records as $index => $record) {
+            $tagged[] = ['index' => $index, 'record' => $record];
+        }
+
+        usort($tagged, function (array $a, array $b) use ($sorts, $alias): int {
+            foreach ($sorts as $sort) {
+                $property = InMemoryCriteriaEvaluator::propertyName($sort['field'], $alias);
+                $va = $a['record']->{$property} ?? null;
+                $vb = $b['record']->{$property} ?? null;
+
+                $cmp = is_numeric($va) && is_numeric($vb) ? ((float) $va <=> (float) $vb) : ($va <=> $vb);
+
+                if ($sort['direction'] === 'DESC') {
+                    $cmp *= -1;
+                }
+
+                if ($cmp !== 0) {
+                    return $cmp;
+                }
+            }
+
+            return $a['index'] <=> $b['index'];
+        });
+
+        return array_map(static fn (array $entry): object => $entry['record'], $tagged);
     }
 }
