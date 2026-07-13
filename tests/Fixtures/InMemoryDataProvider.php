@@ -140,7 +140,7 @@ final class InMemoryDataProvider implements DataProviderInterface
 
         usort($tagged, function (array $a, array $b) use ($sorts, $alias): int {
             foreach ($sorts as $sort) {
-                $property = $this->sortPropertyName($sort['field'], $alias);
+                $property = InMemoryCriteriaEvaluator::propertyName($sort['field'], $alias);
                 $va = $a['record']->{$property} ?? null;
                 $vb = $b['record']->{$property} ?? null;
 
@@ -159,17 +159,5 @@ final class InMemoryDataProvider implements DataProviderInterface
         });
 
         return array_map(static fn (array $entry): object => $entry['record'], $tagged);
-    }
-
-    private function sortPropertyName(string $field, string $alias): string
-    {
-        $prefix = $alias . '.';
-        if (str_starts_with($field, $prefix)) {
-            return substr($field, \strlen($prefix));
-        }
-
-        $dot = strrpos($field, '.');
-
-        return $dot === false ? $field : substr($field, $dot + 1);
     }
 }

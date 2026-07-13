@@ -124,7 +124,11 @@ final class InMemoryCriteriaEvaluator
         return (float) $a === (float) $b;
     }
 
-    private static function propertyName(string $field, string $alias): string
+    /**
+     * Resolves a query field reference (e.g. "e.name") to a plain property name,
+     * stripping the alias prefix. Shared with {@see InMemoryDataProvider} sorting.
+     */
+    public static function propertyName(string $field, string $alias): string
     {
         $prefix = $alias . '.';
         if (str_starts_with($field, $prefix)) {

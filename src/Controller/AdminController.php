@@ -95,7 +95,10 @@ final class AdminController extends AbstractController
         #[Autowire(param: 'lumine_admin.events')]
         private readonly array $eventsConfig,
         private readonly AdminPageRegistry $pageRegistry,
-        // BKL-264: Doctrine-only services, registered conditionally; null without doctrine/orm.
+        // BKL-266: export/import are now provider-based and registered
+        // unconditionally, so these are never null at runtime. Kept nullable so
+        // the boot-without-doctrine DI compilation test (CustomDataProviderTest,
+        // which strips their definitions) still compiles.
         private readonly ?ExportService $exportService,
         private readonly ?ImportService $importService,
         private readonly NavigationResolver $navigationResolver,
@@ -598,11 +601,19 @@ final class AdminController extends AbstractController
             }
             $sort = $criteria['sort'];
             $dir = strtoupper($criteria['dir']) === 'DESC' ? 'DESC' : 'ASC';
+            $sortApplied = false;
             if ($sort !== '' && !str_contains($sort, '.') && $allFields->has($sort)) {
                 $sortField = $allFields->get($sort);
                 if ($sortField->isSortable() && !$sortField->isHidden($this->sfSecurity)) {
                     $query->addSort('e.' . $sort, $dir);
+                    $sortApplied = true;
                 }
+            }
+            if (!$sortApplied) {
+                // Deterministic default order, matching the Doctrine export
+                // (buildFilteredQueryBuilder orders by the id field DESC) and the
+                // agnostic list path when no explicit sort applies.
+                $query->addSort('e.id', 'DESC');
             }
         }
 
