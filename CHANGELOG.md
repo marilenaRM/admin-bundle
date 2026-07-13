@@ -40,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The eight built-in filters (`TextFilter`, `BooleanFilter`, `TernaryFilter`, `EntityFilter`, `DateRangeFilter`, `NumberRangeFilter`, `SelectFilter`, `QueryBuilderFilter`) now build neutral criteria expressions via `DataQueryInterface::where()` instead of reaching into a Doctrine `QueryBuilder`, so the same filter classes can run against non-Doctrine data providers (BKL-265)
 - Migrated the last inline `style` attribute in a bundle template (`infolist/_entry.html.twig`) to a CSS custom property consumed by a utility class, keeping bundle and demo templates free of static inline styles (BKL-262, `/twig-declass`)
+- The ORM-agnostic autocomplete path now restricts its search allowlist to text fields via the new `ResourceMetadataInterface::isTextSearchable()`, matching the Doctrine path (previously any non-association mapped field was searchable) (BKL-267)
+- Extracted the duplicated ORM-agnostic query construction from the resource-list and export paths into `AbstractResource::buildGenericDataQuery()`, symmetric to `buildFilteredQueryBuilder()` (BKL-268)
 
 ---
 
