@@ -312,6 +312,7 @@ final class BuildGenericDataQueryCharacterizationTest extends TestCase
         $registry = new ResourceRegistry([$resource]);
         $security = $this->createMock(Security::class);
         $security->method('isGranted')->willReturn(true);
+        $resource->setSecurity($security);
 
         $component = new ResourceListComponent(
             $registry,
@@ -334,6 +335,7 @@ final class BuildGenericDataQueryCharacterizationTest extends TestCase
         $registry = new ResourceRegistry([$resource]);
         $security = $this->createMock(Security::class);
         $security->method('isGranted')->willReturn(true);
+        $resource->setSecurity($security);
         $translator = $this->stubTranslator();
 
         $controller = new AdminController(
