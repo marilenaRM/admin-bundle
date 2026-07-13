@@ -5,8 +5,13 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Component;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Combinator;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\CompositeExpression;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
+use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\ActionGroupCollection;
 use Sensiolabs\LumineAdminBundle\Action\ActionPlacement;
@@ -297,6 +302,10 @@ final class ResourceListComponent
     /** @return array<string, int> */
     public function getTabBadgeCounts(): array
     {
+        // BKL-266: tab badges are Doctrine SQL aggregates (COUNT per tab
+        // QueryBuilder callback); building aggregation in the bundle would
+        // violate the "no query engine in src/" guardrail, so this stays
+        // degraded (empty) without doctrine/orm — documented, not a bug.
         if ($this->em === null) {
             return [];
         }
@@ -453,10 +462,11 @@ final class ResourceListComponent
             return $this->total;
         }
 
-        // BKL-264: the count is built from a Doctrine QueryBuilder; without
-        // doctrine/orm the list degrades to empty (see getPageEntities()).
+        // BKL-266: without doctrine/orm, the count now queries through the
+        // injected DataProviderInterface using a neutral GenericDataQuery
+        // (see buildGenericDataQuery()) instead of degrading to 0.
         if ($this->em === null) {
-            return $this->total = 0;
+            return $this->total = $this->dataProvider->countCollection($this->buildGenericDataQuery());
         }
 
         $dataQuery = new DoctrineDataQuery(clone $this->buildQueryBuilder());
@@ -599,6 +609,11 @@ final class ResourceListComponent
             return $this->summaries;
         }
 
+        // BKL-266: summaries are Doctrine SQL aggregates (SUM/AVG/... per
+        // field via getDoctrineFunction()); building aggregation in the
+        // bundle would violate the "no query engine in src/" guardrail, so
+        // this stays degraded (empty) without doctrine/orm — documented, not
+        // a bug.
         if ($this->em === null) {
             return $this->summaries = [];
         }
@@ -979,6 +994,74 @@ final class ResourceListComponent
         return $filter;
     }
 
+    /**
+     * BKL-266: neutral counterpart to buildQueryBuilder(), used when
+     * $this->em is null. Mirrors AbstractResource::buildFilteredQueryBuilder()
+     * in ORM-agnostic form so getTotal()/getPageEntities() can execute through
+     * the injected DataProviderInterface instead of a Doctrine QueryBuilder.
+     *
+     * Table tabs apply a Doctrine QueryBuilder callback
+     * (configureTableTabs()->get($tab)->getQueryCallback()), which cannot be
+     * expressed on a neutral query — tab narrowing degrades gracefully on the
+     * non-Doctrine list path. Relation filters/sorts (field containing '.')
+     * also require a Doctrine join and are unsupported by the in-memory query.
+     */
+    private function buildGenericDataQuery(): GenericDataQuery
+    {
+        $resource = $this->getResource();
+        $query = new GenericDataQuery($resource->getEntityClass());
+        $idField = $this->getIdField();
+
+        // Soft-delete guard (mirrors buildFilteredQueryBuilder).
+        if ($resource->isSoftDeletable() && !$this->showDeleted) {
+            $query->where(new Comparison('e.deletedAt', Operator::IsNull));
+        }
+
+        // Free-text search over the resource's searchable fields (RAW value —
+        // LIKE escaping is centralized in the query translator, do NOT escape
+        // here).
+        $q = trim($this->q);
+        $searchableFields = $resource->configureFields()->getSearchableFields($this->security);
+        if ($q !== '' && $searchableFields !== []) {
+            $conditions = [];
+            foreach ($searchableFields as $field) {
+                $conditions[] = new Comparison('e.' . $field->getName(), Operator::Contains, $q);
+            }
+            $query->where(new CompositeExpression(Combinator::Or, $conditions));
+        }
+
+        // Filters build neutral Expressions since BKL-265, so they work on any
+        // DataQueryInterface. No Doctrine join/alias rewrite on this path.
+        foreach ($resource->configureFilters()->all() as $filter) {
+            $value = $filter->extractFromFilters($this->filters);
+            if (!$filter->isEmpty($value)) {
+                $filter->apply($query, $value);
+            }
+        }
+
+        // Sort (mirror buildQueryBuilder's reorderable default + buildFilteredQueryBuilder).
+        $sort = $this->sort;
+        $dir = strtoupper($this->dir) === 'DESC' ? 'DESC' : 'ASC';
+        if ($resource->isReorderable() && $sort === '') {
+            $sort = $resource->getReorderField();
+            $dir = 'ASC';
+        }
+        $fields = $resource->configureFields();
+        $applied = false;
+        if ($sort !== '' && !str_contains($sort, '.') && $fields->has($sort)) {
+            $sortField = $fields->get($sort);
+            if ($sortField->isSortable() && !$sortField->isHidden($this->security)) {
+                $query->addSort('e.' . $sort, $dir);
+                $applied = true;
+            }
+        }
+        if (!$applied) {
+            $query->addSort('e.' . $idField, 'DESC');
+        }
+
+        return $query;
+    }
+
     private function buildQueryBuilder(): \Doctrine\ORM\QueryBuilder
     {
         // BKL-264: guarded contract — every caller checks $this->em first.
@@ -1012,11 +1095,15 @@ final class ResourceListComponent
             return $this->pageEntities;
         }
 
-        // BKL-264: building the query requires a Doctrine QueryBuilder. Without
-        // doctrine/orm the list degrades to empty (fully agnostic list querying
-        // is deferred to BKL-266); show still works through findDataItem().
+        // BKL-266: without doctrine/orm, the page now queries through the
+        // injected DataProviderInterface using a neutral GenericDataQuery
+        // (see buildGenericDataQuery()) instead of degrading to an empty list.
         if ($this->em === null) {
-            return $this->pageEntities = [];
+            $this->normalizePage();
+            $query = $this->buildGenericDataQuery();
+            $query->setPage($this->page, $this->getPerPage());
+
+            return $this->pageEntities = array_values(iterator_to_array($this->dataProvider->findCollection($query)));
         }
 
         $this->normalizePage();

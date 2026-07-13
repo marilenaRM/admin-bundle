@@ -12,6 +12,7 @@ use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Expression;
 use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
 use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\ValueType;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
 
 /**
  * In-memory {@see DataQueryInterface} for DB-free testing.
@@ -23,87 +24,11 @@ use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
  *
  * @internal
  */
-final class InMemoryDataQuery implements DataQueryInterface
+final class InMemoryDataQuery extends GenericDataQuery
 {
-    private int $page = 1;
-    private int $itemsPerPage = 25;
-
-    /** @var list<Expression> */
-    private array $expressions = [];
-
-    public function __construct(
-        private readonly string $resourceClass = '',
-        private readonly string $alias = 'e',
-    ) {
-    }
-
-    public function getResourceClass(): string
+    public function __construct(string $resourceClass = '', string $alias = 'e')
     {
-        return $this->resourceClass;
-    }
-
-    public function where(Expression $expression): static
-    {
-        $this->expressions[] = $expression;
-
-        return $this;
-    }
-
-    public function addCriteria(string $field, string $operator, mixed $value): static
-    {
-        $mapped = match ($operator) {
-            '=' => Operator::Equal,
-            '!=', '<>' => Operator::NotEqual,
-            '<' => Operator::LessThan,
-            '<=' => Operator::LessThanOrEqual,
-            '>' => Operator::GreaterThan,
-            '>=' => Operator::GreaterThanOrEqual,
-            'IN' => Operator::In,
-            'NOT IN' => Operator::NotIn,
-            default => null,
-        };
-
-        if ($mapped !== null) {
-            $this->expressions[] = new Comparison($field, $mapped, $value);
-        }
-
-        return $this;
-    }
-
-    public function addSort(string $field, string $direction): static
-    {
-        return $this;
-    }
-
-    public function setPage(int $page, int $itemsPerPage): static
-    {
-        if ($page < 1) {
-            throw new \InvalidArgumentException(\sprintf('Page must be >= 1, %d given.', $page));
-        }
-        if ($itemsPerPage < 1) {
-            throw new \InvalidArgumentException(\sprintf('Items per page must be >= 1, %d given.', $itemsPerPage));
-        }
-
-        $this->page = $page;
-        $this->itemsPerPage = $itemsPerPage;
-
-        return $this;
-    }
-
-    public function getPage(): int
-    {
-        return $this->page;
-    }
-
-    public function getItemsPerPage(): int
-    {
-        return $this->itemsPerPage;
-    }
-
-    /** @return list<Expression> */
-    public function getExpressions(): array
-    {
-        return $this->expressions;
+        parent::__construct($resourceClass, $alias);
     }
 
     /**
@@ -111,7 +36,7 @@ final class InMemoryDataQuery implements DataQueryInterface
      */
     public function matches(object $record): bool
     {
-        foreach ($this->expressions as $expression) {
+        foreach ($this->getExpressions() as $expression) {
             if (!$this->evaluate($expression, $record)) {
                 return false;
             }
@@ -203,7 +128,7 @@ final class InMemoryDataQuery implements DataQueryInterface
 
     private function propertyName(string $field): string
     {
-        $prefix = $this->alias . '.';
+        $prefix = $this->getAlias() . '.';
         if (str_starts_with($field, $prefix)) {
             return substr($field, \strlen($prefix));
         }

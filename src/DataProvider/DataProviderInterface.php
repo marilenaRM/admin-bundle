@@ -45,4 +45,11 @@ interface DataProviderInterface
      * Flushes any pending writes to the underlying storage.
      */
     public function flush(): void;
+
+    /**
+     * Returns schema introspection for the given resource class, so ORM-agnostic
+     * consumers can validate field names and identifiers without depending on
+     * Doctrine's ClassMetadata.
+     */
+    public function getResourceMetadata(string $resourceClass): ResourceMetadataInterface;
 }

@@ -7,6 +7,7 @@ namespace Sensiolabs\LumineAdminBundle\DataProvider\Doctrine;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\ResourceMetadataInterface;
 
 final class DoctrineOrmDataProvider implements DataProviderInterface
 {
@@ -57,5 +58,10 @@ final class DoctrineOrmDataProvider implements DataProviderInterface
     public function flush(): void
     {
         $this->em->flush();
+    }
+
+    public function getResourceMetadata(string $resourceClass): ResourceMetadataInterface
+    {
+        return new DoctrineResourceMetadata($this->em->getClassMetadata($resourceClass));
     }
 }

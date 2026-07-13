@@ -8,6 +8,7 @@ use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
 use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
 use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider;
+use Sensiolabs\LumineAdminBundle\DataProvider\ResourceMetadataInterface;
 
 /**
  * In-memory DataProvider for WeatherForecast DTOs.
@@ -134,6 +135,41 @@ final class WeatherDataProvider implements DataProviderInterface
     public function flush(): void
     {
         $this->doctrineProvider->flush();
+    }
+
+    /** @inheritDoc */
+    public function getResourceMetadata(string $resourceClass): ResourceMetadataInterface
+    {
+        if ($resourceClass === WeatherForecast::class) {
+            return new class () implements ResourceMetadataInterface {
+                public function getFieldNames(): array
+                {
+                    return ['id', 'city', 'country', 'date', 'minTemp', 'maxTemp', 'condition', 'humidity', 'windSpeed'];
+                }
+
+                public function getIdentifierFieldNames(): array
+                {
+                    return ['id'];
+                }
+
+                public function getAssociationTargetClass(string $field): string
+                {
+                    throw new \InvalidArgumentException(\sprintf('Field "%s" is not a mapped association.', $field));
+                }
+
+                public function isAssociation(string $field): bool
+                {
+                    return false;
+                }
+
+                public function isNullable(string $field): bool
+                {
+                    return false;
+                }
+            };
+        }
+
+        return $this->doctrineProvider->getResourceMetadata($resourceClass);
     }
 
     /**
