@@ -116,7 +116,7 @@ The filter classes in `Sensiolabs\LumineAdminBundle\Filter` are stable value obj
 
 Applications may use `make()`, `setLabel()`, `setAlias()`, and `withField()` as documented. `new()` is deprecated in favour of `make()` and emits an `E_USER_DEPRECATED` notice. The default filter alias is `e`; when a filter keeps that default the bundle automatically rewrites it to the resource's detected root alias before applying it. Calling `setAlias()` explicitly overrides this rewrite and the provided alias is used as-is. Custom filters may implement `FilterInterface` or extend `AbstractFilter`.
 
-`FilterInterface::apply(DataQueryInterface $query, mixed $value): void` is a stable public contract. Custom filter implementations receive an ORM-agnostic `DataQueryInterface` rather than a Doctrine `QueryBuilder` directly, allowing the same filter class to be reused across different data providers.
+`FilterInterface::apply(DataQueryInterface $query, mixed $value): void` is a stable public contract. Custom filter implementations receive an ORM-agnostic `DataQueryInterface` rather than a Doctrine `QueryBuilder` directly, allowing the same filter class to be reused across different data providers. The bundle's built-in filters build neutral criteria expressions (see the [Criteria model](#criteria-model) below) and call `DataQueryInterface::where()`; they no longer assume a Doctrine implementation.
 
 `QueryBuilderFilter` additionally exposes the documented `addTextField()`, `addBooleanField()`, `addNumberField()`, `addDateField()` and `addRelationField()` configuration methods. Its field/operator whitelist, parameterized-value behavior and flat `AND`/`OR` semantics are part of the public contract. Its internal rule rendering and LiveComponent orchestration remain internal.
 
@@ -289,13 +289,28 @@ The bundle's `DataProviderPass` compiler pass verifies that an alias or definiti
 `Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface` is the stable ORM-agnostic query descriptor passed to `DataProviderInterface` methods. It exposes:
 
 - `getResourceClass(): string` — the FQCN being queried.
-- `addCriteria(string $field, string $operator, mixed $value): static` — adds a filter criterion (immutable builder).
+- `where(Expression $expression): static` — adds a neutral criteria expression (see the [Criteria model](#criteria-model) below); the implementation translates it to its storage layer.
+- `addCriteria(string $field, string $operator, mixed $value): static` — adds a simple filter criterion (immutable builder). Retained for backward compatibility; `where()` is the richer, preferred entry point.
 - `addSort(string $field, string $direction): static` — adds an ordering directive (immutable builder).
 - `setPage(int $page, int $itemsPerPage): static` — configures pagination (immutable builder).
 - `getPage(): int` — current 1-based page.
 - `getItemsPerPage(): int` — maximum items per page.
 
-`DoctrineDataQuery` is the concrete Doctrine ORM implementation. It wraps a `QueryBuilder` and is only available when `doctrine/orm` is present.
+`DoctrineDataQuery` is the concrete Doctrine ORM implementation. It wraps a `QueryBuilder` and is only available when `doctrine/orm` is present. Its `where()` translates the criteria tree into DQL, binding every value as a parameter and resolving operators from the `Operator` enum (never from request data), keeping operator injection structurally impossible.
+
+#### Criteria model
+
+`Sensiolabs\LumineAdminBundle\DataProvider\Criteria` is the stable, ORM-agnostic extension point for expressing filter criteria. It is composed of pure value objects and enums:
+
+- `Expression` — marker interface implemented by all criteria nodes.
+- `Comparison` — a single field comparison: `field`, `Operator`, `value`, `association` (wrap the field in an association reference such as Doctrine `IDENTITY(...)`), and a `ValueType` binding hint.
+- `CompositeExpression` — a group of expressions joined by a single `Combinator` (`And`/`Or`), translated as one parenthesized group.
+- `CollectionComparison` — a comparison over a to-many association (`association`, `property`, `Operator`, `value`); a Doctrine provider joins the association and marks the query distinct.
+- `Operator` — the closed set of comparison operators (`Equal`, `NotEqual`, `GreaterThan`, `GreaterThanOrEqual`, `LessThan`, `LessThanOrEqual`, `Contains`, `NotContains`, `StartsWith`, `EndsWith`, `In`, `NotIn`, `Between`, `IsNull`, `IsNotNull`).
+- `Combinator` — `And` / `Or`.
+- `ValueType` — `Auto` or `Decimal` (the latter tells a Doctrine provider to bind the string value as DECIMAL, preserving numeric precision on comparisons/boundaries).
+
+Association criteria (`Comparison::$association === true`) and `CollectionComparison` require a provider capable of resolving associations and joins (the Doctrine provider); a purely in-memory provider may reject them.
 
 ### `ResourceMetadataInterface`
 

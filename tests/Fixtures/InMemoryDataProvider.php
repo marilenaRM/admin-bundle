@@ -28,12 +28,24 @@ final class InMemoryDataProvider implements DataProviderInterface
 
     public function findCollection(DataQueryInterface $query): iterable
     {
-        return $this->store[$query->getResourceClass()] ?? [];
+        $records = $this->store[$query->getResourceClass()] ?? [];
+
+        if ($query instanceof InMemoryDataQuery) {
+            return array_values(array_filter($records, static fn (object $record): bool => $query->matches($record)));
+        }
+
+        return $records;
     }
 
     public function countCollection(DataQueryInterface $query): int
     {
-        return \count($this->store[$query->getResourceClass()] ?? []);
+        $records = $this->store[$query->getResourceClass()] ?? [];
+
+        if ($query instanceof InMemoryDataQuery) {
+            return \count(array_filter($records, static fn (object $record): bool => $query->matches($record)));
+        }
+
+        return \count($records);
     }
 
     public function findOne(string $resourceClass, mixed $id): ?object

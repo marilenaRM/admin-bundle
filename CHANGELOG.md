@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- ORM-agnostic filter criteria model (`Sensiolabs\LumineAdminBundle\DataProvider\Criteria`: `Expression`, `Comparison`, `CompositeExpression`, `CollectionComparison`, and the `Operator`/`Combinator`/`ValueType` enums) plus `DataQueryInterface::where(Expression)`, letting filters express criteria without depending on Doctrine; `DoctrineDataQuery::where()` translates the tree to parameterized DQL while keeping operator injection structurally impossible (BKL-265)
 - Bundle translations for `de`, `es`, `it`, `pt`, `nl` and `pl`, alongside the existing `en`/`fr` (`translations/LumineAdminBundle.*.yaml`), with an automated key-parity test (`tests/Unit/Translation/LocaleParityTest.php`) guarding every locale against the `en` reference
 - `UrlField`, `TelephoneField`, `PercentField`, `HiddenField` and `IdField` — trivial field types for URLs, phone numbers, percentages, form-only hidden values and read-only identifiers
 - `CountryField`, `CurrencyField`, `LanguageField`, `LocaleField` and `TimezoneField` — Intl field types backed by `symfony/intl` (now an explicit dependency), rendering localized names in the current admin locale
@@ -37,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The eight built-in filters (`TextFilter`, `BooleanFilter`, `TernaryFilter`, `EntityFilter`, `DateRangeFilter`, `NumberRangeFilter`, `SelectFilter`, `QueryBuilderFilter`) now build neutral criteria expressions via `DataQueryInterface::where()` instead of reaching into a Doctrine `QueryBuilder`, so the same filter classes can run against non-Doctrine data providers (BKL-265)
 - Migrated the last inline `style` attribute in a bundle template (`infolist/_entry.html.twig`) to a CSS custom property consumed by a utility class, keeping bundle and demo templates free of static inline styles (BKL-262, `/twig-declass`)
 
 ---

@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Filter;
 
-use Doctrine\DBAL\Types\Types;
-use Doctrine\ORM\QueryBuilder;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Combinator;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\CompositeExpression;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\ValueType;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
-use Sensiolabs\LumineAdminBundle\Doctrine\LikePattern;
 
 /**
  * An opt-in advanced filter whose accepted fields and operators are defined by the resource.
@@ -120,24 +121,19 @@ final class QueryBuilderFilter extends AbstractFilter
     }
 
     /**
-     * @param DataQueryInterface $query Must be a DoctrineDataQuery instance.
-     *
-     * Breaking change (BKL-214): previously accepted a raw QueryBuilder; now
-     * accepts DataQueryInterface. Internal callers receive a DoctrineDataQuery
-     * and can call getQueryBuilder() to access the underlying builder.
+     * Builds a neutral {@see CompositeExpression} from the active rules and adds it
+     * to the query. Invalid field/operator/value combinations are skipped identically
+     * to {@see self::isRuleActive()}.
      */
     public function apply(DataQueryInterface $query, mixed $value): void
     {
-        assert($query instanceof DoctrineDataQuery);
-        $qb = $query->getQueryBuilder();
-
         if (!\is_array($value) || !isset($value['rules']) || !\is_array($value['rules'])) {
             return;
         }
 
         $expressions = [];
-        foreach (array_values($value['rules']) as $index => $rule) {
-            $expression = $this->buildRule($qb, $rule, $index);
+        foreach (array_values($value['rules']) as $rule) {
+            $expression = $this->buildRule($rule);
             if ($expression !== null) {
                 $expressions[] = $expression;
             }
@@ -147,8 +143,8 @@ final class QueryBuilderFilter extends AbstractFilter
             return;
         }
 
-        $combinator = strtolower((string) ($value['combinator'] ?? 'and')) === 'or' ? ' OR ' : ' AND ';
-        $qb->andWhere('(' . implode($combinator, $expressions) . ')');
+        $combinator = strtolower((string) ($value['combinator'] ?? 'and')) === 'or' ? Combinator::Or : Combinator::And;
+        $query->where(new CompositeExpression($combinator, $expressions));
     }
 
     public function isEmpty(mixed $value): bool
@@ -189,7 +185,7 @@ final class QueryBuilderFilter extends AbstractFilter
         return $this;
     }
 
-    private function buildRule(QueryBuilder $qb, mixed $rule, int $index): ?string
+    private function buildRule(mixed $rule): ?Comparison
     {
         if (!$this->isRuleActive($rule)) {
             return null;
@@ -198,67 +194,59 @@ final class QueryBuilderFilter extends AbstractFilter
         $fieldName = (string) $rule['field'];
         $operator = (string) $rule['operator'];
         $definition = $this->fields[$fieldName];
-        $field = $definition['type'] === 'relation'
-            ? sprintf('IDENTITY(%s.%s)', $this->getAlias(), $fieldName)
-            : sprintf('%s.%s', $this->getAlias(), $fieldName);
+        $isRelation = $definition['type'] === 'relation';
+        $field = sprintf('%s.%s', $this->getAlias(), $fieldName);
 
         if ($operator === 'is_null') {
-            return $field . ' IS NULL';
+            return new Comparison($field, Operator::IsNull, association: $isRelation);
         }
         if ($operator === 'is_not_null') {
-            return $field . ' IS NOT NULL';
+            return new Comparison($field, Operator::IsNotNull, association: $isRelation);
         }
         if ($operator === 'is_true') {
-            return $field . ' = true';
+            return new Comparison($field, Operator::Equal, true, association: $isRelation);
         }
         if ($operator === 'is_false') {
-            return $field . ' = false';
+            return new Comparison($field, Operator::Equal, false, association: $isRelation);
         }
 
-        $parameter = sprintf('qb_%s_%d', substr(hash('sha256', $this->getName()), 0, 8), $index);
         $rawValue = $rule['value'] ?? null;
-        $comparison = match ($operator) {
-            'equals' => '=',
-            'not_equals' => '!=',
-            'greater_than' => '>',
-            'greater_than_or_equal' => '>=',
-            'less_than' => '<',
-            'less_than_or_equal' => '<=',
+        $comparisonOperator = match ($operator) {
+            'equals' => Operator::Equal,
+            'not_equals' => Operator::NotEqual,
+            'greater_than' => Operator::GreaterThan,
+            'greater_than_or_equal' => Operator::GreaterThanOrEqual,
+            'less_than' => Operator::LessThan,
+            'less_than_or_equal' => Operator::LessThanOrEqual,
             default => null,
         };
 
-        if ($comparison !== null) {
+        if ($comparisonOperator !== null) {
             $normalized = $this->normalizeValue($definition['type'], $rawValue);
             if ($normalized === null) {
                 return null;
             }
-            $type = $definition['type'] === 'number' ? Types::DECIMAL : null;
-            $qb->setParameter($parameter, $normalized, $type);
+            $valueType = $definition['type'] === 'number' ? ValueType::Decimal : ValueType::Auto;
 
-            return sprintf('%s %s :%s', $field, $comparison, $parameter);
+            return new Comparison($field, $comparisonOperator, $normalized, association: $isRelation, valueType: $valueType);
         }
 
         if (!\is_scalar($rawValue) || (string) $rawValue === '') {
             return null;
         }
 
-        $pattern = match ($operator) {
-            'contains', 'not_contains' => LikePattern::contains((string) $rawValue),
-            'starts_with' => $this->escapeLike((string) $rawValue) . '%',
-            'ends_with' => '%' . $this->escapeLike((string) $rawValue),
+        $likeOperator = match ($operator) {
+            'contains' => Operator::Contains,
+            'not_contains' => Operator::NotContains,
+            'starts_with' => Operator::StartsWith,
+            'ends_with' => Operator::EndsWith,
             default => null,
         };
-        if ($pattern === null) {
+        if ($likeOperator === null) {
             return null;
         }
-        $qb->setParameter($parameter, $pattern);
 
-        return sprintf(
-            'LOWER(%s) %s LOWER(:%s)',
-            $field,
-            $operator === 'not_contains' ? 'NOT LIKE' : 'LIKE',
-            $parameter,
-        );
+        return new Comparison($field, $likeOperator, (string) $rawValue, association: $isRelation);
     }
 
     private function isRuleActive(mixed $rule): bool
@@ -311,11 +299,6 @@ final class QueryBuilderFilter extends AbstractFilter
         return $date !== false && ($errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0))
             ? $date
             : null;
-    }
-
-    private function escapeLike(string $value): string
-    {
-        return addcslashes($value, '%_\\');
     }
 
     private function assertIdentifier(string $value, string $kind): void

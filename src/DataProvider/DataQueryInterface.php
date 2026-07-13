@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\DataProvider;
 
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Expression;
+
 /**
  * Represents an ORM-agnostic query descriptor.
  *
@@ -16,6 +18,14 @@ interface DataQueryInterface
      * Returns the FQCN of the resource being queried.
      */
     public function getResourceClass(): string;
+
+    /**
+     * Adds a neutral criteria expression to the query.
+     *
+     * The concrete implementation is responsible for translating it to its
+     * storage layer.
+     */
+    public function where(Expression $expression): static;
 
     /**
      * Adds a filter criterion to the query.

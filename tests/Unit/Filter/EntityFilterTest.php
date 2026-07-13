@@ -4,80 +4,70 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Filter;
 
-use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
 use Sensiolabs\LumineAdminBundle\Filter\EntityFilter;
+use Sensiolabs\LumineAdminBundle\Tests\Fixtures\InMemoryDataQuery;
 
 final class EntityFilterTest extends TestCase
 {
-    public function testApplyAddsIdentityCondition(): void
+    public function testApplyProducesAssociationComparison(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('IDENTITY(e.category) = :filter_category')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_category', 3)
-            ->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        EntityFilter::make('category')->apply($query, 3);
 
-        EntityFilter::new('category')->apply(new DoctrineDataQuery($qb), 3);
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame('e.category', $comparison->field);
+        self::assertSame(Operator::Equal, $comparison->operator);
+        self::assertSame(3, $comparison->value);
+        self::assertTrue($comparison->association);
     }
 
     public function testApplyPassesValueAsIs(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('IDENTITY(e.category) = :filter_category')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_category', '5')
-            ->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        EntityFilter::make('category')->apply($query, '5');
 
-        EntityFilter::new('category')->apply(new DoctrineDataQuery($qb), '5');
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame('5', $comparison->value);
+        self::assertTrue($comparison->association);
     }
 
     public function testApplyPassesUuidAsIs(): void
     {
         $uuid = '550e8400-e29b-41d4-a716-446655440000';
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('IDENTITY(e.owner) = :filter_owner')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_owner', $uuid)
-            ->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        EntityFilter::make('owner')->apply($query, $uuid);
 
-        EntityFilter::new('owner')->apply(new DoctrineDataQuery($qb), $uuid);
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame('e.owner', $comparison->field);
+        self::assertSame($uuid, $comparison->value);
     }
 
     public function testApplyUsesCustomAlias(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('IDENTITY(p.author) = :filter_author')
-            ->willReturnSelf();
-        $qb->method('setParameter')->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        EntityFilter::make('author')->setAlias('p')->apply($query, 1);
 
-        EntityFilter::new('author')->setAlias('p')->apply(new DoctrineDataQuery($qb), 1);
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame('p.author', $comparison->field);
+        self::assertTrue($comparison->association);
     }
 
     public function testGetChoiceLabelDefaultsToToString(): void
     {
-        self::assertSame('__toString', EntityFilter::new('category')->getChoiceLabel());
+        self::assertSame('__toString', EntityFilter::make('category')->getChoiceLabel());
     }
 
     public function testSetChoiceLabel(): void
     {
-        $filter = EntityFilter::new('category')->setChoiceLabel('name');
+        $filter = EntityFilter::make('category')->setChoiceLabel('name');
 
         self::assertSame('name', $filter->getChoiceLabel());
     }
@@ -98,24 +88,24 @@ final class EntityFilterTest extends TestCase
     #[DataProvider('isEmptyProvider')]
     public function testIsEmpty(mixed $value, bool $expected): void
     {
-        self::assertSame($expected, EntityFilter::new('category')->isEmpty($value));
+        self::assertSame($expected, EntityFilter::make('category')->isEmpty($value));
     }
 
     public function testGetMaxResultsDefaultsTo100(): void
     {
-        self::assertSame(100, EntityFilter::new('category')->getMaxResults());
+        self::assertSame(100, EntityFilter::make('category')->getMaxResults());
     }
 
     public function testSetMaxResultsChangesValue(): void
     {
-        $filter = EntityFilter::new('category')->setMaxResults(50);
+        $filter = EntityFilter::make('category')->setMaxResults(50);
 
         self::assertSame(50, $filter->getMaxResults());
     }
 
     public function testSetMaxResultsReturnsSameInstance(): void
     {
-        $filter = EntityFilter::new('category');
+        $filter = EntityFilter::make('category');
         $returned = $filter->setMaxResults(25);
 
         self::assertSame($filter, $returned);
@@ -125,13 +115,13 @@ final class EntityFilterTest extends TestCase
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        EntityFilter::new('category')->setMaxResults(0);
+        EntityFilter::make('category')->setMaxResults(0);
     }
 
     public function testSetMaxResultsThrowsOnNegative(): void
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        EntityFilter::new('category')->setMaxResults(-1);
+        EntityFilter::make('category')->setMaxResults(-1);
     }
 }

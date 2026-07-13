@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Filter;
 
-use Doctrine\DBAL\Types\Types;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\ValueType;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
 
 final class NumberRangeFilter extends AbstractFilter
 {
@@ -60,9 +61,6 @@ final class NumberRangeFilter extends AbstractFilter
 
     public function apply(DataQueryInterface $query, mixed $value): void
     {
-        assert($query instanceof DoctrineDataQuery);
-        $qb = $query->getQueryBuilder();
-
         if (!\is_array($value)) {
             return;
         }
@@ -74,24 +72,16 @@ final class NumberRangeFilter extends AbstractFilter
         $max = $this->normalizeBound($maxRaw);
 
         $field = \sprintf('%s.%s', $this->getAlias(), $this->getField());
-        $name = $this->getName();
 
         if ($min !== null && $max !== null) {
             if ((float) $min > (float) $max) {
                 [$min, $max] = [$max, $min];
             }
-            $qb
-                ->andWhere(\sprintf('%s BETWEEN :filter_%s_min AND :filter_%s_max', $field, $name, $name))
-                ->setParameter('filter_' . $name . '_min', $min, Types::DECIMAL)
-                ->setParameter('filter_' . $name . '_max', $max, Types::DECIMAL);
+            $query->where(new Comparison($field, Operator::Between, [$min, $max], valueType: ValueType::Decimal));
         } elseif ($min !== null) {
-            $qb
-                ->andWhere(\sprintf('%s >= :filter_%s_min', $field, $name))
-                ->setParameter('filter_' . $name . '_min', $min, Types::DECIMAL);
+            $query->where(new Comparison($field, Operator::GreaterThanOrEqual, $min, valueType: ValueType::Decimal));
         } elseif ($max !== null) {
-            $qb
-                ->andWhere(\sprintf('%s <= :filter_%s_max', $field, $name))
-                ->setParameter('filter_' . $name . '_max', $max, Types::DECIMAL);
+            $query->where(new Comparison($field, Operator::LessThanOrEqual, $max, valueType: ValueType::Decimal));
         }
     }
 

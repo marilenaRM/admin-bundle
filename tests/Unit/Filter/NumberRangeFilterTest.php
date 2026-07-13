@@ -4,98 +4,57 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Filter;
 
-use Doctrine\DBAL\Types\Types;
-use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\ValueType;
 use Sensiolabs\LumineAdminBundle\Filter\NumberRangeFilter;
+use Sensiolabs\LumineAdminBundle\Tests\Fixtures\InMemoryDataQuery;
 
 final class NumberRangeFilterTest extends TestCase
 {
     public function testApplyBothBounds(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('e.price BETWEEN :filter_price_min AND :filter_price_max')
-            ->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        NumberRangeFilter::make('price')->apply($query, ['min' => '10', 'max' => '200']);
 
-        $calls = [];
-        $qb->method('setParameter')
-            ->willReturnCallback(function (string $name, mixed $value, mixed $type) use ($qb, &$calls): QueryBuilder {
-                $calls[] = [$name, $value, $type];
-
-                return $qb;
-            });
-
-        NumberRangeFilter::new('price')->apply(new DoctrineDataQuery($qb), ['min' => '10', 'max' => '200']);
-
-        self::assertCount(2, $calls);
-        self::assertSame('filter_price_min', $calls[0][0]);
-        self::assertSame('10', $calls[0][1]);
-        self::assertSame(Types::DECIMAL, $calls[0][2]);
-        self::assertSame('filter_price_max', $calls[1][0]);
-        self::assertSame('200', $calls[1][1]);
-        self::assertSame(Types::DECIMAL, $calls[1][2]);
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame('e.price', $comparison->field);
+        self::assertSame(Operator::Between, $comparison->operator);
+        self::assertSame(['10', '200'], $comparison->value);
+        self::assertSame(ValueType::Decimal, $comparison->valueType);
     }
 
     public function testApplyInvertedBoundsSwapped(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('e.price BETWEEN :filter_price_min AND :filter_price_max')
-            ->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        NumberRangeFilter::make('price')->apply($query, ['min' => '500', 'max' => '10']);
 
-        $calls = [];
-        $qb->method('setParameter')
-            ->willReturnCallback(function (string $name, mixed $value, mixed $type) use ($qb, &$calls): QueryBuilder {
-                $calls[] = [$name, $value];
-
-                return $qb;
-            });
-
-        NumberRangeFilter::new('price')->apply(new DoctrineDataQuery($qb), ['min' => '500', 'max' => '10']);
-
-        self::assertSame('filter_price_min', $calls[0][0]);
-        self::assertSame('10', $calls[0][1]);
-        self::assertSame('filter_price_max', $calls[1][0]);
-        self::assertSame('500', $calls[1][1]);
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame(Operator::Between, $comparison->operator);
+        self::assertSame(['10', '500'], $comparison->value);
     }
 
     public function testApplyClampsConfiguredBounds(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('e.price BETWEEN :filter_price_min AND :filter_price_max')
-            ->willReturnSelf();
-
-        $calls = [];
-        $qb->method('setParameter')
-            ->willReturnCallback(function (string $name, mixed $value, mixed $type) use ($qb, &$calls): QueryBuilder {
-                $calls[] = [$name, $value, $type];
-
-                return $qb;
-            });
-
-        NumberRangeFilter::new('price')
+        $query = new InMemoryDataQuery();
+        NumberRangeFilter::make('price')
             ->withMin(0)
             ->withMax(100)
-            ->apply(new DoctrineDataQuery($qb), ['min' => '-10', 'max' => '120']);
+            ->apply($query, ['min' => '-10', 'max' => '120']);
 
-        self::assertSame('filter_price_min', $calls[0][0]);
-        self::assertSame('0', $calls[0][1]);
-        self::assertSame(Types::DECIMAL, $calls[0][2]);
-        self::assertSame('filter_price_max', $calls[1][0]);
-        self::assertSame('100', $calls[1][1]);
-        self::assertSame(Types::DECIMAL, $calls[1][2]);
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame(['0', '100'], $comparison->value);
+        self::assertSame(ValueType::Decimal, $comparison->valueType);
     }
 
     public function testConfiguredBoundsAreExposed(): void
     {
-        $filter = NumberRangeFilter::new('price')->withMin(0)->withMax(100);
+        $filter = NumberRangeFilter::make('price')->withMin(0)->withMax(100);
 
         self::assertSame(0.0, $filter->getMin());
         self::assertSame(100.0, $filter->getMax());
@@ -103,60 +62,53 @@ final class NumberRangeFilterTest extends TestCase
 
     public function testApplyMinOnly(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('e.price >= :filter_price_min')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_price_min', '50', Types::DECIMAL)
-            ->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        NumberRangeFilter::make('price')->apply($query, ['min' => '50', 'max' => '']);
 
-        NumberRangeFilter::new('price')->apply(new DoctrineDataQuery($qb), ['min' => '50', 'max' => '']);
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame(Operator::GreaterThanOrEqual, $comparison->operator);
+        self::assertSame('50', $comparison->value);
+        self::assertSame(ValueType::Decimal, $comparison->valueType);
     }
 
     public function testApplyMaxOnly(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('e.price <= :filter_price_max')
-            ->willReturnSelf();
-        $qb->expects(self::once())
-            ->method('setParameter')
-            ->with('filter_price_max', '100', Types::DECIMAL)
-            ->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        NumberRangeFilter::make('price')->apply($query, ['min' => '', 'max' => '100']);
 
-        NumberRangeFilter::new('price')->apply(new DoctrineDataQuery($qb), ['min' => '', 'max' => '100']);
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame(Operator::LessThanOrEqual, $comparison->operator);
+        self::assertSame('100', $comparison->value);
+        self::assertSame(ValueType::Decimal, $comparison->valueType);
     }
 
     public function testApplyUsesCustomAlias(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('p.amount BETWEEN :filter_amount_min AND :filter_amount_max')
-            ->willReturnSelf();
-        $qb->method('setParameter')->willReturnSelf();
+        $query = new InMemoryDataQuery();
+        NumberRangeFilter::make('amount')->setAlias('p')->apply($query, ['min' => '1', 'max' => '9']);
 
-        NumberRangeFilter::new('amount')->setAlias('p')->apply(new DoctrineDataQuery($qb), ['min' => '1', 'max' => '9']);
+        $comparison = $query->getExpressions()[0];
+        self::assertInstanceOf(Comparison::class, $comparison);
+        self::assertSame('p.amount', $comparison->field);
+        self::assertSame(Operator::Between, $comparison->operator);
     }
 
     public function testApplyWithNonArrayDoesNothing(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::never())->method('andWhere');
+        $query = new InMemoryDataQuery();
+        NumberRangeFilter::make('price')->apply($query, 'not-an-array');
 
-        NumberRangeFilter::new('price')->apply(new DoctrineDataQuery($qb), 'not-an-array');
+        self::assertSame([], $query->getExpressions());
     }
 
     public function testApplyWithBothEmptyDoesNothing(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::never())->method('andWhere');
+        $query = new InMemoryDataQuery();
+        NumberRangeFilter::make('price')->apply($query, ['min' => '', 'max' => '']);
 
-        NumberRangeFilter::new('price')->apply(new DoctrineDataQuery($qb), ['min' => '', 'max' => '']);
+        self::assertSame([], $query->getExpressions());
     }
 
     /** @return array<string, array{mixed, bool}> */
@@ -177,12 +129,12 @@ final class NumberRangeFilterTest extends TestCase
     #[DataProvider('isEmptyProvider')]
     public function testIsEmpty(mixed $value, bool $expected): void
     {
-        self::assertSame($expected, NumberRangeFilter::new('price')->isEmpty($value));
+        self::assertSame($expected, NumberRangeFilter::make('price')->isEmpty($value));
     }
 
     public function testExtractFromFilters(): void
     {
-        $filter = NumberRangeFilter::new('price');
+        $filter = NumberRangeFilter::make('price');
         $result = $filter->extractFromFilters(['price_min' => '10', 'price_max' => '200']);
 
         self::assertSame(['min' => '10', 'max' => '200'], $result);
@@ -190,7 +142,7 @@ final class NumberRangeFilterTest extends TestCase
 
     public function testExtractFromFiltersWithMissingKeys(): void
     {
-        $filter = NumberRangeFilter::new('price');
+        $filter = NumberRangeFilter::make('price');
         $result = $filter->extractFromFilters([]);
 
         self::assertSame(['min' => null, 'max' => null], $result);

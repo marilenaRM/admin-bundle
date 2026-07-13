@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Filter;
 
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
 
 final class EntityFilter extends AbstractFilter
 {
@@ -48,12 +49,12 @@ final class EntityFilter extends AbstractFilter
 
     public function apply(DataQueryInterface $query, mixed $value): void
     {
-        assert($query instanceof DoctrineDataQuery);
-        $qb = $query->getQueryBuilder();
-        $param = 'filter_' . $this->getName();
-        $qb
-            ->andWhere(sprintf('IDENTITY(%s.%s) = :%s', $this->getAlias(), $this->getField(), $param))
-            ->setParameter($param, $value);
+        $query->where(new Comparison(
+            sprintf('%s.%s', $this->getAlias(), $this->getField()),
+            Operator::Equal,
+            $value,
+            association: true,
+        ));
     }
 
     public function isEmpty(mixed $value): bool

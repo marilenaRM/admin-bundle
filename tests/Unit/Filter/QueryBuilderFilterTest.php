@@ -4,17 +4,20 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Filter;
 
-use Doctrine\DBAL\Types\Types;
-use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\TestCase;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Combinator;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\CompositeExpression;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\ValueType;
 use Sensiolabs\LumineAdminBundle\Filter\QueryBuilderFilter;
+use Sensiolabs\LumineAdminBundle\Tests\Fixtures\InMemoryDataQuery;
 
 final class QueryBuilderFilterTest extends TestCase
 {
     public function testConfiguredFieldsExposeOnlyTheirSupportedOperators(): void
     {
-        $filter = QueryBuilderFilter::new('advanced')
+        $filter = QueryBuilderFilter::make('advanced')
             ->addTextField('name', 'Product name')
             ->addBooleanField('inStock')
             ->addNumberField('price')
@@ -30,25 +33,14 @@ final class QueryBuilderFilterTest extends TestCase
         self::assertSame(25, $filter->getFields()[4]['maxResults']);
     }
 
-    public function testApplyBuildsParameterizedAndExpressionForConfiguredRules(): void
+    public function testApplyBuildsCompositeAndExpressionForConfiguredRules(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $parameters = [];
-        $qb->method('setParameter')->willReturnCallback(static function (string $name, mixed $value, mixed $type = null) use (&$parameters, $qb): QueryBuilder {
-            $parameters[$name] = [$value, $type];
-
-            return $qb;
-        });
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('(LOWER(e.name) LIKE LOWER(:qb_d21f85ea_0) AND e.price >= :qb_d21f85ea_1 AND IDENTITY(e.category) = :qb_d21f85ea_2)')
-            ->willReturnSelf();
-
-        QueryBuilderFilter::new('advanced')
+        $query = new InMemoryDataQuery();
+        QueryBuilderFilter::make('advanced')
             ->addTextField('name')
             ->addNumberField('price')
             ->addRelationField('category')
-            ->apply(new DoctrineDataQuery($qb), [
+            ->apply($query, [
                 'combinator' => 'and',
                 'rules' => [
                     ['field' => 'name', 'operator' => 'contains', 'value' => '100%'],
@@ -57,43 +49,72 @@ final class QueryBuilderFilterTest extends TestCase
                 ],
             ]);
 
-        self::assertSame(['%100\%%', null], $parameters['qb_d21f85ea_0']);
-        self::assertSame(['10.50', Types::DECIMAL], $parameters['qb_d21f85ea_1']);
-        self::assertSame(['7', null], $parameters['qb_d21f85ea_2']);
+        $composite = $query->getExpressions()[0];
+        self::assertInstanceOf(CompositeExpression::class, $composite);
+        self::assertSame(Combinator::And, $composite->combinator);
+        self::assertCount(3, $composite->expressions);
+
+        [$name, $price, $category] = $composite->expressions;
+
+        self::assertInstanceOf(Comparison::class, $name);
+        self::assertSame('e.name', $name->field);
+        self::assertSame(Operator::Contains, $name->operator);
+        self::assertSame('100%', $name->value);
+        self::assertFalse($name->association);
+
+        self::assertInstanceOf(Comparison::class, $price);
+        self::assertSame('e.price', $price->field);
+        self::assertSame(Operator::GreaterThanOrEqual, $price->operator);
+        self::assertSame('10.50', $price->value);
+        self::assertSame(ValueType::Decimal, $price->valueType);
+
+        self::assertInstanceOf(Comparison::class, $category);
+        self::assertSame('e.category', $category->field);
+        self::assertSame(Operator::Equal, $category->operator);
+        self::assertSame('7', $category->value);
+        self::assertTrue($category->association);
     }
 
     public function testApplySupportsOrAndValueLessBooleanAndNullRules(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::never())->method('setParameter');
-        $qb->expects(self::once())
-            ->method('andWhere')
-            ->with('(e.inStock = false OR e.deletedAt IS NULL)')
-            ->willReturnSelf();
-
-        QueryBuilderFilter::new('advanced')
+        $query = new InMemoryDataQuery();
+        QueryBuilderFilter::make('advanced')
             ->addBooleanField('inStock')
             ->addDateField('deletedAt')
-            ->apply(new DoctrineDataQuery($qb), [
+            ->apply($query, [
                 'combinator' => 'or',
                 'rules' => [
                     ['field' => 'inStock', 'operator' => 'is_false', 'value' => 'ignored'],
                     ['field' => 'deletedAt', 'operator' => 'is_null', 'value' => 'ignored'],
                 ],
             ]);
+
+        $composite = $query->getExpressions()[0];
+        self::assertInstanceOf(CompositeExpression::class, $composite);
+        self::assertSame(Combinator::Or, $composite->combinator);
+        self::assertCount(2, $composite->expressions);
+
+        [$inStock, $deletedAt] = $composite->expressions;
+
+        self::assertInstanceOf(Comparison::class, $inStock);
+        self::assertSame('e.inStock', $inStock->field);
+        self::assertSame(Operator::Equal, $inStock->operator);
+        self::assertFalse($inStock->value);
+
+        self::assertInstanceOf(Comparison::class, $deletedAt);
+        self::assertSame('e.deletedAt', $deletedAt->field);
+        self::assertSame(Operator::IsNull, $deletedAt->operator);
+        self::assertNull($deletedAt->value);
     }
 
     public function testUnconfiguredFieldsInvalidOperatorsAndInvalidTypedValuesAreIgnored(): void
     {
-        $qb = $this->createMock(QueryBuilder::class);
-        $qb->expects(self::never())->method('setParameter');
-        $qb->expects(self::never())->method('andWhere');
-
-        QueryBuilderFilter::new('advanced')
+        $query = new InMemoryDataQuery();
+        QueryBuilderFilter::make('advanced')
             ->addTextField('name')
             ->addNumberField('price')
             ->addDateField('createdAt')
-            ->apply(new DoctrineDataQuery($qb), [
+            ->apply($query, [
                 'combinator' => 'or) OR 1 = 1',
                 'rules' => [
                     ['field' => 'name) = 1 OR (1', 'operator' => 'equals', 'value' => 'attack'],
@@ -102,6 +123,9 @@ final class QueryBuilderFilterTest extends TestCase
                     ['field' => 'createdAt', 'operator' => 'equals', 'value' => 'not-a-date'],
                 ],
             ]);
+
+        // No valid active rule → the filter produced no expression at all.
+        self::assertSame([], $query->getExpressions());
     }
 
     public function testRejectsConfiguredDqlFragments(): void
@@ -109,12 +133,12 @@ final class QueryBuilderFilterTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('valid Doctrine identifier');
 
-        QueryBuilderFilter::new('advanced')->addTextField('name) OR 1 = 1');
+        QueryBuilderFilter::make('advanced')->addTextField('name) OR 1 = 1');
     }
 
     public function testEmptyStateRequiresAtLeastOneValidActiveRule(): void
     {
-        $filter = QueryBuilderFilter::new('advanced')->addTextField('name')->addBooleanField('inStock');
+        $filter = QueryBuilderFilter::make('advanced')->addTextField('name')->addBooleanField('inStock');
 
         self::assertTrue($filter->isEmpty(null));
         self::assertTrue($filter->isEmpty(['rules' => []]));
