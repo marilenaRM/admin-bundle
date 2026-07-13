@@ -6,6 +6,7 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures;
 
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
 use Sensiolabs\LumineAdminBundle\DataProvider\ResourceMetadataInterface;
 
 /**
@@ -31,8 +32,8 @@ final class InMemoryDataProvider implements DataProviderInterface
     {
         $records = $this->store[$query->getResourceClass()] ?? [];
 
-        if ($query instanceof InMemoryDataQuery) {
-            $filtered = array_values(array_filter($records, static fn (object $record): bool => $query->matches($record)));
+        if ($query instanceof GenericDataQuery) {
+            $filtered = array_values(array_filter($records, static fn (object $record): bool => InMemoryCriteriaEvaluator::matches($query, $record)));
             $sorted = $this->applySorts($filtered, $query);
 
             $offset = ($query->getPage() - 1) * $query->getItemsPerPage();
@@ -47,8 +48,8 @@ final class InMemoryDataProvider implements DataProviderInterface
     {
         $records = $this->store[$query->getResourceClass()] ?? [];
 
-        if ($query instanceof InMemoryDataQuery) {
-            return \count(array_filter($records, static fn (object $record): bool => $query->matches($record)));
+        if ($query instanceof GenericDataQuery) {
+            return \count(array_filter($records, static fn (object $record): bool => InMemoryCriteriaEvaluator::matches($query, $record)));
         }
 
         return \count($records);
@@ -119,7 +120,7 @@ final class InMemoryDataProvider implements DataProviderInterface
      *
      * @return list<object>
      */
-    private function applySorts(array $records, InMemoryDataQuery $query): array
+    private function applySorts(array $records, GenericDataQuery $query): array
     {
         $sorts = $query->getSorts();
 
