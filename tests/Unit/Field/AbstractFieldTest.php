@@ -15,15 +15,15 @@ final class AbstractFieldTest extends TestCase
 {
     public function testGetName(): void
     {
-        $field = TextField::new('firstName');
+        $field = TextField::make('firstName');
         self::assertSame('firstName', $field->getName());
     }
 
     public function testGetLabelGeneratedFromCamelCase(): void
     {
-        self::assertSame('First Name', TextField::new('firstName')->getLabel());
-        self::assertSame('Email', TextField::new('email')->getLabel());
-        self::assertSame('Created At', TextField::new('createdAt')->getLabel());
+        self::assertSame('First Name', TextField::make('firstName')->getLabel());
+        self::assertSame('Email', TextField::make('email')->getLabel());
+        self::assertSame('Created At', TextField::make('createdAt')->getLabel());
     }
 
     /**
@@ -31,7 +31,7 @@ final class AbstractFieldTest extends TestCase
      */
     public function testGetLabelPreservesAcronyms(string $fieldName, string $expected): void
     {
-        self::assertSame($expected, TextField::new($fieldName)->getLabel());
+        self::assertSame($expected, TextField::make($fieldName)->getLabel());
     }
 
     public static function generateLabelAcronymProvider(): array
@@ -48,66 +48,66 @@ final class AbstractFieldTest extends TestCase
 
     public function testSetLabelOverridesGenerated(): void
     {
-        $field = TextField::new('firstName')->setLabel('Prénom');
+        $field = TextField::make('firstName')->setLabel('Prénom');
         self::assertSame('Prénom', $field->getLabel());
     }
 
     public function testIsSortableDefaultsFalse(): void
     {
-        self::assertFalse(TextField::new('name')->isSortable());
+        self::assertFalse(TextField::make('name')->isSortable());
     }
 
     public function testSetSortable(): void
     {
-        self::assertTrue(TextField::new('name')->setSortable()->isSortable());
-        self::assertFalse(TextField::new('name')->setSortable(false)->isSortable());
+        self::assertTrue(TextField::make('name')->setSortable()->isSortable());
+        self::assertFalse(TextField::make('name')->setSortable(false)->isSortable());
     }
 
     public function testIsSearchableDefaultsFalse(): void
     {
-        self::assertFalse(TextField::new('name')->isSearchable());
+        self::assertFalse(TextField::make('name')->isSearchable());
     }
 
     public function testSetSearchable(): void
     {
-        self::assertTrue(TextField::new('name')->setSearchable()->isSearchable());
+        self::assertTrue(TextField::make('name')->setSearchable()->isSearchable());
     }
 
     public function testToggleableDefaultsFalse(): void
     {
-        self::assertFalse(TextField::new('name')->isToggleable());
+        self::assertFalse(TextField::make('name')->isToggleable());
     }
 
     public function testToggleableCanBeEnabledAndDisabled(): void
     {
-        self::assertTrue(TextField::new('name')->toggleable()->isToggleable());
-        self::assertFalse(TextField::new('name')->toggleable(false)->isToggleable());
+        self::assertTrue(TextField::make('name')->toggleable()->isToggleable());
+        self::assertFalse(TextField::make('name')->toggleable(false)->isToggleable());
     }
 
     public function testIsShownOnIndexByDefault(): void
     {
-        $field = TextField::new('name');
+        $field = TextField::make('name');
         self::assertTrue($field->isShownOnIndex());
         self::assertTrue($field->isShownOnForm());
     }
 
     public function testHideOnIndexExcludesFromIndex(): void
     {
-        $field = TextField::new('name')->hideOnIndex();
+        $field = TextField::make('name')->hideOnIndex();
         self::assertFalse($field->isShownOnIndex());
         self::assertTrue($field->isShownOnForm());
     }
 
     public function testHideOnFormExcludesFromForm(): void
     {
-        $field = TextField::new('name')->hideOnForm();
+        $field = TextField::make('name')->hideOnForm();
         self::assertTrue($field->isShownOnIndex());
         self::assertFalse($field->isShownOnForm());
     }
 
     public function testOnlyOnDetailExcludesFromBoth(): void
     {
-        $field = TextField::new('name')->onlyOnDetail();
+        $field = TextField::make('name')->onlyOnDetail();
         self::assertFalse($field->isShownOnIndex());
         self::assertFalse($field->isShownOnForm());
     }
@@ -115,7 +115,7 @@ final class AbstractFieldTest extends TestCase
     #[DataProvider('renderValueProvider')]
     public function testRenderValue(mixed $value, string $expected): void
     {
-        self::assertSame($expected, TextField::new('name')->renderValue($value));
+        self::assertSame($expected, TextField::make('name')->renderValue($value));
     }
 
     public static function renderValueProvider(): array
@@ -131,7 +131,7 @@ final class AbstractFieldTest extends TestCase
 
     public function testGetFormOptionsIncludesLabel(): void
     {
-        $options = TextField::new('firstName')->setLabel('Prénom')->getFormOptions();
+        $options = TextField::make('firstName')->setLabel('Prénom')->getFormOptions();
         self::assertSame('Prénom', $options['label']);
         self::assertFalse($options['required']);
     }
@@ -139,20 +139,20 @@ final class AbstractFieldTest extends TestCase
     public function testIsHiddenDefaultsFalse(): void
     {
         $security = $this->createMock(Security::class);
-        self::assertFalse(TextField::new('name')->isHidden($security));
+        self::assertFalse(TextField::make('name')->isHidden($security));
     }
 
     public function testHideWhenReturnsTrueWhenConditionIsTrue(): void
     {
         $security = $this->createMock(Security::class);
-        $field = TextField::new('name')->hideWhen(fn (Security $s) => true);
+        $field = TextField::make('name')->hideWhen(fn (Security $s) => true);
         self::assertTrue($field->isHidden($security));
     }
 
     public function testHideWhenReturnsFalseWhenConditionIsFalse(): void
     {
         $security = $this->createMock(Security::class);
-        $field = TextField::new('name')->hideWhen(fn (Security $s) => false);
+        $field = TextField::make('name')->hideWhen(fn (Security $s) => false);
         self::assertFalse($field->isHidden($security));
     }
 
@@ -161,104 +161,104 @@ final class AbstractFieldTest extends TestCase
         $security = $this->createMock(Security::class);
         $security->expects(self::once())->method('isGranted')->with('ROLE_ADMIN')->willReturn(false);
 
-        $field = TextField::new('name')->hideWhen(fn (Security $s) => !$s->isGranted('ROLE_ADMIN'));
+        $field = TextField::make('name')->hideWhen(fn (Security $s) => !$s->isGranted('ROLE_ADMIN'));
         self::assertTrue($field->isHidden($security));
     }
 
     public function testIsReadOnlyDefaultsFalse(): void
     {
         $security = $this->createMock(Security::class);
-        self::assertFalse(TextField::new('name')->isReadOnly($security));
+        self::assertFalse(TextField::make('name')->isReadOnly($security));
     }
 
     public function testReadOnlyWhenReturnsTrueWhenConditionIsTrue(): void
     {
         $security = $this->createMock(Security::class);
-        $field = TextField::new('name')->readOnlyWhen(fn (Security $s) => true);
+        $field = TextField::make('name')->readOnlyWhen(fn (Security $s) => true);
         self::assertTrue($field->isReadOnly($security));
     }
 
     public function testReadOnlyWhenReturnsFalseWhenConditionIsFalse(): void
     {
         $security = $this->createMock(Security::class);
-        $field = TextField::new('name')->readOnlyWhen(fn (Security $s) => false);
+        $field = TextField::make('name')->readOnlyWhen(fn (Security $s) => false);
         self::assertFalse($field->isReadOnly($security));
     }
 
     public function testBadgeDefaultsFalse(): void
     {
-        self::assertFalse(TextField::new('name')->isBadge());
+        self::assertFalse(TextField::make('name')->isBadge());
     }
 
     public function testBadgeEnabledByBadgeMethod(): void
     {
-        self::assertTrue(TextField::new('name')->badge()->isBadge());
+        self::assertTrue(TextField::make('name')->badge()->isBadge());
     }
 
     public function testBadgeReturnsSelf(): void
     {
-        $field = TextField::new('name');
+        $field = TextField::make('name');
         self::assertSame($field, $field->badge());
     }
 
     public function testColorsReturnsSelf(): void
     {
-        $field = TextField::new('name');
+        $field = TextField::make('name');
         self::assertSame($field, $field->colors(['active' => 'green']));
     }
 
     public function testColorReturnsSelf(): void
     {
-        $field = TextField::new('name');
+        $field = TextField::make('name');
         self::assertSame($field, $field->color(fn ($v) => 'blue'));
     }
 
     public function testRenderValueWithBadgeDefaultColorGray(): void
     {
-        $html = TextField::new('name')->badge()->renderValue('hello');
+        $html = TextField::make('name')->badge()->renderValue('hello');
         self::assertSame('<span class="badge badge-gray">hello</span>', $html);
     }
 
     public function testRenderValueWithBadgeStaticColorMap(): void
     {
-        $html = TextField::new('name')->badge()->colors(['active' => 'green'])->renderValue('active');
+        $html = TextField::make('name')->badge()->colors(['active' => 'green'])->renderValue('active');
         self::assertSame('<span class="badge badge-green">active</span>', $html);
     }
 
     public function testRenderValueWithBadgeCallbackColor(): void
     {
-        $html = TextField::new('name')->badge()->color(fn ($v) => 'red')->renderValue('error');
+        $html = TextField::make('name')->badge()->color(fn ($v) => 'red')->renderValue('error');
         self::assertSame('<span class="badge badge-red">error</span>', $html);
     }
 
     public function testBadgeColorFallsBackToGrayOnUnknownColor(): void
     {
-        $html = TextField::new('name')->badge()->colors(['foo' => 'unknown-color'])->renderValue('foo');
+        $html = TextField::make('name')->badge()->colors(['foo' => 'unknown-color'])->renderValue('foo');
         self::assertSame('<span class="badge badge-gray">foo</span>', $html);
     }
 
     public function testBadgeNullAlwaysReturnsDash(): void
     {
-        $html = TextField::new('name')->badge()->colors(['active' => 'green'])->renderValue(null);
+        $html = TextField::make('name')->badge()->colors(['active' => 'green'])->renderValue(null);
         self::assertSame('<span class="text-ink-400">—</span>', $html);
     }
 
     public function testBadgeEscapesXssInLabel(): void
     {
-        $html = TextField::new('name')->badge()->renderValue('<script>alert(1)</script>');
+        $html = TextField::make('name')->badge()->renderValue('<script>alert(1)</script>');
         self::assertSame('<span class="badge badge-gray">&lt;script&gt;alert(1)&lt;/script&gt;</span>', $html);
     }
 
     public function testColorsAutoEnablesBadgeMode(): void
     {
-        $field = TextField::new('name')->colors(['active' => 'green']);
+        $field = TextField::make('name')->colors(['active' => 'green']);
         self::assertTrue($field->isBadge());
         self::assertSame('<span class="badge badge-green">active</span>', $field->renderValue('active'));
     }
 
     public function testColorAutoEnablesBadgeMode(): void
     {
-        $field = TextField::new('name')->color(fn ($v) => 'blue');
+        $field = TextField::make('name')->color(fn ($v) => 'blue');
         self::assertTrue($field->isBadge());
         self::assertStringContainsString('badge-blue', $field->renderValue('x'));
     }
@@ -266,30 +266,30 @@ final class AbstractFieldTest extends TestCase
     public function testColorsAfterColorThrowsLogicException(): void
     {
         $this->expectException(\LogicException::class);
-        TextField::new('name')->color(fn ($v) => 'red')->colors(['a' => 'green']);
+        TextField::make('name')->color(fn ($v) => 'red')->colors(['a' => 'green']);
     }
 
     public function testColorAfterColorsThrowsLogicException(): void
     {
         $this->expectException(\LogicException::class);
-        TextField::new('name')->colors(['a' => 'green'])->color(fn ($v) => 'red');
+        TextField::make('name')->colors(['a' => 'green'])->color(fn ($v) => 'red');
     }
 
     public function testIconsAutoEnablesBadgeMode(): void
     {
-        $field = TextField::new('name')->icons(['active' => 'tabler:check']);
+        $field = TextField::make('name')->icons(['active' => 'tabler:check']);
         self::assertTrue($field->isBadge());
     }
 
     public function testIconsReturnsSelf(): void
     {
-        $field = TextField::new('name');
+        $field = TextField::make('name');
         self::assertSame($field, $field->icons(['active' => 'tabler:check']));
     }
 
     public function testRenderValueWithoutIconRendererIgnoresIconMapping(): void
     {
-        $html = TextField::new('name')->badge()->icons(['active' => 'tabler:check'])->renderValue('active');
+        $html = TextField::make('name')->badge()->icons(['active' => 'tabler:check'])->renderValue('active');
         self::assertSame('<span class="badge badge-gray">active</span>', $html);
     }
 
@@ -301,7 +301,7 @@ final class AbstractFieldTest extends TestCase
             ->with('tabler:check', self::isType('array'))
             ->willReturn('<svg data-icon="tabler:check"></svg>');
 
-        $html = TextField::new('name')
+        $html = TextField::make('name')
             ->badge()
             ->colors(['active' => 'green'])
             ->icons(['active' => 'tabler:check'])
@@ -319,7 +319,7 @@ final class AbstractFieldTest extends TestCase
         $iconRenderer = $this->createMock(IconRendererInterface::class);
         $iconRenderer->expects(self::never())->method('renderIcon');
 
-        $html = TextField::new('name')
+        $html = TextField::make('name')
             ->badge()
             ->icons(['active' => 'tabler:check'])
             ->withIconRenderer($iconRenderer)
@@ -330,54 +330,54 @@ final class AbstractFieldTest extends TestCase
 
     public function testWithIconRendererReturnsSelf(): void
     {
-        $field = TextField::new('name');
+        $field = TextField::make('name');
         $iconRenderer = $this->createMock(IconRendererInterface::class);
         self::assertSame($field, $field->withIconRenderer($iconRenderer));
     }
 
     public function testGetHelpDefaultsNull(): void
     {
-        self::assertNull(TextField::new('name')->getHelp());
+        self::assertNull(TextField::make('name')->getHelp());
     }
 
     public function testWithHelpSetsText(): void
     {
-        self::assertSame('Some hint', TextField::new('name')->withHelp('Some hint')->getHelp());
+        self::assertSame('Some hint', TextField::make('name')->withHelp('Some hint')->getHelp());
     }
 
     public function testWithHelpReturnsSelf(): void
     {
-        $field = TextField::new('name');
+        $field = TextField::make('name');
         self::assertSame($field, $field->withHelp('x'));
     }
 
     public function testWithHelpIncludedInFormOptions(): void
     {
-        $opts = TextField::new('name')->withHelp('Hint text')->getFormOptions();
+        $opts = TextField::make('name')->withHelp('Hint text')->getFormOptions();
         self::assertSame('Hint text', $opts['help']);
     }
 
     public function testWithoutHelpFormOptionsHasNoHelpKey(): void
     {
-        self::assertArrayNotHasKey('help', TextField::new('name')->getFormOptions());
+        self::assertArrayNotHasKey('help', TextField::make('name')->getFormOptions());
     }
 
     public function testRequiredDefaultsFalse(): void
     {
-        self::assertFalse(TextField::new('name')->isRequired());
-        self::assertFalse(TextField::new('name')->getFormOptions()['required']);
+        self::assertFalse(TextField::make('name')->isRequired());
+        self::assertFalse(TextField::make('name')->getFormOptions()['required']);
     }
 
     public function testRequiredSetsTrue(): void
     {
-        $field = TextField::new('name')->required();
+        $field = TextField::make('name')->required();
         self::assertTrue($field->isRequired());
         self::assertTrue($field->getFormOptions()['required']);
     }
 
     public function testRequiredReturnsSelf(): void
     {
-        $field = TextField::new('name');
+        $field = TextField::make('name');
         self::assertSame($field, $field->required());
     }
 

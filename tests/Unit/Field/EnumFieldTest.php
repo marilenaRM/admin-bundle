@@ -55,7 +55,7 @@ final class EnumFieldTest extends TestCase
     {
         $this->expectException(\LogicException::class);
 
-        EnumField::new('status')->getFormOptions();
+        EnumField::make('status')->getFormOptions();
     }
 
     public function testRenderValueNull(): void

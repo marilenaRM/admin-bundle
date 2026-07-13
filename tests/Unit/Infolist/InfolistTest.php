@@ -13,8 +13,8 @@ final class InfolistTest extends TestCase
 {
     public function testItKeepsItemsInDeclarationOrder(): void
     {
-        $first = TextEntry::new('name');
-        $second = Section::make('Details', [TextEntry::new('email')]);
+        $first = TextEntry::make('name');
+        $second = Section::make('Details', [TextEntry::make('email')]);
         $infolist = Infolist::make([$first])->add($second);
 
         self::assertCount(2, $infolist);
@@ -23,7 +23,7 @@ final class InfolistTest extends TestCase
 
     public function testSectionConfigurationIsValidated(): void
     {
-        $section = Section::make('Details', [TextEntry::new('name')])
+        $section = Section::make('Details', [TextEntry::make('name')])
             ->description('Public information')
             ->columns(2);
 

@@ -204,7 +204,7 @@ final class MakeAdminResource extends AbstractMaker
 
             [$fieldClass, $suffix] = $this->resolveFieldClassAndSuffix($fieldName, $doctrineType);
 
-            $lines[] = sprintf("%s::new('%s')%s,", $fieldClass, $fieldName, $suffix !== '' ? $suffix : '');
+            $lines[] = sprintf("%s::make('%s')%s,", $fieldClass, $fieldName, $suffix !== '' ? $suffix : '');
             $usedFieldClasses[] = $fieldClass;
         }
 
@@ -257,7 +257,7 @@ final class MakeAdminResource extends AbstractMaker
                 $phpTypeName = $this->resolvePhpTypeName($metadata, $fieldName);
                 if ($phpTypeName !== null && is_a($phpTypeName, \BackedEnum::class, true)) {
                     $shortEnum = $this->shortName($phpTypeName);
-                    $lines[] = sprintf("SelectFilter::new('%s')->options(%s::class),", $fieldName, $shortEnum);
+                    $lines[] = sprintf("SelectFilter::make('%s')->options(%s::class),", $fieldName, $shortEnum);
                     $usedFilterClasses[] = 'SelectFilter';
                     $extraEntityImports[] = $phpTypeName;
                     continue;
@@ -276,7 +276,7 @@ final class MakeAdminResource extends AbstractMaker
                 continue;
             }
 
-            $lines[] = sprintf("%s::new('%s'),", $filterClass, $fieldName);
+            $lines[] = sprintf("%s::make('%s'),", $filterClass, $fieldName);
             $usedFilterClasses[] = $filterClass;
         }
 
@@ -286,7 +286,7 @@ final class MakeAdminResource extends AbstractMaker
                 continue;
             }
 
-            $lines[] = sprintf("EntityFilter::new('%s'),", $assocName);
+            $lines[] = sprintf("EntityFilter::make('%s'),", $assocName);
             $usedFilterClasses[] = 'EntityFilter';
         }
 

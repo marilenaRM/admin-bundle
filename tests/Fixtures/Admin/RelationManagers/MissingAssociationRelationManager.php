@@ -17,7 +17,7 @@ final class MissingAssociationRelationManager extends AbstractRelationManager
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('author'),
+            TextField::make('author'),
         ]);
     }
 

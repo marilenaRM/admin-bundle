@@ -24,7 +24,7 @@ final class SemicolonSeparatorUserImportResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('name'),
+            TextField::make('name'),
         ]);
     }
 

@@ -26,8 +26,8 @@ final class FormOptionsResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('name')->setLabel('Name'),
-            TextField::new('description')->setLabel('Description'),
+            TextField::make('name')->setLabel('Name'),
+            TextField::make('description')->setLabel('Description'),
         ]);
     }
 

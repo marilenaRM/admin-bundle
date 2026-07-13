@@ -12,12 +12,12 @@ final class EmailFieldTest extends TestCase
 {
     public function testGetFormType(): void
     {
-        self::assertSame(EmailType::class, EmailField::new('email')->getFormType());
+        self::assertSame(EmailType::class, EmailField::make('email')->getFormType());
     }
 
     public function testGetFormOptions(): void
     {
-        $options = EmailField::new('email')->setLabel('Adresse e-mail')->getFormOptions();
+        $options = EmailField::make('email')->setLabel('Adresse e-mail')->getFormOptions();
 
         self::assertSame('Adresse e-mail', $options['label']);
         self::assertFalse($options['required']);

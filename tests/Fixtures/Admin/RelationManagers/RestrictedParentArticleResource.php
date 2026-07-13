@@ -23,7 +23,7 @@ final class RestrictedParentArticleResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('title'),
+            TextField::make('title'),
         ]);
     }
 

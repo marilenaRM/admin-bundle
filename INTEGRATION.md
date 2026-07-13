@@ -80,10 +80,10 @@ final class UserResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('name')->setSortable()->setSearchable(),
-            EmailField::new('email')->setSortable()->setSearchable(),
-            BooleanField::new('isActive')->setLabel('Actif'),
-            DateTimeField::new('createdAt')->setLabel('Créé le')->setSortable()->hideInForm(),
+            TextField::make('name')->setSortable()->setSearchable(),
+            EmailField::make('email')->setSortable()->setSearchable(),
+            BooleanField::make('isActive')->setLabel('Actif'),
+            DateTimeField::make('createdAt')->setLabel('Créé le')->setSortable()->hideInForm(),
         ]);
     }
 

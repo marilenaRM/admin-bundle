@@ -12,26 +12,26 @@ final class TextareaFieldTest extends TestCase
 {
     public function testGetFormType(): void
     {
-        self::assertSame(TextareaType::class, TextareaField::new('body')->getFormType());
+        self::assertSame(TextareaType::class, TextareaField::make('body')->getFormType());
     }
 
     public function testDefaultRows(): void
     {
-        $options = TextareaField::new('body')->getFormOptions();
+        $options = TextareaField::make('body')->getFormOptions();
 
         self::assertSame(4, $options['attr']['rows']);
     }
 
     public function testSetRows(): void
     {
-        $options = TextareaField::new('body')->setRows(10)->getFormOptions();
+        $options = TextareaField::make('body')->setRows(10)->getFormOptions();
 
         self::assertSame(10, $options['attr']['rows']);
     }
 
     public function testGetFormOptions(): void
     {
-        $options = TextareaField::new('body')->setLabel('Corps')->getFormOptions();
+        $options = TextareaField::make('body')->setLabel('Corps')->getFormOptions();
 
         self::assertSame('Corps', $options['label']);
         self::assertFalse($options['required']);
@@ -42,7 +42,7 @@ final class TextareaFieldTest extends TestCase
     {
         self::assertSame(
             '<span class="text-ink-400">—</span>',
-            TextareaField::new('body')->renderValue(null),
+            TextareaField::make('body')->renderValue(null),
         );
     }
 
@@ -50,7 +50,7 @@ final class TextareaFieldTest extends TestCase
     {
         self::assertSame(
             '&lt;script&gt;alert(1)&lt;/script&gt;',
-            TextareaField::new('body')->renderValue('<script>alert(1)</script>'),
+            TextareaField::make('body')->renderValue('<script>alert(1)</script>'),
         );
     }
 }

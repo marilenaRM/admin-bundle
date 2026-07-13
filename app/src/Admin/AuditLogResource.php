@@ -24,23 +24,23 @@ final class AuditLogResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('action')
+            TextField::make('action')
                 ->setLabel('audit_log.field.action')
                 ->setSortable(),
-            TextField::new('resource')
+            TextField::make('resource')
                 ->setLabel('audit_log.field.resource')
                 ->setSortable()
                 ->setSearchable(),
-            TextField::new('entityClass')
+            TextField::make('entityClass')
                 ->setLabel('audit_log.field.entity_class')
                 ->setSearchable(),
-            TextField::new('entityId')
+            TextField::make('entityId')
                 ->setLabel('audit_log.field.entity_id'),
-            TextField::new('user')
+            TextField::make('user')
                 ->setLabel('audit_log.field.user')
                 ->setSortable()
                 ->setSearchable(),
-            DateTimeField::new('createdAt')
+            DateTimeField::make('createdAt')
                 ->setLabel('audit_log.field.created_at')
                 ->setSortable()
                 ->readOnlyWhen(fn () => true),

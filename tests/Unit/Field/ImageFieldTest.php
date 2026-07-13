@@ -14,7 +14,7 @@ final class ImageFieldTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->field = ImageField::new('photo');
+        $this->field = ImageField::make('photo');
     }
 
     public function testGetFormType(): void
@@ -47,14 +47,14 @@ final class ImageFieldTest extends TestCase
 
     public function testSetUploadDir(): void
     {
-        $options = ImageField::new('photo')->setUploadDir('images/products')->getFormOptions();
+        $options = ImageField::make('photo')->setUploadDir('images/products')->getFormOptions();
 
         self::assertSame('images/products', $options['upload_dir']);
     }
 
     public function testSetMaxSize(): void
     {
-        $options = ImageField::new('photo')->setMaxSize('2M')->getFormOptions();
+        $options = ImageField::make('photo')->setMaxSize('2M')->getFormOptions();
 
         self::assertSame('2M', $options['max_size']);
     }
@@ -88,7 +88,7 @@ final class ImageFieldTest extends TestCase
 
     public function testSetThumbnailDimensions(): void
     {
-        $html = ImageField::new('photo')
+        $html = ImageField::make('photo')
             ->setThumbnailWidth(120)
             ->setThumbnailHeight(80)
             ->renderValue('banner.png');
@@ -107,7 +107,7 @@ final class ImageFieldTest extends TestCase
 
     public function testRenderValueUsesCustomUploadDir(): void
     {
-        $field = ImageField::new('photo')->setUploadDir('media/avatars');
+        $field = ImageField::make('photo')->setUploadDir('media/avatars');
         $html = $field->renderValue('avatar.png');
 
         self::assertStringContainsString('/media/avatars/avatar.png', $html);

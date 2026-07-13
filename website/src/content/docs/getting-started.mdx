@@ -107,10 +107,10 @@ import { Steps, Aside } from '@astrojs/starlight/components';
        public function configureFields(): FieldCollection
        {
            return FieldCollection::make([
-               TextField::new('name')->setSortable()->setSearchable(),
-               NumberField::new('price')->setLabel('Price (€)'),
-               BooleanField::new('inStock')->setLabel('In stock'),
-               DateTimeField::new('createdAt')->setSortable()->hideOnForm(),
+               TextField::make('name')->setSortable()->setSearchable(),
+               NumberField::make('price')->setLabel('Price (€)'),
+               BooleanField::make('inStock')->setLabel('In stock'),
+               DateTimeField::make('createdAt')->setSortable()->hideOnForm(),
            ]);
        }
 

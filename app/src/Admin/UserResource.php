@@ -71,20 +71,20 @@ final class UserResource extends AbstractResource
             StackedColumn::make('identity')
                 ->withLabel('user.identity')
                 ->withFields([
-                    TextField::new('name')
+                    TextField::make('name')
                         ->setLabel('user.field.name')
                         ->setSortable()
                         ->setSearchable(),
-                    EmailField::new('email')
+                    EmailField::make('email')
                         ->setSortable()
                         ->setSearchable()
                         ->copyable(),
                 ]),
             Tabs::make()
                 ->tab('user.tab.status', [
-                    BooleanField::new('isActive')
+                    BooleanField::make('isActive')
                         ->setLabel('user.field.is_active'),
-                    DateTimeField::new('createdAt')
+                    DateTimeField::make('createdAt')
                         ->setLabel('user.field.created_at')
                         ->setSortable()
                         ->readOnlyWhen(fn () => true),

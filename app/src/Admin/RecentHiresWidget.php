@@ -35,10 +35,10 @@ final class RecentHiresWidget extends AbstractTableWidget
     public function configureColumns(): array
     {
         return [
-            TextField::new('firstName')->setLabel('employee.field.first_name'),
-            TextField::new('lastName')->setLabel('employee.field.last_name'),
-            TextField::new('department.name')->setLabel('employee.field.department'),
-            DateField::new('hireDate')->setLabel('employee.field.hire_date'),
+            TextField::make('firstName')->setLabel('employee.field.first_name'),
+            TextField::make('lastName')->setLabel('employee.field.last_name'),
+            TextField::make('department.name')->setLabel('employee.field.department'),
+            DateField::make('hireDate')->setLabel('employee.field.hire_date'),
         ];
     }
 }

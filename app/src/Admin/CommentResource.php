@@ -25,7 +25,7 @@ final class CommentResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('author')
+            TextField::make('author')
                 ->setLabel('comment.field.author')
                 ->setSortable()
                 ->setSearchable(),
@@ -33,7 +33,7 @@ final class CommentResource extends AbstractResource
                 ->setLabel('comment.field.content')
                 ->setSearchable()
                 ->hideOnIndex(),
-            DateTimeField::new('createdAt')
+            DateTimeField::make('createdAt')
                 ->setLabel('comment.field.created_at')
                 ->setFormat('d M Y H:i')
                 ->setSortable(),

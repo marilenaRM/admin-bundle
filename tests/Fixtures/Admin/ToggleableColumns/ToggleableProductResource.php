@@ -30,20 +30,20 @@ final class ToggleableProductResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('name')
+            TextField::make('name')
                 ->setLabel('Name')
                 ->setSortable(),
-            NumberField::new('price')
+            NumberField::make('price')
                 ->setLabel('Price')
                 ->toggleable(),
             Section::make('Details')
                 ->withCollapsible()
                 ->withFields([
-                    BooleanField::new('inStock')
+                    BooleanField::make('inStock')
                         ->setLabel('In stock')
                         ->toggleable(),
                 ]),
-            DateTimeField::new('createdAt')
+            DateTimeField::make('createdAt')
                 ->setLabel('Created at')
                 ->toggleable()
                 ->hideOnForm(),

@@ -19,7 +19,7 @@ final class StatsCardTest extends TestCase
             'start_date' => '2026-01-01',
         ]);
 
-        $widget = StatsCard::new('Orders')
+        $widget = StatsCard::make('Orders')
             ->withValue(static function (EntityManagerInterface $receivedEm, ?DashboardFilters $receivedFilters) use ($em, $filters): int {
                 self::assertSame($em, $receivedEm);
                 self::assertSame($filters, $receivedFilters);
@@ -37,7 +37,7 @@ final class StatsCardTest extends TestCase
         $em = $this->createMock(EntityManagerInterface::class);
         $state = new ResourceListState('laptop', ['inStock' => '1']);
 
-        $widget = StatsCard::new('Products')
+        $widget = StatsCard::make('Products')
             ->withValue(static function (EntityManagerInterface $receivedEm, ResourceListState $receivedState) use ($em, $state): int {
                 self::assertSame($em, $receivedEm);
                 self::assertSame($state, $receivedState);

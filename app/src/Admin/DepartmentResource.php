@@ -38,9 +38,9 @@ final class DepartmentResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('code')
+            TextField::make('code')
                 ->setSortable(),
-            TextField::new('name')
+            TextField::make('name')
                 ->setSortable()
                 ->setSearchable(),
             TextareaField::make('description')
@@ -61,7 +61,7 @@ final class DepartmentResource extends AbstractResource
     public function configureFilters(): FilterCollection
     {
         return FilterCollection::make([
-            TextFilter::new('name'),
+            TextFilter::make('name'),
         ]);
     }
 

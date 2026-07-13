@@ -114,26 +114,6 @@ final class BarChartTest extends TestCase
         self::assertSame([99], $widget->getValues());
     }
 
-    public function testNewFactoryEmitsDeprecation(): void
-    {
-        $triggered = false;
-        set_error_handler(static function (int $errno, string $errstr) use (&$triggered): bool {
-            if ($errno === \E_USER_DEPRECATED && str_contains($errstr, 'BarChart::new()')) {
-                $triggered = true;
-            }
-
-            return true;
-        });
-
-        try {
-            BarChart::new('Revenue');
-        } finally {
-            restore_error_handler();
-        }
-
-        self::assertTrue($triggered, 'Expected E_USER_DEPRECATED for BarChart::new()');
-    }
-
     public function testWithDataReturnsSelf(): void
     {
         $widget = BarChart::make('Revenue');

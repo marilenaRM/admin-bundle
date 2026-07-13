@@ -3,7 +3,7 @@
 /**
  * RelationField — ManyToOne relationship in the admin.
  *
- * Use RelationField::forEntity() (not ::new()) to configure ManyToOne fields.
+ * Use RelationField::forEntity() (not ::make()) to configure ManyToOne fields.
  * The third argument is the property used as the dropdown label.
  * A Closure is accepted for composite labels.
  */
@@ -37,9 +37,9 @@ final class ProductResource extends AbstractResource
     public function configureFields(): FieldCollection
     {
         return FieldCollection::make([
-            TextField::new('name')->setSortable()->setSearchable(),
-            NumberField::new('price')->setLabel('Price (€)'),
-            BooleanField::new('inStock')->setLabel('In stock'),
+            TextField::make('name')->setSortable()->setSearchable(),
+            NumberField::make('price')->setLabel('Price (€)'),
+            BooleanField::make('inStock')->setLabel('In stock'),
 
             // ManyToOne: Product → Category
             // Third arg is the property shown in the dropdown and list

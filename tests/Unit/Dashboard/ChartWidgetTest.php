@@ -59,8 +59,8 @@ final class ChartWidgetTest extends TestCase
      */
     public static function chartWidgets(): iterable
     {
-        yield 'bar' => [static fn (): BarChart => BarChart::new('Orders'), 'bar_chart'];
-        yield 'line' => [static fn (): LineChart => LineChart::new('Orders'), 'line_chart'];
-        yield 'pie' => [static fn (): PieChart => PieChart::new('Orders'), 'pie_chart'];
+        yield 'bar' => [static fn (): BarChart => BarChart::make('Orders'), 'bar_chart'];
+        yield 'line' => [static fn (): LineChart => LineChart::make('Orders'), 'line_chart'];
+        yield 'pie' => [static fn (): PieChart => PieChart::make('Orders'), 'pie_chart'];
     }
 }

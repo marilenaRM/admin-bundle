@@ -14,22 +14,22 @@ final class VisualEntryTest extends TestCase
 {
     public function testBadgeColorsAreWhitelisted(): void
     {
-        self::assertSame('green', BadgeEntry::new('status')->colors(['active' => 'green'])->resolveColor('active'));
-        self::assertSame('gray', BadgeEntry::new('status')->color(static fn (): string => 'javascript')->resolveColor('active'));
+        self::assertSame('green', BadgeEntry::make('status')->colors(['active' => 'green'])->resolveColor('active'));
+        self::assertSame('gray', BadgeEntry::make('status')->color(static fn (): string => 'javascript')->resolveColor('active'));
     }
 
     public function testIconNamesAndColorsAreWhitelisted(): void
     {
-        $entry = IconEntry::new('active')->icons(['1' => 'check'])->color('green');
+        $entry = IconEntry::make('active')->icons(['1' => 'check'])->color('green');
 
         self::assertSame('check', $entry->resolveIcon(true));
         self::assertSame('green', $entry->resolveColor(true));
-        self::assertNull(IconEntry::new('active')->icon('<svg onload=alert(1)>')->resolveIcon(true));
+        self::assertNull(IconEntry::make('active')->icon('<svg onload=alert(1)>')->resolveIcon(true));
     }
 
     public function testImageRejectsUnsafeUrlsAndValidatesDimensions(): void
     {
-        $entry = ImageEntry::new('image')->width(120)->height(80);
+        $entry = ImageEntry::make('image')->width(120)->height(80);
 
         self::assertSame('/uploads/product.png', $entry->resolveUrl('/uploads/product.png', new \stdClass()));
         self::assertSame('https://example.com/product.png', $entry->resolveUrl('https://example.com/product.png', new \stdClass()));
@@ -42,7 +42,7 @@ final class VisualEntryTest extends TestCase
 
     public function testMediaTypeAndUrlAreValidated(): void
     {
-        $entry = MediaEntry::new('manual')->type('download');
+        $entry = MediaEntry::make('manual')->type('download');
 
         self::assertSame('download', $entry->getType());
         self::assertSame('/manual.pdf', $entry->resolveUrl('/manual.pdf', new \stdClass()));
