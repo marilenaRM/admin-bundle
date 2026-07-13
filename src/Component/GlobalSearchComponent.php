@@ -5,6 +5,12 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Component;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Combinator;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\CompositeExpression;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
 use Sensiolabs\LumineAdminBundle\Doctrine\LikePattern;
 use Sensiolabs\LumineAdminBundle\Registry\ResourceRegistry;
 use Sensiolabs\LumineAdminBundle\Security\AdminAuthorizationSubject;
@@ -29,12 +35,13 @@ final class GlobalSearchComponent
 
     public function __construct(
         private readonly ResourceRegistry $registry,
-        private readonly EntityManagerInterface $em,
+        private readonly ?EntityManagerInterface $em,
         private readonly PropertyAccessorInterface $accessor,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly Security $security,
         #[Autowire(param: 'lumine_admin.security')]
         private readonly array $securityConfig,
+        private readonly DataProviderInterface $dataProvider,
     ) {}
 
     #[PreReRender]
@@ -74,38 +81,68 @@ final class GlobalSearchComponent
                 continue;
             }
 
-            $classMetadata = $this->em->getClassMetadata($resource->getEntityClass());
-            $invalidFields = array_filter($fields, fn (string $f) => !$classMetadata->hasField($f) && !$classMetadata->hasAssociation($f));
-            if ($invalidFields !== []) {
-                throw new \InvalidArgumentException(sprintf(
-                    'Resource "%s" declares invalid global search fields: %s.',
-                    $resource->getSlug(),
-                    implode(', ', $invalidFields),
-                ));
+            if ($this->em !== null) {
+                // Existing Doctrine path — byte-for-byte (validation via ClassMetadata,
+                // createQueryBuilder OR-LIKE, setMaxResults(5), soft-delete guard):
+                $classMetadata = $this->em->getClassMetadata($resource->getEntityClass());
+                $invalidFields = array_filter($fields, fn (string $f) => !$classMetadata->hasField($f) && !$classMetadata->hasAssociation($f));
+                if ($invalidFields !== []) {
+                    throw new \InvalidArgumentException(sprintf(
+                        'Resource "%s" declares invalid global search fields: %s.',
+                        $resource->getSlug(),
+                        implode(', ', $invalidFields),
+                    ));
+                }
+
+                $qb = $this->em->createQueryBuilder()
+                    ->select('e')
+                    ->from($resource->getEntityClass(), 'e')
+                    ->setMaxResults(5);
+
+                if ($resource->isSoftDeletable()) {
+                    $qb->andWhere('e.deletedAt IS NULL');
+                }
+
+                $orX = $qb->expr()->orX();
+                foreach ($fields as $i => $field) {
+                    $orX->add(sprintf('LOWER(e.%s) LIKE LOWER(:term_%d)', $field, $i));
+                    $qb->setParameter(sprintf('term_%d', $i), LikePattern::contains($term));
+                }
+                $qb->andWhere($orX);
+
+                $entities = $qb->getQuery()->getResult();
+                $idField = $this->em->getClassMetadata($resource->getEntityClass())->getSingleIdentifierFieldName();
+            } else {
+                // BKL-266: ORM-agnostic path via the DataProvider + ResourceMetadataInterface.
+                $metadata = $this->dataProvider->getResourceMetadata($resource->getEntityClass());
+                $invalidFields = array_filter($fields, fn (string $f) => !in_array($f, $metadata->getFieldNames(), true) && !$metadata->isAssociation($f));
+                if ($invalidFields !== []) {
+                    throw new \InvalidArgumentException(sprintf(
+                        'Resource "%s" declares invalid global search fields: %s.',
+                        $resource->getSlug(),
+                        implode(', ', $invalidFields),
+                    ));
+                }
+
+                $query = new GenericDataQuery($resource->getEntityClass());
+                if ($resource->isSoftDeletable()) {
+                    $query->where(new Comparison('e.deletedAt', Operator::IsNull));
+                }
+                $searchExpressions = [];
+                foreach ($fields as $field) {
+                    $searchExpressions[] = new Comparison('e.' . $field, Operator::Contains, $term);
+                }
+                $query->where(new CompositeExpression(Combinator::Or, $searchExpressions));
+                $query->setPage(1, 5);
+
+                $entities = iterator_to_array($this->dataProvider->findCollection($query));
+                $idField = $metadata->getIdentifierFieldNames()[0] ?? 'id';
             }
 
-            $qb = $this->em->createQueryBuilder()
-                ->select('e')
-                ->from($resource->getEntityClass(), 'e')
-                ->setMaxResults(5);
-
-            if ($resource->isSoftDeletable()) {
-                $qb->andWhere('e.deletedAt IS NULL');
-            }
-
-            $orX = $qb->expr()->orX();
-            foreach ($fields as $i => $field) {
-                $orX->add(sprintf('LOWER(e.%s) LIKE LOWER(:term_%d)', $field, $i));
-                $qb->setParameter(sprintf('term_%d', $i), LikePattern::contains($term));
-            }
-            $qb->andWhere($orX);
-
-            $entities = $qb->getQuery()->getResult();
             if ($entities === []) {
                 continue;
             }
 
-            $idField = $this->em->getClassMetadata($resource->getEntityClass())->getSingleIdentifierFieldName();
             $items = [];
 
             foreach ($entities as $entity) {

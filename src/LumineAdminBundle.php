@@ -17,6 +17,7 @@ use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 use Symfony\Component\HttpKernel\DataCollector\DataCollectorInterface;
+use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 class LumineAdminBundle extends AbstractBundle
 {
@@ -147,6 +148,25 @@ class LumineAdminBundle extends AbstractBundle
             ->autowire()
             ->autoconfigure();
 
+        // BKL-266: global search and relation autocomplete are now ORM-agnostic
+        // (DataProviderInterface + ResourceMetadataInterface fallback when no
+        // EntityManager is available), so they are registered unconditionally.
+        // '$em' stays optional ('@?') so the container boots without doctrine/orm;
+        // the classes keep the Doctrine-specific code path (QueryBuilder /
+        // ClassMetadata) under `if ($this->em !== null)`. They stay excluded from
+        // the autowire glob (config/services.yaml) to avoid double-registration.
+        $container->services()
+            ->set(\Sensiolabs\LumineAdminBundle\Component\GlobalSearchComponent::class)
+            ->autowire()
+            ->autoconfigure()
+            ->arg('$em', service(\Doctrine\ORM\EntityManagerInterface::class)->nullOnInvalid());
+
+        $container->services()
+            ->set(\Sensiolabs\LumineAdminBundle\Controller\AutocompleteController::class)
+            ->autowire()
+            ->autoconfigure()
+            ->arg('$em', service(\Doctrine\ORM\EntityManagerInterface::class)->nullOnInvalid());
+
         // BKL-264: the maker scaffolds admin resources from Doctrine entities, so
         // it is gated on doctrine/orm too — otherwise its mandatory EntityManager
         // dependency would break the container in a maker-without-Doctrine setup.
@@ -186,24 +206,6 @@ class LumineAdminBundle extends AbstractBundle
             $container->services()
                 ->alias(DataProviderInterface::class, \Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider::class)
                 ->public();
-
-            // Doctrine-specific extras (BKL-264): global search and relation
-            // autocomplete rely on QueryBuilder/ClassMetadata. They are excluded
-            // from the autowire glob (config/services.yaml) and registered here
-            // only when doctrine/orm is installed, so the container boots without
-            // it. autoconfigure re-applies the live-component / controller tags
-            // the glob would otherwise add.
-            // (Export/import moved out of this block in BKL-266: they are now
-            // ORM-agnostic and registered unconditionally above.)
-            $container->services()
-                ->set(\Sensiolabs\LumineAdminBundle\Component\GlobalSearchComponent::class)
-                ->autowire()
-                ->autoconfigure();
-
-            $container->services()
-                ->set(\Sensiolabs\LumineAdminBundle\Controller\AutocompleteController::class)
-                ->autowire()
-                ->autoconfigure();
         }
 
         if (class_exists(\Symfony\Component\Mercure\HubInterface::class)) {
