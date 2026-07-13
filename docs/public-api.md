@@ -224,19 +224,19 @@ The data provider layer decouples the admin bundle from any specific persistence
 - `persist(object $record): void` — stages a record for insertion or update.
 - `remove(object $record): void` — stages a record for deletion.
 - `flush(): void` — commits pending writes to the underlying storage.
+- `getResourceMetadata(string $resourceClass): ResourceMetadataInterface` — returns schema introspection (field names, identifiers, associations) so ORM-agnostic consumers (list search, global search, relation autocomplete) can validate user-supplied field names without Doctrine's `ClassMetadata`.
 
-`DoctrineOrmDataProvider` is the default implementation and is only registered when `doctrine/orm` is present in the project. When `doctrine/orm` is absent the bundle expects an application-provided implementation.
+`DoctrineOrmDataProvider` is the default implementation and is only registered when `doctrine/orm` is present in the project. When `doctrine/orm` is absent the bundle expects an application-provided implementation. Import handlers (configured via `ImportAction::withHandler()`) receive the provider as their second argument — `fn(array $row, DataProviderInterface $provider)` — and persist through it rather than through an `EntityManagerInterface`.
 
 #### Booting without `doctrine/orm`
 
 The container compiles and boots without `doctrine/orm` installed. The core services (`AdminController`, `ResourceListComponent`, `InlineCreateController`, `NavigationResolver`) treat `EntityManagerInterface` as an optional dependency; the Doctrine-specific services are registered only when `doctrine/orm` is present. What this means in practice:
 
-- **ORM-agnostic (work through `DataProviderInterface`):** create, edit and delete (persist/remove/flush), the show/detail page (`findOne`), and the navigation sidebar.
+- **ORM-agnostic (work through `DataProviderInterface`):** create, edit and delete (persist/remove/flush), the show/detail page (`findOne`), the navigation sidebar, the **list** page (search, sort, filters and pagination through a neutral `GenericDataQuery` the provider executes), CSV/XLSX **export** and CSV **import**, the **global-search** field, and **relation autocomplete**. Search and autocomplete validate user-supplied field names through `ResourceMetadataInterface` (`getFieldNames()`/`isAssociation()`) before use.
 - **Requires `doctrine/orm` (degrades gracefully when absent):**
-  - Export and import respond with HTTP `501 Not Implemented` and an explicit "requires doctrine/orm" message (they stream/consume a Doctrine `QueryBuilder`).
-  - The global-search field and relation autocomplete are feature-detected and hidden in the layout (Twig global `lumine_doctrine_available`).
-  - Replicate, relation managers and dashboard/table widgets aggregate through Doctrine metadata/queries; they respond `501` or render unresolved rather than fatally.
-  - The **list** page relies on a Doctrine `QueryBuilder` to apply search, sort, filters and pagination; without `doctrine/orm` it renders empty. Fully ORM-agnostic list querying is tracked separately (it requires enriching `DataQueryInterface`).
+  - Replicate, relation managers, and dashboard/table widgets aggregate through Doctrine metadata/queries; they respond `501` or render unresolved rather than fatally.
+  - The list's summary row and per-tab badge counts (`getSummaries()`/`getTabBadgeCounts()`) are Doctrine SQL aggregates and render empty without `doctrine/orm` (the list rows themselves are agnostic).
+  - On the agnostic list/export path, table tabs (a Doctrine `QueryBuilder` callback) and relation (dotted-field) filters/sorts require a Doctrine join and are unsupported; simple scalar criteria work.
 
 To register a custom data provider, implement the interface and declare the service in `config/services.yaml`, explicitly aliasing `DataProviderInterface` to your implementation:
 

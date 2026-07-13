@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-07-13 (BKL-264 + BKL-265 livrés et mergés — DEC-017 suite : le conteneur démarre sans `doctrine/orm` (#312) + critères de filtre neutres ORM-agnostiques (#313) ; reste BKL-266 : extras/liste réellement agnostiques ; lot « finition vitrine démo » BKL-259→263 livré 2026-07-09)
+Derniere mise a jour : 2026-07-13 (**DEC-017 « ORM-agnostique » clôturé** : BKL-264 boot sans `doctrine/orm` (#312) + BKL-265 critères de filtre neutres (#313) + **BKL-266** Export/Import/GlobalSearch/Autocomplete + liste réellement fonctionnels hors Doctrine ; suivi review-debt BKL-267/268 ; lot « finition vitrine démo » BKL-259→263 livré 2026-07-09)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,13 +8,15 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-113 items — 112 ✅ · **1 ouvert** · **BKL-266** (infra/P3 — DEC-017 suite : Export/Import/GlobalSearch/Autocomplete + liste réellement fonctionnels hors Doctrine) · **BKL-264 + BKL-265 livrés & mergés** (#312 boot sans `doctrine/orm` ; #313 critères de filtre neutres ORM-agnostiques) · lot « finition vitrine démo » COMPLET : **BKL-259→263 livrés 2026-07-09** (orchestrate-us, PR #300-303 + #308 mergées, suite verte) · lot « alignement EasyAdmin 5 » BKL-252→258 livré (PR #293–#299)
+115 items — 113 ✅ · **2 ouverts** (BKL-267, BKL-268 — review-debt BKL-266) · **DEC-017 « ORM-agnostique » CLÔTURÉ** : BKL-264 (#312 boot sans `doctrine/orm`) + BKL-265 (#313 critères de filtre neutres) + **BKL-266 livré 2026-07-13** (Export/Import/GlobalSearch/Autocomplete + liste réellement fonctionnels hors Doctrine, branche `feat/bkl-266-agnostic-list-export-search`) · lot « finition vitrine démo » COMPLET : **BKL-259→263 livrés 2026-07-09** · lot « alignement EasyAdmin 5 » BKL-252→258 livré (PR #293–#299)
 
 | Priorité | ID | Sujet |
 |---|---|---|
 | infra P2 ✅ | [BKL-264](#bkl-264---infrap2-dec-017-suite--le-conteneur-doit-démarrer-sans-doctrineorm) | **DEC-017 (suite)** — le conteneur démarre sans `doctrine/orm` : 8 services découplés d'`EntityManagerInterface` (4 cœur → EM optionnel + `DataProviderInterface`, 4 extras Doctrine conditionnels) + Maker gated + test de boot sans Doctrine (PR #312) |
 | infra P3 ✅ | [BKL-265](#bkl-265---infrap3-abstraire-les-8-filtres-hors-de-doctrinedataquery--critères-neutres) | Abstraire les 8 filtres hors de `DoctrineDataQuery` — modèle de critères neutre (`Criteria\Expression`) sur `DataQueryInterface::where()`, traduction DQL centralisée, provider in-memory (PR #313) |
-| infra P3 ⏳ | [BKL-266](#bkl-266---infrap3-dec-017-suite--exportimportglobalsearchautocomplete--liste-réellement-agnostiques) | **DEC-017 (suite)** — rendre Export/Import/GlobalSearch/Autocomplete **+ la liste** réellement fonctionnels hors Doctrine (au-delà de la dégradation BKL-264). Dépend de BKL-264 + BKL-265 |
+| infra P3 ✅ | [BKL-266](#bkl-266---infrap3-dec-017-suite--exportimportglobalsearchautocomplete--liste-réellement-agnostiques) | **DEC-017 (suite) — clôt l'arc** — Export/Import/GlobalSearch/Autocomplete **+ la liste** réellement fonctionnels hors Doctrine via `DataProviderInterface`/`GenericDataQuery` (livré 2026-07-13) |
+| infra P4 ⏳ | [BKL-267](#bkl-267---infrap4-review-debt-autocomplete-agnostique--restreindre-lallowlist-aux-champs-texte) | [review-debt BKL-266] Autocomplete agnostique : restreindre l'allowlist aux champs texte via `ResourceMetadataInterface` (parité chemin Doctrine) |
+| infra P4 ⏳ | [BKL-268](#bkl-268---infrap4-review-debt-extraire-buildgenericdataquery-dans-abstractresource-dry-listeexport) | [review-debt BKL-266] Extraire `buildGenericDataQuery` dans `AbstractResource` (DRY liste/export) — test de caractérisation d'abord |
 | demo P2 ✅ | [BKL-259](#bkl-259---demop2-démontrer-les-permissions-au-niveau-champ-setpermission-dans-la-démo) | Démontrer les permissions au niveau champ (`setPermission`) dans la démo + fixtures de rôles (PR #301) |
 | demo P3 ✅ | [BKL-260](#bkl-260---demop3-hooks-de-cycle-de-vie-des-actions-before-after--badge-coloré--notifications) | Hooks de cycle de vie des actions (`before`/`after`) + badge coloré + notifications depuis la démo (PR #303) |
 | design P3 ✅ | [BKL-261](#bkl-261---designp3-passe-de-design-de-ladmin-via-frontend-design) | Passe de design de l'admin via `/frontend-design` — palette neutre « ink » (PR #308) |
@@ -4059,7 +4061,9 @@ $manager->persist($product);
 
 ### BKL-266 - [infra/P3] DEC-017 (suite) — Export/Import/GlobalSearch/Autocomplete + liste réellement agnostiques
 
-**Statut : ⏳ Ouvert (2026-07-10)** — Suite de BKL-264, qui a rendu le **boot** possible mais a laissé ces fonctionnalités **dégradées** sans Doctrine (export/import → HTTP 501, recherche globale + autocomplete masqués, liste vide). Ce ticket les rend **réellement fonctionnelles** sur un `DataProvider` non-Doctrine.
+**Statut : ✅ Livré (2026-07-13, branche `feat/bkl-266-agnostic-list-export-search`)** — **Clôt l'arc DEC-017 « ORM-agnostique ».** Implémenté : nouvelle `src/DataProvider/GenericDataQuery.php` (porteur de données neutre : enregistre `where()`/`addSort()`/`setPage()`, le provider exécute filtre/tri/pagination — symétrique au downcast Doctrine `DoctrineDataQuery::getQueryBuilder()`) ; `DataProviderInterface::getResourceMetadata()` ajouté (implémenté dans `DoctrineOrmDataProvider`, le provider in-memory de test, et la démo `WeatherDataProvider`) ; `ResourceListComponent` construit un `GenericDataQuery` quand `$em === null` (liste fonctionnelle) ; `ExportService` itère `DataProviderInterface::findCollection()` (plus de `detach()`) ; `ImportService` + le contrat de handler d'import prennent un `DataProviderInterface` (breaking, bundle non releasé — tous les handlers démo/test migrés vers `(array $row, DataProviderInterface $provider)`) ; `AdminController::export()/import()` retirent les 501 ; `GlobalSearchComponent` + `AutocompleteController` gardent l'EM optionnel (`@?`) et ajoutent une branche agnostique validant les champs via `ResourceMetadataInterface` — enregistrés inconditionnellement, masques Twig `lumine_doctrine_available` retirés. `getSummaries()`/`getTabBadgeCounts()` gardent leur dégradation documentée (agrégats SQL — YAGNI). Chemin Doctrine inchangé (additif) ; agnosticisme prouvé end-to-end par `CustomDataProviderTest` via `InMemoryDataProvider` sans EntityManager. Suite : 2461 tests verts.
+
+Le contexte initial (ci-dessous) est conservé pour mémoire.
 
 **Comportement attendu :**
 
@@ -4070,6 +4074,14 @@ $manager->persist($product);
 **Contraintes :** PSR-12, strict types, readonly. **YAGNI** — ne pas réécrire ce qui marche déjà via le provider ; réutiliser les seams DEC-017 (`DataProviderInterface`, `DataQueryInterface` enrichi, `ResourceMetadataInterface`). Chaque fonctionnalité re-rendue agnostique doit être **prouvée par un test** avec le provider in-memory. Aucune régression Doctrine.
 
 **Dépend de :** BKL-264 (PR #312, mergé) + BKL-265 (PR #313, mergé — `DataQueryInterface` enrichi + arbre `Criteria`). **Clôt :** l'arc DEC-017 « ORM-agnostique ».
+
+### BKL-267 - [infra/P4] [review-debt] Autocomplete agnostique — restreindre l'allowlist aux champs texte
+
+**Statut : ⏳ Ouvert (2026-07-13)** — Dette de revue BKL-266 (finding 2). Le chemin Doctrine d'`AutocompleteController` restreint l'allowlist de recherche aux champs de type `string`/`text` (`ClassMetadata::getTypeOfField()`). Le chemin agnostique (`$em === null`) ne peut aujourd'hui qu'**exclure les associations** (`ResourceMetadataInterface` n'expose pas le type des champs), donc un champ mappé non-association mais non-texte (int/bool/datetime) passe l'allowlist et est requêté avec `Operator::Contains` → résultats vides/incorrects. **Ce n'est pas une faille de sécurité** (le champ reste validé contre la metadata avant usage, la valeur reste paramétrée), mais une divergence de comportement vs le chemin Doctrine. **Fix :** enrichir `ResourceMetadataInterface` d'un accesseur de type (p. ex. `isTextSearchable(string $field): bool`), l'implémenter dans `DoctrineResourceMetadata` (via `getTypeOfField`) + les providers in-memory, et restreindre l'allowlist agnostique aux champs texte. **Dépend de :** BKL-266.
+
+### BKL-268 - [infra/P4] [review-debt] Extraire `buildGenericDataQuery` dans `AbstractResource` (DRY liste/export)
+
+**Statut : ⏳ Ouvert (2026-07-13)** — Dette de revue BKL-266 (finding 3). `ResourceListComponent::buildGenericDataQuery()` et la branche `$em === null` d'`AdminController::export()` construisent toutes deux un `GenericDataQuery` neutre (garde soft-delete `IsNull`, recherche OR `Contains`, boucle de filtres via `$filter->apply()`, résolution du tri) — ~30 lignes quasi-identiques. Extraire vers `AbstractResource::buildGenericDataQuery(FieldCollection $fields, array $criteria): GenericDataQuery` (symétrique à `buildFilteredQueryBuilder`). **Pré-requis bloquant :** aucun test comportemental ne couvre aujourd'hui ces deux blocs (`ResourceListComponentTest` construit toujours avec un EM ; le test d'export appelle `ExportService::streamCsv` avec une query montée à la main). Ajouter d'abord un test de caractérisation des deux branches (`$em === null`, exerçant soft-delete + recherche + filtre + tri), **puis** extraire. **Dépend de :** BKL-266.
 
 ### BKL-259 - [demo/P2] Démontrer les permissions au niveau champ (setPermission) dans la démo
 
