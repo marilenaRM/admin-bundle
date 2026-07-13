@@ -16,8 +16,13 @@ use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
 use Sensiolabs\LumineAdminBundle\Dashboard\Widget\StatsCard;
 use Sensiolabs\LumineAdminBundle\Doctrine\LikePattern;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Combinator;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Comparison;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\CompositeExpression;
+use Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Operator;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
+use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
 use Sensiolabs\LumineAdminBundle\Filter\AbstractFilter;
 use Sensiolabs\LumineAdminBundle\Filter\FilterCollection;
 use Sensiolabs\LumineAdminBundle\Filter\FilterLayout;
@@ -438,6 +443,68 @@ abstract class AbstractResource implements LoggerAwareInterface
         }
 
         return $qb;
+    }
+
+    /**
+     * BKL-268: extracted from the near-identical blocks in
+     * ResourceListComponent::buildGenericDataQuery() and the `$em === null`
+     * branch of AdminController::export() (review-debt BKL-266, finding 3).
+     * ORM-agnostic counterpart to {@see buildFilteredQueryBuilder()}, used when
+     * no EntityManager is available: same soft-delete guard, OR/Contains
+     * free-text search, filter loop, and sort resolution, expressed as a
+     * neutral {@see GenericDataQuery} instead of a Doctrine QueryBuilder.
+     *
+     * Like buildFilteredQueryBuilder(), this method is agnostic of reorderable
+     * defaults and table tabs — callers that need the reorderable fallback
+     * (ResourceListComponent) must resolve `sort`/`dir` before building
+     * $criteria, exactly as buildQueryBuilder() does for the Doctrine path.
+     * Table tabs and relation filters/sorts (field containing '.') require a
+     * Doctrine join and are unsupported on this path — same degradation as
+     * before extraction.
+     *
+     * @param array{q?: string, sort?: string, dir?: string, filters?: array<string, mixed>, showDeleted?: bool} $criteria
+     */
+    public function buildGenericDataQuery(FieldCollection $fields, array $criteria): GenericDataQuery
+    {
+        $query = new GenericDataQuery($this->getEntityClass());
+
+        if ($this->isSoftDeletable() && !($criteria['showDeleted'] ?? false)) {
+            $query->where(new Comparison('e.deletedAt', Operator::IsNull));
+        }
+
+        $q = trim($criteria['q'] ?? '');
+        $searchableFields = $fields->getSearchableFields($this->security);
+        if ($q !== '' && $searchableFields !== []) {
+            $conditions = [];
+            foreach ($searchableFields as $field) {
+                $conditions[] = new Comparison('e.' . $field->getName(), Operator::Contains, $q);
+            }
+            $query->where(new CompositeExpression(Combinator::Or, $conditions));
+        }
+
+        $activeFilters = $criteria['filters'] ?? [];
+        foreach ($this->configureFilters()->all() as $filter) {
+            $value = $filter->extractFromFilters($activeFilters);
+            if (!$filter->isEmpty($value)) {
+                $filter->apply($query, $value);
+            }
+        }
+
+        $sort = (string) ($criteria['sort'] ?? '');
+        $dir = strtoupper((string) ($criteria['dir'] ?? 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
+        $applied = false;
+        if ($sort !== '' && !str_contains($sort, '.') && $fields->has($sort)) {
+            $sortField = $fields->get($sort);
+            if ($sortField->isSortable() && !$sortField->isHidden($this->security)) {
+                $query->addSort('e.' . $sort, $dir);
+                $applied = true;
+            }
+        }
+        if (!$applied) {
+            $query->addSort('e.id', 'DESC');
+        }
+
+        return $query;
     }
 
     private function resolveRootAlias(QueryBuilder $qb): string
