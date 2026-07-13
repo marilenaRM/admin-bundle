@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Service;
 
-use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\QueryBuilder;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
@@ -14,22 +14,22 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final class ExportService
 {
     public function __construct(
-        private readonly EntityManagerInterface $em,
+        private readonly DataProviderInterface $dataProvider,
         private readonly PropertyAccessorInterface $accessor,
         private readonly TranslatorInterface $translator,
     ) {}
 
     /** @param iterable<\Sensiolabs\LumineAdminBundle\Field\FieldInterface> $fields */
-    public function streamCsv(QueryBuilder $qb, iterable $fields, string $slug): StreamedResponse
+    public function streamCsv(DataQueryInterface $query, iterable $fields, string $slug): StreamedResponse
     {
         $fields = is_array($fields) ? $fields : iterator_to_array($fields);
         $headers = array_map(fn ($f) => $this->translator->trans($f->getLabel()), $fields);
 
-        $response = new StreamedResponse(function () use ($fields, $qb, $headers): void {
+        $response = new StreamedResponse(function () use ($fields, $query, $headers): void {
             $handle = fopen('php://output', 'w');
             fwrite($handle, "\xEF\xBB\xBF");
             fputcsv($handle, $headers);
-            foreach ($qb->getQuery()->toIterable() as $entity) {
+            foreach ($this->dataProvider->findCollection($query) as $entity) {
                 $row = [];
                 foreach ($fields as $field) {
                     try {
@@ -40,7 +40,6 @@ final class ExportService
                     $row[] = $this->sanitizeExportCellValue(html_entity_decode(strip_tags($field->renderValue($value)), ENT_QUOTES | ENT_HTML5));
                 }
                 fputcsv($handle, $row);
-                $this->em->detach($entity);
             }
             fclose($handle);
         });
@@ -53,7 +52,7 @@ final class ExportService
     }
 
     /** @param iterable<\Sensiolabs\LumineAdminBundle\Field\FieldInterface> $fields */
-    public function streamXlsx(QueryBuilder $qb, iterable $fields, string $slug): StreamedResponse
+    public function streamXlsx(DataQueryInterface $query, iterable $fields, string $slug): StreamedResponse
     {
         if (!class_exists(\PhpOffice\PhpSpreadsheet\Spreadsheet::class)) {
             throw new \Symfony\Component\HttpKernel\Exception\HttpException(
@@ -73,7 +72,7 @@ final class ExportService
         }
 
         $rowIndex = 2;
-        foreach ($qb->getQuery()->toIterable() as $entity) {
+        foreach ($this->dataProvider->findCollection($query) as $entity) {
             $col = 1;
             foreach ($fields as $field) {
                 try {
@@ -85,7 +84,6 @@ final class ExportService
                 $sheet->setCellValueExplicit([$col, $rowIndex], $cellValue, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
                 ++$col;
             }
-            $this->em->detach($entity);
             ++$rowIndex;
         }
 

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Service;
 
-use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ImportAction;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
 final class ImportService
 {
     public function __construct(
-        private readonly EntityManagerInterface $em,
+        private readonly DataProviderInterface $dataProvider,
     ) {}
 
     /**
@@ -79,7 +79,7 @@ final class ImportService
                 $mapped = $resolveRow($row);
 
                 try {
-                    $error = $handler($mapped, $this->em);
+                    $error = $handler($mapped, $this->dataProvider);
                     if ($error !== null) {
                         if (!\is_string($error) && !$error instanceof TranslatableInterface) {
                             throw new \UnexpectedValueException(sprintf('Import handlers must return null, a string, or an instance of %s; %s returned.', TranslatableInterface::class, get_debug_type($error)));
@@ -89,7 +89,7 @@ final class ImportService
                         ++$pendingInBatch;
                         if (!$dryRun && $pendingInBatch >= $chunkSize) {
                             try {
-                                $this->em->flush();
+                                $this->dataProvider->flush();
                                 $results['success'] += $pendingInBatch;
                             } catch (\Exception $e) {
                                 $addError(new TranslatableMessage('import.error.batch_flush_failed', [
@@ -112,7 +112,7 @@ final class ImportService
                     $results['success'] += $pendingInBatch;
                 } else {
                     try {
-                        $this->em->flush();
+                        $this->dataProvider->flush();
                         $results['success'] += $pendingInBatch;
                     } catch (\Exception $e) {
                         $addError(new TranslatableMessage('import.error.final_flush_failed', [

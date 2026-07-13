@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures\Admin\ImportExport;
 
 use App\Entity\User;
-use Doctrine\ORM\EntityManagerInterface;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\ImportAction;
 use Sensiolabs\LumineAdminBundle\Attribute\AsAdminResource;
+use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Field\FieldCollection;
 use Sensiolabs\LumineAdminBundle\Field\TextField;
 use Sensiolabs\LumineAdminBundle\Resource\AbstractResource;
@@ -37,7 +37,7 @@ final class AlwaysErrorUserImportResource extends AbstractResource
         ]);
     }
 
-    private function rejectRow(array $row, EntityManagerInterface $em): ?string
+    private function rejectRow(array $row, DataProviderInterface $provider): ?string
     {
         return 'Always rejected';
     }
