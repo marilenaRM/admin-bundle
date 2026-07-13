@@ -50,4 +50,19 @@ interface ResourceMetadataInterface
      * @throws \InvalidArgumentException When $field is not a mapped scalar field.
      */
     public function isNullable(string $field): bool;
+
+    /**
+     * Returns true when the given field is a scalar text field, searchable
+     * via a LIKE/Contains pattern (e.g. Doctrine's `string`/`text` column types).
+     *
+     * Used to build search allowlists: querying a non-text field (int, bool,
+     * datetime, association, ...) with a Contains operator would silently
+     * return wrong/empty results rather than a meaningful match.
+     *
+     * Returns false for associations and for any field name unknown to this
+     * metadata — same non-throwing convention as {@see isAssociation()}, since
+     * callers use this to filter {@see getFieldNames()} rather than to assert
+     * on an already-known field.
+     */
+    public function isTextSearchable(string $field): bool;
 }

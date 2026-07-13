@@ -166,6 +166,14 @@ final class WeatherDataProvider implements DataProviderInterface
                 {
                     return false;
                 }
+
+                public function isTextSearchable(string $field): bool
+                {
+                    // Only city/country are plain text; id/humidity are int, minTemp/
+                    // maxTemp/windSpeed are float, date is a DateTimeImmutable, and
+                    // condition is a backed enum — none are LIKE/Contains-searchable.
+                    return \in_array($field, ['city', 'country'], true);
+                }
             };
         }
 

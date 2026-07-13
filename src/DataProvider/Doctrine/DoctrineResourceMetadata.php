@@ -55,4 +55,14 @@ final class DoctrineResourceMetadata implements ResourceMetadataInterface
     {
         return $this->classMetadata->isNullable($field);
     }
+
+    public function isTextSearchable(string $field): bool
+    {
+        if ($this->classMetadata->hasAssociation($field) || !\in_array($field, $this->classMetadata->getFieldNames(), true)) {
+            return false;
+        }
+
+        // Same criterion as AutocompleteController's Doctrine path.
+        return \in_array($this->classMetadata->getTypeOfField($field), ['string', 'text'], strict: true);
+    }
 }
