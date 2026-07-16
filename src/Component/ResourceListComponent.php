@@ -442,16 +442,6 @@ final class ResourceListComponent
         return $this->getResource()->configureActionGroups();
     }
 
-    public function getIdField(): string
-    {
-        if ($this->em === null) {
-            return 'id';
-        }
-
-        return $this->em->getClassMetadata($this->getResource()->getEntityClass())
-            ->getSingleIdentifierFieldName();
-    }
-
     public function getTotal(): int
     {
         if (null !== $this->total) {
