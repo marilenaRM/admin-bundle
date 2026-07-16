@@ -81,7 +81,11 @@ final class GlobalSearchComponent
                 continue;
             }
 
-            if ($this->em !== null) {
+            // BKL-275: a transient resource (entity class not Doctrine-mapped)
+            // routes through the agnostic branch even when $this->em is set.
+            $isTransient = $this->em !== null && $this->em->getMetadataFactory()->isTransient($resource->getEntityClass());
+
+            if ($this->em !== null && !$isTransient) {
                 // Existing Doctrine path — byte-for-byte (validation via ClassMetadata,
                 // createQueryBuilder OR-LIKE, setMaxResults(5), soft-delete guard):
                 $classMetadata = $this->em->getClassMetadata($resource->getEntityClass());

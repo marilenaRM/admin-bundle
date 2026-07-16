@@ -78,7 +78,9 @@ final class AutocompleteController extends AbstractController
         $page = max(1, $request->query->getInt('page', 1));
         $offset = ($page - 1) * $limit;
 
-        if ($this->em !== null) {
+        // BKL-275: a transient resource (entity class not Doctrine-mapped)
+        // routes through the agnostic branch even when $this->em is set.
+        if ($this->em !== null && !$this->em->getMetadataFactory()->isTransient($resource->getEntityClass())) {
             // Existing Doctrine path — byte-for-byte:
             $metadata = $this->em->getClassMetadata($resource->getEntityClass());
             $allowedFields = array_filter(

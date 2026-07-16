@@ -8,8 +8,6 @@ use App\Admin\Showcase\ShowcaseFeature;
 use App\Weather\WeatherCondition;
 use App\Weather\WeatherDataProvider;
 use App\Weather\WeatherForecast;
-use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\QueryBuilder;
 use Sensiolabs\LumineAdminBundle\Action\ActionCollection;
 use Sensiolabs\LumineAdminBundle\Action\CreateAction;
 use Sensiolabs\LumineAdminBundle\Action\DeleteAction;
@@ -101,38 +99,6 @@ final class WeatherResource extends AbstractResource
             TextFilter::make('city')
                 ->setLabel('City'),
         ]);
-    }
-
-    /**
-     * Stores the list criteria in WeatherDataProvider and returns an empty QueryBuilder
-     * as a marker for the non-Doctrine flow.
-     *
-     * WeatherDataProvider detects the empty QB (no root entities) and applies
-     * the stored criteria in-memory.
-     */
-    public function buildFilteredQueryBuilder(
-        EntityManagerInterface $em,
-        FieldCollection $fields,
-        array $criteria,
-    ): QueryBuilder {
-        if ($this->dataProvider instanceof WeatherDataProvider) {
-            $this->dataProvider->setWeatherCriteria($criteria);
-        }
-
-        // Return an empty QB (no FROM clause) as a non-Doctrine marker.
-        return $em->createQueryBuilder();
-    }
-
-    /**
-     * WeatherForecast is not a Doctrine entity — this method must never be called.
-     * Override to prevent AbstractResource from calling $em->getRepository().
-     */
-    public function findDataCollection(): QueryBuilder
-    {
-        throw new \LogicException(
-            'WeatherForecast is not a Doctrine entity. '
-            . 'Use buildFilteredQueryBuilder() which delegates to WeatherDataProvider.'
-        );
     }
 
     /**

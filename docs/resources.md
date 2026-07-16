@@ -702,11 +702,11 @@ The list component and export currently assume a single Doctrine identifier fiel
 
 #### Custom Data Provider — DTO example
 
-The demo application ships a `WeatherForecast` DTO resource that stores 20 in-memory fixtures without any Doctrine dependency. It shows how to wire up a non-Doctrine data provider:
+The demo application ships a `WeatherForecast` DTO resource that stores its fixtures in memory without any Doctrine dependency. It shows how to wire up a non-Doctrine data provider:
 
 1. **DTO class** — a `readonly` PHP class (`WeatherForecast`) with typed constructor properties and `getId(): int`.
-2. **DataProvider** — `WeatherDataProvider` implements `DataProviderInterface`. It detects non-Doctrine queries by checking `DoctrineDataQuery::getQueryBuilder()->getRootEntities() === []` and serves in-memory data; all other queries delegate to `DoctrineOrmDataProvider`.
-3. **Resource** — `WeatherResource` extends `AbstractResource`, overrides `buildFilteredQueryBuilder()` to return an empty `QueryBuilder` (the non-Doctrine marker), and stores the filter criteria on the provider before returning.
+2. **DataProvider** — `WeatherDataProvider` implements `DataProviderInterface`. When it receives a neutral `GenericDataQuery` targeting `WeatherForecast`, it executes it in memory: filtering through `InMemoryCriteriaEvaluator::matches()`, then sorting and paginating from the query's recorded sorts and page. Every other query delegates to `DoctrineOrmDataProvider`.
+3. **Resource** — `WeatherResource` extends `AbstractResource` with no query override. Because `WeatherForecast` is not a Doctrine-mapped class, the bundle routes the list, export, global search and autocomplete through a neutral `GenericDataQuery` automatically — even when `doctrine/orm` is installed (per-resource routing via `ClassMetadataFactory::isTransient()`).
 4. **Services** — `config/services.yaml` replaces the default alias: `DataProviderInterface: alias: App\Weather\WeatherDataProvider`.
 
 This pattern keeps the Weather domain completely free of Doctrine imports while reusing the full admin UI (list, filters, show, create, edit, delete).

@@ -7,6 +7,7 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
 use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
+use Sensiolabs\LumineAdminBundle\DataProvider\InMemoryCriteriaEvaluator;
 use Sensiolabs\LumineAdminBundle\DataProvider\ResourceMetadataInterface;
 
 /**

@@ -6,19 +6,17 @@ namespace App\Weather;
 
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
-use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineDataQuery;
 use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider;
+use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
+use Sensiolabs\LumineAdminBundle\DataProvider\InMemoryCriteriaEvaluator;
 use Sensiolabs\LumineAdminBundle\DataProvider\ResourceMetadataInterface;
 
 /**
  * In-memory DataProvider for WeatherForecast DTOs.
  *
- * Registered as the global DataProviderInterface alias. Handles WeatherForecast
- * queries in memory and delegates everything else to DoctrineOrmDataProvider.
- *
- * Constraint: A single alias cannot dispatch per-resource — a future ticket
- * (BKL-230) should introduce a per-resource DataProvider registry to avoid
- * this global registration approach.
+ * Registered as the global DataProviderInterface alias. Serves WeatherForecast
+ * in memory by evaluating a neutral GenericDataQuery via InMemoryCriteriaEvaluator,
+ * and delegates everything else to DoctrineOrmDataProvider.
  */
 final class WeatherDataProvider implements DataProviderInterface
 {
@@ -30,18 +28,10 @@ final class WeatherDataProvider implements DataProviderInterface
     /** @var list<WeatherForecast> */
     private array $forecasts;
 
-    /** Pending list criteria set by WeatherResource before each list/count call. */
-    private array $pendingCriteria = [];
-
     public function __construct(
         private readonly DoctrineOrmDataProvider $doctrineProvider,
     ) {
         $this->forecasts = self::buildInitialForecasts();
-    }
-
-    public function setWeatherCriteria(array $criteria): void
-    {
-        $this->pendingCriteria = $criteria;
     }
 
     public function countWeatherForecasts(): int
@@ -66,13 +56,11 @@ final class WeatherDataProvider implements DataProviderInterface
     /** @inheritDoc */
     public function findCollection(DataQueryInterface $query): iterable
     {
-        if ($query instanceof DoctrineDataQuery && [] === $query->getQueryBuilder()->getRootEntities()) {
-            $filtered = $this->applyInMemoryFilter($this->pendingCriteria);
-            $page = $query->getPage();
-            $perPage = $query->getItemsPerPage();
-            $offset = ($page - 1) * $perPage;
+        if ($query instanceof GenericDataQuery && $query->getResourceClass() === WeatherForecast::class) {
+            $filtered = $this->filterAndSort($query);
+            $offset = ($query->getPage() - 1) * $query->getItemsPerPage();
 
-            return array_slice($filtered, $offset, $perPage);
+            return array_slice($filtered, $offset, $query->getItemsPerPage());
         }
 
         return $this->doctrineProvider->findCollection($query);
@@ -81,8 +69,11 @@ final class WeatherDataProvider implements DataProviderInterface
     /** @inheritDoc */
     public function countCollection(DataQueryInterface $query): int
     {
-        if ($query instanceof DoctrineDataQuery && [] === $query->getQueryBuilder()->getRootEntities()) {
-            return count($this->applyInMemoryFilter($this->pendingCriteria));
+        if ($query instanceof GenericDataQuery && $query->getResourceClass() === WeatherForecast::class) {
+            return count(array_filter(
+                $this->forecasts,
+                static fn (WeatherForecast $forecast): bool => InMemoryCriteriaEvaluator::matches($query, $forecast),
+            ));
         }
 
         return $this->doctrineProvider->countCollection($query);
@@ -181,75 +172,59 @@ final class WeatherDataProvider implements DataProviderInterface
     }
 
     /**
-     * Applies in-memory search, filter, and sort based on the pending criteria.
+     * Filters the forecasts against the query's criteria expressions, then
+     * applies its recorded sorts as a stable multi-key sort.
      *
      * @return list<WeatherForecast>
      */
-    private function applyInMemoryFilter(array $criteria): array
+    private function filterAndSort(GenericDataQuery $query): array
     {
-        $results = $this->forecasts;
+        $filtered = array_values(array_filter(
+            $this->forecasts,
+            static fn (WeatherForecast $forecast): bool => InMemoryCriteriaEvaluator::matches($query, $forecast),
+        ));
 
-        // Full-text search on city and country
-        $q = trim($criteria['q'] ?? '');
-        if ($q !== '') {
-            $ql = mb_strtolower($q);
-            $results = array_values(array_filter(
-                $results,
-                static fn (WeatherForecast $f): bool =>
-                    str_contains(mb_strtolower($f->city), $ql) ||
-                    str_contains(mb_strtolower($f->country), $ql),
-            ));
+        $sorts = $query->getSorts();
+        if ($sorts === []) {
+            return $filtered;
         }
 
-        // Filters
-        $filters = $criteria['filters'] ?? [];
+        $alias = $query->getAlias();
 
-        $conditionFilter = (string) ($filters['condition'] ?? '');
-        if ($conditionFilter !== '') {
-            $results = array_values(array_filter(
-                $results,
-                static fn (WeatherForecast $f): bool => $f->condition->value === $conditionFilter,
-            ));
+        // Tag each record with its original index so equal keys keep their
+        // relative order (explicit tiebreaker rather than relying on usort()
+        // stability alone).
+        $tagged = [];
+        foreach ($filtered as $index => $forecast) {
+            $tagged[] = ['index' => $index, 'forecast' => $forecast];
         }
 
-        $cityFilter = trim((string) ($filters['city'] ?? ''));
-        if ($cityFilter !== '') {
-            $cityLower = mb_strtolower($cityFilter);
-            $results = array_values(array_filter(
-                $results,
-                static fn (WeatherForecast $f): bool => str_contains(mb_strtolower($f->city), $cityLower),
-            ));
-        }
+        usort($tagged, static function (array $a, array $b) use ($sorts, $alias): int {
+            foreach ($sorts as $sort) {
+                $property = InMemoryCriteriaEvaluator::propertyName($sort['field'], $alias);
+                $va = $a['forecast']->{$property};
+                $vb = $b['forecast']->{$property};
 
-        // Sort
-        $sort = (string) ($criteria['sort'] ?? '');
-        $dir = strtoupper((string) ($criteria['dir'] ?? 'ASC')) === 'DESC' ? -1 : 1;
+                $cmp = match (true) {
+                    $va instanceof \DateTimeInterface && $vb instanceof \DateTimeInterface => $va <=> $vb,
+                    $va instanceof \BackedEnum && $vb instanceof \BackedEnum => strcmp((string) $va->value, (string) $vb->value),
+                    is_numeric($va) && is_numeric($vb) => (float) $va <=> (float) $vb,
+                    default => strcmp((string) $va, (string) $vb),
+                };
 
-        if ($sort !== '' && count($results) > 0 && property_exists($results[0], $sort)) {
-            usort($results, static function (WeatherForecast $a, WeatherForecast $b) use ($sort, $dir): int {
-                $va = $a->$sort;
-                $vb = $b->$sort;
-
-                if ($va instanceof \DateTimeInterface && $vb instanceof \DateTimeInterface) {
-                    return ($va <=> $vb) * $dir;
+                if ($sort['direction'] === 'DESC') {
+                    $cmp *= -1;
                 }
 
-                if ($va instanceof \BackedEnum && $vb instanceof \BackedEnum) {
-                    return strcmp($va->value, $vb->value) * $dir;
+                if ($cmp !== 0) {
+                    return $cmp;
                 }
+            }
 
-                if (is_float($va) || is_int($va)) {
-                    return ($va <=> $vb) * $dir;
-                }
+            return $a['index'] <=> $b['index'];
+        });
 
-                return strcmp((string) $va, (string) $vb) * $dir;
-            });
-        } else {
-            // Default: sort by id DESC
-            usort($results, static fn (WeatherForecast $a, WeatherForecast $b): int => $b->id - $a->id);
-        }
-
-        return array_values($results);
+        return array_map(static fn (array $entry): WeatherForecast => $entry['forecast'], $tagged);
     }
 
     /**

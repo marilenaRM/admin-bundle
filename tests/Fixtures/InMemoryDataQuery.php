@@ -6,6 +6,7 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Fixtures;
 
 use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
 use Sensiolabs\LumineAdminBundle\DataProvider\GenericDataQuery;
+use Sensiolabs\LumineAdminBundle\DataProvider\InMemoryCriteriaEvaluator;
 
 /**
  * In-memory {@see DataQueryInterface} for DB-free testing.
