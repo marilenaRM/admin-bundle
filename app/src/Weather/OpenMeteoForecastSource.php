@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Weather;
 
-use Psr\Log\LoggerInterface;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -37,7 +36,6 @@ final class OpenMeteoForecastSource
     public function __construct(
         private readonly HttpClientInterface $client,
         private readonly CacheInterface $cache,
-        private readonly LoggerInterface $logger,
     ) {}
 
     /**

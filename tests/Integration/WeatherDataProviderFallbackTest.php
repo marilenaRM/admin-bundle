@@ -31,7 +31,7 @@ final class WeatherDataProviderFallbackTest extends TestCase
             static fn (): never => throw new TransportException('Open-Meteo unreachable.'),
         );
         $logger = new NullLoggerSpy();
-        $source = new OpenMeteoForecastSource($failingClient, new ArrayAdapter(), $logger);
+        $source = new OpenMeteoForecastSource($failingClient, new ArrayAdapter());
 
         $provider = new WeatherDataProvider($this->realDoctrineProvider(), $source, $logger);
 
@@ -52,7 +52,7 @@ final class WeatherDataProviderFallbackTest extends TestCase
         $mockClient = new MockHttpClient([
             new MockResponse((string) file_get_contents(__DIR__ . '/../Fixtures/weather/open-meteo-forecast.json')),
         ]);
-        $source = new OpenMeteoForecastSource($mockClient, new ArrayAdapter(), new NullLoggerSpy());
+        $source = new OpenMeteoForecastSource($mockClient, new ArrayAdapter());
         $provider = new WeatherDataProvider($this->realDoctrineProvider(), $source, new NullLoggerSpy());
 
         self::assertCount(70, $provider->getForecasts());

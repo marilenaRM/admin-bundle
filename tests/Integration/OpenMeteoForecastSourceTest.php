@@ -7,7 +7,6 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Integration;
 use App\Weather\OpenMeteoForecastSource;
 use App\Weather\WeatherCondition;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -106,7 +105,7 @@ final class OpenMeteoForecastSourceTest extends TestCase
         $mockClient = new MockHttpClient([
             new MockResponse((string) file_get_contents(self::FIXTURE_PATH)),
         ]);
-        $source = new OpenMeteoForecastSource($mockClient, new ArrayAdapter(), new NullLogger());
+        $source = new OpenMeteoForecastSource($mockClient, new ArrayAdapter());
 
         $first = $source->fetchForecasts();
         $second = $source->fetchForecasts();
@@ -121,6 +120,6 @@ final class OpenMeteoForecastSourceTest extends TestCase
             new MockResponse((string) file_get_contents(self::FIXTURE_PATH)),
         ]);
 
-        return new OpenMeteoForecastSource($mockClient, new ArrayAdapter(), new NullLogger());
+        return new OpenMeteoForecastSource($mockClient, new ArrayAdapter());
     }
 }
