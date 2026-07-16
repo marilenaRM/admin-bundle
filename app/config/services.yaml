@@ -30,3 +30,33 @@ services:
     Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface:
         alias: App\Weather\WeatherDataProvider
         public: true
+
+    # $cache/$logger autowire to cache.app/logger; only $client needs pinning
+    # to the scoped http_client defined in framework.yaml.
+    App\Weather\OpenMeteoForecastSource:
+        arguments:
+            $client: '@open_meteo.client'
+
+# Live Open-Meteo source wired in dev/prod only. Test environments (test,
+# test_no_events, test_impersonation) never compile these blocks, so
+# $source stays null there and WeatherDataProvider always falls back to the
+# deterministic generator — zero network calls in any test run.
+when@dev:
+    services:
+        _defaults:
+            autowire: true
+            autoconfigure: true
+
+        App\Weather\WeatherDataProvider:
+            arguments:
+                $source: '@App\Weather\OpenMeteoForecastSource'
+
+when@prod:
+    services:
+        _defaults:
+            autowire: true
+            autoconfigure: true
+
+        App\Weather\WeatherDataProvider:
+            arguments:
+                $source: '@App\Weather\OpenMeteoForecastSource'

@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Demo app: action lifecycle hooks (`before()`/`after()`), a colored action badge (`withBadgeColor()`) and real `NotificationService` dispatch demonstrated on order cancellation (BKL-260)
 - Demo app: enriched Weather fixtures (10 cities × 7-day forecast) plus a data-driven Weather dashboard with line/bar/pie charts and aggregate stat cards (BKL-263)
 - `Sensiolabs\LumineAdminBundle\DataProvider\InMemoryCriteriaEvaluator` — public in-memory executor for a `GenericDataQuery` criteria tree (promoted from the test fixtures), reusable by custom in-memory/remote/file data providers; backed-enum record values compare by their backing value (BKL-275)
+- Demo app: the Weather domain now sources its 10-city/7-day forecast from the live Open-Meteo API (CC BY 4.0, no API key) through a dedicated scoped HTTP client, with responses cached for 1h and a deterministic in-memory fallback when the network is unavailable; attribution shown on the Weather dashboard subtitle (BKL-274)
 
 ### Changed
 
@@ -44,6 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The ORM-agnostic autocomplete path now restricts its search allowlist to text fields via the new `ResourceMetadataInterface::isTextSearchable()`, matching the Doctrine path (previously any non-association mapped field was searchable) (BKL-267)
 - Extracted the duplicated ORM-agnostic query construction from the resource-list and export paths into `AbstractResource::buildGenericDataQuery()`, symmetric to `buildFilteredQueryBuilder()` (BKL-268)
 - A resource whose entity class is not Doctrine-mapped (a DTO) now routes through the neutral `GenericDataQuery` path at every decision point (list, count, export, adjacent-record navigation, global search, autocomplete; summary row and tab badges degrade to empty) even when `doctrine/orm` is installed, decided per resource via `ClassMetadataFactory::isTransient()`; the demo Weather domain drops its `setWeatherCriteria()`/empty-QueryBuilder side-channel and executes the neutral query through the promoted evaluator (BKL-275)
+- Promoted the rich stable multi-key in-memory sort into the public `InMemoryCriteriaEvaluator::sort()`; the in-memory fixture provider and the Weather demo provider both delegate to it (BKL-274)
 
 ---
 

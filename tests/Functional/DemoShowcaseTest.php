@@ -58,7 +58,7 @@ final class DemoShowcaseTest extends WebTestCase
         yield 'setting' => ['setting', 'Color picker field'];
         yield 'tag' => ['tag', 'Drag-and-drop reordering'];
         yield 'department' => ['department', 'Filters'];
-        yield 'weatherforecast' => ['weatherforecast', 'Custom (non-Doctrine) data provider'];
+        yield 'weatherforecast' => ['weatherforecast', 'Live API data provider (non-Doctrine)'];
         yield 'category (simple)' => ['category', 'One-to-many relation field'];
     }
 

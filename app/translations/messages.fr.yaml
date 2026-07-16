@@ -427,7 +427,7 @@ showcase.soft_delete: 'Suppression logique'
 showcase.reorderable: 'Réordonnancement par glisser-déposer'
 showcase.polling: 'Rafraîchissement en direct'
 showcase.stats_cards: 'Cartes de statistiques'
-showcase.custom_data_provider: 'Fournisseur de données personnalisé (non-Doctrine)'
+showcase.custom_data_provider: "Fournisseur de données via API réelle (non-Doctrine)"
 showcase.query_builder_alias: 'Alias de requête personnalisé'
 showcase.modal_action: 'Action modale'
 showcase.bulk_delete: 'Suppression en masse'

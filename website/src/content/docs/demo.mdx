@@ -73,7 +73,10 @@ Once the notification appears, open the forwarded port 8080 and navigate to **`/
 | **Tags** | ManyToMany, used as relation field in Products |
 | **Users** | Boolean field, role display, field-level visibility |
 | **Employees** | Form tabs, table summary, field-level permissions (`setPermission()`) — log in as `hr@example.com` to see salary and hire date |
+| **Weather** | Custom non-Doctrine `DataProviderInterface` backed by the live Open-Meteo API, with cached responses (1h) and a deterministic offline fallback; neutral-query filtering/sorting/pagination in memory |
 | **Dashboard** | Stats cards, line chart, bar chart via Chart.js |
+
+Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
 
 <Aside>
 The demo app source lives in the [`app/`](https://github.com/marilenaRM/admin-bundle/tree/main/app) directory. It is the same application used for the bundle's own test suite.

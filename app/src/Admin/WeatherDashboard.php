@@ -18,6 +18,11 @@ final class WeatherDashboard extends AbstractDashboard
 {
     public function __construct(private readonly WeatherDataProvider $weatherDataProvider) {}
 
+    public function getSubtitle(): string
+    {
+        return 'Prévisions sur 7 jours — Powered by Open-Meteo (CC BY 4.0)';
+    }
+
     public function configureWidgets(): array
     {
         return [

@@ -702,10 +702,10 @@ The list component and export currently assume a single Doctrine identifier fiel
 
 #### Custom Data Provider — DTO example
 
-The demo application ships a `WeatherForecast` DTO resource that stores its fixtures in memory without any Doctrine dependency. It shows how to wire up a non-Doctrine data provider:
+The demo application ships a `WeatherForecast` DTO resource without any Doctrine dependency. It fetches its forecasts from the live Open-Meteo API (`api.open-meteo.com/v1/forecast`, no API key) through a scoped HTTP client, caches the responses (`cache.app`, TTL 3600s) and falls back to a deterministic in-memory generator when the network is unavailable. It shows how to wire up a non-Doctrine data provider:
 
 1. **DTO class** — a `readonly` PHP class (`WeatherForecast`) with typed constructor properties and `getId(): int`.
-2. **DataProvider** — `WeatherDataProvider` implements `DataProviderInterface`. When it receives a neutral `GenericDataQuery` targeting `WeatherForecast`, it executes it in memory: filtering through `InMemoryCriteriaEvaluator::matches()`, then sorting and paginating from the query's recorded sorts and page. Every other query delegates to `DoctrineOrmDataProvider`.
+2. **DataProvider** — `WeatherDataProvider` implements `DataProviderInterface`. It fetches 10 cities in one Open-Meteo request and maps WMO weather codes to `WeatherCondition`, caching the result for 1h and falling back to a deterministic generator on any failure. When it receives a neutral `GenericDataQuery` targeting `WeatherForecast`, it executes it in memory over those records: filtering through `InMemoryCriteriaEvaluator::matches()`, then sorting via the shared `InMemoryCriteriaEvaluator::sort()` and paginating from the query's recorded sorts and page. Every other query delegates to `DoctrineOrmDataProvider`.
 3. **Resource** — `WeatherResource` extends `AbstractResource` with no query override. Because `WeatherForecast` is not a Doctrine-mapped class, the bundle routes the list, export, global search and autocomplete through a neutral `GenericDataQuery` automatically — even when `doctrine/orm` is installed (per-resource routing via `ClassMetadataFactory::isTransient()`).
 4. **Services** — `config/services.yaml` replaces the default alias: `DataProviderInterface: alias: App\Weather\WeatherDataProvider`.
 

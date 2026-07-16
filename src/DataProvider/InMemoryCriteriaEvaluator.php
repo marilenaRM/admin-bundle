@@ -123,6 +123,56 @@ class InMemoryCriteriaEvaluator
     }
 
     /**
+     * Applies all recorded sorts as a stable multi-key sort.
+     *
+     * @param list<object> $records
+     *
+     * @return list<object>
+     */
+    public static function sort(GenericDataQuery $query, array $records): array
+    {
+        $sorts = $query->getSorts();
+
+        if ($sorts === []) {
+            return array_values($records);
+        }
+
+        $alias = $query->getAlias();
+
+        $tagged = [];
+        foreach ($records as $index => $record) {
+            $tagged[] = ['index' => $index, 'record' => $record];
+        }
+
+        usort($tagged, static function (array $a, array $b) use ($sorts, $alias): int {
+            foreach ($sorts as $sort) {
+                $property = self::propertyName($sort['field'], $alias);
+                $va = $a['record']->{$property} ?? null;
+                $vb = $b['record']->{$property} ?? null;
+
+                $cmp = match (true) {
+                    $va instanceof \DateTimeInterface && $vb instanceof \DateTimeInterface => $va <=> $vb,
+                    $va instanceof \BackedEnum && $vb instanceof \BackedEnum => strcmp((string) $va->value, (string) $vb->value),
+                    is_numeric($va) && is_numeric($vb) => (float) $va <=> (float) $vb,
+                    default => strcmp((string) $va, (string) $vb),
+                };
+
+                if ($sort['direction'] === 'DESC') {
+                    $cmp *= -1;
+                }
+
+                if ($cmp !== 0) {
+                    return $cmp;
+                }
+            }
+
+            return $a['index'] <=> $b['index'];
+        });
+
+        return array_map(static fn (array $entry): object => $entry['record'], $tagged);
+    }
+
+    /**
      * Resolves a query field reference (e.g. "e.name") to a plain property name,
      * stripping the alias prefix. Shared with {@see InMemoryDataProvider} sorting.
      */
