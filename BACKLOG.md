@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-07-16 (**lot « release 0.1.0 » ouvert : BKL-269→273** — le feature work est clos (115/115), reste la publication : LICENSE + branding (BKL-269), tag v0.1.0 + Packagist + recipe Flex (BKL-270), compat Symfony 8 (BKL-271), locales ~20 (BKL-272), ModalAction tooltip (BKL-273) ; DEC-017 « ORM-agnostique » clôturé 2026-07-13 : BKL-264 #312 + BKL-265 #313 + BKL-266 #314, review-debt BKL-267 #315 + BKL-268 #316)
+Derniere mise a jour : 2026-07-16 (**lot « release 0.1.0 » ouvert : BKL-269→273** — le feature work est clos (115/115), reste la publication : LICENSE + branding (BKL-269), tag v0.1.0 + Packagist + recipe Flex (BKL-270), compat Symfony 8 (BKL-271), locales ~20 (BKL-272), ModalAction tooltip (BKL-273) ; **+ BKL-274** WeatherDataProvider branché sur une vraie API météo (Open-Meteo) — 2ᵉ provider réel ; DEC-017 « ORM-agnostique » clôturé 2026-07-13 : BKL-264 #312 + BKL-265 #313 + BKL-266 #314, review-debt BKL-267 #315 + BKL-268 #316)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,7 +8,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-120 items — 115 ✅ · **5 ouverts** (**lot « release 0.1.0 »** : BKL-269 [release/P1] LICENSE + branding → BKL-270 [release/P1] tag + Packagist + recipe · BKL-271 [infra/P2] compat Symfony 8 · BKL-272 [i18n/P3] locales · BKL-273 [feature/P4] ModalAction tooltip) · **DEC-017 « ORM-agnostique » CLÔTURÉ** : BKL-264 (#312 boot sans `doctrine/orm`) + BKL-265 (#313 critères de filtre neutres) + **BKL-266 livré 2026-07-13** (Export/Import/GlobalSearch/Autocomplete + liste réellement fonctionnels hors Doctrine, branche `feat/bkl-266-agnostic-list-export-search`) · lot « finition vitrine démo » COMPLET : **BKL-259→263 livrés 2026-07-09** · lot « alignement EasyAdmin 5 » BKL-252→258 livré (PR #293–#299)
+121 items — 115 ✅ · **6 ouverts** (**lot « release 0.1.0 »** : BKL-269 [release/P1] LICENSE + branding → BKL-270 [release/P1] tag + Packagist + recipe · BKL-271 [infra/P2] compat Symfony 8 · BKL-272 [i18n/P3] locales · BKL-273 [feature/P4] ModalAction tooltip · BKL-274 [demo/P3] Weather sur API réelle Open-Meteo) · **DEC-017 « ORM-agnostique » CLÔTURÉ** : BKL-264 (#312 boot sans `doctrine/orm`) + BKL-265 (#313 critères de filtre neutres) + **BKL-266 livré 2026-07-13** (Export/Import/GlobalSearch/Autocomplete + liste réellement fonctionnels hors Doctrine, branche `feat/bkl-266-agnostic-list-export-search`) · lot « finition vitrine démo » COMPLET : **BKL-259→263 livrés 2026-07-09** · lot « alignement EasyAdmin 5 » BKL-252→258 livré (PR #293–#299)
 
 | Priorité | ID | Sujet |
 |---|---|---|
@@ -17,6 +17,7 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 | infra P2 | [BKL-271](#bkl-271---infrap2-compatibilité-symfony-8) | Compatibilité Symfony 8 — élargir les contraintes `^6.4\|^7.0` à `^8.0`, matrice CI multi-versions, dépréciations (parité EasyAdmin 5 qui couvre 6.4→8) |
 | i18n P3 | [BKL-272](#bkl-272---i18np3-locales-du-bundle--parité-easyadmin-20-locales) | Locales du bundle — passer de 8 à ~20 locales (parité EasyAdmin), dont une locale RTL (le support RTL BKL-258 est livré mais aucune locale RTL n'est expédiée) |
 | feature P4 | [BKL-273](#bkl-273---featurep4-modalaction--implémenter-tooltipactioninterface-withtooltip-no-op-silencieux) | `ModalAction` — implémenter `TooltipActionInterface` (le template modal rend déjà le tooltip, la classe ne l'implémente pas — constat BKL-246) |
+| demo P3 | [BKL-274](#bkl-274---demop3-weather--brancher-le-weatherdataprovider-sur-une-vraie-api-météo-open-meteo) | Weather — brancher le `WeatherDataProvider` sur une vraie API météo (Open-Meteo, sans clé) : 2ᵉ `DataProviderInterface` réel (HTTP), cache + fallback déterministe, tests sans réseau |
 | infra P2 ✅ | [BKL-264](#bkl-264---infrap2-dec-017-suite--le-conteneur-doit-démarrer-sans-doctrineorm) | **DEC-017 (suite)** — le conteneur démarre sans `doctrine/orm` : 8 services découplés d'`EntityManagerInterface` (4 cœur → EM optionnel + `DataProviderInterface`, 4 extras Doctrine conditionnels) + Maker gated + test de boot sans Doctrine (PR #312) |
 | infra P3 ✅ | [BKL-265](#bkl-265---infrap3-abstraire-les-8-filtres-hors-de-doctrinedataquery--critères-neutres) | Abstraire les 8 filtres hors de `DoctrineDataQuery` — modèle de critères neutre (`Criteria\Expression`) sur `DataQueryInterface::where()`, traduction DQL centralisée, provider in-memory (PR #313) |
 | infra P3 ✅ | [BKL-266](#bkl-266---infrap3-dec-017-suite--exportimportglobalsearchautocomplete--liste-réellement-agnostiques) | **DEC-017 (suite) — clôt l'arc** — Export/Import/GlobalSearch/Autocomplete **+ la liste** réellement fonctionnels hors Doctrine via `DataProviderInterface`/`GenericDataQuery` (livré 2026-07-13) |
@@ -4172,6 +4173,24 @@ Constat de BKL-246 (2026-07-02) : `templates/components/table.html.twig` rend d�
 4. Tests : unitaire (fluent + getTooltip) + fonctionnel (attribut `title` rendu et échappé `html_attr`).
 
 **Contraintes :** re-vérifier l'état réel du code avant d'implémenter — le constat date de BKL-246 ([[feedback_backlog_status_drift_verify_code]]).
+
+**Dépend de :** aucune.
+
+### BKL-274 - [demo/P3] Weather — brancher le WeatherDataProvider sur une vraie API météo (Open-Meteo)
+
+Statut : ouvert
+
+Le domaine Météo de la démo (BKL-229/263) prouve la couture `DataProviderInterface` sans Doctrine, mais sur des **données in-memory générées** (`WeatherDataProvider::buildInitialForecasts()` : 10 villes × 7 jours, oscillation déterministe). Un « 2ᵉ provider réel » adossé à une vraie API HTTP prouverait la couture contre un backend distant (I/O réseau, latence, indisponibilité) — bien plus convaincant en vitrine (« vos données peuvent venir de n'importe où, pas seulement d'une base ») et zéro nouveau domaine à inventer. API cible : **Open-Meteo** (`api.open-meteo.com/v1/forecast`) — gratuite, **sans clé API**, usage non-commercial, supporte plusieurs points lat/lon par appel (les 10 villes en 1 requête).
+
+**Comportement attendu :**
+
+1. **Fetch réel** : `WeatherDataProvider` obtient ses prévisions via `HttpClientInterface` (client scopé dédié) — lat/lon des 10 villes existantes codées en dur (pas de géocodage), horizon `FORECAST_HORIZON_DAYS` conservé. Mapping vers le DTO `WeatherForecast` existant : `daily=temperature_2m_max,temperature_2m_min,weather_code,wind_speed_10m_max` + humidité (moyenne quotidienne si l'API l'expose en `daily`, sinon agréger l'horaire — **vérifier l'API réelle avant**, ne pas inventer de valeurs) ; codes météo WMO → enum `WeatherCondition` existant (Sunny/Cloudy/Rainy/Stormy/Snowy).
+2. **Cache** : réponses cachées (`cache.app`, TTL ≥ 1 h) — fair-use Open-Meteo, et la liste/les widgets ne doivent pas déclencher un appel HTTP par requête de page.
+3. **Fallback déterministe** : en cas d'échec réseau/timeout/réponse invalide, retomber sur le générateur actuel (`buildInitialForecasts()` conservé) + log warning. La démo doit fonctionner **hors ligne** à l'identique d'aujourd'hui.
+4. **Tests sans réseau (CI)** : `MockHttpClient` + fixture JSON enregistrée pour tester le mapping (codes WMO → conditions, températures, multi-villes) et le chemin de fallback. En environnement `test`, forcer le fallback déterministe (ou le mock) via la config — `WeatherResourceTest` (villes Athens/Lisbon en page 1, cf BKL-263) et les e2e doivent rester verts **sans aucune modification** : c'est la preuve de non-régression.
+5. **Vitrine** : mettre à jour le descripteur `ShowcaseFeature` du domaine Weather (« custom data provider » → « live API data provider ») + la page `website/src/content/docs/demo.mdx` ; mentionner la source « Powered by Open-Meteo » sur le dashboard Weather (attribution demandée par leur licence — vérifier les termes).
+
+**Contraintes :** `persist()`/`remove()` : l'API est en lecture seule — conserver le comportement overlay in-memory actuel (les enregistrements créés localement s'ajoutent par-dessus les données API) et le couvrir d'un test ; vérifier d'abord quelles actions `WeatherResource` expose réellement. Aucune modification de `src/` (démo uniquement). Aucune clé/secret à gérer (choix Open-Meteo). **Hors périmètre** (re-découper si besoin) : migration du side-channel `setWeatherCriteria`/branche `DoctrineDataQuery` vide vers la couture neutre `GenericDataQuery` — le docblock de la classe référence d'ailleurs un « BKL-230 registry per-resource » périmé (BKL-230 a été réutilisé pour autre chose) ; corriger ce commentaire au passage.
 
 **Dépend de :** aucune.
 
