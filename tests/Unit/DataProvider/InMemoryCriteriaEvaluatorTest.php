@@ -141,6 +141,139 @@ final class InMemoryCriteriaEvaluatorTest extends TestCase
         $this->evalMatches(new CollectionComparison('e.tags', 'id', Operator::In, [1, 2]), $record);
     }
 
+    public function testSortOrdersByNumericPropertyAscending(): void
+    {
+        $records = [
+            new EvaluatorFixtureRecord(temperature: 20.0),
+            new EvaluatorFixtureRecord(temperature: 10.0),
+            new EvaluatorFixtureRecord(temperature: 15.0),
+        ];
+
+        $query = new GenericDataQuery(EvaluatorFixtureRecord::class);
+        $query->addSort('e.temperature', 'ASC');
+
+        $sorted = InMemoryCriteriaEvaluator::sort($query, $records);
+
+        self::assertSame([10.0, 15.0, 20.0], array_map(static fn (EvaluatorFixtureRecord $r): float => $r->temperature, $sorted));
+    }
+
+    public function testSortOrdersByNumericPropertyDescending(): void
+    {
+        $records = [
+            new EvaluatorFixtureRecord(temperature: 20.0),
+            new EvaluatorFixtureRecord(temperature: 10.0),
+            new EvaluatorFixtureRecord(temperature: 15.0),
+        ];
+
+        $query = new GenericDataQuery(EvaluatorFixtureRecord::class);
+        $query->addSort('e.temperature', 'DESC');
+
+        $sorted = InMemoryCriteriaEvaluator::sort($query, $records);
+
+        self::assertSame([20.0, 15.0, 10.0], array_map(static fn (EvaluatorFixtureRecord $r): float => $r->temperature, $sorted));
+    }
+
+    public function testSortOrdersByBackedEnumValue(): void
+    {
+        $records = [
+            new EvaluatorFixtureRecord(condition: EvaluatorFixtureCondition::Sunny),
+            new EvaluatorFixtureRecord(condition: EvaluatorFixtureCondition::Rainy),
+        ];
+
+        $query = new GenericDataQuery(EvaluatorFixtureRecord::class);
+        $query->addSort('e.condition', 'ASC');
+
+        $sorted = InMemoryCriteriaEvaluator::sort($query, $records);
+
+        self::assertSame(
+            [EvaluatorFixtureCondition::Rainy, EvaluatorFixtureCondition::Sunny],
+            array_map(static fn (EvaluatorFixtureRecord $r): EvaluatorFixtureCondition => $r->condition, $sorted),
+        );
+    }
+
+    public function testSortOrdersByDateTimeImmutableProperty(): void
+    {
+        $records = [
+            new EvaluatorFixtureRecord(date: new \DateTimeImmutable('2026-03-01')),
+            new EvaluatorFixtureRecord(date: new \DateTimeImmutable('2026-01-01')),
+            new EvaluatorFixtureRecord(date: new \DateTimeImmutable('2026-02-01')),
+        ];
+
+        $query = new GenericDataQuery(EvaluatorFixtureRecord::class);
+        $query->addSort('e.date', 'ASC');
+
+        $sorted = InMemoryCriteriaEvaluator::sort($query, $records);
+
+        self::assertSame(['2026-01-01', '2026-02-01', '2026-03-01'], array_map(
+            static fn (EvaluatorFixtureRecord $r): string => $r->date->format('Y-m-d'),
+            $sorted,
+        ));
+    }
+
+    public function testSortFallsBackToStringComparisonForNonNumericNonDateNonEnumValues(): void
+    {
+        $records = [
+            new EvaluatorFixtureRecord(city: 'Rome'),
+            new EvaluatorFixtureRecord(city: 'Berlin'),
+            new EvaluatorFixtureRecord(city: 'Madrid'),
+        ];
+
+        $query = new GenericDataQuery(EvaluatorFixtureRecord::class);
+        $query->addSort('e.city', 'ASC');
+
+        $sorted = InMemoryCriteriaEvaluator::sort($query, $records);
+
+        self::assertSame(['Berlin', 'Madrid', 'Rome'], array_map(static fn (EvaluatorFixtureRecord $r): string => $r->city, $sorted));
+    }
+
+    public function testSortWithMultipleKeysBreaksTieOnSecondKey(): void
+    {
+        $records = [
+            new EvaluatorFixtureRecord(city: 'Rome', temperature: 20.0),
+            new EvaluatorFixtureRecord(city: 'Rome', temperature: 10.0),
+            new EvaluatorFixtureRecord(city: 'Berlin', temperature: 5.0),
+        ];
+
+        $query = new GenericDataQuery(EvaluatorFixtureRecord::class);
+        $query->addSort('e.city', 'ASC');
+        $query->addSort('e.temperature', 'ASC');
+
+        $sorted = InMemoryCriteriaEvaluator::sort($query, $records);
+
+        self::assertSame(
+            [['Berlin', 5.0], ['Rome', 10.0], ['Rome', 20.0]],
+            array_map(static fn (EvaluatorFixtureRecord $r): array => [$r->city, $r->temperature], $sorted),
+        );
+    }
+
+    public function testSortIsStableAndPreservesInsertionOrderForEqualKeys(): void
+    {
+        $first = new EvaluatorFixtureRecord(city: 'Rome', note: 'first');
+        $second = new EvaluatorFixtureRecord(city: 'Rome', note: 'second');
+        $third = new EvaluatorFixtureRecord(city: 'Rome', note: 'third');
+
+        $query = new GenericDataQuery(EvaluatorFixtureRecord::class);
+        $query->addSort('e.city', 'ASC');
+
+        $sorted = InMemoryCriteriaEvaluator::sort($query, [$first, $second, $third]);
+
+        self::assertSame(['first', 'second', 'third'], array_map(static fn (EvaluatorFixtureRecord $r): ?string => $r->note, $sorted));
+    }
+
+    public function testSortWithoutRecordedSortsReturnsRecordsUnchanged(): void
+    {
+        $records = [
+            new EvaluatorFixtureRecord(city: 'Rome'),
+            new EvaluatorFixtureRecord(city: 'Berlin'),
+        ];
+
+        $query = new GenericDataQuery(EvaluatorFixtureRecord::class);
+
+        $sorted = InMemoryCriteriaEvaluator::sort($query, $records);
+
+        self::assertSame($records, $sorted);
+    }
+
     private function evalMatches(\Sensiolabs\LumineAdminBundle\DataProvider\Criteria\Expression $expression, object $record): bool
     {
         $query = new GenericDataQuery(EvaluatorFixtureRecord::class);
@@ -169,6 +302,7 @@ final class EvaluatorFixtureRecord
         public float $temperature = 0.0,
         public ?string $note = null,
         public EvaluatorFixtureCondition $condition = EvaluatorFixtureCondition::Sunny,
+        public ?\DateTimeImmutable $date = null,
     ) {
     }
 }

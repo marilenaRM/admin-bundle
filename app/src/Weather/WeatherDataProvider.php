@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Weather;
 
+use Psr\Log\LoggerInterface;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataQueryInterface;
 use Sensiolabs\LumineAdminBundle\DataProvider\Doctrine\DoctrineOrmDataProvider;
@@ -25,18 +26,18 @@ final class WeatherDataProvider implements DataProviderInterface
      */
     public const FORECAST_HORIZON_DAYS = 7;
 
-    /** @var list<WeatherForecast> */
-    private array $forecasts;
+    /** @var list<WeatherForecast>|null */
+    private ?array $forecasts = null;
 
     public function __construct(
         private readonly DoctrineOrmDataProvider $doctrineProvider,
-    ) {
-        $this->forecasts = self::buildInitialForecasts();
-    }
+        private readonly ?OpenMeteoForecastSource $source = null,
+        private readonly ?LoggerInterface $logger = null,
+    ) {}
 
     public function countWeatherForecasts(): int
     {
-        return count($this->forecasts);
+        return count($this->forecasts());
     }
 
     /**
@@ -50,7 +51,7 @@ final class WeatherDataProvider implements DataProviderInterface
      */
     public function getForecasts(): array
     {
-        return $this->forecasts;
+        return $this->forecasts();
     }
 
     /** @inheritDoc */
@@ -71,7 +72,7 @@ final class WeatherDataProvider implements DataProviderInterface
     {
         if ($query instanceof GenericDataQuery && $query->getResourceClass() === WeatherForecast::class) {
             return count(array_filter(
-                $this->forecasts,
+                $this->forecasts(),
                 static fn (WeatherForecast $forecast): bool => InMemoryCriteriaEvaluator::matches($query, $forecast),
             ));
         }
@@ -84,7 +85,7 @@ final class WeatherDataProvider implements DataProviderInterface
     {
         if ($resourceClass === WeatherForecast::class) {
             $intId = (int) $id;
-            foreach ($this->forecasts as $forecast) {
+            foreach ($this->forecasts() as $forecast) {
                 if ($forecast->id === $intId) {
                     return $forecast;
                 }
@@ -100,7 +101,9 @@ final class WeatherDataProvider implements DataProviderInterface
     public function persist(object $record): void
     {
         if ($record instanceof WeatherForecast) {
-            $this->forecasts[] = $record;
+            $loaded = $this->forecasts();
+            $loaded[] = $record;
+            $this->forecasts = $loaded;
 
             return;
         }
@@ -113,7 +116,7 @@ final class WeatherDataProvider implements DataProviderInterface
     {
         if ($record instanceof WeatherForecast) {
             $this->forecasts = array_values(
-                array_filter($this->forecasts, static fn (WeatherForecast $f): bool => $f->id !== $record->id)
+                array_filter($this->forecasts(), static fn (WeatherForecast $f): bool => $f->id !== $record->id)
             );
 
             return;
@@ -180,51 +183,42 @@ final class WeatherDataProvider implements DataProviderInterface
     private function filterAndSort(GenericDataQuery $query): array
     {
         $filtered = array_values(array_filter(
-            $this->forecasts,
+            $this->forecasts(),
             static fn (WeatherForecast $forecast): bool => InMemoryCriteriaEvaluator::matches($query, $forecast),
         ));
 
-        $sorts = $query->getSorts();
-        if ($sorts === []) {
-            return $filtered;
+        /** @var list<WeatherForecast> */
+        return InMemoryCriteriaEvaluator::sort($query, $filtered);
+    }
+
+    /**
+     * Lazily loads and memoizes the forecast dataset.
+     *
+     * Falls back to the deterministic generator when no live source is wired
+     * (base/test config), or when the live fetch fails for any reason.
+     *
+     * @return list<WeatherForecast>
+     */
+    private function forecasts(): array
+    {
+        if ($this->forecasts !== null) {
+            return $this->forecasts;
         }
 
-        $alias = $query->getAlias();
+        if ($this->source === null) {
+            $this->forecasts = self::buildInitialForecasts();
 
-        // Tag each record with its original index so equal keys keep their
-        // relative order (explicit tiebreaker rather than relying on usort()
-        // stability alone).
-        $tagged = [];
-        foreach ($filtered as $index => $forecast) {
-            $tagged[] = ['index' => $index, 'forecast' => $forecast];
+            return $this->forecasts;
         }
 
-        usort($tagged, static function (array $a, array $b) use ($sorts, $alias): int {
-            foreach ($sorts as $sort) {
-                $property = InMemoryCriteriaEvaluator::propertyName($sort['field'], $alias);
-                $va = $a['forecast']->{$property};
-                $vb = $b['forecast']->{$property};
+        try {
+            $this->forecasts = $this->source->fetchForecasts();
+        } catch (\Throwable $e) {
+            $this->logger?->warning('Open-Meteo fetch failed, falling back to deterministic forecasts.', ['exception' => $e]);
+            $this->forecasts = self::buildInitialForecasts();
+        }
 
-                $cmp = match (true) {
-                    $va instanceof \DateTimeInterface && $vb instanceof \DateTimeInterface => $va <=> $vb,
-                    $va instanceof \BackedEnum && $vb instanceof \BackedEnum => strcmp((string) $va->value, (string) $vb->value),
-                    is_numeric($va) && is_numeric($vb) => (float) $va <=> (float) $vb,
-                    default => strcmp((string) $va, (string) $vb),
-                };
-
-                if ($sort['direction'] === 'DESC') {
-                    $cmp *= -1;
-                }
-
-                if ($cmp !== 0) {
-                    return $cmp;
-                }
-            }
-
-            return $a['index'] <=> $b['index'];
-        });
-
-        return array_map(static fn (array $entry): WeatherForecast => $entry['forecast'], $tagged);
+        return $this->forecasts;
     }
 
     /**

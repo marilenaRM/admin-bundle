@@ -11,6 +11,13 @@ framework:
     property_access: true
     enabled_locales: [en, fr]
     set_locale_from_accept_language: true
+    http_client:
+        scoped_clients:
+            open_meteo.client:
+                base_uri: 'https://api.open-meteo.com/'
+                timeout: 5
+                max_duration: 10
+                headers: { 'User-Agent': 'LumineAdminBundle-demo (+https://github.com/marilenaRM/admin-bundle)' }
 
 when@test:
     framework:
