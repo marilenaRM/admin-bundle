@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-07-13 (**DEC-017 « ORM-agnostique » clôturé** : BKL-264 boot sans `doctrine/orm` (#312) + BKL-265 critères de filtre neutres (#313) + **BKL-266** Export/Import/GlobalSearch/Autocomplete + liste réellement fonctionnels hors Doctrine ; review-debt BKL-266 clôturée : BKL-267 (#315) + BKL-268 (#316) livrés 2026-07-13 ; lot « finition vitrine démo » BKL-259→263 livré 2026-07-09)
+Derniere mise a jour : 2026-07-16 (**lot « release 0.1.0 » ouvert : BKL-269→273** — le feature work est clos (115/115), reste la publication : LICENSE + branding (BKL-269), tag v0.1.0 + Packagist + recipe Flex (BKL-270), compat Symfony 8 (BKL-271), locales ~20 (BKL-272), ModalAction tooltip (BKL-273) ; DEC-017 « ORM-agnostique » clôturé 2026-07-13 : BKL-264 #312 + BKL-265 #313 + BKL-266 #314, review-debt BKL-267 #315 + BKL-268 #316)
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,10 +8,15 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-115 items — 115 ✅ · **0 ouvert** (review-debt BKL-266 clôturée : BKL-267 #315 + BKL-268 #316, livrés 2026-07-13) · **DEC-017 « ORM-agnostique » CLÔTURÉ** : BKL-264 (#312 boot sans `doctrine/orm`) + BKL-265 (#313 critères de filtre neutres) + **BKL-266 livré 2026-07-13** (Export/Import/GlobalSearch/Autocomplete + liste réellement fonctionnels hors Doctrine, branche `feat/bkl-266-agnostic-list-export-search`) · lot « finition vitrine démo » COMPLET : **BKL-259→263 livrés 2026-07-09** · lot « alignement EasyAdmin 5 » BKL-252→258 livré (PR #293–#299)
+120 items — 115 ✅ · **5 ouverts** (**lot « release 0.1.0 »** : BKL-269 [release/P1] LICENSE + branding → BKL-270 [release/P1] tag + Packagist + recipe · BKL-271 [infra/P2] compat Symfony 8 · BKL-272 [i18n/P3] locales · BKL-273 [feature/P4] ModalAction tooltip) · **DEC-017 « ORM-agnostique » CLÔTURÉ** : BKL-264 (#312 boot sans `doctrine/orm`) + BKL-265 (#313 critères de filtre neutres) + **BKL-266 livré 2026-07-13** (Export/Import/GlobalSearch/Autocomplete + liste réellement fonctionnels hors Doctrine, branche `feat/bkl-266-agnostic-list-export-search`) · lot « finition vitrine démo » COMPLET : **BKL-259→263 livrés 2026-07-09** · lot « alignement EasyAdmin 5 » BKL-252→258 livré (PR #293–#299)
 
 | Priorité | ID | Sujet |
 |---|---|---|
+| release P1 | [BKL-269](#bkl-269---releasep1-préparation-open-source--license-mit--branding-readme--métadonnées-composer) | **Lot « release 0.1.0 »** — fichier `LICENSE` MIT manquant (badge README = lien mort) + branding README (titre « AdminBundle » pré-rename) + métadonnées composer.json pour la fiche Packagist |
+| release P1 | [BKL-270](#bkl-270---releasep1-release-v010--tag-semver--release-github--publication-packagist--recipe-flex) | **Lot « release 0.1.0 »** — premier tag `v0.1.0` + release GitHub + section CHANGELOG + publication Packagist + soumission recipe Flex à recipes-contrib |
+| infra P2 | [BKL-271](#bkl-271---infrap2-compatibilité-symfony-8) | Compatibilité Symfony 8 — élargir les contraintes `^6.4\|^7.0` à `^8.0`, matrice CI multi-versions, dépréciations (parité EasyAdmin 5 qui couvre 6.4→8) |
+| i18n P3 | [BKL-272](#bkl-272---i18np3-locales-du-bundle--parité-easyadmin-20-locales) | Locales du bundle — passer de 8 à ~20 locales (parité EasyAdmin), dont une locale RTL (le support RTL BKL-258 est livré mais aucune locale RTL n'est expédiée) |
+| feature P4 | [BKL-273](#bkl-273---featurep4-modalaction--implémenter-tooltipactioninterface-withtooltip-no-op-silencieux) | `ModalAction` — implémenter `TooltipActionInterface` (le template modal rend déjà le tooltip, la classe ne l'implémente pas — constat BKL-246) |
 | infra P2 ✅ | [BKL-264](#bkl-264---infrap2-dec-017-suite--le-conteneur-doit-démarrer-sans-doctrineorm) | **DEC-017 (suite)** — le conteneur démarre sans `doctrine/orm` : 8 services découplés d'`EntityManagerInterface` (4 cœur → EM optionnel + `DataProviderInterface`, 4 extras Doctrine conditionnels) + Maker gated + test de boot sans Doctrine (PR #312) |
 | infra P3 ✅ | [BKL-265](#bkl-265---infrap3-abstraire-les-8-filtres-hors-de-doctrinedataquery--critères-neutres) | Abstraire les 8 filtres hors de `DoctrineDataQuery` — modèle de critères neutre (`Criteria\Expression`) sur `DataQueryInterface::where()`, traduction DQL centralisée, provider in-memory (PR #313) |
 | infra P3 ✅ | [BKL-266](#bkl-266---infrap3-dec-017-suite--exportimportglobalsearchautocomplete--liste-réellement-agnostiques) | **DEC-017 (suite) — clôt l'arc** — Export/Import/GlobalSearch/Autocomplete **+ la liste** réellement fonctionnels hors Doctrine via `DataProviderInterface`/`GenericDataQuery` (livré 2026-07-13) |
@@ -4082,6 +4087,93 @@ Le contexte initial (ci-dessous) est conservé pour mémoire.
 ### BKL-268 - [infra/P4] [review-debt] Extraire `buildGenericDataQuery` dans `AbstractResource` (DRY liste/export)
 
 **Statut : ✅ Livré et mergé (2026-07-13, PR #316, branche `fix/bkl-268-extract-buildgenericdataquery`)** — `AbstractResource::buildGenericDataQuery(FieldCollection, array): GenericDataQuery` extrait (symétrique à `buildFilteredQueryBuilder`), consommé par `ResourceListComponent::buildGenericDataQuery()` (devenu un wrapper qui pré-résout le fallback reorderable) et la branche `$em === null` d'`AdminController::export()`. Extraction pure, comportement inchangé (chemin Doctrine intact). Test de caractérisation d'abord (`BuildGenericDataQueryCharacterizationTest`, 13 tests couvrant les deux branches `$em === null` : soft-delete/recherche OR/filtre/tri, via le vrai `InMemoryDataProvider`). Suite 2489 verts. Dette de revue BKL-266 (finding 3).  `ResourceListComponent::buildGenericDataQuery()` et la branche `$em === null` d'`AdminController::export()` construisent toutes deux un `GenericDataQuery` neutre (garde soft-delete `IsNull`, recherche OR `Contains`, boucle de filtres via `$filter->apply()`, résolution du tri) — ~30 lignes quasi-identiques. Extraire vers `AbstractResource::buildGenericDataQuery(FieldCollection $fields, array $criteria): GenericDataQuery` (symétrique à `buildFilteredQueryBuilder`). **Pré-requis bloquant :** aucun test comportemental ne couvre aujourd'hui ces deux blocs (`ResourceListComponentTest` construit toujours avec un EM ; le test d'export appelle `ExportService::streamCsv` avec une query montée à la main). Ajouter d'abord un test de caractérisation des deux branches (`$em === null`, exerçant soft-delete + recherche + filtre + tri), **puis** extraire. **Dépend de :** BKL-266.
+
+### BKL-269 - [release/P1] Préparation open-source : LICENSE MIT + branding README + métadonnées composer
+
+Statut : ouvert
+
+Le bundle est fonctionnellement complet (115/115) mais pas publiable en l'état. Constats vérifiés 2026-07-16 : **aucun fichier `LICENSE` à la racine** alors que `composer.json` déclare `"license": "MIT"` et que le badge du README pointe vers `LICENSE` (lien mort) ; le README s'intitule encore « # AdminBundle » (branding pré-rename — le bundle est `Sensiolabs\LumineAdminBundle` depuis le rename).
+
+**Comportement attendu :**
+
+1. Ajouter le fichier `LICENSE` (MIT, copyright SensioLabs) à la racine.
+2. README : titre et wording alignés sur **LumineAdminBundle** ; vérifier que les exemples utilisent les noms post-rename (alias Twig `@LumineAdmin`, clé de config `lumine_admin`, tags `lumine_admin.*`) ; le badge licence pointe vers un fichier existant.
+3. `composer.json` : compléter les métadonnées de fiche Packagist (`description`, `keywords`, `homepage`, `authors`, `support`).
+4. Vérifier la cohérence de branding dans `recipe/` (nom de paquet, fichiers copiés) et sur la page d'accueil de `website/`.
+
+**Contraintes :** aucun changement de code (`src/` intouché). Le renommage éventuel du repo GitHub (`marilenaRM/admin-bundle`) n'est PAS dans ce ticket — décision humaine, cf BKL-270.
+
+**Dépend de :** aucune.
+
+### BKL-270 - [release/P1] Release v0.1.0 : tag semver + release GitHub + publication Packagist + recipe Flex
+
+Statut : ouvert
+
+Aucun tag de version n'existe (seul tag : `doctrine-orm-only`), aucune release GitHub, et le paquet `sensiolabs/lumine-admin-bundle` n'est pas sur Packagist. La recipe Flex de `recipe/` est inutilisable tant que le paquet n'est pas publié. C'est la dernière marche de l'objectif du brief (« open source, plug-and-play »).
+
+**Comportement attendu :**
+
+1. `CHANGELOG.md` : consolider une section `## [0.1.0]` (format Keep a Changelog) à partir des entrées existantes.
+2. Tag annoté `v0.1.0` + release GitHub avec notes (résumé des capacités, lien démo/docs).
+3. Publication sur Packagist. **Prérequis à valider avec l'humain AVANT toute soumission** : visibilité du repo (public ?), nom de paquet définitif (`sensiolabs/lumine-admin-bundle` engage le vendor SensioLabs), éventuel transfert vers une org. Rien de tout cela n'est réversible proprement.
+4. Soumettre la recipe à `symfony/recipes-contrib` (PR) une fois le paquet visible sur Packagist ; vérifier que la recipe installe une config et des routes conformes au getting-started de `website/`.
+5. Webhook Packagist (auto-update) + badge version Packagist dans le README.
+
+**Contraintes :** actions publiques irréversibles (Packagist, recipes-contrib) → chaque étape publique est soumise à confirmation humaine explicite, pas d'autonomie pipeline sur ce ticket. Pas d'auto-merge de la PR recipes-contrib.
+
+**Dépend de :** BKL-269.
+
+### BKL-271 - [infra/P2] Compatibilité Symfony 8
+
+Statut : ouvert
+
+Les contraintes composer du bundle sont `^6.4|^7.0` sur les paquets Symfony, alors que Symfony 8.0 est sorti fin novembre 2025 et qu'EasyAdmin 5 supporte 6.4→8 (avantage EasyAdmin acté dans la matrice de comparaison, § BKL-251). Pour un bundle qui se veut plug-and-play sur les nouveaux projets, la compat 8 devient vite bloquante (un `symfony new` récent tire du 8.x).
+
+**Comportement attendu :**
+
+1. **Vérifier d'abord** la disponibilité SF8 des dépendances de l'écosystème (`symfony/ux-live-component`, `symfony/ux-twig-component`, `symfony/stimulus-bundle`, `symfonycasts/tailwind-bundle`, `doctrine/doctrine-bundle`) — si un paquet bloque, documenter et re-découper plutôt que promettre une compat partielle.
+2. Élargir les contraintes `composer.json` (racine ; `app/` démo si pertinent) à `^6.4|^7.0|^8.0` pour tous les paquets `symfony/*`.
+3. Corriger les dépréciations révélées (la CI racine tourne en weak mode — au minimum lister ce qui casse en strict sous 8.0).
+4. Matrice CI : jobs 6.4 (lowest) / 7.x / 8.0 (stratégie `SYMFONY_REQUIRE` + `symfony/flex`), suite complète verte sur les deux extrêmes.
+5. README/docs/badges + ligne « Versions » de la `ComparisonPage` (et matrice source § BKL-251) mis à jour si la parité est atteinte.
+
+**Contraintes :** ne pas monter le minimum PHP (>=8.3 assumé, choix documenté). Le chemin 6.4 LTS reste vert.
+
+**Dépend de :** aucune (peut sortir en 0.2.0 après la release initiale BKL-270).
+
+### BKL-272 - [i18n/P3] Locales du bundle — parité EasyAdmin (~20 locales)
+
+Statut : ouvert
+
+Le bundle expédie 8 locales (`translations/` : en, fr, + de/es/it/pt/nl/pl ajoutées par BKL-255) contre ~20 pour EasyAdmin — avantage EasyAdmin acté sur la ligne i18n de la page de comparaison. Par ailleurs le support RTL est livré (BKL-258, `lumine_admin.rtl_locales`) mais **aucune locale RTL n'est expédiée** — la feature n'est réellement exerçable qu'avec une trad arabe ou hébraïque.
+
+**Comportement attendu :**
+
+1. **Vérifier la liste réelle des locales EasyAdmin 5** avant de choisir, puis ajouter ~12 locales en priorisant : `ar` (RTL), puis cs, da, el, fi, hu, ja, ko, nb, ro, ru, sv, tr, uk, zh_CN selon la liste EA.
+2. Étendre `LocaleParityTest` (BKL-255) à toutes les nouvelles locales — clés complètes, zéro trou.
+3. `ar` : au moins un test fonctionnel prouvant le rendu `dir="rtl"` de la démo via `lumine_admin.rtl_locales` (première locale RTL réelle du bundle).
+4. Documenter l'origine des traductions (machine vs relecture native) dans CONTRIBUTING pour appeler des contributions de locuteurs natifs.
+
+**Contraintes :** langues à apostrophes → guillemets doubles YAML ([[feedback_yaml_single_quote_apostrophe]]). Ne pas toucher aux 8 locales existantes.
+
+**Dépend de :** aucune.
+
+### BKL-273 - [feature/P4] ModalAction — implémenter TooltipActionInterface (withTooltip no-op silencieux)
+
+Statut : ouvert
+
+Constat de BKL-246 (2026-07-02) : `templates/components/table.html.twig` rend déjà un tooltip pour les actions modales, gardé par `instanceof TooltipActionInterface` — mais `ModalAction` n'implémente PAS cette interface (elle n'a que `ShortcutCapableInterface` et n'utilise pas `TooltipActionTrait`). Le rendu est prêt, la classe ne peut pas l'alimenter ; c'est pour cette raison que la démo BKL-246 a mis le tooltip sur Export plutôt que sur une action modale.
+
+**Comportement attendu :**
+
+1. `ModalAction implements TooltipActionInterface` via `TooltipActionTrait` (pattern identique à `AbstractAction`/`RowAction` — `withTooltip(string): static` / `getTooltip(): ?string`).
+2. Aucun changement template attendu (`table.html.twig` garde déjà par `instanceof`) — le vérifier.
+3. Démo : `withTooltip()` sur une ModalAction existante (ex. l'action d'annulation d'`OrderResource`) + clés de trad FR/EN.
+4. Tests : unitaire (fluent + getTooltip) + fonctionnel (attribut `title` rendu et échappé `html_attr`).
+
+**Contraintes :** re-vérifier l'état réel du code avant d'implémenter — le constat date de BKL-246 ([[feedback_backlog_status_drift_verify_code]]).
+
+**Dépend de :** aucune.
 
 ### BKL-259 - [demo/P2] Démontrer les permissions au niveau champ (setPermission) dans la démo
 
