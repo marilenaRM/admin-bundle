@@ -24,12 +24,12 @@ final class HrDashboard extends AbstractDashboard
 {
     public function getTitle(): string
     {
-        return 'Ressources Humaines';
+        return 'dashboard_page.hr.title';
     }
 
     public function getSubtitle(): string
     {
-        return 'Gestion des collaborateurs, contrats et congés';
+        return 'dashboard_page.hr.subtitle';
     }
 
     public function configureFilters(): array

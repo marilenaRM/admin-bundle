@@ -138,7 +138,12 @@ final class AppDashboard extends AbstractDashboard
 }
 ```
 
-Both methods return plain strings, so translation keys and literal text are both accepted; pass a translation key to have it resolved through the standard Twig `trans` filter. The defaults (`nav.dashboard` and `dashboard.subtitle`) are bundle translation keys, kept for backward compatibility when neither method is overridden.
+Both methods return plain strings; the template resolves them as follows:
+
+- A value starting with `nav.` or `dashboard.` is translated in the **LumineAdminBundle** domain — this keeps the defaults (`nav.dashboard`, `dashboard.subtitle`) working when neither method is overridden.
+- Any other value is translated in the application's default **`messages`** domain. When no matching key exists, the Symfony translator returns the value unchanged, so plain literals render as-is.
+
+Recommended pattern for localized dashboards: declare app keys such as `dashboard_page.<slug>.title` / `dashboard_page.<slug>.subtitle` in your `translations/messages.*.yaml` files and return them from the overrides — the demo dashboards follow this scheme. Do **not** start an app key with the `dashboard.` prefix: it would be routed to the bundle domain and render as a raw key.
 
 ## Stats Cards
 

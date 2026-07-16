@@ -145,6 +145,11 @@ note.field.content: Content
 # Dashboard
 dashboard.ecommerce.label: E-commerce
 dashboard.hr.label: 'Human Resources'
+dashboard_page.ecommerce.title: E-commerce
+dashboard_page.ecommerce.subtitle: 'Sales, orders and product catalog tracking'
+dashboard_page.hr.title: 'Human Resources'
+dashboard_page.hr.subtitle: 'Employees, contracts and leave management'
+dashboard_page.weather.subtitle: '7-day forecast — Powered by Open-Meteo (CC BY 4.0)'
 dashboard.widget.departments: Departments
 dashboard.widget.employees: Employees
 dashboard.widget.leave_requests: 'Leave requests'
