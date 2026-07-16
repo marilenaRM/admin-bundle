@@ -1,6 +1,6 @@
 # LumineAdminBundle Backlog
 
-Derniere mise a jour : 2026-07-16 (**BKL-274 livré** : Weather sur API réelle Open-Meteo avec cache + fallback déterministe + tri promu dans l'évaluateur ; débloqué par BKL-275 livré le même jour ; lot « release 0.1.0 » ouvert : BKL-269→273 — LICENSE + branding (BKL-269), tag v0.1.0 + Packagist + recipe Flex (BKL-270), compat Symfony 8 (BKL-271), locales ~20 (BKL-272), ModalAction tooltip (BKL-273))
+Derniere mise a jour : 2026-07-16 (**BKL-274 livré** : Weather sur API réelle Open-Meteo avec cache + fallback déterministe + tri promu dans l'évaluateur ; débloqué par BKL-275 livré le même jour ; **+ BKL-276 ouvert** [i18n/P4] title/subtitle de dashboard traduisibles côté app — constat review PR #319 ; lot « release 0.1.0 » ouvert : BKL-269→273 — LICENSE + branding (BKL-269), tag v0.1.0 + Packagist + recipe Flex (BKL-270), compat Symfony 8 (BKL-271), locales ~20 (BKL-272), ModalAction tooltip (BKL-273))
 
 Ce fichier est la source de suivi operationnelle courante. Il liste les travaux actionnables issus de l'audit mainteneur et de l'etat reel du code.
 
@@ -8,10 +8,11 @@ Les fichiers archives/historiques (`docs/internal/archive/BACKLOG-BUNDLE.md`, `d
 
 ## À faire — 2026-06-30
 
-122 items — 117 ✅ · **5 ouverts** (**lot « release 0.1.0 »** : BKL-269 [release/P1] LICENSE + branding → BKL-270 [release/P1] tag + Packagist + recipe · BKL-271 [infra/P2] compat Symfony 8 · BKL-272 [i18n/P3] locales · BKL-273 [feature/P4] ModalAction tooltip) · **DEC-017 « ORM-agnostique » CLÔTURÉ** : BKL-264 (#312 boot sans `doctrine/orm`) + BKL-265 (#313 critères de filtre neutres) + **BKL-266 livré 2026-07-13** (Export/Import/GlobalSearch/Autocomplete + liste réellement fonctionnels hors Doctrine, branche `feat/bkl-266-agnostic-list-export-search`) · lot « finition vitrine démo » COMPLET : **BKL-259→263 livrés 2026-07-09** · lot « alignement EasyAdmin 5 » BKL-252→258 livré (PR #293–#299)
+123 items — 117 ✅ · **6 ouverts** (**lot « release 0.1.0 »** : BKL-269 [release/P1] LICENSE + branding → BKL-270 [release/P1] tag + Packagist + recipe · BKL-271 [infra/P2] compat Symfony 8 · BKL-272 [i18n/P3] locales · BKL-273 [feature/P4] ModalAction tooltip · BKL-276 [i18n/P4] title/subtitle de dashboard traduisibles côté app) · **DEC-017 « ORM-agnostique » CLÔTURÉ** : BKL-264 (#312 boot sans `doctrine/orm`) + BKL-265 (#313 critères de filtre neutres) + **BKL-266 livré 2026-07-13** (Export/Import/GlobalSearch/Autocomplete + liste réellement fonctionnels hors Doctrine, branche `feat/bkl-266-agnostic-list-export-search`) · lot « finition vitrine démo » COMPLET : **BKL-259→263 livrés 2026-07-09** · lot « alignement EasyAdmin 5 » BKL-252→258 livré (PR #293–#299)
 
 | Priorité | ID | Sujet |
 |---|---|---|
+| i18n P4 | [BKL-276](#bkl-276---i18np4-dashboard--gettitlegetsubtitle-traduisibles-côté-app-domaine-messages) | Dashboard — `getTitle()`/`getSubtitle()` traduisibles côté app (domaine `messages`) : le template ne traduit que les préfixes `nav.`/`dashboard.` (domaine bundle) → les 3 dashboards démo sont en littéraux FR non localisés (constat review PR #319) |
 | release P1 | [BKL-269](#bkl-269---releasep1-préparation-open-source--license-mit--branding-readme--métadonnées-composer) | **Lot « release 0.1.0 »** — fichier `LICENSE` MIT manquant (badge README = lien mort) + branding README (titre « AdminBundle » pré-rename) + métadonnées composer.json pour la fiche Packagist |
 | release P1 | [BKL-270](#bkl-270---releasep1-release-v010--tag-semver--release-github--publication-packagist--recipe-flex) | **Lot « release 0.1.0 »** — premier tag `v0.1.0` + release GitHub + section CHANGELOG + publication Packagist + soumission recipe Flex à recipes-contrib |
 | infra P2 | [BKL-271](#bkl-271---infrap2-compatibilité-symfony-8) | Compatibilité Symfony 8 — élargir les contraintes `^6.4\|^7.0` à `^8.0`, matrice CI multi-versions, dépréciations (parité EasyAdmin 5 qui couvre 6.4→8) |
@@ -4089,6 +4090,22 @@ Le contexte initial (ci-dessous) est conservé pour mémoire.
 ### BKL-268 - [infra/P4] [review-debt] Extraire `buildGenericDataQuery` dans `AbstractResource` (DRY liste/export)
 
 **Statut : ✅ Livré et mergé (2026-07-13, PR #316, branche `fix/bkl-268-extract-buildgenericdataquery`)** — `AbstractResource::buildGenericDataQuery(FieldCollection, array): GenericDataQuery` extrait (symétrique à `buildFilteredQueryBuilder`), consommé par `ResourceListComponent::buildGenericDataQuery()` (devenu un wrapper qui pré-résout le fallback reorderable) et la branche `$em === null` d'`AdminController::export()`. Extraction pure, comportement inchangé (chemin Doctrine intact). Test de caractérisation d'abord (`BuildGenericDataQueryCharacterizationTest`, 13 tests couvrant les deux branches `$em === null` : soft-delete/recherche OR/filtre/tri, via le vrai `InMemoryDataProvider`). Suite 2489 verts. Dette de revue BKL-266 (finding 3).  `ResourceListComponent::buildGenericDataQuery()` et la branche `$em === null` d'`AdminController::export()` construisent toutes deux un `GenericDataQuery` neutre (garde soft-delete `IsNull`, recherche OR `Contains`, boucle de filtres via `$filter->apply()`, résolution du tri) — ~30 lignes quasi-identiques. Extraire vers `AbstractResource::buildGenericDataQuery(FieldCollection $fields, array $criteria): GenericDataQuery` (symétrique à `buildFilteredQueryBuilder`). **Pré-requis bloquant :** aucun test comportemental ne couvre aujourd'hui ces deux blocs (`ResourceListComponentTest` construit toujours avec un EM ; le test d'export appelle `ExportService::streamCsv` avec une query montée à la main). Ajouter d'abord un test de caractérisation des deux branches (`$em === null`, exerçant soft-delete + recherche + filtre + tri), **puis** extraire. **Dépend de :** BKL-266.
+
+### BKL-276 - [i18n/P4] Dashboard — getTitle()/getSubtitle() traduisibles côté app (domaine messages)
+
+Statut : ouvert
+
+Constat (review PR #319, 2026-07-16) : `templates/dashboard.html.twig:4-8` ne passe `dashboard_title`/`dashboard_subtitle` par `|trans` que si la valeur commence par `nav.` ou `dashboard.`, et uniquement dans le domaine **LumineAdminBundle**. Un dashboard d'app n'a donc **aucun chemin supporté** vers un titre/sous-titre localisé depuis ses propres fichiers de traduction (domaine `messages`) — une clé app s'affiche en clé brute. Conséquence dans la démo (bilingue en/fr avec locale switcher) : les 3 dashboards (`AppDashboard` « Suivi des ventes… », `HrDashboard` « Gestion des collaborateurs… », `WeatherDashboard` « Prévisions sur 7 jours — Powered by Open-Meteo (CC BY 4.0) ») sont en littéraux français — un visiteur EN les voit en FR.
+
+**Comportement attendu :**
+
+1. **Bundle** (`templates/dashboard.html.twig`) : conserver le comportement actuel pour les préfixes `nav.`/`dashboard.` (domaine bundle, rétrocompat), et pour toute autre valeur passer par `|trans` dans le domaine **`messages`** — le translator Symfony renvoyant l'id tel quel quand la clé n'existe pas, les littéraux existants (« E-commerce »…) restent rendus à l'identique : **zéro BC break**. Les deux points de rendu passent déjà par les variables `_dashboard_title`/`_dashboard_subtitle` (block `title` ligne 10 + `<h1>`/`<p>` lignes 24-25) → un seul point de changement.
+2. **Démo** : migrer les 3 dashboards vers des clés `messages` en/fr (naming cohérent, ex. `dashboard_page.<slug>.title`/`.subtitle`) ; la valeur Weather conserve l'attribution « Powered by Open-Meteo (CC BY 4.0) » dans les DEUX locales (obligation de licence).
+3. **Tests** : (a) rendu localisé du titre/sous-titre en et fr (fonctionnel avec bascule de locale) ; (b) non-régression : un littéral sans clé correspondante est rendu verbatim ; (c) les clés préfixées `nav.`/`dashboard.` continuent de résoudre dans le domaine bundle.
+
+**Contraintes :** aucun BC break (littéraux et clés bundle inchangés au rendu) ; apostrophes FR → guillemets doubles YAML ; parité clés en/fr ; c'est un changement de template bundle → suite complète en gate.
+
+**Dépend de :** aucune (constat issu de BKL-274/PR #319, indépendant).
 
 ### BKL-269 - [release/P1] Préparation open-source : LICENSE MIT + branding README + métadonnées composer
 
