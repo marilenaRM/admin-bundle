@@ -97,6 +97,9 @@ final class ResourceListComponent
 
     private ?int $total = null;
 
+    // BKL-275: memoized per-resource routing decision (see shouldUseGenericQuery()).
+    private ?bool $useGenericQuery = null;
+
     /** @var list<array<string, mixed>>|null */
     private ?array $rows = null;
 
@@ -302,7 +305,9 @@ final class ResourceListComponent
         // QueryBuilder callback); building aggregation in the bundle would
         // violate the "no query engine in src/" guardrail, so this stays
         // degraded (empty) without doctrine/orm — documented, not a bug.
-        if ($this->em === null) {
+        // BKL-275: also degraded for a transient resource (tabs need a
+        // Doctrine join, unavailable on the neutral query path).
+        if ($this->shouldUseGenericQuery()) {
             return [];
         }
 
@@ -461,7 +466,8 @@ final class ResourceListComponent
         // BKL-266: without doctrine/orm, the count now queries through the
         // injected DataProviderInterface using a neutral GenericDataQuery
         // (see buildGenericDataQuery()) instead of degrading to 0.
-        if ($this->em === null) {
+        // BKL-275: also routed here when the resource's entity is transient.
+        if ($this->shouldUseGenericQuery()) {
             return $this->total = $this->dataProvider->countCollection($this->buildGenericDataQuery());
         }
 
@@ -610,7 +616,9 @@ final class ResourceListComponent
         // bundle would violate the "no query engine in src/" guardrail, so
         // this stays degraded (empty) without doctrine/orm — documented, not
         // a bug.
-        if ($this->em === null) {
+        // BKL-275: also degraded for a transient resource (would otherwise
+        // call buildQueryBuilder() on a non-Doctrine-mapped class).
+        if ($this->shouldUseGenericQuery()) {
             return $this->summaries = [];
         }
 
@@ -991,6 +999,25 @@ final class ResourceListComponent
     }
 
     /**
+     * BKL-275: routes a resource onto the neutral GenericDataQuery path when
+     * there is no EntityManager, or when the resource's entity class is not
+     * Doctrine-mapped (a transient DTO). Memoized per instance since
+     * isTransient() is not free and this is called from several read paths.
+     */
+    private function shouldUseGenericQuery(): bool
+    {
+        if ($this->useGenericQuery !== null) {
+            return $this->useGenericQuery;
+        }
+
+        if ($this->em === null) {
+            return $this->useGenericQuery = true;
+        }
+
+        return $this->useGenericQuery = $this->em->getMetadataFactory()->isTransient($this->getResource()->getEntityClass());
+    }
+
+    /**
      * BKL-266: neutral counterpart to buildQueryBuilder(), used when
      * $this->em is null. Delegates to AbstractResource::buildGenericDataQuery()
      * (BKL-268) so getTotal()/getPageEntities() can execute through the
@@ -1060,7 +1087,8 @@ final class ResourceListComponent
         // BKL-266: without doctrine/orm, the page now queries through the
         // injected DataProviderInterface using a neutral GenericDataQuery
         // (see buildGenericDataQuery()) instead of degrading to an empty list.
-        if ($this->em === null) {
+        // BKL-275: also routed here when the resource's entity is transient.
+        if ($this->shouldUseGenericQuery()) {
             $this->normalizePage();
             $query = $this->buildGenericDataQuery();
             $query->setPage($this->page, $this->getPerPage());

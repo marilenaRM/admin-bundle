@@ -238,6 +238,17 @@ The container compiles and boots without `doctrine/orm` installed. The core serv
   - The list's summary row and per-tab badge counts (`getSummaries()`/`getTabBadgeCounts()`) are Doctrine SQL aggregates and render empty without `doctrine/orm` (the list rows themselves are agnostic).
   - On the agnostic list/export path, table tabs (a Doctrine `QueryBuilder` callback) and relation (dotted-field) filters/sorts require a Doctrine join and are unsupported; simple scalar criteria work.
 
+The neutral path is not only for EM-less applications: a resource whose entity class is **not Doctrine-mapped** (a DTO) is routed through `GenericDataQuery` even when `doctrine/orm` is installed. The routing is decided per resource via `ClassMetadataFactory::isTransient()` — mapped entities keep the Doctrine path unchanged, transient classes get the agnostic path (with the same graceful degradations as above: adjacent-record navigation, summary row and tab badges are disabled for them).
+
+#### `InMemoryCriteriaEvaluator`
+
+`Sensiolabs\LumineAdminBundle\DataProvider\InMemoryCriteriaEvaluator` executes a `GenericDataQuery` criteria tree against plain PHP objects, so a custom provider (in-memory, remote API, file-based) never has to re-translate the criteria model:
+
+- `matches(GenericDataQuery $query, object $record): bool` — evaluates the query's recorded expressions against one record. Simple comparisons and `AND`/`OR` composites are supported; association and collection criteria throw a `\LogicException` (they require a join semantics no in-memory evaluation can honour). Backed-enum record values are compared by their backing value.
+- `propertyName(string $field, string $alias): string` — strips the query alias from a criteria field path (`e.city` → `city`) to resolve the record property.
+
+The demo `WeatherDataProvider` is the reference consumer: it filters with `matches()`, then applies the query's sorts and pagination itself.
+
 To register a custom data provider, implement the interface and declare the service in `config/services.yaml`, explicitly aliasing `DataProviderInterface` to your implementation:
 
 ```php

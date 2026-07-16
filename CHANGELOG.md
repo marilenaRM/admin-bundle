@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Demo app: field-level permissions (`setPermission()` with a role and with an `Expression`) demonstrated on `EmployeeResource`/`UserResource`, with a dedicated `ROLE_HR` demo user (BKL-259)
 - Demo app: action lifecycle hooks (`before()`/`after()`), a colored action badge (`withBadgeColor()`) and real `NotificationService` dispatch demonstrated on order cancellation (BKL-260)
 - Demo app: enriched Weather fixtures (10 cities × 7-day forecast) plus a data-driven Weather dashboard with line/bar/pie charts and aggregate stat cards (BKL-263)
+- `Sensiolabs\LumineAdminBundle\DataProvider\InMemoryCriteriaEvaluator` — public in-memory executor for a `GenericDataQuery` criteria tree (promoted from the test fixtures), reusable by custom in-memory/remote/file data providers; backed-enum record values compare by their backing value (BKL-275)
 
 ### Changed
 
@@ -42,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Migrated the last inline `style` attribute in a bundle template (`infolist/_entry.html.twig`) to a CSS custom property consumed by a utility class, keeping bundle and demo templates free of static inline styles (BKL-262, `/twig-declass`)
 - The ORM-agnostic autocomplete path now restricts its search allowlist to text fields via the new `ResourceMetadataInterface::isTextSearchable()`, matching the Doctrine path (previously any non-association mapped field was searchable) (BKL-267)
 - Extracted the duplicated ORM-agnostic query construction from the resource-list and export paths into `AbstractResource::buildGenericDataQuery()`, symmetric to `buildFilteredQueryBuilder()` (BKL-268)
+- A resource whose entity class is not Doctrine-mapped (a DTO) now routes through the neutral `GenericDataQuery` path at every decision point (list, count, export, adjacent-record navigation, global search, autocomplete; summary row and tab badges degrade to empty) even when `doctrine/orm` is installed, decided per resource via `ClassMetadataFactory::isTransient()`; the demo Weather domain drops its `setWeatherCriteria()`/empty-QueryBuilder side-channel and executes the neutral query through the promoted evaluator (BKL-275)
 
 ---
 

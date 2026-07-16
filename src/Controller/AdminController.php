@@ -569,13 +569,14 @@ final class AdminController extends AbstractController
             'tab' => $request->query->getString('tab'),
         ];
 
-        if ($this->em !== null) {
+        if ($this->em !== null && !$this->em->getMetadataFactory()->isTransient($resource->getEntityClass())) {
             $query = new DoctrineDataQuery($resource->buildFilteredQueryBuilder($this->em, $allFields, $criteria));
         } else {
             // BKL-266: agnostic export query (no doctrine/orm). BKL-268: delegates
             // to AbstractResource::buildGenericDataQuery(), shared with the neutral
             // list path; tab narrowing and relation filters/sorts require Doctrine
             // and are unsupported here (documented degradation).
+            // BKL-275: also routed here when the resource's entity is transient.
             $query = $resource->buildGenericDataQuery($allFields, $criteria);
         }
 
@@ -1154,7 +1155,9 @@ final class AdminController extends AbstractController
     private function findAdjacentRecords(AbstractResource $resource, object $entity, Request $request): array
     {
         // BKL-264: adjacent-record navigation walks a Doctrine query; disabled without doctrine/orm.
-        if ($this->em === null) {
+        // BKL-275: also disabled for a transient resource (buildFilteredQueryBuilder()
+        // would call $em->getClassMetadata() on a non-Doctrine-mapped class and throw).
+        if ($this->em === null || $this->em->getMetadataFactory()->isTransient($resource->getEntityClass())) {
             return ['prev' => null, 'next' => null];
         }
 
