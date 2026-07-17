@@ -10,6 +10,7 @@ use Sensiolabs\LumineAdminBundle\Security\AdminAuthorizationSubject;
 use Sensiolabs\LumineAdminBundle\Security\AdminPermission;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
+use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
 final class UserAdminVoter extends Voter
@@ -25,7 +26,7 @@ final class UserAdminVoter extends Voter
             && AdminPermission::tryFrom($attribute) !== null;
     }
 
-    protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token): bool
+    protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
     {
         if (!$subject instanceof AdminAuthorizationSubject) {
             return false;

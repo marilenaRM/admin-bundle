@@ -1,5 +1,5 @@
 {% set colsMap = {2: 'grid gap-4 grid-cols-2', 3: 'grid gap-4 grid-cols-3', 4: 'grid gap-4 grid-cols-4'} %}
-{% set innerClass = section.getColumns > 1 ? (colsMap[section.getColumns] ?? 'grid gap-4 grid-cols-' ~ section.getColumns) : 'space-y-5' %}
+{% set innerClass = section.getColumns > 1 ? (colsMap[section.getColumns] ?? ('grid gap-4 grid-cols-' ~ section.getColumns)) : 'space-y-5' %}
 
 {% macro field_row(formField) %}
     {% if not formField.rendered %}
