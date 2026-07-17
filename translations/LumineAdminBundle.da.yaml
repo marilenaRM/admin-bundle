@@ -1,0 +1,237 @@
+action.new: Ny
+action.create: Opret
+action.edit: Rediger
+action.save: Gem
+action.delete: Slet
+action.restore: Gendan
+action.force_delete: "Slet permanent"
+action.force_delete_confirm: "Denne handling kan ikke fortrydes. Posten slettes permanent fra databasen og kan ikke gendannes."
+action.replicate: Dupliker
+action.cancel: Annuller
+action.reset: Nulstil
+action.back: Tilbage
+action.show: Vis
+action.export: Eksporter
+action.export_csv: "Eksporter CSV"
+action.export_xlsx: "Eksporter Excel"
+action.import: "Importer CSV"
+action.save_and_continue: "Gem og fortsæt redigering"
+action.save_and_new: "Gem og opret en ny"
+action.save_and_show: "Gem og vis"
+action.prev: Forrige
+action.next: Næste
+
+nav.dashboard: Oversigt
+nav.dashboards: Oversigter
+nav.resources: Ressourcer
+nav.logout: Log ud
+
+impersonation.label: "Skift bruger"
+impersonation.placeholder: "E-mail eller brugernavn…"
+impersonation.switch: "Skift"
+impersonation.active: "Identitetsskift aktivt"
+impersonation.exit: "Afslut identitetsskift"
+
+language.switch: "Skift sprog"
+language.english: Engelsk
+language.french: Fransk
+
+theme.toggle: "Skift mørk tilstand"
+
+dashboard.subtitle: "Overblik over dine ressourcer"
+dashboard.no_resource: "Ingen ressource konfigureret"
+dashboard.run_command: Kør
+dashboard.run_command_suffix: "for at komme i gang."
+dashboard.no_widget: "Ingen widget konfigureret på din oversigt."
+
+dashboard.filter.apply: Anvend
+dashboard.filter.reset: Nulstil
+dashboard.filter.all: Alle
+
+resource.count_singular: "%count% post i alt"
+resource.count_plural: "%count% poster i alt"
+
+placeholder.search: "Søg…"
+
+table.empty: "Ingen poster endnu"
+table.no_results: 'Ingen resultater for "%query%"'
+table.actions_header: Handlinger
+table.summary_page: "Denne side"
+table.summary_total: "Filtreret i alt"
+table.columns: Kolonner
+table.columns_legend: "Vælg synlige kolonner"
+
+pagination.page: Side
+pagination.of: af
+pagination.previous: "← Forrige"
+pagination.next: "Næste →"
+
+modal_action.submit: "Send"
+
+modal.confirm_deletion: "Bekræft sletning"
+modal.delete_warning: "Denne handling kan ikke fortrydes. Posten slettes permanent."
+modal.confirm_action: "Bekræft handling"
+modal.action_warning: "Denne handling anvendes på de valgte poster. Fortsæt?"
+modal.record_action_warning: "Kontroller formularværdierne, før du bekræfter denne handling."
+
+status.loading: "Indlæser…"
+list.poll.pause: "Sæt automatisk opdatering på pause"
+list.poll.resume: "Genoptag automatisk opdatering"
+list.poll.interval: "Automatisk opdatering: %s%s"
+
+page.detail: Detalje
+
+flash.created: '"%label%" blev oprettet.'
+flash.updated: '"%label%" blev opdateret.'
+flash.deleted: "Posten blev slettet."
+flash.soft_deleted: "Posten blev flyttet til papirkurven."
+flash.restored: "Posten blev gendannet."
+flash.force_deleted: "Posten blev slettet permanent."
+flash.replicated: '"%label%" blev dupliceret.'
+flash.dismiss: "Luk"
+
+filter.label: Filtre
+filter.any: Enhver
+filter.yes: "Ja"
+filter.no: "Nej"
+filter.reset: "Nulstil filtre"
+filter.min: "Min"
+filter.max: "Maks"
+filter.query_builder.match: Match
+filter.query_builder.combinator: Regelkombinator
+filter.query_builder.all: alle
+filter.query_builder.any: en hvilken som helst
+filter.query_builder.rules: "af følgende regler"
+filter.query_builder.field: Felt
+filter.query_builder.operator: Operator
+filter.query_builder.value: Værdi
+filter.query_builder.add_rule: "Tilføj regel"
+filter.query_builder.remove: Fjern
+filter.query_builder.remove_rule: "Fjern regel"
+filter.query_builder.operator.equals: "er lig med"
+filter.query_builder.operator.not_equals: "er ikke lig med"
+filter.query_builder.operator.contains: indeholder
+filter.query_builder.operator.not_contains: "indeholder ikke"
+filter.query_builder.operator.starts_with: "starter med"
+filter.query_builder.operator.ends_with: "slutter med"
+filter.query_builder.operator.greater_than: "er større end"
+filter.query_builder.operator.greater_than_or_equal: "er større end eller lig med"
+filter.query_builder.operator.less_than: "er mindre end"
+filter.query_builder.operator.less_than_or_equal: "er mindre end eller lig med"
+filter.query_builder.operator.is_null: "er tom"
+filter.query_builder.operator.is_not_null: "er ikke tom"
+filter.query_builder.operator.is_true: "er sand"
+filter.query_builder.operator.is_false: "er falsk"
+filter.panel.collapse: "Skjul filtre"
+filter.panel.expand: "Udvid filtre"
+filter.active_count: "%count% aktive filter(e)"
+
+soft_delete.show_deleted: "Vis slettede"
+
+collection.add: "Tilføj post"
+
+wizard.previous: Forrige
+wizard.next: Næste
+
+section.collapse: "Skjul sektion"
+section.expand: "Udvid sektion"
+
+bulk.items_selected: "element(er) valgt"
+bulk.clear: "Ryd valg"
+flash.bulk_done: "Massehandlingen blev udført."
+flash.bulk_action_error: "Der opstod en uventet fejl under massehandlingen. Prøv igen."
+
+tags.add_tag: "Tilføj tag"
+tags.remove_tag: "Fjern %tag%"
+tags.add_placeholder: "Tilføj et tag…"
+slug.regenerate: "Regenerer slug"
+showcase.title: "Demonstrerede funktioner"
+password.show_toggle: "Vis adgangskode"
+password.hide_toggle: "Skjul adgangskode"
+form.password_label: "Adgangskode"
+form.password_confirm_label: "Bekræft adgangskode"
+form.password_mismatch_error: "Adgangskoderne stemmer ikke overens."
+rich_text.bold: "Fed"
+rich_text.italic: "Kursiv"
+rich_text.underline: "Understreget"
+rich_text.strike: "Gennemstreget"
+rich_text.ordered_list: "Nummereret liste"
+rich_text.unordered_list: "Punktopstilling"
+bulk.delete_selection: "Slet valg"
+bulk.force_delete_selection: "Slet valg permanent"
+flash.modal_action_done: '"%label%" blev udført.'
+flash.modal_action_error: "Der opstod en uventet fejl. Prøv igen."
+flash.import_done: "%count% række(r) blev importeret."
+
+import.title: "Importer CSV"
+import.choose_file: "Vælg en CSV-fil"
+import.expected_columns: "Forventede kolonner"
+import.submit: "Importer"
+import.results: "Importresultater"
+import.success_count: "%count% række(r) importeret"
+import.error_count: "%count% fejl"
+import.errors_title: "Fejl"
+import.no_errors: "Ingen fejl — import gennemført."
+import.error.line: "Linje %line%: %message%"
+import.error.invalid_file: "Ingen gyldig fil blev uploadet."
+import.error.invalid_configuration: "ImportAction er ikke korrekt konfigureret (manglende kolonner eller handler)."
+import.error.open_file: "Den uploadede fil kunne ikke åbnes."
+import.error.batch_flush_failed: "Batch-gemning fejlede ved linje %line%: %message%. Import stoppet."
+import.error.final_flush_failed: "Endelig gemning fejlede: %message%. Import stoppet."
+import.error.more_errors: "+%count% flere fejl vises ikke."
+import.dry_run_badge: "Prøvekørsel — ingen data blev gemt"
+flash.relation_created: "Relateret post blev oprettet."
+flash.relation_updated: "Relateret post blev opdateret."
+flash.relation_deleted: "Relateret post blev slettet."
+relation.add: "Tilføj"
+relation.empty: "Ingen relaterede poster endnu"
+relation.view_all: "Vis alle"
+global_search.placeholder: "Global søgning…"
+global_search.no_results: 'Ingen resultater for "%term%"'
+global_search.max_per_resource: "Viser op til 5 resultater pr. ressource"
+table_tab.all: Alle
+autocomplete.placeholder: "Skriv for at søge…"
+autocomplete.no_results: "Ingen resultater"
+autocomplete.remove_label: "Fjern __item__"
+inline_create.submit: "Opret"
+inline_create.add_new: "Opret ny"
+inline_create.title: "Ny %label%"
+inline_create.cancel: "Annuller"
+inline_create.error: "Der opstod en fejl. Prøv igen."
+repeater.add: "Tilføj række"
+repeater.remove: "Fjern række"
+repeater.total: "I alt"
+repeater.empty: "Ingen rækker endnu"
+media_upload.pick_files: "Vælg filer"
+media_upload.remove_file: "Fjern %filename%"
+media_upload.drag_handle: "Træk for at omarrangere"
+media_upload.files_selected: "%count% fil(er) valgt"
+media_upload.max_files_exceeded: "Maksimalt %max% fil(er) tilladt"
+boolean.switch_on: "Aktiveret"
+boolean.switch_off: "Deaktiveret"
+field.copy.button: "Kopier værdi"
+field.copy.success: "Kopieret!"
+field.copy.error: "Kopiering mislykkedes"
+builder.add_block: "Tilføj blok"
+builder.choose_type: "Vælg blokktype"
+builder.remove_block: "Fjern blok"
+builder.move_up: "Flyt op"
+builder.move_down: "Flyt ned"
+builder.no_blocks: "Ingen blokke endnu"
+notifications.title: "Notifikationer"
+notifications.toggle: "Vis notifikationer"
+notifications.empty: "Ingen notifikationer"
+notifications.mark_all_read: "Marker alle som læst"
+notifications.clear_all: "Ryd alle"
+
+modal_crud.title: "Post"
+modal_crud.create_title: "Opret"
+modal_crud.edit_title: "Rediger"
+
+group.label: "Grupper efter"
+group.none: "Ingen gruppering"
+group.empty: "(tom)"
+group.direction: "Grupperingsretning"
+group.dir.asc: "A → Å"
+group.dir.desc: "Å → A"
+group.grouped_by: "Grupperet efter: %field%"

@@ -1,0 +1,237 @@
+action.new: Yeni
+action.create: Oluştur
+action.edit: Düzenle
+action.save: Kaydet
+action.delete: Sil
+action.restore: Geri yükle
+action.force_delete: "Kalıcı olarak sil"
+action.force_delete_confirm: "Bu işlem geri alınamaz. Kayıt veritabanından kalıcı olarak silinecek ve kurtarılamayacaktır."
+action.replicate: Çoğalt
+action.cancel: İptal
+action.reset: Sıfırla
+action.back: Geri
+action.show: Görüntüle
+action.export: Dışa aktar
+action.export_csv: "CSV olarak dışa aktar"
+action.export_xlsx: "Excel olarak dışa aktar"
+action.import: "CSV içe aktar"
+action.save_and_continue: "Kaydet ve düzenlemeye devam et"
+action.save_and_new: "Kaydet ve yenisini oluştur"
+action.save_and_show: "Kaydet ve görüntüle"
+action.prev: Önceki
+action.next: Sonraki
+
+nav.dashboard: Panel
+nav.dashboards: Paneller
+nav.resources: Kaynaklar
+nav.logout: Çıkış yap
+
+impersonation.label: "Kullanıcı değiştir"
+impersonation.placeholder: "E-posta veya kullanıcı adı…"
+impersonation.switch: "Değiştir"
+impersonation.active: "Kullanıcı taklidi aktif"
+impersonation.exit: "Kullanıcı taklidinden çık"
+
+language.switch: "Dili değiştir"
+language.english: İngilizce
+language.french: Fransızca
+
+theme.toggle: "Koyu modu değiştir"
+
+dashboard.subtitle: "Kaynaklarınıza genel bakış"
+dashboard.no_resource: "Yapılandırılmış kaynak yok"
+dashboard.run_command: Çalıştırın
+dashboard.run_command_suffix: "başlamak için."
+dashboard.no_widget: "Panelinizde yapılandırılmış widget yok."
+
+dashboard.filter.apply: Uygula
+dashboard.filter.reset: Sıfırla
+dashboard.filter.all: Tümü
+
+resource.count_singular: "toplam %count% kayıt"
+resource.count_plural: "toplam %count% kayıt"
+
+placeholder.search: "Ara…"
+
+table.empty: "Henüz kayıt yok"
+table.no_results: "\"%query%\" için sonuç bulunamadı"
+table.actions_header: İşlemler
+table.summary_page: "Bu sayfa"
+table.summary_total: "Filtrelenmiş toplam"
+table.columns: Sütunlar
+table.columns_legend: "Görünür sütunları seçin"
+
+pagination.page: Sayfa
+pagination.of: /
+pagination.previous: "← Önceki"
+pagination.next: "Sonraki →"
+
+modal_action.submit: "Gönder"
+
+modal.confirm_deletion: "Silmeyi onayla"
+modal.delete_warning: "Bu işlem geri alınamaz. Kayıt kalıcı olarak silinecektir."
+modal.confirm_action: "İşlemi onayla"
+modal.action_warning: "Bu işlem seçilen kayıtlara uygulanacaktır. Devam edilsin mi?"
+modal.record_action_warning: "Bu işlemi onaylamadan önce form değerlerini kontrol edin."
+
+status.loading: "Yükleniyor…"
+list.poll.pause: "Otomatik yenilemeyi duraklat"
+list.poll.resume: "Otomatik yenilemeyi sürdür"
+list.poll.interval: "Otomatik yenileme: %s%s"
+
+page.detail: Detay
+
+flash.created: "\"%label%\" başarıyla oluşturuldu."
+flash.updated: "\"%label%\" başarıyla güncellendi."
+flash.deleted: "Kayıt başarıyla silindi."
+flash.soft_deleted: "Kayıt çöp kutusuna taşındı."
+flash.restored: "Kayıt başarıyla geri yüklendi."
+flash.force_deleted: "Kayıt kalıcı olarak silindi."
+flash.replicated: "\"%label%\" başarıyla çoğaltıldı."
+flash.dismiss: "Kapat"
+
+filter.label: Filtreler
+filter.any: Herhangi biri
+filter.yes: "Evet"
+filter.no: "Hayır"
+filter.reset: "Filtreleri sıfırla"
+filter.min: "Min"
+filter.max: "Maks"
+filter.query_builder.match: Eşleşme
+filter.query_builder.combinator: Kural bağlacı
+filter.query_builder.all: tümü
+filter.query_builder.any: herhangi biri
+filter.query_builder.rules: "aşağıdaki kurallardan"
+filter.query_builder.field: Alan
+filter.query_builder.operator: Operatör
+filter.query_builder.value: Değer
+filter.query_builder.add_rule: "Kural ekle"
+filter.query_builder.remove: Kaldır
+filter.query_builder.remove_rule: "Kuralı kaldır"
+filter.query_builder.operator.equals: "eşittir"
+filter.query_builder.operator.not_equals: "eşit değildir"
+filter.query_builder.operator.contains: içerir
+filter.query_builder.operator.not_contains: "içermez"
+filter.query_builder.operator.starts_with: "ile başlar"
+filter.query_builder.operator.ends_with: "ile biter"
+filter.query_builder.operator.greater_than: "büyüktür"
+filter.query_builder.operator.greater_than_or_equal: "büyük veya eşittir"
+filter.query_builder.operator.less_than: "küçüktür"
+filter.query_builder.operator.less_than_or_equal: "küçük veya eşittir"
+filter.query_builder.operator.is_null: "boştur"
+filter.query_builder.operator.is_not_null: "boş değildir"
+filter.query_builder.operator.is_true: "doğrudur"
+filter.query_builder.operator.is_false: "yanlıştır"
+filter.panel.collapse: "Filtreleri daralt"
+filter.panel.expand: "Filtreleri genişlet"
+filter.active_count: "%count% etkin filtre"
+
+soft_delete.show_deleted: "Silinenleri göster"
+
+collection.add: "Kayıt ekle"
+
+wizard.previous: Önceki
+wizard.next: Sonraki
+
+section.collapse: "Bölümü daralt"
+section.expand: "Bölümü genişlet"
+
+bulk.items_selected: "öğe seçildi"
+bulk.clear: "Seçimi temizle"
+flash.bulk_done: "Toplu işlem başarıyla tamamlandı."
+flash.bulk_action_error: "Toplu işlem çalıştırılırken beklenmeyen bir hata oluştu. Lütfen tekrar deneyin."
+
+tags.add_tag: "Etiket ekle"
+tags.remove_tag: "%tag% kaldır"
+tags.add_placeholder: "Etiket ekle…"
+slug.regenerate: "Slug'ı yeniden oluştur"
+showcase.title: "Sergilenen özellikler"
+password.show_toggle: "Şifreyi göster"
+password.hide_toggle: "Şifreyi gizle"
+form.password_label: "Şifre"
+form.password_confirm_label: "Şifreyi onayla"
+form.password_mismatch_error: "Şifreler eşleşmiyor."
+rich_text.bold: "Kalın"
+rich_text.italic: "İtalik"
+rich_text.underline: "Altı çizili"
+rich_text.strike: "Üstü çizili"
+rich_text.ordered_list: "Numaralı liste"
+rich_text.unordered_list: "Madde işaretli liste"
+bulk.delete_selection: "Seçimi sil"
+bulk.force_delete_selection: "Seçimi kalıcı olarak sil"
+flash.modal_action_done: "\"%label%\" başarıyla tamamlandı."
+flash.modal_action_error: "Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin."
+flash.import_done: "%count% satır başarıyla içe aktarıldı."
+
+import.title: "CSV içe aktar"
+import.choose_file: "Bir CSV dosyası seçin"
+import.expected_columns: "Beklenen sütunlar"
+import.submit: "İçe aktar"
+import.results: "İçe aktarma sonuçları"
+import.success_count: "%count% satır içe aktarıldı"
+import.error_count: "%count% hata"
+import.errors_title: "Hatalar"
+import.no_errors: "Hata yok — içe aktarma başarılı."
+import.error.line: "Satır %line%: %message%"
+import.error.invalid_file: "Geçerli bir dosya yüklenmedi."
+import.error.invalid_configuration: "ImportAction düzgün yapılandırılmamış (sütunlar veya işleyici eksik)."
+import.error.open_file: "Yüklenen dosya açılamadı."
+import.error.batch_flush_failed: "Satır %line%'de toplu kaydetme başarısız oldu: %message%. İçe aktarma durduruldu."
+import.error.final_flush_failed: "Son kaydetme başarısız oldu: %message%. İçe aktarma durduruldu."
+import.error.more_errors: "Gösterilmeyen %count% hata daha var."
+import.dry_run_badge: "Deneme çalıştırması — veri kaydedilmedi"
+flash.relation_created: "İlişkili kayıt başarıyla oluşturuldu."
+flash.relation_updated: "İlişkili kayıt başarıyla güncellendi."
+flash.relation_deleted: "İlişkili kayıt başarıyla silindi."
+relation.add: "Ekle"
+relation.empty: "Henüz ilişkili kayıt yok"
+relation.view_all: "Tümünü görüntüle"
+global_search.placeholder: "Genel arama…"
+global_search.no_results: "\"%term%\" için sonuç bulunamadı"
+global_search.max_per_resource: "Kaynak başına en fazla 5 sonuç gösteriliyor"
+table_tab.all: Tümü
+autocomplete.placeholder: "Aramak için yazın…"
+autocomplete.no_results: "Sonuç yok"
+autocomplete.remove_label: "__item__ kaldır"
+inline_create.submit: "Oluştur"
+inline_create.add_new: "Yeni oluştur"
+inline_create.title: "Yeni %label%"
+inline_create.cancel: "İptal"
+inline_create.error: "Bir hata oluştu. Lütfen tekrar deneyin."
+repeater.add: "Satır ekle"
+repeater.remove: "Satırı kaldır"
+repeater.total: "Toplam"
+repeater.empty: "Henüz satır yok"
+media_upload.pick_files: "Dosya seç"
+media_upload.remove_file: "%filename% kaldır"
+media_upload.drag_handle: "Yeniden sıralamak için sürükleyin"
+media_upload.files_selected: "%count% dosya seçildi"
+media_upload.max_files_exceeded: "En fazla %max% dosyaya izin verilir"
+boolean.switch_on: "Etkin"
+boolean.switch_off: "Devre dışı"
+field.copy.button: "Değeri kopyala"
+field.copy.success: "Kopyalandı!"
+field.copy.error: "Kopyalama başarısız"
+builder.add_block: "Blok ekle"
+builder.choose_type: "Blok türünü seçin"
+builder.remove_block: "Bloğu kaldır"
+builder.move_up: "Yukarı taşı"
+builder.move_down: "Aşağı taşı"
+builder.no_blocks: "Henüz blok yok"
+notifications.title: "Bildirimler"
+notifications.toggle: "Bildirimleri görüntüle"
+notifications.empty: "Bildirim yok"
+notifications.mark_all_read: "Tümünü okundu olarak işaretle"
+notifications.clear_all: "Tümünü temizle"
+
+modal_crud.title: "Kayıt"
+modal_crud.create_title: "Oluştur"
+modal_crud.edit_title: "Düzenle"
+
+group.label: "Gruplandırma ölçütü"
+group.none: "Gruplandırma yok"
+group.empty: "(boş)"
+group.direction: "Gruplandırma yönü"
+group.dir.asc: "A → Z"
+group.dir.desc: "Z → A"
+group.grouped_by: "Şuna göre gruplandı: %field%"

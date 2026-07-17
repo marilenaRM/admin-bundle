@@ -1,0 +1,237 @@
+action.new: Νέο
+action.create: Δημιουργία
+action.edit: Επεξεργασία
+action.save: Αποθήκευση
+action.delete: Διαγραφή
+action.restore: Επαναφορά
+action.force_delete: "Οριστική διαγραφή"
+action.force_delete_confirm: "Αυτή η ενέργεια είναι μη αναστρέψιμη. Η εγγραφή θα διαγραφεί οριστικά από τη βάση δεδομένων και δεν μπορεί να ανακτηθεί."
+action.replicate: Αναπαραγωγή
+action.cancel: Ακύρωση
+action.reset: Επαναφορά
+action.back: Πίσω
+action.show: Προβολή
+action.export: Εξαγωγή
+action.export_csv: "Εξαγωγή CSV"
+action.export_xlsx: "Εξαγωγή Excel"
+action.import: "Εισαγωγή CSV"
+action.save_and_continue: "Αποθήκευση και συνέχεια επεξεργασίας"
+action.save_and_new: "Αποθήκευση και δημιουργία άλλου"
+action.save_and_show: "Αποθήκευση και προβολή"
+action.prev: Προηγούμενο
+action.next: Επόμενο
+
+nav.dashboard: Πίνακας ελέγχου
+nav.dashboards: Πίνακες ελέγχου
+nav.resources: Πόροι
+nav.logout: Αποσύνδεση
+
+impersonation.label: "Εναλλαγή χρήστη"
+impersonation.placeholder: "Email ή όνομα χρήστη…"
+impersonation.switch: "Εναλλαγή"
+impersonation.active: "Ενεργή προσωποποίηση"
+impersonation.exit: "Έξοδος από προσωποποίηση"
+
+language.switch: "Αλλαγή γλώσσας"
+language.english: Αγγλικά
+language.french: Γαλλικά
+
+theme.toggle: "Εναλλαγή σκοτεινής λειτουργίας"
+
+dashboard.subtitle: "Επισκόπηση των πόρων σας"
+dashboard.no_resource: "Δεν έχει διαμορφωθεί πόρος"
+dashboard.run_command: Εκτελέστε
+dashboard.run_command_suffix: "για να ξεκινήσετε."
+dashboard.no_widget: "Δεν έχει διαμορφωθεί γραφικό στοιχείο στον πίνακα ελέγχου σας."
+
+dashboard.filter.apply: Εφαρμογή
+dashboard.filter.reset: Επαναφορά
+dashboard.filter.all: Όλα
+
+resource.count_singular: "%count% εγγραφή συνολικά"
+resource.count_plural: "%count% εγγραφές συνολικά"
+
+placeholder.search: "Αναζήτηση…"
+
+table.empty: "Δεν υπάρχουν ακόμη εγγραφές"
+table.no_results: "Δεν υπάρχουν αποτελέσματα για «%query%»"
+table.actions_header: Ενέργειες
+table.summary_page: "Αυτή η σελίδα"
+table.summary_total: "Φιλτραρισμένο σύνολο"
+table.columns: Στήλες
+table.columns_legend: "Επιλέξτε ορατές στήλες"
+
+pagination.page: Σελίδα
+pagination.of: από
+pagination.previous: "← Προηγούμενο"
+pagination.next: "Επόμενο →"
+
+modal_action.submit: "Υποβολή"
+
+modal.confirm_deletion: "Επιβεβαίωση διαγραφής"
+modal.delete_warning: "Αυτή η ενέργεια είναι μη αναστρέψιμη. Η εγγραφή θα διαγραφεί οριστικά."
+modal.confirm_action: "Επιβεβαίωση ενέργειας"
+modal.action_warning: "Αυτή η ενέργεια θα εφαρμοστεί στις επιλεγμένες εγγραφές. Συνέχεια;"
+modal.record_action_warning: "Ελέγξτε τις τιμές της φόρμας πριν επιβεβαιώσετε αυτή την ενέργεια."
+
+status.loading: "Φόρτωση…"
+list.poll.pause: "Παύση αυτόματης ανανέωσης"
+list.poll.resume: "Συνέχιση αυτόματης ανανέωσης"
+list.poll.interval: "Αυτόματη ανανέωση: %s%s"
+
+page.detail: Λεπτομέρεια
+
+flash.created: "Το «%label%» δημιουργήθηκε με επιτυχία."
+flash.updated: "Το «%label%» ενημερώθηκε με επιτυχία."
+flash.deleted: "Η εγγραφή διαγράφηκε με επιτυχία."
+flash.soft_deleted: "Η εγγραφή μετακινήθηκε στον κάδο απορριμμάτων."
+flash.restored: "Η εγγραφή επαναφέρθηκε με επιτυχία."
+flash.force_deleted: "Η εγγραφή διαγράφηκε οριστικά."
+flash.replicated: "Το «%label%» αναπαράχθηκε με επιτυχία."
+flash.dismiss: "Απόρριψη"
+
+filter.label: Φίλτρα
+filter.any: Οποιοδήποτε
+filter.yes: "Ναι"
+filter.no: "Όχι"
+filter.reset: "Επαναφορά φίλτρων"
+filter.min: "Ελάχ."
+filter.max: "Μέγ."
+filter.query_builder.match: Αντιστοίχιση
+filter.query_builder.combinator: Συνδυαστής κανόνων
+filter.query_builder.all: όλους
+filter.query_builder.any: οποιονδήποτε
+filter.query_builder.rules: "από τους παρακάτω κανόνες"
+filter.query_builder.field: Πεδίο
+filter.query_builder.operator: Τελεστής
+filter.query_builder.value: Τιμή
+filter.query_builder.add_rule: "Προσθήκη κανόνα"
+filter.query_builder.remove: Αφαίρεση
+filter.query_builder.remove_rule: "Αφαίρεση κανόνα"
+filter.query_builder.operator.equals: "ισούται με"
+filter.query_builder.operator.not_equals: "δεν ισούται με"
+filter.query_builder.operator.contains: περιέχει
+filter.query_builder.operator.not_contains: "δεν περιέχει"
+filter.query_builder.operator.starts_with: "ξεκινά με"
+filter.query_builder.operator.ends_with: "τελειώνει με"
+filter.query_builder.operator.greater_than: "είναι μεγαλύτερο από"
+filter.query_builder.operator.greater_than_or_equal: "είναι μεγαλύτερο ή ίσο με"
+filter.query_builder.operator.less_than: "είναι μικρότερο από"
+filter.query_builder.operator.less_than_or_equal: "είναι μικρότερο ή ίσο με"
+filter.query_builder.operator.is_null: "είναι κενό"
+filter.query_builder.operator.is_not_null: "δεν είναι κενό"
+filter.query_builder.operator.is_true: "είναι αληθές"
+filter.query_builder.operator.is_false: "είναι ψευδές"
+filter.panel.collapse: "Σύμπτυξη φίλτρων"
+filter.panel.expand: "Ανάπτυξη φίλτρων"
+filter.active_count: "%count% ενεργό(ά) φίλτρο(α)"
+
+soft_delete.show_deleted: "Εμφάνιση διαγραμμένων"
+
+collection.add: "Προσθήκη εγγραφής"
+
+wizard.previous: Προηγούμενο
+wizard.next: Επόμενο
+
+section.collapse: "Σύμπτυξη ενότητας"
+section.expand: "Ανάπτυξη ενότητας"
+
+bulk.items_selected: "στοιχείο(α) επιλέχθηκαν"
+bulk.clear: "Απαλοιφή επιλογής"
+flash.bulk_done: "Η μαζική ενέργεια ολοκληρώθηκε με επιτυχία."
+flash.bulk_action_error: "Παρουσιάστηκε απροσδόκητο σφάλμα κατά την εκτέλεση της μαζικής ενέργειας. Δοκιμάστε ξανά."
+
+tags.add_tag: "Προσθήκη ετικέτας"
+tags.remove_tag: "Αφαίρεση %tag%"
+tags.add_placeholder: "Προσθήκη ετικέτας…"
+slug.regenerate: "Αναδημιουργία slug"
+showcase.title: "Λειτουργίες επίδειξης"
+password.show_toggle: "Εμφάνιση κωδικού πρόσβασης"
+password.hide_toggle: "Απόκρυψη κωδικού πρόσβασης"
+form.password_label: "Κωδικός πρόσβασης"
+form.password_confirm_label: "Επιβεβαίωση κωδικού πρόσβασης"
+form.password_mismatch_error: "Οι κωδικοί πρόσβασης δεν ταιριάζουν."
+rich_text.bold: "Έντονα"
+rich_text.italic: "Πλάγια"
+rich_text.underline: "Υπογράμμιση"
+rich_text.strike: "Διαγράμμιση"
+rich_text.ordered_list: "Αριθμημένη λίστα"
+rich_text.unordered_list: "Λίστα με κουκκίδες"
+bulk.delete_selection: "Διαγραφή επιλογής"
+bulk.force_delete_selection: "Οριστική διαγραφή επιλογής"
+flash.modal_action_done: "Το «%label%» ολοκληρώθηκε με επιτυχία."
+flash.modal_action_error: "Παρουσιάστηκε απροσδόκητο σφάλμα. Δοκιμάστε ξανά."
+flash.import_done: "%count% γραμμή(ές) εισήχθησαν με επιτυχία."
+
+import.title: "Εισαγωγή CSV"
+import.choose_file: "Επιλέξτε αρχείο CSV"
+import.expected_columns: "Αναμενόμενες στήλες"
+import.submit: "Εισαγωγή"
+import.results: "Αποτελέσματα εισαγωγής"
+import.success_count: "%count% γραμμή(ές) εισήχθησαν"
+import.error_count: "%count% σφάλμα(τα)"
+import.errors_title: "Σφάλματα"
+import.no_errors: "Κανένα σφάλμα — η εισαγωγή ήταν επιτυχής."
+import.error.line: "Γραμμή %line%: %message%"
+import.error.invalid_file: "Δεν μεταφορτώθηκε έγκυρο αρχείο."
+import.error.invalid_configuration: "Η ImportAction δεν έχει διαμορφωθεί σωστά (λείπουν στήλες ή handler)."
+import.error.open_file: "Δεν ήταν δυνατό το άνοιγμα του αρχείου που μεταφορτώθηκε."
+import.error.batch_flush_failed: "Η αποθήκευση παρτίδας απέτυχε στη γραμμή %line%: %message%. Η εισαγωγή διακόπηκε."
+import.error.final_flush_failed: "Η τελική αποθήκευση απέτυχε: %message%. Η εισαγωγή διακόπηκε."
+import.error.more_errors: "+%count% επιπλέον σφάλματα δεν εμφανίζονται."
+import.dry_run_badge: "Δοκιμαστική εκτέλεση — δεν αποθηκεύτηκαν δεδομένα"
+flash.relation_created: "Η σχετική εγγραφή δημιουργήθηκε με επιτυχία."
+flash.relation_updated: "Η σχετική εγγραφή ενημερώθηκε με επιτυχία."
+flash.relation_deleted: "Η σχετική εγγραφή διαγράφηκε με επιτυχία."
+relation.add: "Προσθήκη"
+relation.empty: "Δεν υπάρχουν ακόμη σχετικές εγγραφές"
+relation.view_all: "Προβολή όλων"
+global_search.placeholder: "Καθολική αναζήτηση…"
+global_search.no_results: "Δεν υπάρχουν αποτελέσματα για «%term%»"
+global_search.max_per_resource: "Εμφάνιση έως 5 αποτελεσμάτων ανά πόρο"
+table_tab.all: Όλα
+autocomplete.placeholder: "Πληκτρολογήστε για αναζήτηση…"
+autocomplete.no_results: "Δεν υπάρχουν αποτελέσματα"
+autocomplete.remove_label: "Αφαίρεση __item__"
+inline_create.submit: "Δημιουργία"
+inline_create.add_new: "Δημιουργία νέου"
+inline_create.title: "Νέο %label%"
+inline_create.cancel: "Ακύρωση"
+inline_create.error: "Παρουσιάστηκε σφάλμα. Δοκιμάστε ξανά."
+repeater.add: "Προσθήκη γραμμής"
+repeater.remove: "Αφαίρεση γραμμής"
+repeater.total: "Σύνολο"
+repeater.empty: "Δεν υπάρχουν ακόμη γραμμές"
+media_upload.pick_files: "Επιλογή αρχείων"
+media_upload.remove_file: "Αφαίρεση %filename%"
+media_upload.drag_handle: "Σύρετε για αναδιάταξη"
+media_upload.files_selected: "%count% αρχείο(α) επιλέχθηκαν"
+media_upload.max_files_exceeded: "Επιτρέπονται έως %max% αρχείο(α)"
+boolean.switch_on: "Ενεργοποιημένο"
+boolean.switch_off: "Απενεργοποιημένο"
+field.copy.button: "Αντιγραφή τιμής"
+field.copy.success: "Αντιγράφηκε!"
+field.copy.error: "Η αντιγραφή απέτυχε"
+builder.add_block: "Προσθήκη μπλοκ"
+builder.choose_type: "Επιλέξτε τύπο μπλοκ"
+builder.remove_block: "Αφαίρεση μπλοκ"
+builder.move_up: "Μετακίνηση επάνω"
+builder.move_down: "Μετακίνηση κάτω"
+builder.no_blocks: "Δεν υπάρχουν ακόμη μπλοκ"
+notifications.title: "Ειδοποιήσεις"
+notifications.toggle: "Προβολή ειδοποιήσεων"
+notifications.empty: "Δεν υπάρχουν ειδοποιήσεις"
+notifications.mark_all_read: "Σήμανση όλων ως αναγνωσμένα"
+notifications.clear_all: "Απαλοιφή όλων"
+
+modal_crud.title: "Εγγραφή"
+modal_crud.create_title: "Δημιουργία"
+modal_crud.edit_title: "Επεξεργασία"
+
+group.label: "Ομαδοποίηση κατά"
+group.none: "Χωρίς ομαδοποίηση"
+group.empty: "(κενό)"
+group.direction: "Κατεύθυνση ομαδοποίησης"
+group.dir.asc: "Α → Ω"
+group.dir.desc: "Ω → Α"
+group.grouped_by: "Ομαδοποιήθηκε κατά: %field%"
