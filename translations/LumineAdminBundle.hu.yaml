@@ -1,0 +1,237 @@
+action.new: Új
+action.create: Létrehozás
+action.edit: Szerkesztés
+action.save: Mentés
+action.delete: Törlés
+action.restore: Visszaállítás
+action.force_delete: "Végleges törlés"
+action.force_delete_confirm: "Ez a művelet visszavonhatatlan. A bejegyzés véglegesen törlődik az adatbázisból, és nem állítható vissza."
+action.replicate: Duplikálás
+action.cancel: Mégse
+action.reset: Visszaállítás
+action.back: Vissza
+action.show: Megtekintés
+action.export: Exportálás
+action.export_csv: "CSV exportálása"
+action.export_xlsx: "Excel exportálása"
+action.import: "CSV importálása"
+action.save_and_continue: "Mentés és szerkesztés folytatása"
+action.save_and_new: "Mentés és új létrehozása"
+action.save_and_show: "Mentés és megtekintés"
+action.prev: Előző
+action.next: Következő
+
+nav.dashboard: Irányítópult
+nav.dashboards: Irányítópultok
+nav.resources: Erőforrások
+nav.logout: Kijelentkezés
+
+impersonation.label: "Felhasználóváltás"
+impersonation.placeholder: "E-mail vagy felhasználónév…"
+impersonation.switch: "Váltás"
+impersonation.active: "Megszemélyesítés aktív"
+impersonation.exit: "Megszemélyesítés befejezése"
+
+language.switch: "Nyelv váltása"
+language.english: Angol
+language.french: Francia
+
+theme.toggle: "Sötét mód váltása"
+
+dashboard.subtitle: "Erőforrásainak áttekintése"
+dashboard.no_resource: "Nincs beállított erőforrás"
+dashboard.run_command: Futtassa
+dashboard.run_command_suffix: "a kezdéshez."
+dashboard.no_widget: "Nincs beállított widget az irányítópulton."
+
+dashboard.filter.apply: Alkalmaz
+dashboard.filter.reset: Visszaállítás
+dashboard.filter.all: Összes
+
+resource.count_singular: "összesen %count% bejegyzés"
+resource.count_plural: "összesen %count% bejegyzés"
+
+placeholder.search: "Keresés…"
+
+table.empty: "Még nincsenek bejegyzések"
+table.no_results: "Nincs találat erre: „%query%”"
+table.actions_header: Műveletek
+table.summary_page: "Ez az oldal"
+table.summary_total: "Szűrt összesen"
+table.columns: Oszlopok
+table.columns_legend: "Válassza ki a látható oszlopokat"
+
+pagination.page: Oldal
+pagination.of: /
+pagination.previous: "← Előző"
+pagination.next: "Következő →"
+
+modal_action.submit: "Küldés"
+
+modal.confirm_deletion: "Törlés megerősítése"
+modal.delete_warning: "Ez a művelet visszavonhatatlan. A bejegyzés véglegesen törlődik."
+modal.confirm_action: "Művelet megerősítése"
+modal.action_warning: "Ez a művelet a kiválasztott rekordokra vonatkozik. Folytatja?"
+modal.record_action_warning: "A művelet megerősítése előtt ellenőrizze az űrlap értékeit."
+
+status.loading: "Betöltés…"
+list.poll.pause: "Automatikus frissítés szüneteltetése"
+list.poll.resume: "Automatikus frissítés folytatása"
+list.poll.interval: "Automatikus frissítés: %s%s"
+
+page.detail: Részletek
+
+flash.created: "„%label%” sikeresen létrehozva."
+flash.updated: "„%label%” sikeresen frissítve."
+flash.deleted: "A bejegyzés sikeresen törölve."
+flash.soft_deleted: "A bejegyzés a lomtárba került."
+flash.restored: "A bejegyzés sikeresen visszaállítva."
+flash.force_deleted: "A bejegyzés véglegesen törölve."
+flash.replicated: "„%label%” sikeresen duplikálva."
+flash.dismiss: "Elvetés"
+
+filter.label: Szűrők
+filter.any: Bármelyik
+filter.yes: "Igen"
+filter.no: "Nem"
+filter.reset: "Szűrők visszaállítása"
+filter.min: "Min"
+filter.max: "Max"
+filter.query_builder.match: Egyezés
+filter.query_builder.combinator: Szabálykombináló
+filter.query_builder.all: az összes
+filter.query_builder.any: bármelyik
+filter.query_builder.rules: "az alábbi szabályok közül"
+filter.query_builder.field: Mező
+filter.query_builder.operator: Operátor
+filter.query_builder.value: Érték
+filter.query_builder.add_rule: "Szabály hozzáadása"
+filter.query_builder.remove: Eltávolítás
+filter.query_builder.remove_rule: "Szabály eltávolítása"
+filter.query_builder.operator.equals: "egyenlő"
+filter.query_builder.operator.not_equals: "nem egyenlő"
+filter.query_builder.operator.contains: tartalmazza
+filter.query_builder.operator.not_contains: "nem tartalmazza"
+filter.query_builder.operator.starts_with: "kezdődik"
+filter.query_builder.operator.ends_with: "végződik"
+filter.query_builder.operator.greater_than: "nagyobb mint"
+filter.query_builder.operator.greater_than_or_equal: "nagyobb vagy egyenlő"
+filter.query_builder.operator.less_than: "kisebb mint"
+filter.query_builder.operator.less_than_or_equal: "kisebb vagy egyenlő"
+filter.query_builder.operator.is_null: "üres"
+filter.query_builder.operator.is_not_null: "nem üres"
+filter.query_builder.operator.is_true: "igaz"
+filter.query_builder.operator.is_false: "hamis"
+filter.panel.collapse: "Szűrők összecsukása"
+filter.panel.expand: "Szűrők kibontása"
+filter.active_count: "%count% aktív szűrő"
+
+soft_delete.show_deleted: "Törölt elemek megjelenítése"
+
+collection.add: "Bejegyzés hozzáadása"
+
+wizard.previous: Előző
+wizard.next: Következő
+
+section.collapse: "Szakasz összecsukása"
+section.expand: "Szakasz kibontása"
+
+bulk.items_selected: "elem kiválasztva"
+bulk.clear: "Kijelölés törlése"
+flash.bulk_done: "A tömeges művelet sikeresen befejeződött."
+flash.bulk_action_error: "Váratlan hiba történt a tömeges művelet végrehajtása közben. Próbálja újra."
+
+tags.add_tag: "Címke hozzáadása"
+tags.remove_tag: "%tag% eltávolítása"
+tags.add_placeholder: "Címke hozzáadása…"
+slug.regenerate: "Slug újragenerálása"
+showcase.title: "Bemutatott funkciók"
+password.show_toggle: "Jelszó megjelenítése"
+password.hide_toggle: "Jelszó elrejtése"
+form.password_label: "Jelszó"
+form.password_confirm_label: "Jelszó megerősítése"
+form.password_mismatch_error: "A jelszavak nem egyeznek."
+rich_text.bold: "Félkövér"
+rich_text.italic: "Dőlt"
+rich_text.underline: "Aláhúzott"
+rich_text.strike: "Áthúzott"
+rich_text.ordered_list: "Számozott lista"
+rich_text.unordered_list: "Pontozott lista"
+bulk.delete_selection: "Kijelölés törlése"
+bulk.force_delete_selection: "Kijelölés végleges törlése"
+flash.modal_action_done: "„%label%” sikeresen befejeződött."
+flash.modal_action_error: "Váratlan hiba történt. Próbálja újra."
+flash.import_done: "%count% sor sikeresen importálva."
+
+import.title: "CSV importálása"
+import.choose_file: "Válasszon CSV-fájlt"
+import.expected_columns: "Elvárt oszlopok"
+import.submit: "Importálás"
+import.results: "Importálás eredménye"
+import.success_count: "%count% sor importálva"
+import.error_count: "%count% hiba"
+import.errors_title: "Hibák"
+import.no_errors: "Nincs hiba — az importálás sikeres."
+import.error.line: "%line%. sor: %message%"
+import.error.invalid_file: "Nem töltöttek fel érvényes fájlt."
+import.error.invalid_configuration: "Az ImportAction nincs megfelelően beállítva (hiányzó oszlopok vagy kezelő)."
+import.error.open_file: "A feltöltött fájlt nem sikerült megnyitni."
+import.error.batch_flush_failed: "A köteg mentése sikertelen a(z) %line%. sornál: %message%. Az importálás leállt."
+import.error.final_flush_failed: "A végső mentés sikertelen: %message%. Az importálás leállt."
+import.error.more_errors: "+%count% további hiba nincs megjelenítve."
+import.dry_run_badge: "Próbafuttatás — nem mentődött adat"
+flash.relation_created: "A kapcsolódó bejegyzés sikeresen létrehozva."
+flash.relation_updated: "A kapcsolódó bejegyzés sikeresen frissítve."
+flash.relation_deleted: "A kapcsolódó bejegyzés sikeresen törölve."
+relation.add: "Hozzáadás"
+relation.empty: "Még nincsenek kapcsolódó bejegyzések"
+relation.view_all: "Összes megtekintése"
+global_search.placeholder: "Globális keresés…"
+global_search.no_results: "Nincs találat erre: „%term%”"
+global_search.max_per_resource: "Legfeljebb 5 találat megjelenítése erőforrásonként"
+table_tab.all: Összes
+autocomplete.placeholder: "Gépeljen a kereséshez…"
+autocomplete.no_results: "Nincs találat"
+autocomplete.remove_label: "__item__ eltávolítása"
+inline_create.submit: "Létrehozás"
+inline_create.add_new: "Új létrehozása"
+inline_create.title: "Új %label%"
+inline_create.cancel: "Mégse"
+inline_create.error: "Hiba történt. Próbálja újra."
+repeater.add: "Sor hozzáadása"
+repeater.remove: "Sor eltávolítása"
+repeater.total: "Összesen"
+repeater.empty: "Még nincsenek sorok"
+media_upload.pick_files: "Fájlok kiválasztása"
+media_upload.remove_file: "%filename% eltávolítása"
+media_upload.drag_handle: "Húzza az átrendezéshez"
+media_upload.files_selected: "%count% fájl kiválasztva"
+media_upload.max_files_exceeded: "Legfeljebb %max% fájl engedélyezett"
+boolean.switch_on: "Engedélyezve"
+boolean.switch_off: "Letiltva"
+field.copy.button: "Érték másolása"
+field.copy.success: "Másolva!"
+field.copy.error: "A másolás sikertelen"
+builder.add_block: "Blokk hozzáadása"
+builder.choose_type: "Válasszon blokktípust"
+builder.remove_block: "Blokk eltávolítása"
+builder.move_up: "Mozgatás fel"
+builder.move_down: "Mozgatás le"
+builder.no_blocks: "Még nincsenek blokkok"
+notifications.title: "Értesítések"
+notifications.toggle: "Értesítések megjelenítése"
+notifications.empty: "Nincsenek értesítések"
+notifications.mark_all_read: "Összes megjelölése olvasottként"
+notifications.clear_all: "Összes törlése"
+
+modal_crud.title: "Rekord"
+modal_crud.create_title: "Létrehozás"
+modal_crud.edit_title: "Szerkesztés"
+
+group.label: "Csoportosítás"
+group.none: "Nincs csoportosítás"
+group.empty: "(üres)"
+group.direction: "Csoportosítás iránya"
+group.dir.asc: "A → Z"
+group.dir.desc: "Z → A"
+group.grouped_by: "Csoportosítva: %field%"

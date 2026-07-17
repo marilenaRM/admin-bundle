@@ -1,0 +1,237 @@
+action.new: Новый
+action.create: Создать
+action.edit: Изменить
+action.save: Сохранить
+action.delete: Удалить
+action.restore: Восстановить
+action.force_delete: "Удалить безвозвратно"
+action.force_delete_confirm: "Это действие необратимо. Запись будет безвозвратно удалена из базы данных, и её нельзя будет восстановить."
+action.replicate: Дублировать
+action.cancel: Отмена
+action.reset: Сбросить
+action.back: Назад
+action.show: Просмотр
+action.export: Экспорт
+action.export_csv: "Экспорт в CSV"
+action.export_xlsx: "Экспорт в Excel"
+action.import: "Импорт CSV"
+action.save_and_continue: "Сохранить и продолжить редактирование"
+action.save_and_new: "Сохранить и создать ещё"
+action.save_and_show: "Сохранить и просмотреть"
+action.prev: Назад
+action.next: Далее
+
+nav.dashboard: Панель управления
+nav.dashboards: Панели управления
+nav.resources: Ресурсы
+nav.logout: Выйти
+
+impersonation.label: "Сменить пользователя"
+impersonation.placeholder: "Email или имя пользователя…"
+impersonation.switch: "Переключить"
+impersonation.active: "Режим имперсонации активен"
+impersonation.exit: "Выйти из режима имперсонации"
+
+language.switch: "Сменить язык"
+language.english: Английский
+language.french: Французский
+
+theme.toggle: "Переключить тёмную тему"
+
+dashboard.subtitle: "Обзор ваших ресурсов"
+dashboard.no_resource: "Ресурс не настроен"
+dashboard.run_command: Выполните
+dashboard.run_command_suffix: "чтобы начать."
+dashboard.no_widget: "На вашей панели управления нет настроенных виджетов."
+
+dashboard.filter.apply: Применить
+dashboard.filter.reset: Сбросить
+dashboard.filter.all: Все
+
+resource.count_singular: "всего %count% запись"
+resource.count_plural: "всего %count% записей"
+
+placeholder.search: "Поиск…"
+
+table.empty: "Записей пока нет"
+table.no_results: "Нет результатов по запросу «%query%»"
+table.actions_header: Действия
+table.summary_page: "Эта страница"
+table.summary_total: "Отфильтровано всего"
+table.columns: Столбцы
+table.columns_legend: "Выберите видимые столбцы"
+
+pagination.page: Страница
+pagination.of: из
+pagination.previous: "← Назад"
+pagination.next: "Далее →"
+
+modal_action.submit: "Отправить"
+
+modal.confirm_deletion: "Подтвердите удаление"
+modal.delete_warning: "Это действие необратимо. Запись будет безвозвратно удалена."
+modal.confirm_action: "Подтвердите действие"
+modal.action_warning: "Это действие будет применено к выбранным записям. Продолжить?"
+modal.record_action_warning: "Проверьте значения формы перед подтверждением этого действия."
+
+status.loading: "Загрузка…"
+list.poll.pause: "Приостановить автообновление"
+list.poll.resume: "Возобновить автообновление"
+list.poll.interval: "Автообновление: %s%s"
+
+page.detail: Детали
+
+flash.created: "«%label%» успешно создан(а)."
+flash.updated: "«%label%» успешно обновлён(а)."
+flash.deleted: "Запись успешно удалена."
+flash.soft_deleted: "Запись перемещена в корзину."
+flash.restored: "Запись успешно восстановлена."
+flash.force_deleted: "Запись безвозвратно удалена."
+flash.replicated: "«%label%» успешно продублирован(а)."
+flash.dismiss: "Закрыть"
+
+filter.label: Фильтры
+filter.any: Любой
+filter.yes: "Да"
+filter.no: "Нет"
+filter.reset: "Сбросить фильтры"
+filter.min: "Мин"
+filter.max: "Макс"
+filter.query_builder.match: Соответствие
+filter.query_builder.combinator: Связка правил
+filter.query_builder.all: всем
+filter.query_builder.any: любому
+filter.query_builder.rules: "из следующих правил"
+filter.query_builder.field: Поле
+filter.query_builder.operator: Оператор
+filter.query_builder.value: Значение
+filter.query_builder.add_rule: "Добавить правило"
+filter.query_builder.remove: Удалить
+filter.query_builder.remove_rule: "Удалить правило"
+filter.query_builder.operator.equals: "равно"
+filter.query_builder.operator.not_equals: "не равно"
+filter.query_builder.operator.contains: содержит
+filter.query_builder.operator.not_contains: "не содержит"
+filter.query_builder.operator.starts_with: "начинается с"
+filter.query_builder.operator.ends_with: "заканчивается на"
+filter.query_builder.operator.greater_than: "больше чем"
+filter.query_builder.operator.greater_than_or_equal: "больше или равно"
+filter.query_builder.operator.less_than: "меньше чем"
+filter.query_builder.operator.less_than_or_equal: "меньше или равно"
+filter.query_builder.operator.is_null: "пусто"
+filter.query_builder.operator.is_not_null: "не пусто"
+filter.query_builder.operator.is_true: "истина"
+filter.query_builder.operator.is_false: "ложь"
+filter.panel.collapse: "Свернуть фильтры"
+filter.panel.expand: "Развернуть фильтры"
+filter.active_count: "%count% активных фильтров"
+
+soft_delete.show_deleted: "Показать удалённые"
+
+collection.add: "Добавить запись"
+
+wizard.previous: Назад
+wizard.next: Далее
+
+section.collapse: "Свернуть раздел"
+section.expand: "Развернуть раздел"
+
+bulk.items_selected: "элемент(ов) выбрано"
+bulk.clear: "Очистить выбор"
+flash.bulk_done: "Массовое действие успешно выполнено."
+flash.bulk_action_error: "При выполнении массового действия произошла непредвиденная ошибка. Попробуйте ещё раз."
+
+tags.add_tag: "Добавить тег"
+tags.remove_tag: "Удалить %tag%"
+tags.add_placeholder: "Добавить тег…"
+slug.regenerate: "Перегенерировать слаг"
+showcase.title: "Демонстрируемые функции"
+password.show_toggle: "Показать пароль"
+password.hide_toggle: "Скрыть пароль"
+form.password_label: "Пароль"
+form.password_confirm_label: "Подтверждение пароля"
+form.password_mismatch_error: "Пароли не совпадают."
+rich_text.bold: "Жирный"
+rich_text.italic: "Курсив"
+rich_text.underline: "Подчёркнутый"
+rich_text.strike: "Зачёркнутый"
+rich_text.ordered_list: "Нумерованный список"
+rich_text.unordered_list: "Маркированный список"
+bulk.delete_selection: "Удалить выбранное"
+bulk.force_delete_selection: "Безвозвратно удалить выбранное"
+flash.modal_action_done: "«%label%» успешно выполнено."
+flash.modal_action_error: "Произошла непредвиденная ошибка. Попробуйте ещё раз."
+flash.import_done: "Успешно импортировано %count% строк(и)."
+
+import.title: "Импорт CSV"
+import.choose_file: "Выберите файл CSV"
+import.expected_columns: "Ожидаемые столбцы"
+import.submit: "Импортировать"
+import.results: "Результаты импорта"
+import.success_count: "Импортировано %count% строк(и)"
+import.error_count: "%count% ошибок"
+import.errors_title: "Ошибки"
+import.no_errors: "Ошибок нет — импорт успешен."
+import.error.line: "Строка %line%: %message%"
+import.error.invalid_file: "Не загружен допустимый файл."
+import.error.invalid_configuration: "ImportAction настроен неверно (отсутствуют столбцы или обработчик)."
+import.error.open_file: "Не удалось открыть загруженный файл."
+import.error.batch_flush_failed: "Ошибка сохранения пакета на строке %line%: %message%. Импорт остановлен."
+import.error.final_flush_failed: "Ошибка финального сохранения: %message%. Импорт остановлен."
+import.error.more_errors: "+%count% ошибок не показано."
+import.dry_run_badge: "Тестовый запуск — данные не были сохранены"
+flash.relation_created: "Связанная запись успешно создана."
+flash.relation_updated: "Связанная запись успешно обновлена."
+flash.relation_deleted: "Связанная запись успешно удалена."
+relation.add: "Добавить"
+relation.empty: "Связанных записей пока нет"
+relation.view_all: "Показать все"
+global_search.placeholder: "Глобальный поиск…"
+global_search.no_results: "Нет результатов по запросу «%term%»"
+global_search.max_per_resource: "Показывается до 5 результатов на ресурс"
+table_tab.all: Все
+autocomplete.placeholder: "Введите для поиска…"
+autocomplete.no_results: "Нет результатов"
+autocomplete.remove_label: "Удалить __item__"
+inline_create.submit: "Создать"
+inline_create.add_new: "Создать новый"
+inline_create.title: "Новый %label%"
+inline_create.cancel: "Отмена"
+inline_create.error: "Произошла ошибка. Попробуйте ещё раз."
+repeater.add: "Добавить строку"
+repeater.remove: "Удалить строку"
+repeater.total: "Итого"
+repeater.empty: "Строк пока нет"
+media_upload.pick_files: "Выбрать файлы"
+media_upload.remove_file: "Удалить %filename%"
+media_upload.drag_handle: "Перетащите для изменения порядка"
+media_upload.files_selected: "Выбрано файлов: %count%"
+media_upload.max_files_exceeded: "Разрешено не более %max% файлов"
+boolean.switch_on: "Включено"
+boolean.switch_off: "Отключено"
+field.copy.button: "Скопировать значение"
+field.copy.success: "Скопировано!"
+field.copy.error: "Не удалось скопировать"
+builder.add_block: "Добавить блок"
+builder.choose_type: "Выберите тип блока"
+builder.remove_block: "Удалить блок"
+builder.move_up: "Переместить вверх"
+builder.move_down: "Переместить вниз"
+builder.no_blocks: "Блоков пока нет"
+notifications.title: "Уведомления"
+notifications.toggle: "Показать уведомления"
+notifications.empty: "Нет уведомлений"
+notifications.mark_all_read: "Отметить все как прочитанные"
+notifications.clear_all: "Очистить все"
+
+modal_crud.title: "Запись"
+modal_crud.create_title: "Создать"
+modal_crud.edit_title: "Изменить"
+
+group.label: "Группировать по"
+group.none: "Без группировки"
+group.empty: "(пусто)"
+group.direction: "Направление группировки"
+group.dir.asc: "А → Я"
+group.dir.desc: "Я → А"
+group.grouped_by: "Сгруппировано по: %field%"

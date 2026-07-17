@@ -1,0 +1,237 @@
+action.new: 신규
+action.create: 생성
+action.edit: 수정
+action.save: 저장
+action.delete: 삭제
+action.restore: 복원
+action.force_delete: "완전 삭제"
+action.force_delete_confirm: "이 작업은 되돌릴 수 없습니다. 항목이 데이터베이스에서 영구적으로 삭제되며 복구할 수 없습니다."
+action.replicate: 복제
+action.cancel: 취소
+action.reset: 초기화
+action.back: 뒤로
+action.show: 보기
+action.export: 내보내기
+action.export_csv: "CSV 내보내기"
+action.export_xlsx: "Excel 내보내기"
+action.import: "CSV 가져오기"
+action.save_and_continue: "저장하고 계속 편집"
+action.save_and_new: "저장하고 새로 만들기"
+action.save_and_show: "저장하고 보기"
+action.prev: 이전
+action.next: 다음
+
+nav.dashboard: 대시보드
+nav.dashboards: 대시보드 목록
+nav.resources: 리소스
+nav.logout: 로그아웃
+
+impersonation.label: "사용자 전환"
+impersonation.placeholder: "이메일 또는 사용자명…"
+impersonation.switch: "전환"
+impersonation.active: "사용자 대행 중"
+impersonation.exit: "사용자 대행 종료"
+
+language.switch: "언어 변경"
+language.english: 영어
+language.french: 프랑스어
+
+theme.toggle: "다크 모드 전환"
+
+dashboard.subtitle: "리소스 개요"
+dashboard.no_resource: "설정된 리소스가 없습니다"
+dashboard.run_command: 실행하여
+dashboard.run_command_suffix: "시작하세요."
+dashboard.no_widget: "대시보드에 설정된 위젯이 없습니다."
+
+dashboard.filter.apply: 적용
+dashboard.filter.reset: 초기화
+dashboard.filter.all: 전체
+
+resource.count_singular: "총 %count%개 항목"
+resource.count_plural: "총 %count%개 항목"
+
+placeholder.search: "검색…"
+
+table.empty: "아직 항목이 없습니다"
+table.no_results: "\"%query%\"에 대한 결과가 없습니다"
+table.actions_header: 작업
+table.summary_page: "현재 페이지"
+table.summary_total: "필터링된 총계"
+table.columns: 열
+table.columns_legend: "표시할 열 선택"
+
+pagination.page: 페이지
+pagination.of: /
+pagination.previous: "← 이전"
+pagination.next: "다음 →"
+
+modal_action.submit: "제출"
+
+modal.confirm_deletion: "삭제 확인"
+modal.delete_warning: "이 작업은 되돌릴 수 없습니다. 항목이 영구적으로 삭제됩니다."
+modal.confirm_action: "작업 확인"
+modal.action_warning: "이 작업은 선택한 레코드에 적용됩니다. 계속하시겠습니까?"
+modal.record_action_warning: "이 작업을 확인하기 전에 양식 값을 확인하세요."
+
+status.loading: "로딩 중…"
+list.poll.pause: "자동 새로고침 일시정지"
+list.poll.resume: "자동 새로고침 재개"
+list.poll.interval: "자동 새로고침: %s%s"
+
+page.detail: 상세
+
+flash.created: "\"%label%\"이(가) 생성되었습니다."
+flash.updated: "\"%label%\"이(가) 업데이트되었습니다."
+flash.deleted: "항목이 삭제되었습니다."
+flash.soft_deleted: "항목이 휴지통으로 이동되었습니다."
+flash.restored: "항목이 복원되었습니다."
+flash.force_deleted: "항목이 영구적으로 삭제되었습니다."
+flash.replicated: "\"%label%\"이(가) 복제되었습니다."
+flash.dismiss: "닫기"
+
+filter.label: 필터
+filter.any: 전체
+filter.yes: "예"
+filter.no: "아니요"
+filter.reset: "필터 초기화"
+filter.min: "최소"
+filter.max: "최대"
+filter.query_builder.match: 일치
+filter.query_builder.combinator: 규칙 결합자
+filter.query_builder.all: 모두
+filter.query_builder.any: 하나라도
+filter.query_builder.rules: "다음 규칙 중"
+filter.query_builder.field: 필드
+filter.query_builder.operator: 연산자
+filter.query_builder.value: 값
+filter.query_builder.add_rule: "규칙 추가"
+filter.query_builder.remove: 제거
+filter.query_builder.remove_rule: "규칙 제거"
+filter.query_builder.operator.equals: "같음"
+filter.query_builder.operator.not_equals: "같지 않음"
+filter.query_builder.operator.contains: 포함
+filter.query_builder.operator.not_contains: "포함하지 않음"
+filter.query_builder.operator.starts_with: "시작 문자열"
+filter.query_builder.operator.ends_with: "끝 문자열"
+filter.query_builder.operator.greater_than: "보다 큼"
+filter.query_builder.operator.greater_than_or_equal: "크거나 같음"
+filter.query_builder.operator.less_than: "보다 작음"
+filter.query_builder.operator.less_than_or_equal: "작거나 같음"
+filter.query_builder.operator.is_null: "비어 있음"
+filter.query_builder.operator.is_not_null: "비어 있지 않음"
+filter.query_builder.operator.is_true: "참"
+filter.query_builder.operator.is_false: "거짓"
+filter.panel.collapse: "필터 접기"
+filter.panel.expand: "필터 펼치기"
+filter.active_count: "활성 필터 %count%개"
+
+soft_delete.show_deleted: "삭제된 항목 표시"
+
+collection.add: "항목 추가"
+
+wizard.previous: 이전
+wizard.next: 다음
+
+section.collapse: "섹션 접기"
+section.expand: "섹션 펼치기"
+
+bulk.items_selected: "개 항목 선택됨"
+bulk.clear: "선택 해제"
+flash.bulk_done: "일괄 작업이 완료되었습니다."
+flash.bulk_action_error: "일괄 작업 실행 중 예기치 않은 오류가 발생했습니다. 다시 시도해 주세요."
+
+tags.add_tag: "태그 추가"
+tags.remove_tag: "%tag% 제거"
+tags.add_placeholder: "태그 추가…"
+slug.regenerate: "슬러그 재생성"
+showcase.title: "시연 기능"
+password.show_toggle: "비밀번호 표시"
+password.hide_toggle: "비밀번호 숨기기"
+form.password_label: "비밀번호"
+form.password_confirm_label: "비밀번호 확인"
+form.password_mismatch_error: "비밀번호가 일치하지 않습니다."
+rich_text.bold: "굵게"
+rich_text.italic: "기울임꼴"
+rich_text.underline: "밑줄"
+rich_text.strike: "취소선"
+rich_text.ordered_list: "번호 매기기 목록"
+rich_text.unordered_list: "글머리 기호 목록"
+bulk.delete_selection: "선택 항목 삭제"
+bulk.force_delete_selection: "선택 항목 완전 삭제"
+flash.modal_action_done: "\"%label%\"이(가) 완료되었습니다."
+flash.modal_action_error: "예기치 않은 오류가 발생했습니다. 다시 시도해 주세요."
+flash.import_done: "%count%개 행을 가져왔습니다."
+
+import.title: "CSV 가져오기"
+import.choose_file: "CSV 파일 선택"
+import.expected_columns: "예상 열"
+import.submit: "가져오기"
+import.results: "가져오기 결과"
+import.success_count: "%count%개 행 가져옴"
+import.error_count: "%count%개 오류"
+import.errors_title: "오류"
+import.no_errors: "오류 없음 — 가져오기 성공."
+import.error.line: "%line%번째 줄: %message%"
+import.error.invalid_file: "유효한 파일이 업로드되지 않았습니다."
+import.error.invalid_configuration: "ImportAction이 올바르게 설정되지 않았습니다(열 또는 핸들러 누락)."
+import.error.open_file: "업로드된 파일을 열 수 없습니다."
+import.error.batch_flush_failed: "%line%번째 줄에서 배치 저장 실패: %message%. 가져오기가 중단되었습니다."
+import.error.final_flush_failed: "최종 저장 실패: %message%. 가져오기가 중단되었습니다."
+import.error.more_errors: "표시되지 않은 오류 %count%개가 더 있습니다."
+import.dry_run_badge: "테스트 실행 — 데이터가 저장되지 않았습니다"
+flash.relation_created: "관련 항목이 생성되었습니다."
+flash.relation_updated: "관련 항목이 업데이트되었습니다."
+flash.relation_deleted: "관련 항목이 삭제되었습니다."
+relation.add: "추가"
+relation.empty: "아직 관련 항목이 없습니다"
+relation.view_all: "전체 보기"
+global_search.placeholder: "전체 검색…"
+global_search.no_results: "\"%term%\"에 대한 결과가 없습니다"
+global_search.max_per_resource: "리소스당 최대 5개 결과 표시"
+table_tab.all: 전체
+autocomplete.placeholder: "검색어를 입력하세요…"
+autocomplete.no_results: "결과 없음"
+autocomplete.remove_label: "__item__ 제거"
+inline_create.submit: "생성"
+inline_create.add_new: "새로 만들기"
+inline_create.title: "새 %label%"
+inline_create.cancel: "취소"
+inline_create.error: "오류가 발생했습니다. 다시 시도해 주세요."
+repeater.add: "행 추가"
+repeater.remove: "행 제거"
+repeater.total: "합계"
+repeater.empty: "아직 행이 없습니다"
+media_upload.pick_files: "파일 선택"
+media_upload.remove_file: "%filename% 제거"
+media_upload.drag_handle: "드래그하여 순서 변경"
+media_upload.files_selected: "%count%개 파일 선택됨"
+media_upload.max_files_exceeded: "최대 %max%개 파일까지 허용됩니다"
+boolean.switch_on: "사용"
+boolean.switch_off: "사용 안 함"
+field.copy.button: "값 복사"
+field.copy.success: "복사됨!"
+field.copy.error: "복사 실패"
+builder.add_block: "블록 추가"
+builder.choose_type: "블록 유형 선택"
+builder.remove_block: "블록 제거"
+builder.move_up: "위로 이동"
+builder.move_down: "아래로 이동"
+builder.no_blocks: "아직 블록이 없습니다"
+notifications.title: "알림"
+notifications.toggle: "알림 보기"
+notifications.empty: "알림이 없습니다"
+notifications.mark_all_read: "모두 읽음으로 표시"
+notifications.clear_all: "모두 지우기"
+
+modal_crud.title: "레코드"
+modal_crud.create_title: "생성"
+modal_crud.edit_title: "수정"
+
+group.label: "그룹화 기준"
+group.none: "그룹화 없음"
+group.empty: "(비어 있음)"
+group.direction: "그룹 방향"
+group.dir.asc: "A → Z"
+group.dir.desc: "Z → A"
+group.grouped_by: "그룹화 기준: %field%"

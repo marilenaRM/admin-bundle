@@ -1,0 +1,237 @@
+action.new: 新建
+action.create: 创建
+action.edit: 编辑
+action.save: 保存
+action.delete: 删除
+action.restore: 恢复
+action.force_delete: "永久删除"
+action.force_delete_confirm: "此操作不可撤销。该条目将从数据库中永久删除，无法恢复。"
+action.replicate: 复制
+action.cancel: 取消
+action.reset: 重置
+action.back: 返回
+action.show: 查看
+action.export: 导出
+action.export_csv: "导出 CSV"
+action.export_xlsx: "导出 Excel"
+action.import: "导入 CSV"
+action.save_and_continue: "保存并继续编辑"
+action.save_and_new: "保存并新建"
+action.save_and_show: "保存并查看"
+action.prev: 上一步
+action.next: 下一步
+
+nav.dashboard: 仪表盘
+nav.dashboards: 仪表盘列表
+nav.resources: 资源
+nav.logout: 退出登录
+
+impersonation.label: "切换用户"
+impersonation.placeholder: "邮箱或用户名…"
+impersonation.switch: "切换"
+impersonation.active: "正在模拟登录"
+impersonation.exit: "退出模拟登录"
+
+language.switch: "切换语言"
+language.english: 英语
+language.french: 法语
+
+theme.toggle: "切换深色模式"
+
+dashboard.subtitle: "您的资源概览"
+dashboard.no_resource: "未配置任何资源"
+dashboard.run_command: 运行
+dashboard.run_command_suffix: "以开始使用。"
+dashboard.no_widget: "您的仪表盘中未配置任何小组件。"
+
+dashboard.filter.apply: 应用
+dashboard.filter.reset: 重置
+dashboard.filter.all: 全部
+
+resource.count_singular: "共 %count% 条记录"
+resource.count_plural: "共 %count% 条记录"
+
+placeholder.search: "搜索…"
+
+table.empty: "暂无记录"
+table.no_results: "未找到与“%query%”匹配的结果"
+table.actions_header: 操作
+table.summary_page: "当前页"
+table.summary_total: "筛选后总计"
+table.columns: 列
+table.columns_legend: "选择可见列"
+
+pagination.page: 第
+pagination.of: /
+pagination.previous: "← 上一页"
+pagination.next: "下一页 →"
+
+modal_action.submit: "提交"
+
+modal.confirm_deletion: "确认删除"
+modal.delete_warning: "此操作不可撤销。该条目将被永久删除。"
+modal.confirm_action: "确认操作"
+modal.action_warning: "此操作将应用于所选记录。是否继续？"
+modal.record_action_warning: "确认此操作前请检查表单值。"
+
+status.loading: "加载中…"
+list.poll.pause: "暂停自动刷新"
+list.poll.resume: "恢复自动刷新"
+list.poll.interval: "自动刷新：%s%s"
+
+page.detail: 详情
+
+flash.created: "“%label%”创建成功。"
+flash.updated: "“%label%”更新成功。"
+flash.deleted: "记录删除成功。"
+flash.soft_deleted: "记录已移至回收站。"
+flash.restored: "记录恢复成功。"
+flash.force_deleted: "记录已永久删除。"
+flash.replicated: "“%label%”复制成功。"
+flash.dismiss: "关闭"
+
+filter.label: 筛选条件
+filter.any: 任意
+filter.yes: "是"
+filter.no: "否"
+filter.reset: "重置筛选条件"
+filter.min: "最小值"
+filter.max: "最大值"
+filter.query_builder.match: 匹配
+filter.query_builder.combinator: 规则组合方式
+filter.query_builder.all: 全部
+filter.query_builder.any: 任意
+filter.query_builder.rules: "条以下规则"
+filter.query_builder.field: 字段
+filter.query_builder.operator: 运算符
+filter.query_builder.value: 值
+filter.query_builder.add_rule: "添加规则"
+filter.query_builder.remove: 移除
+filter.query_builder.remove_rule: "移除规则"
+filter.query_builder.operator.equals: "等于"
+filter.query_builder.operator.not_equals: "不等于"
+filter.query_builder.operator.contains: 包含
+filter.query_builder.operator.not_contains: "不包含"
+filter.query_builder.operator.starts_with: "开头为"
+filter.query_builder.operator.ends_with: "结尾为"
+filter.query_builder.operator.greater_than: "大于"
+filter.query_builder.operator.greater_than_or_equal: "大于或等于"
+filter.query_builder.operator.less_than: "小于"
+filter.query_builder.operator.less_than_or_equal: "小于或等于"
+filter.query_builder.operator.is_null: "为空"
+filter.query_builder.operator.is_not_null: "不为空"
+filter.query_builder.operator.is_true: "为真"
+filter.query_builder.operator.is_false: "为假"
+filter.panel.collapse: "收起筛选条件"
+filter.panel.expand: "展开筛选条件"
+filter.active_count: "%count% 个已启用的筛选条件"
+
+soft_delete.show_deleted: "显示已删除项"
+
+collection.add: "添加条目"
+
+wizard.previous: 上一步
+wizard.next: 下一步
+
+section.collapse: "收起分区"
+section.expand: "展开分区"
+
+bulk.items_selected: "项已选择"
+bulk.clear: "清除选择"
+flash.bulk_done: "批量操作已成功完成。"
+flash.bulk_action_error: "执行批量操作时发生意外错误，请重试。"
+
+tags.add_tag: "添加标签"
+tags.remove_tag: "移除 %tag%"
+tags.add_placeholder: "添加标签…"
+slug.regenerate: "重新生成短链接"
+showcase.title: "功能演示"
+password.show_toggle: "显示密码"
+password.hide_toggle: "隐藏密码"
+form.password_label: "密码"
+form.password_confirm_label: "确认密码"
+form.password_mismatch_error: "两次输入的密码不一致。"
+rich_text.bold: "加粗"
+rich_text.italic: "斜体"
+rich_text.underline: "下划线"
+rich_text.strike: "删除线"
+rich_text.ordered_list: "编号列表"
+rich_text.unordered_list: "项目符号列表"
+bulk.delete_selection: "删除所选"
+bulk.force_delete_selection: "永久删除所选"
+flash.modal_action_done: "“%label%”已成功完成。"
+flash.modal_action_error: "发生意外错误，请重试。"
+flash.import_done: "已成功导入 %count% 行。"
+
+import.title: "导入 CSV"
+import.choose_file: "选择 CSV 文件"
+import.expected_columns: "预期列"
+import.submit: "导入"
+import.results: "导入结果"
+import.success_count: "已导入 %count% 行"
+import.error_count: "%count% 个错误"
+import.errors_title: "错误"
+import.no_errors: "没有错误 — 导入成功。"
+import.error.line: "第 %line% 行：%message%"
+import.error.invalid_file: "未上传有效文件。"
+import.error.invalid_configuration: "ImportAction 配置不正确（缺少列或处理器）。"
+import.error.open_file: "无法打开已上传的文件。"
+import.error.batch_flush_failed: "第 %line% 行批量保存失败：%message%。导入已停止。"
+import.error.final_flush_failed: "最终保存失败：%message%。导入已停止。"
+import.error.more_errors: "还有 %count% 个错误未显示。"
+import.dry_run_badge: "演练模式 — 未保存任何数据"
+flash.relation_created: "关联条目创建成功。"
+flash.relation_updated: "关联条目更新成功。"
+flash.relation_deleted: "关联条目删除成功。"
+relation.add: "添加"
+relation.empty: "暂无关联条目"
+relation.view_all: "查看全部"
+global_search.placeholder: "全局搜索…"
+global_search.no_results: "未找到与“%term%”匹配的结果"
+global_search.max_per_resource: "每个资源最多显示 5 条结果"
+table_tab.all: 全部
+autocomplete.placeholder: "输入以搜索…"
+autocomplete.no_results: "没有结果"
+autocomplete.remove_label: "移除 __item__"
+inline_create.submit: "创建"
+inline_create.add_new: "新建"
+inline_create.title: "新建%label%"
+inline_create.cancel: "取消"
+inline_create.error: "发生错误，请重试。"
+repeater.add: "添加行"
+repeater.remove: "移除行"
+repeater.total: "总计"
+repeater.empty: "暂无行"
+media_upload.pick_files: "选择文件"
+media_upload.remove_file: "移除 %filename%"
+media_upload.drag_handle: "拖动以重新排序"
+media_upload.files_selected: "已选择 %count% 个文件"
+media_upload.max_files_exceeded: "最多允许 %max% 个文件"
+boolean.switch_on: "已启用"
+boolean.switch_off: "已禁用"
+field.copy.button: "复制值"
+field.copy.success: "已复制！"
+field.copy.error: "复制失败"
+builder.add_block: "添加区块"
+builder.choose_type: "选择区块类型"
+builder.remove_block: "移除区块"
+builder.move_up: "上移"
+builder.move_down: "下移"
+builder.no_blocks: "暂无区块"
+notifications.title: "通知"
+notifications.toggle: "查看通知"
+notifications.empty: "暂无通知"
+notifications.mark_all_read: "全部标记为已读"
+notifications.clear_all: "清除全部"
+
+modal_crud.title: "记录"
+modal_crud.create_title: "创建"
+modal_crud.edit_title: "编辑"
+
+group.label: "分组依据"
+group.none: "不分组"
+group.empty: "（空）"
+group.direction: "分组方向"
+group.dir.asc: "A → Z"
+group.dir.desc: "Z → A"
+group.grouped_by: "按 %field% 分组"

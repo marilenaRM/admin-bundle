@@ -1,0 +1,237 @@
+action.new: Uusi
+action.create: Luo
+action.edit: Muokkaa
+action.save: Tallenna
+action.delete: Poista
+action.restore: Palauta
+action.force_delete: "Poista pysyvästi"
+action.force_delete_confirm: "Tätä toimintoa ei voi peruuttaa. Tietue poistetaan pysyvästi tietokannasta eikä sitä voi palauttaa."
+action.replicate: Monista
+action.cancel: Peruuta
+action.reset: Nollaa
+action.back: Takaisin
+action.show: Näytä
+action.export: Vie
+action.export_csv: "Vie CSV"
+action.export_xlsx: "Vie Excel"
+action.import: "Tuo CSV"
+action.save_and_continue: "Tallenna ja jatka muokkausta"
+action.save_and_new: "Tallenna ja luo uusi"
+action.save_and_show: "Tallenna ja näytä"
+action.prev: Edellinen
+action.next: Seuraava
+
+nav.dashboard: Kojelauta
+nav.dashboards: Kojelaudat
+nav.resources: Resurssit
+nav.logout: Kirjaudu ulos
+
+impersonation.label: "Vaihda käyttäjää"
+impersonation.placeholder: "Sähköposti tai käyttäjätunnus…"
+impersonation.switch: "Vaihda"
+impersonation.active: "Käyttäjän esittäminen käytössä"
+impersonation.exit: "Lopeta käyttäjän esittäminen"
+
+language.switch: "Vaihda kieli"
+language.english: Englanti
+language.french: Ranska
+
+theme.toggle: "Vaihda tumma tila"
+
+dashboard.subtitle: "Yleiskatsaus resursseistasi"
+dashboard.no_resource: "Resurssia ei ole määritetty"
+dashboard.run_command: Suorita
+dashboard.run_command_suffix: "aloittaaksesi."
+dashboard.no_widget: "Kojelaudallasi ei ole määritettyä widgetiä."
+
+dashboard.filter.apply: Käytä
+dashboard.filter.reset: Nollaa
+dashboard.filter.all: Kaikki
+
+resource.count_singular: "%count% tietue yhteensä"
+resource.count_plural: "%count% tietuetta yhteensä"
+
+placeholder.search: "Haku…"
+
+table.empty: "Ei vielä tietueita"
+table.no_results: "Ei tuloksia haulle ”%query%”"
+table.actions_header: Toiminnot
+table.summary_page: "Tämä sivu"
+table.summary_total: "Suodatettu yhteensä"
+table.columns: Sarakkeet
+table.columns_legend: "Valitse näkyvät sarakkeet"
+
+pagination.page: Sivu
+pagination.of: /
+pagination.previous: "← Edellinen"
+pagination.next: "Seuraava →"
+
+modal_action.submit: "Lähetä"
+
+modal.confirm_deletion: "Vahvista poisto"
+modal.delete_warning: "Tätä toimintoa ei voi peruuttaa. Tietue poistetaan pysyvästi."
+modal.confirm_action: "Vahvista toiminto"
+modal.action_warning: "Tämä toiminto kohdistuu valittuihin tietueisiin. Jatketaanko?"
+modal.record_action_warning: "Tarkista lomakkeen arvot ennen tämän toiminnon vahvistamista."
+
+status.loading: "Ladataan…"
+list.poll.pause: "Keskeytä automaattinen päivitys"
+list.poll.resume: "Jatka automaattista päivitystä"
+list.poll.interval: "Automaattinen päivitys: %s%s"
+
+page.detail: Tiedot
+
+flash.created: "”%label%” luotiin onnistuneesti."
+flash.updated: "”%label%” päivitettiin onnistuneesti."
+flash.deleted: "Tietue poistettiin onnistuneesti."
+flash.soft_deleted: "Tietue siirrettiin roskakoriin."
+flash.restored: "Tietue palautettiin onnistuneesti."
+flash.force_deleted: "Tietue poistettiin pysyvästi."
+flash.replicated: "”%label%” monistettiin onnistuneesti."
+flash.dismiss: "Hylkää"
+
+filter.label: Suodattimet
+filter.any: Mikä tahansa
+filter.yes: "Kyllä"
+filter.no: "Ei"
+filter.reset: "Nollaa suodattimet"
+filter.min: "Väh."
+filter.max: "Enint."
+filter.query_builder.match: Vastaavuus
+filter.query_builder.combinator: Sääntöjen yhdistäjä
+filter.query_builder.all: kaikki
+filter.query_builder.any: mikä tahansa
+filter.query_builder.rules: "seuraavista säännöistä"
+filter.query_builder.field: Kenttä
+filter.query_builder.operator: Operaattori
+filter.query_builder.value: Arvo
+filter.query_builder.add_rule: "Lisää sääntö"
+filter.query_builder.remove: Poista
+filter.query_builder.remove_rule: "Poista sääntö"
+filter.query_builder.operator.equals: "on yhtä suuri kuin"
+filter.query_builder.operator.not_equals: "ei ole yhtä suuri kuin"
+filter.query_builder.operator.contains: sisältää
+filter.query_builder.operator.not_contains: "ei sisällä"
+filter.query_builder.operator.starts_with: "alkaa"
+filter.query_builder.operator.ends_with: "päättyy"
+filter.query_builder.operator.greater_than: "on suurempi kuin"
+filter.query_builder.operator.greater_than_or_equal: "on suurempi tai yhtä suuri kuin"
+filter.query_builder.operator.less_than: "on pienempi kuin"
+filter.query_builder.operator.less_than_or_equal: "on pienempi tai yhtä suuri kuin"
+filter.query_builder.operator.is_null: "on tyhjä"
+filter.query_builder.operator.is_not_null: "ei ole tyhjä"
+filter.query_builder.operator.is_true: "on tosi"
+filter.query_builder.operator.is_false: "on epätosi"
+filter.panel.collapse: "Piilota suodattimet"
+filter.panel.expand: "Näytä suodattimet"
+filter.active_count: "%count% aktiivista suodatinta"
+
+soft_delete.show_deleted: "Näytä poistetut"
+
+collection.add: "Lisää tietue"
+
+wizard.previous: Edellinen
+wizard.next: Seuraava
+
+section.collapse: "Piilota osio"
+section.expand: "Näytä osio"
+
+bulk.items_selected: "kohdetta valittu"
+bulk.clear: "Tyhjennä valinta"
+flash.bulk_done: "Massatoiminto suoritettiin onnistuneesti."
+flash.bulk_action_error: "Massatoimintoa suoritettaessa tapahtui odottamaton virhe. Yritä uudelleen."
+
+tags.add_tag: "Lisää tunniste"
+tags.remove_tag: "Poista %tag%"
+tags.add_placeholder: "Lisää tunniste…"
+slug.regenerate: "Luo slug uudelleen"
+showcase.title: "Esitellyt ominaisuudet"
+password.show_toggle: "Näytä salasana"
+password.hide_toggle: "Piilota salasana"
+form.password_label: "Salasana"
+form.password_confirm_label: "Vahvista salasana"
+form.password_mismatch_error: "Salasanat eivät täsmää."
+rich_text.bold: "Lihavointi"
+rich_text.italic: "Kursivointi"
+rich_text.underline: "Alleviivaus"
+rich_text.strike: "Yliviivaus"
+rich_text.ordered_list: "Numeroitu luettelo"
+rich_text.unordered_list: "Luettelomerkitty luettelo"
+bulk.delete_selection: "Poista valinta"
+bulk.force_delete_selection: "Poista valinta pysyvästi"
+flash.modal_action_done: "”%label%” suoritettiin onnistuneesti."
+flash.modal_action_error: "Tapahtui odottamaton virhe. Yritä uudelleen."
+flash.import_done: "%count% riviä tuotiin onnistuneesti."
+
+import.title: "Tuo CSV"
+import.choose_file: "Valitse CSV-tiedosto"
+import.expected_columns: "Odotetut sarakkeet"
+import.submit: "Tuo"
+import.results: "Tuonnin tulokset"
+import.success_count: "%count% riviä tuotu"
+import.error_count: "%count% virhettä"
+import.errors_title: "Virheet"
+import.no_errors: "Ei virheitä — tuonti onnistui."
+import.error.line: "Rivi %line%: %message%"
+import.error.invalid_file: "Kelvollista tiedostoa ei ladattu."
+import.error.invalid_configuration: "ImportAction on määritetty virheellisesti (sarakkeet tai käsittelijä puuttuu)."
+import.error.open_file: "Ladattua tiedostoa ei voitu avata."
+import.error.batch_flush_failed: "Erän tallennus epäonnistui rivillä %line%: %message%. Tuonti keskeytettiin."
+import.error.final_flush_failed: "Lopullinen tallennus epäonnistui: %message%. Tuonti keskeytettiin."
+import.error.more_errors: "+%count% muuta virhettä ei näytetä."
+import.dry_run_badge: "Testiajo — mitään tietoja ei tallennettu"
+flash.relation_created: "Liittyvä tietue luotiin onnistuneesti."
+flash.relation_updated: "Liittyvä tietue päivitettiin onnistuneesti."
+flash.relation_deleted: "Liittyvä tietue poistettiin onnistuneesti."
+relation.add: "Lisää"
+relation.empty: "Ei vielä liittyviä tietueita"
+relation.view_all: "Näytä kaikki"
+global_search.placeholder: "Yleishaku…"
+global_search.no_results: "Ei tuloksia haulle ”%term%”"
+global_search.max_per_resource: "Näytetään enintään 5 tulosta per resurssi"
+table_tab.all: Kaikki
+autocomplete.placeholder: "Kirjoita hakeaksesi…"
+autocomplete.no_results: "Ei tuloksia"
+autocomplete.remove_label: "Poista __item__"
+inline_create.submit: "Luo"
+inline_create.add_new: "Luo uusi"
+inline_create.title: "Uusi %label%"
+inline_create.cancel: "Peruuta"
+inline_create.error: "Tapahtui virhe. Yritä uudelleen."
+repeater.add: "Lisää rivi"
+repeater.remove: "Poista rivi"
+repeater.total: "Yhteensä"
+repeater.empty: "Ei vielä rivejä"
+media_upload.pick_files: "Valitse tiedostot"
+media_upload.remove_file: "Poista %filename%"
+media_upload.drag_handle: "Vedä järjestääksesi uudelleen"
+media_upload.files_selected: "%count% tiedostoa valittu"
+media_upload.max_files_exceeded: "Enintään %max% tiedostoa sallittu"
+boolean.switch_on: "Käytössä"
+boolean.switch_off: "Ei käytössä"
+field.copy.button: "Kopioi arvo"
+field.copy.success: "Kopioitu!"
+field.copy.error: "Kopiointi epäonnistui"
+builder.add_block: "Lisää lohko"
+builder.choose_type: "Valitse lohkon tyyppi"
+builder.remove_block: "Poista lohko"
+builder.move_up: "Siirrä ylös"
+builder.move_down: "Siirrä alas"
+builder.no_blocks: "Ei vielä lohkoja"
+notifications.title: "Ilmoitukset"
+notifications.toggle: "Näytä ilmoitukset"
+notifications.empty: "Ei ilmoituksia"
+notifications.mark_all_read: "Merkitse kaikki luetuiksi"
+notifications.clear_all: "Tyhjennä kaikki"
+
+modal_crud.title: "Tietue"
+modal_crud.create_title: "Luo"
+modal_crud.edit_title: "Muokkaa"
+
+group.label: "Ryhmittele"
+group.none: "Ei ryhmittelyä"
+group.empty: "(tyhjä)"
+group.direction: "Ryhmittelysuunta"
+group.dir.asc: "A → Ö"
+group.dir.desc: "Ö → A"
+group.grouped_by: "Ryhmitelty: %field%"

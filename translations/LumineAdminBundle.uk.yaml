@@ -1,0 +1,237 @@
+action.new: Новий
+action.create: Створити
+action.edit: Редагувати
+action.save: Зберегти
+action.delete: Видалити
+action.restore: Відновити
+action.force_delete: "Видалити остаточно"
+action.force_delete_confirm: "Цю дію неможливо скасувати. Запис буде остаточно видалено з бази даних і його не можна буде відновити."
+action.replicate: Дублювати
+action.cancel: Скасувати
+action.reset: Скинути
+action.back: Назад
+action.show: Переглянути
+action.export: Експорт
+action.export_csv: "Експортувати CSV"
+action.export_xlsx: "Експортувати Excel"
+action.import: "Імпортувати CSV"
+action.save_and_continue: "Зберегти та продовжити редагування"
+action.save_and_new: "Зберегти та створити ще"
+action.save_and_show: "Зберегти та переглянути"
+action.prev: Назад
+action.next: Далі
+
+nav.dashboard: Панель керування
+nav.dashboards: Панелі керування
+nav.resources: Ресурси
+nav.logout: Вийти
+
+impersonation.label: "Змінити користувача"
+impersonation.placeholder: "Електронна пошта або ім'я користувача…"
+impersonation.switch: "Змінити"
+impersonation.active: "Імітацію користувача активовано"
+impersonation.exit: "Вийти з імітації користувача"
+
+language.switch: "Змінити мову"
+language.english: Англійська
+language.french: Французька
+
+theme.toggle: "Перемкнути темний режим"
+
+dashboard.subtitle: "Огляд ваших ресурсів"
+dashboard.no_resource: "Жодного ресурсу не налаштовано"
+dashboard.run_command: Виконайте
+dashboard.run_command_suffix: "щоб почати."
+dashboard.no_widget: "На вашій панелі керування не налаштовано жодного віджета."
+
+dashboard.filter.apply: Застосувати
+dashboard.filter.reset: Скинути
+dashboard.filter.all: Усі
+
+resource.count_singular: "всього %count% запис"
+resource.count_plural: "всього %count% записів"
+
+placeholder.search: "Пошук…"
+
+table.empty: "Записів поки немає"
+table.no_results: "Немає результатів для «%query%»"
+table.actions_header: Дії
+table.summary_page: "Ця сторінка"
+table.summary_total: "Відфільтровано всього"
+table.columns: Стовпці
+table.columns_legend: "Виберіть видимі стовпці"
+
+pagination.page: Сторінка
+pagination.of: з
+pagination.previous: "← Назад"
+pagination.next: "Далі →"
+
+modal_action.submit: "Надіслати"
+
+modal.confirm_deletion: "Підтвердіть видалення"
+modal.delete_warning: "Цю дію неможливо скасувати. Запис буде остаточно видалено."
+modal.confirm_action: "Підтвердіть дію"
+modal.action_warning: "Цю дію буде застосовано до вибраних записів. Продовжити?"
+modal.record_action_warning: "Перевірте значення форми перед підтвердженням цієї дії."
+
+status.loading: "Завантаження…"
+list.poll.pause: "Призупинити автооновлення"
+list.poll.resume: "Відновити автооновлення"
+list.poll.interval: "Автооновлення: %s%s"
+
+page.detail: Деталі
+
+flash.created: "«%label%» успішно створено."
+flash.updated: "«%label%» успішно оновлено."
+flash.deleted: "Запис успішно видалено."
+flash.soft_deleted: "Запис переміщено до кошика."
+flash.restored: "Запис успішно відновлено."
+flash.force_deleted: "Запис остаточно видалено."
+flash.replicated: "«%label%» успішно продубльовано."
+flash.dismiss: "Закрити"
+
+filter.label: Фільтри
+filter.any: Будь-який
+filter.yes: "Так"
+filter.no: "Ні"
+filter.reset: "Скинути фільтри"
+filter.min: "Мін"
+filter.max: "Макс"
+filter.query_builder.match: Відповідність
+filter.query_builder.combinator: Зв'язка правил
+filter.query_builder.all: усіх
+filter.query_builder.any: будь-якого
+filter.query_builder.rules: "із наступних правил"
+filter.query_builder.field: Поле
+filter.query_builder.operator: Оператор
+filter.query_builder.value: Значення
+filter.query_builder.add_rule: "Додати правило"
+filter.query_builder.remove: Видалити
+filter.query_builder.remove_rule: "Видалити правило"
+filter.query_builder.operator.equals: "дорівнює"
+filter.query_builder.operator.not_equals: "не дорівнює"
+filter.query_builder.operator.contains: містить
+filter.query_builder.operator.not_contains: "не містить"
+filter.query_builder.operator.starts_with: "починається з"
+filter.query_builder.operator.ends_with: "закінчується на"
+filter.query_builder.operator.greater_than: "більше ніж"
+filter.query_builder.operator.greater_than_or_equal: "більше або дорівнює"
+filter.query_builder.operator.less_than: "менше ніж"
+filter.query_builder.operator.less_than_or_equal: "менше або дорівнює"
+filter.query_builder.operator.is_null: "порожнє"
+filter.query_builder.operator.is_not_null: "не порожнє"
+filter.query_builder.operator.is_true: "істина"
+filter.query_builder.operator.is_false: "хиба"
+filter.panel.collapse: "Згорнути фільтри"
+filter.panel.expand: "Розгорнути фільтри"
+filter.active_count: "%count% активних фільтрів"
+
+soft_delete.show_deleted: "Показати видалені"
+
+collection.add: "Додати запис"
+
+wizard.previous: Назад
+wizard.next: Далі
+
+section.collapse: "Згорнути розділ"
+section.expand: "Розгорнути розділ"
+
+bulk.items_selected: "елемент(ів) вибрано"
+bulk.clear: "Очистити вибір"
+flash.bulk_done: "Масову дію успішно виконано."
+flash.bulk_action_error: "Під час виконання масової дії сталася неочікувана помилка. Спробуйте ще раз."
+
+tags.add_tag: "Додати тег"
+tags.remove_tag: "Видалити %tag%"
+tags.add_placeholder: "Додати тег…"
+slug.regenerate: "Перегенерувати слаг"
+showcase.title: "Демонстровані функції"
+password.show_toggle: "Показати пароль"
+password.hide_toggle: "Приховати пароль"
+form.password_label: "Пароль"
+form.password_confirm_label: "Підтвердження пароля"
+form.password_mismatch_error: "Паролі не збігаються."
+rich_text.bold: "Жирний"
+rich_text.italic: "Курсив"
+rich_text.underline: "Підкреслений"
+rich_text.strike: "Закреслений"
+rich_text.ordered_list: "Нумерований список"
+rich_text.unordered_list: "Маркований список"
+bulk.delete_selection: "Видалити вибране"
+bulk.force_delete_selection: "Остаточно видалити вибране"
+flash.modal_action_done: "«%label%» успішно виконано."
+flash.modal_action_error: "Сталася неочікувана помилка. Спробуйте ще раз."
+flash.import_done: "Успішно імпортовано %count% рядків."
+
+import.title: "Імпортувати CSV"
+import.choose_file: "Виберіть файл CSV"
+import.expected_columns: "Очікувані стовпці"
+import.submit: "Імпортувати"
+import.results: "Результати імпорту"
+import.success_count: "Імпортовано %count% рядків"
+import.error_count: "%count% помилок"
+import.errors_title: "Помилки"
+import.no_errors: "Помилок немає — імпорт успішний."
+import.error.line: "Рядок %line%: %message%"
+import.error.invalid_file: "Не завантажено дійсний файл."
+import.error.invalid_configuration: "ImportAction налаштовано неправильно (відсутні стовпці або обробник)."
+import.error.open_file: "Не вдалося відкрити завантажений файл."
+import.error.batch_flush_failed: "Помилка збереження пакета на рядку %line%: %message%. Імпорт зупинено."
+import.error.final_flush_failed: "Помилка остаточного збереження: %message%. Імпорт зупинено."
+import.error.more_errors: "+%count% помилок не показано."
+import.dry_run_badge: "Тестовий запуск — дані не збережено"
+flash.relation_created: "Пов'язаний запис успішно створено."
+flash.relation_updated: "Пов'язаний запис успішно оновлено."
+flash.relation_deleted: "Пов'язаний запис успішно видалено."
+relation.add: "Додати"
+relation.empty: "Пов'язаних записів поки немає"
+relation.view_all: "Показати всі"
+global_search.placeholder: "Глобальний пошук…"
+global_search.no_results: "Немає результатів для «%term%»"
+global_search.max_per_resource: "Показано до 5 результатів на ресурс"
+table_tab.all: Усі
+autocomplete.placeholder: "Введіть для пошуку…"
+autocomplete.no_results: "Немає результатів"
+autocomplete.remove_label: "Видалити __item__"
+inline_create.submit: "Створити"
+inline_create.add_new: "Створити новий"
+inline_create.title: "Новий %label%"
+inline_create.cancel: "Скасувати"
+inline_create.error: "Сталася помилка. Спробуйте ще раз."
+repeater.add: "Додати рядок"
+repeater.remove: "Видалити рядок"
+repeater.total: "Всього"
+repeater.empty: "Рядків поки немає"
+media_upload.pick_files: "Вибрати файли"
+media_upload.remove_file: "Видалити %filename%"
+media_upload.drag_handle: "Перетягніть, щоб змінити порядок"
+media_upload.files_selected: "Вибрано файлів: %count%"
+media_upload.max_files_exceeded: "Дозволено не більше %max% файлів"
+boolean.switch_on: "Увімкнено"
+boolean.switch_off: "Вимкнено"
+field.copy.button: "Копіювати значення"
+field.copy.success: "Скопійовано!"
+field.copy.error: "Не вдалося скопіювати"
+builder.add_block: "Додати блок"
+builder.choose_type: "Виберіть тип блока"
+builder.remove_block: "Видалити блок"
+builder.move_up: "Перемістити вгору"
+builder.move_down: "Перемістити вниз"
+builder.no_blocks: "Блоків поки немає"
+notifications.title: "Сповіщення"
+notifications.toggle: "Показати сповіщення"
+notifications.empty: "Немає сповіщень"
+notifications.mark_all_read: "Позначити всі як прочитані"
+notifications.clear_all: "Очистити всі"
+
+modal_crud.title: "Запис"
+modal_crud.create_title: "Створити"
+modal_crud.edit_title: "Редагувати"
+
+group.label: "Групувати за"
+group.none: "Без групування"
+group.empty: "(порожньо)"
+group.direction: "Напрямок групування"
+group.dir.asc: "А → Я"
+group.dir.desc: "Я → А"
+group.grouped_by: "Згруповано за: %field%"

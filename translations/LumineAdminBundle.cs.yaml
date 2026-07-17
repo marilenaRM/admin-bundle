@@ -1,0 +1,237 @@
+action.new: Nový
+action.create: Vytvořit
+action.edit: Upravit
+action.save: Uložit
+action.delete: Smazat
+action.restore: Obnovit
+action.force_delete: "Trvale smazat"
+action.force_delete_confirm: "Tato akce je nevratná. Záznam bude trvale smazán z databáze a nelze jej obnovit."
+action.replicate: Duplikovat
+action.cancel: Zrušit
+action.reset: Resetovat
+action.back: Zpět
+action.show: Zobrazit
+action.export: Export
+action.export_csv: "Exportovat CSV"
+action.export_xlsx: "Exportovat Excel"
+action.import: "Importovat CSV"
+action.save_and_continue: "Uložit a pokračovat v úpravách"
+action.save_and_new: "Uložit a vytvořit další"
+action.save_and_show: "Uložit a zobrazit"
+action.prev: Předchozí
+action.next: Další
+
+nav.dashboard: Přehled
+nav.dashboards: Přehledy
+nav.resources: Zdroje
+nav.logout: Odhlásit se
+
+impersonation.label: "Přepnout uživatele"
+impersonation.placeholder: "E-mail nebo uživatelské jméno…"
+impersonation.switch: "Přepnout"
+impersonation.active: "Zastupování aktivní"
+impersonation.exit: "Ukončit zastupování"
+
+language.switch: "Změnit jazyk"
+language.english: Angličtina
+language.french: Francouzština
+
+theme.toggle: "Přepnout tmavý režim"
+
+dashboard.subtitle: "Přehled vašich zdrojů"
+dashboard.no_resource: "Není nakonfigurován žádný zdroj"
+dashboard.run_command: Spusťte
+dashboard.run_command_suffix: "pro začátek."
+dashboard.no_widget: "Ve vašem přehledu není nakonfigurován žádný widget."
+
+dashboard.filter.apply: Použít
+dashboard.filter.reset: Resetovat
+dashboard.filter.all: Vše
+
+resource.count_singular: "celkem %count% záznam"
+resource.count_plural: "celkem %count% záznamů"
+
+placeholder.search: "Hledat…"
+
+table.empty: "Zatím žádné záznamy"
+table.no_results: "Žádné výsledky pro „%query%“"
+table.actions_header: Akce
+table.summary_page: "Tato stránka"
+table.summary_total: "Filtrováno celkem"
+table.columns: Sloupce
+table.columns_legend: "Vyberte viditelné sloupce"
+
+pagination.page: Stránka
+pagination.of: z
+pagination.previous: "← Předchozí"
+pagination.next: "Další →"
+
+modal_action.submit: "Odeslat"
+
+modal.confirm_deletion: "Potvrdit smazání"
+modal.delete_warning: "Tato akce je nevratná. Záznam bude trvale smazán."
+modal.confirm_action: "Potvrdit akci"
+modal.action_warning: "Tato akce bude použita na vybrané záznamy. Pokračovat?"
+modal.record_action_warning: "Před potvrzením této akce zkontrolujte hodnoty formuláře."
+
+status.loading: "Načítání…"
+list.poll.pause: "Pozastavit automatické obnovování"
+list.poll.resume: "Obnovit automatické obnovování"
+list.poll.interval: "Automatické obnovování: %s%s"
+
+page.detail: Detail
+
+flash.created: "„%label%“ byl úspěšně vytvořen."
+flash.updated: "„%label%“ byl úspěšně aktualizován."
+flash.deleted: "Záznam byl úspěšně smazán."
+flash.soft_deleted: "Záznam byl přesunut do koše."
+flash.restored: "Záznam byl úspěšně obnoven."
+flash.force_deleted: "Záznam byl trvale smazán."
+flash.replicated: "„%label%“ byl úspěšně duplikován."
+flash.dismiss: "Zavřít"
+
+filter.label: Filtry
+filter.any: Kterýkoli
+filter.yes: "Ano"
+filter.no: "Ne"
+filter.reset: "Resetovat filtry"
+filter.min: "Min"
+filter.max: "Max"
+filter.query_builder.match: Shoda
+filter.query_builder.combinator: Spojka pravidel
+filter.query_builder.all: všech
+filter.query_builder.any: kteréhokoli
+filter.query_builder.rules: "z následujících pravidel"
+filter.query_builder.field: Pole
+filter.query_builder.operator: Operátor
+filter.query_builder.value: Hodnota
+filter.query_builder.add_rule: "Přidat pravidlo"
+filter.query_builder.remove: Odebrat
+filter.query_builder.remove_rule: "Odebrat pravidlo"
+filter.query_builder.operator.equals: "je rovno"
+filter.query_builder.operator.not_equals: "není rovno"
+filter.query_builder.operator.contains: obsahuje
+filter.query_builder.operator.not_contains: "neobsahuje"
+filter.query_builder.operator.starts_with: "začíná na"
+filter.query_builder.operator.ends_with: "končí na"
+filter.query_builder.operator.greater_than: "je větší než"
+filter.query_builder.operator.greater_than_or_equal: "je větší nebo rovno"
+filter.query_builder.operator.less_than: "je menší než"
+filter.query_builder.operator.less_than_or_equal: "je menší nebo rovno"
+filter.query_builder.operator.is_null: "je prázdné"
+filter.query_builder.operator.is_not_null: "není prázdné"
+filter.query_builder.operator.is_true: "je pravda"
+filter.query_builder.operator.is_false: "je nepravda"
+filter.panel.collapse: "Sbalit filtry"
+filter.panel.expand: "Rozbalit filtry"
+filter.active_count: "%count% aktivních filtrů"
+
+soft_delete.show_deleted: "Zobrazit smazané"
+
+collection.add: "Přidat záznam"
+
+wizard.previous: Předchozí
+wizard.next: Další
+
+section.collapse: "Sbalit sekci"
+section.expand: "Rozbalit sekci"
+
+bulk.items_selected: "vybraných položek"
+bulk.clear: "Zrušit výběr"
+flash.bulk_done: "Hromadná akce byla úspěšně dokončena."
+flash.bulk_action_error: "Při provádění hromadné akce došlo k neočekávané chybě. Zkuste to prosím znovu."
+
+tags.add_tag: "Přidat štítek"
+tags.remove_tag: "Odebrat %tag%"
+tags.add_placeholder: "Přidat štítek…"
+slug.regenerate: "Znovu vygenerovat slug"
+showcase.title: "Předváděné funkce"
+password.show_toggle: "Zobrazit heslo"
+password.hide_toggle: "Skrýt heslo"
+form.password_label: "Heslo"
+form.password_confirm_label: "Potvrzení hesla"
+form.password_mismatch_error: "Hesla se neshodují."
+rich_text.bold: "Tučné"
+rich_text.italic: "Kurzíva"
+rich_text.underline: "Podtržené"
+rich_text.strike: "Přeškrtnuté"
+rich_text.ordered_list: "Číslovaný seznam"
+rich_text.unordered_list: "Odrážkový seznam"
+bulk.delete_selection: "Smazat výběr"
+bulk.force_delete_selection: "Trvale smazat výběr"
+flash.modal_action_done: "„%label%“ bylo úspěšně dokončeno."
+flash.modal_action_error: "Došlo k neočekávané chybě. Zkuste to prosím znovu."
+flash.import_done: "Bylo úspěšně importováno %count% řádků."
+
+import.title: "Importovat CSV"
+import.choose_file: "Vyberte soubor CSV"
+import.expected_columns: "Očekávané sloupce"
+import.submit: "Importovat"
+import.results: "Výsledky importu"
+import.success_count: "Importováno %count% řádků"
+import.error_count: "%count% chyb"
+import.errors_title: "Chyby"
+import.no_errors: "Žádné chyby — import proběhl úspěšně."
+import.error.line: "Řádek %line%: %message%"
+import.error.invalid_file: "Nebyl nahrán žádný platný soubor."
+import.error.invalid_configuration: "ImportAction není správně nakonfigurována (chybí sloupce nebo handler)."
+import.error.open_file: "Nahraný soubor se nepodařilo otevřít."
+import.error.batch_flush_failed: "Uložení dávky selhalo na řádku %line%: %message%. Import byl zastaven."
+import.error.final_flush_failed: "Konečné uložení selhalo: %message%. Import byl zastaven."
+import.error.more_errors: "+%count% dalších chyb není zobrazeno."
+import.dry_run_badge: "Zkušební běh — žádná data nebyla uložena"
+flash.relation_created: "Související záznam byl úspěšně vytvořen."
+flash.relation_updated: "Související záznam byl úspěšně aktualizován."
+flash.relation_deleted: "Související záznam byl úspěšně smazán."
+relation.add: "Přidat"
+relation.empty: "Zatím žádné související záznamy"
+relation.view_all: "Zobrazit vše"
+global_search.placeholder: "Globální hledání…"
+global_search.no_results: "Žádné výsledky pro „%term%“"
+global_search.max_per_resource: "Zobrazeno až 5 výsledků na zdroj"
+table_tab.all: Vše
+autocomplete.placeholder: "Pište pro hledání…"
+autocomplete.no_results: "Žádné výsledky"
+autocomplete.remove_label: "Odebrat __item__"
+inline_create.submit: "Vytvořit"
+inline_create.add_new: "Vytvořit nový"
+inline_create.title: "Nový %label%"
+inline_create.cancel: "Zrušit"
+inline_create.error: "Došlo k chybě. Zkuste to prosím znovu."
+repeater.add: "Přidat řádek"
+repeater.remove: "Odebrat řádek"
+repeater.total: "Celkem"
+repeater.empty: "Zatím žádné řádky"
+media_upload.pick_files: "Vybrat soubory"
+media_upload.remove_file: "Odebrat %filename%"
+media_upload.drag_handle: "Přetažením změníte pořadí"
+media_upload.files_selected: "Vybráno %count% souborů"
+media_upload.max_files_exceeded: "Povoleno maximálně %max% souborů"
+boolean.switch_on: "Povoleno"
+boolean.switch_off: "Zakázáno"
+field.copy.button: "Kopírovat hodnotu"
+field.copy.success: "Zkopírováno!"
+field.copy.error: "Kopírování selhalo"
+builder.add_block: "Přidat blok"
+builder.choose_type: "Vyberte typ bloku"
+builder.remove_block: "Odebrat blok"
+builder.move_up: "Posunout nahoru"
+builder.move_down: "Posunout dolů"
+builder.no_blocks: "Zatím žádné bloky"
+notifications.title: "Oznámení"
+notifications.toggle: "Zobrazit oznámení"
+notifications.empty: "Žádná oznámení"
+notifications.mark_all_read: "Označit vše jako přečtené"
+notifications.clear_all: "Vymazat vše"
+
+modal_crud.title: "Záznam"
+modal_crud.create_title: "Vytvořit"
+modal_crud.edit_title: "Upravit"
+
+group.label: "Seskupit podle"
+group.none: "Bez seskupení"
+group.empty: "(prázdné)"
+group.direction: "Směr seskupení"
+group.dir.asc: "A → Z"
+group.dir.desc: "Z → A"
+group.grouped_by: "Seskupeno podle: %field%"

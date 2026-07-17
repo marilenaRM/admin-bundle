@@ -84,6 +84,39 @@ When adding a new builder class:
 - Prefer `make()` as the factory name.
 - Use a domain-specific name (`forFoo()`) **only** when mandatory parameters make a plain `make()` impossible or misleading.
 
+## Translations
+
+Translation files live in `translations/LumineAdminBundle.<locale>.yaml`. `en` is
+the reference locale: every other file must expose the exact same key set
+(enforced by `tests/Unit/Translation/LocaleParityTest.php`, which globs
+`translations/LumineAdminBundle.*.yaml` — new locale files are picked up
+automatically, no test changes needed).
+
+| Locale | Origin |
+|---|---|
+| `en`, `fr` | Native / reviewed |
+| `de`, `es`, `it`, `pt`, `nl`, `pl` | Machine-translated, reviewed for UI fit |
+| `ar`, `cs`, `da`, `el`, `fi`, `hu`, `ja`, `ko`, `ru`, `tr`, `uk`, `zh_CN` | Machine-translated, **not** reviewed by a native speaker |
+
+Machine-translated locales are a starting point, not a guarantee of natural
+phrasing. **Native speakers are welcome to open a PR improving any of the
+locales listed as unreviewed above** — no need to translate from scratch,
+just fix wording that reads awkwardly.
+
+When adding a new locale:
+
+1. Copy `translations/LumineAdminBundle.en.yaml` and translate every value.
+   Keep the exact same key set — `LocaleParityTest` fails on any missing or
+   extra key, and on any empty value.
+2. Use double-quoted YAML strings for any value containing an apostrophe or
+   other character that would otherwise need escaping (single-quote is the
+   file's default convention; double-quote only when required).
+3. If the locale is right-to-left (e.g. Arabic, Hebrew), confirm it's listed
+   in `lumine_admin.rtl_locales` (see `src/LumineAdminBundle.php`) — the base
+   layout uses this list to set `dir="rtl"` on `<html>`.
+4. Run `./bin/agent-check` — `LocaleParityTest` and `lint:yaml` will catch key
+   drift and syntax errors.
+
 ## Modifying templates
 
 After any Twig template change, recompile Tailwind:
@@ -98,7 +131,7 @@ make tailwind
 src/           Bundle PHP source (auto-loaded via Composer path repo)
 templates/     Twig templates
 assets/        Stimulus controllers (chart_controller.js)
-translations/  EN + FR YAML
+translations/  YAML, one file per locale (see "Translations" above)
 config/        services.yaml, routes.yaml
 tests/
 ├── Functional/   WebTestCase — full HTTP tests

@@ -1,0 +1,237 @@
+action.new: جديد
+action.create: إنشاء
+action.edit: تعديل
+action.save: حفظ
+action.delete: حذف
+action.restore: استعادة
+action.force_delete: "حذف نهائي"
+action.force_delete_confirm: "هذا الإجراء لا رجعة فيه. سيتم حذف العنصر نهائيًا من قاعدة البيانات ولا يمكن استرجاعه."
+action.replicate: تكرار
+action.cancel: إلغاء
+action.reset: إعادة تعيين
+action.back: رجوع
+action.show: عرض
+action.export: تصدير
+action.export_csv: "تصدير CSV"
+action.export_xlsx: "تصدير Excel"
+action.import: "استيراد CSV"
+action.save_and_continue: "حفظ ومتابعة التعديل"
+action.save_and_new: "حفظ وإنشاء عنصر آخر"
+action.save_and_show: "حفظ وعرض"
+action.prev: السابق
+action.next: التالي
+
+nav.dashboard: لوحة التحكم
+nav.dashboards: لوحات التحكم
+nav.resources: الموارد
+nav.logout: تسجيل الخروج
+
+impersonation.label: "تبديل المستخدم"
+impersonation.placeholder: "البريد الإلكتروني أو اسم المستخدم…"
+impersonation.switch: "تبديل"
+impersonation.active: "انتحال هوية نشط"
+impersonation.exit: "إنهاء انتحال الهوية"
+
+language.switch: "تغيير اللغة"
+language.english: الإنجليزية
+language.french: الفرنسية
+
+theme.toggle: "تبديل الوضع الداكن"
+
+dashboard.subtitle: "نظرة عامة على مواردك"
+dashboard.no_resource: "لا يوجد مورد مُعد"
+dashboard.run_command: نفّذ
+dashboard.run_command_suffix: "للبدء."
+dashboard.no_widget: "لا توجد أداة مُعدة في لوحة التحكم الخاصة بك."
+
+dashboard.filter.apply: تطبيق
+dashboard.filter.reset: إعادة تعيين
+dashboard.filter.all: الكل
+
+resource.count_singular: "إجمالي %count% عنصر"
+resource.count_plural: "إجمالي %count% عناصر"
+
+placeholder.search: "بحث…"
+
+table.empty: "لا توجد عناصر بعد"
+table.no_results: "لا توجد نتائج لـ \"%query%\""
+table.actions_header: الإجراءات
+table.summary_page: "هذه الصفحة"
+table.summary_total: "الإجمالي المُصفّى"
+table.columns: الأعمدة
+table.columns_legend: "اختر الأعمدة المرئية"
+
+pagination.page: صفحة
+pagination.of: من
+pagination.previous: "→ السابق"
+pagination.next: "التالي ←"
+
+modal_action.submit: "إرسال"
+
+modal.confirm_deletion: "تأكيد الحذف"
+modal.delete_warning: "هذا الإجراء لا رجعة فيه. سيتم حذف العنصر نهائيًا."
+modal.confirm_action: "تأكيد الإجراء"
+modal.action_warning: "سيتم تطبيق هذا الإجراء على السجلات المحددة. هل تريد المتابعة؟"
+modal.record_action_warning: "تحقق من قيم النموذج قبل تأكيد هذا الإجراء."
+
+status.loading: "جارٍ التحميل…"
+list.poll.pause: "إيقاف التحديث التلقائي"
+list.poll.resume: "استئناف التحديث التلقائي"
+list.poll.interval: "التحديث التلقائي: %s%s"
+
+page.detail: تفاصيل
+
+flash.created: "تم إنشاء \"%label%\" بنجاح."
+flash.updated: "تم تحديث \"%label%\" بنجاح."
+flash.deleted: "تم حذف العنصر بنجاح."
+flash.soft_deleted: "تم نقل العنصر إلى سلة المحذوفات."
+flash.restored: "تمت استعادة العنصر بنجاح."
+flash.force_deleted: "تم حذف العنصر نهائيًا."
+flash.replicated: "تم تكرار \"%label%\" بنجاح."
+flash.dismiss: "إغلاق"
+
+filter.label: عوامل التصفية
+filter.any: أي
+filter.yes: "نعم"
+filter.no: "لا"
+filter.reset: "إعادة تعيين عوامل التصفية"
+filter.min: "الحد الأدنى"
+filter.max: "الحد الأقصى"
+filter.query_builder.match: تطابق
+filter.query_builder.combinator: رابط القاعدة
+filter.query_builder.all: الكل
+filter.query_builder.any: أي
+filter.query_builder.rules: "من القواعد التالية"
+filter.query_builder.field: الحقل
+filter.query_builder.operator: المعامل
+filter.query_builder.value: القيمة
+filter.query_builder.add_rule: "إضافة قاعدة"
+filter.query_builder.remove: إزالة
+filter.query_builder.remove_rule: "إزالة القاعدة"
+filter.query_builder.operator.equals: "يساوي"
+filter.query_builder.operator.not_equals: "لا يساوي"
+filter.query_builder.operator.contains: يحتوي على
+filter.query_builder.operator.not_contains: "لا يحتوي على"
+filter.query_builder.operator.starts_with: "يبدأ بـ"
+filter.query_builder.operator.ends_with: "ينتهي بـ"
+filter.query_builder.operator.greater_than: "أكبر من"
+filter.query_builder.operator.greater_than_or_equal: "أكبر من أو يساوي"
+filter.query_builder.operator.less_than: "أصغر من"
+filter.query_builder.operator.less_than_or_equal: "أصغر من أو يساوي"
+filter.query_builder.operator.is_null: "فارغ"
+filter.query_builder.operator.is_not_null: "غير فارغ"
+filter.query_builder.operator.is_true: "صحيح"
+filter.query_builder.operator.is_false: "خاطئ"
+filter.panel.collapse: "طي عوامل التصفية"
+filter.panel.expand: "توسيع عوامل التصفية"
+filter.active_count: "%count% عامل تصفية نشط"
+
+soft_delete.show_deleted: "إظهار المحذوفات"
+
+collection.add: "إضافة عنصر"
+
+wizard.previous: السابق
+wizard.next: التالي
+
+section.collapse: "طي القسم"
+section.expand: "توسيع القسم"
+
+bulk.items_selected: "عنصر (عناصر) محدد"
+bulk.clear: "إلغاء التحديد"
+flash.bulk_done: "تم تنفيذ الإجراء الجماعي بنجاح."
+flash.bulk_action_error: "حدث خطأ غير متوقع أثناء تنفيذ الإجراء الجماعي. يرجى المحاولة مرة أخرى."
+
+tags.add_tag: "إضافة وسم"
+tags.remove_tag: "إزالة %tag%"
+tags.add_placeholder: "إضافة وسم…"
+slug.regenerate: "إعادة توليد الرابط المختصر"
+showcase.title: "الميزات المعروضة"
+password.show_toggle: "إظهار كلمة المرور"
+password.hide_toggle: "إخفاء كلمة المرور"
+form.password_label: "كلمة المرور"
+form.password_confirm_label: "تأكيد كلمة المرور"
+form.password_mismatch_error: "كلمتا المرور غير متطابقتين."
+rich_text.bold: "غامق"
+rich_text.italic: "مائل"
+rich_text.underline: "تسطير"
+rich_text.strike: "يتوسطه خط"
+rich_text.ordered_list: "قائمة مرقمة"
+rich_text.unordered_list: "قائمة نقطية"
+bulk.delete_selection: "حذف التحديد"
+bulk.force_delete_selection: "حذف التحديد نهائيًا"
+flash.modal_action_done: "تم تنفيذ \"%label%\" بنجاح."
+flash.modal_action_error: "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى."
+flash.import_done: "تم استيراد %count% صف (صفوف) بنجاح."
+
+import.title: "استيراد CSV"
+import.choose_file: "اختر ملف CSV"
+import.expected_columns: "الأعمدة المتوقعة"
+import.submit: "استيراد"
+import.results: "نتائج الاستيراد"
+import.success_count: "تم استيراد %count% صف (صفوف)"
+import.error_count: "%count% خطأ (أخطاء)"
+import.errors_title: "الأخطاء"
+import.no_errors: "لا توجد أخطاء — تم الاستيراد بنجاح."
+import.error.line: "السطر %line%: %message%"
+import.error.invalid_file: "لم يتم رفع ملف صالح."
+import.error.invalid_configuration: "إجراء الاستيراد غير مُعد بشكل صحيح (أعمدة أو معالج مفقود)."
+import.error.open_file: "تعذر فتح الملف المرفوع."
+import.error.batch_flush_failed: "فشل حفظ الدفعة عند السطر %line%: %message%. تم إيقاف الاستيراد."
+import.error.final_flush_failed: "فشل الحفظ النهائي: %message%. تم إيقاف الاستيراد."
+import.error.more_errors: "+%count% أخطاء إضافية غير معروضة."
+import.dry_run_badge: "تشغيل تجريبي — لم يتم حفظ أي بيانات"
+flash.relation_created: "تم إنشاء العنصر المرتبط بنجاح."
+flash.relation_updated: "تم تحديث العنصر المرتبط بنجاح."
+flash.relation_deleted: "تم حذف العنصر المرتبط بنجاح."
+relation.add: "إضافة"
+relation.empty: "لا توجد عناصر مرتبطة بعد"
+relation.view_all: "عرض الكل"
+global_search.placeholder: "بحث عام…"
+global_search.no_results: "لا توجد نتائج لـ \"%term%\""
+global_search.max_per_resource: "عرض حتى 5 نتائج لكل مورد"
+table_tab.all: الكل
+autocomplete.placeholder: "اكتب للبحث…"
+autocomplete.no_results: "لا توجد نتائج"
+autocomplete.remove_label: "إزالة __item__"
+inline_create.submit: "إنشاء"
+inline_create.add_new: "إنشاء جديد"
+inline_create.title: "جديد %label%"
+inline_create.cancel: "إلغاء"
+inline_create.error: "حدث خطأ. يرجى المحاولة مرة أخرى."
+repeater.add: "إضافة صف"
+repeater.remove: "إزالة صف"
+repeater.total: "الإجمالي"
+repeater.empty: "لا توجد صفوف بعد"
+media_upload.pick_files: "اختر ملفات"
+media_upload.remove_file: "إزالة %filename%"
+media_upload.drag_handle: "اسحب لإعادة الترتيب"
+media_upload.files_selected: "تم تحديد %count% ملف (ملفات)"
+media_upload.max_files_exceeded: "الحد الأقصى المسموح به %max% ملف (ملفات)"
+boolean.switch_on: "مفعّل"
+boolean.switch_off: "معطّل"
+field.copy.button: "نسخ القيمة"
+field.copy.success: "تم النسخ!"
+field.copy.error: "فشل النسخ"
+builder.add_block: "إضافة كتلة"
+builder.choose_type: "اختر نوع الكتلة"
+builder.remove_block: "إزالة الكتلة"
+builder.move_up: "نقل للأعلى"
+builder.move_down: "نقل للأسفل"
+builder.no_blocks: "لا توجد كتل بعد"
+notifications.title: "الإشعارات"
+notifications.toggle: "عرض الإشعارات"
+notifications.empty: "لا توجد إشعارات"
+notifications.mark_all_read: "تعليم الكل كمقروء"
+notifications.clear_all: "مسح الكل"
+
+modal_crud.title: "سجل"
+modal_crud.create_title: "إنشاء"
+modal_crud.edit_title: "تعديل"
+
+group.label: "تجميع حسب"
+group.none: "بدون تجميع"
+group.empty: "(فارغ)"
+group.direction: "اتجاه التجميع"
+group.dir.asc: "أ ← ي"
+group.dir.desc: "ي ← أ"
+group.grouped_by: "مجمّع حسب: %field%"

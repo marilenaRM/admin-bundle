@@ -1,0 +1,237 @@
+action.new: 新規
+action.create: 作成
+action.edit: 編集
+action.save: 保存
+action.delete: 削除
+action.restore: 復元
+action.force_delete: "完全削除"
+action.force_delete_confirm: "この操作は取り消せません。項目はデータベースから完全に削除され、復元できなくなります。"
+action.replicate: 複製
+action.cancel: キャンセル
+action.reset: リセット
+action.back: 戻る
+action.show: 表示
+action.export: エクスポート
+action.export_csv: "CSVをエクスポート"
+action.export_xlsx: "Excelをエクスポート"
+action.import: "CSVをインポート"
+action.save_and_continue: "保存して編集を続ける"
+action.save_and_new: "保存して新規作成"
+action.save_and_show: "保存して表示"
+action.prev: 前へ
+action.next: 次へ
+
+nav.dashboard: ダッシュボード
+nav.dashboards: ダッシュボード一覧
+nav.resources: リソース
+nav.logout: ログアウト
+
+impersonation.label: "ユーザー切り替え"
+impersonation.placeholder: "メールアドレスまたはユーザー名…"
+impersonation.switch: "切り替え"
+impersonation.active: "なりすまし中"
+impersonation.exit: "なりすましを終了"
+
+language.switch: "言語を変更"
+language.english: 英語
+language.french: フランス語
+
+theme.toggle: "ダークモード切り替え"
+
+dashboard.subtitle: "リソースの概要"
+dashboard.no_resource: "リソースが設定されていません"
+dashboard.run_command: 実行
+dashboard.run_command_suffix: "して開始してください。"
+dashboard.no_widget: "ダッシュボードにウィジェットが設定されていません。"
+
+dashboard.filter.apply: 適用
+dashboard.filter.reset: リセット
+dashboard.filter.all: すべて
+
+resource.count_singular: "合計%count%件"
+resource.count_plural: "合計%count%件"
+
+placeholder.search: "検索…"
+
+table.empty: "まだ項目がありません"
+table.no_results: "「%query%」に一致する結果はありません"
+table.actions_header: 操作
+table.summary_page: "このページ"
+table.summary_total: "絞り込み合計"
+table.columns: 列
+table.columns_legend: "表示する列を選択"
+
+pagination.page: ページ
+pagination.of: /
+pagination.previous: "← 前へ"
+pagination.next: "次へ →"
+
+modal_action.submit: "送信"
+
+modal.confirm_deletion: "削除の確認"
+modal.delete_warning: "この操作は取り消せません。項目は完全に削除されます。"
+modal.confirm_action: "操作の確認"
+modal.action_warning: "この操作は選択したレコードに適用されます。続行しますか？"
+modal.record_action_warning: "この操作を確認する前にフォームの値を確認してください。"
+
+status.loading: "読み込み中…"
+list.poll.pause: "自動更新を一時停止"
+list.poll.resume: "自動更新を再開"
+list.poll.interval: "自動更新: %s%s"
+
+page.detail: 詳細
+
+flash.created: "「%label%」を作成しました。"
+flash.updated: "「%label%」を更新しました。"
+flash.deleted: "項目を削除しました。"
+flash.soft_deleted: "項目をゴミ箱に移動しました。"
+flash.restored: "項目を復元しました。"
+flash.force_deleted: "項目を完全に削除しました。"
+flash.replicated: "「%label%」を複製しました。"
+flash.dismiss: "閉じる"
+
+filter.label: フィルター
+filter.any: すべて
+filter.yes: "はい"
+filter.no: "いいえ"
+filter.reset: "フィルターをリセット"
+filter.min: "最小"
+filter.max: "最大"
+filter.query_builder.match: 一致
+filter.query_builder.combinator: ルールの結合
+filter.query_builder.all: すべて
+filter.query_builder.any: いずれか
+filter.query_builder.rules: "の次のルール"
+filter.query_builder.field: フィールド
+filter.query_builder.operator: 演算子
+filter.query_builder.value: 値
+filter.query_builder.add_rule: "ルールを追加"
+filter.query_builder.remove: 削除
+filter.query_builder.remove_rule: "ルールを削除"
+filter.query_builder.operator.equals: "次と等しい"
+filter.query_builder.operator.not_equals: "次と等しくない"
+filter.query_builder.operator.contains: 含む
+filter.query_builder.operator.not_contains: "含まない"
+filter.query_builder.operator.starts_with: "で始まる"
+filter.query_builder.operator.ends_with: "で終わる"
+filter.query_builder.operator.greater_than: "より大きい"
+filter.query_builder.operator.greater_than_or_equal: "以上"
+filter.query_builder.operator.less_than: "より小さい"
+filter.query_builder.operator.less_than_or_equal: "以下"
+filter.query_builder.operator.is_null: "空である"
+filter.query_builder.operator.is_not_null: "空でない"
+filter.query_builder.operator.is_true: "真である"
+filter.query_builder.operator.is_false: "偽である"
+filter.panel.collapse: "フィルターを折りたたむ"
+filter.panel.expand: "フィルターを展開"
+filter.active_count: "%count%件の有効なフィルター"
+
+soft_delete.show_deleted: "削除済みを表示"
+
+collection.add: "項目を追加"
+
+wizard.previous: 前へ
+wizard.next: 次へ
+
+section.collapse: "セクションを折りたたむ"
+section.expand: "セクションを展開"
+
+bulk.items_selected: "件選択中"
+bulk.clear: "選択を解除"
+flash.bulk_done: "一括操作が正常に完了しました。"
+flash.bulk_action_error: "一括操作の実行中に予期しないエラーが発生しました。もう一度お試しください。"
+
+tags.add_tag: "タグを追加"
+tags.remove_tag: "%tag%を削除"
+tags.add_placeholder: "タグを追加…"
+slug.regenerate: "スラッグを再生成"
+showcase.title: "デモ機能"
+password.show_toggle: "パスワードを表示"
+password.hide_toggle: "パスワードを隠す"
+form.password_label: "パスワード"
+form.password_confirm_label: "パスワードの確認"
+form.password_mismatch_error: "パスワードが一致しません。"
+rich_text.bold: "太字"
+rich_text.italic: "斜体"
+rich_text.underline: "下線"
+rich_text.strike: "取り消し線"
+rich_text.ordered_list: "番号付きリスト"
+rich_text.unordered_list: "箇条書きリスト"
+bulk.delete_selection: "選択項目を削除"
+bulk.force_delete_selection: "選択項目を完全に削除"
+flash.modal_action_done: "「%label%」が正常に完了しました。"
+flash.modal_action_error: "予期しないエラーが発生しました。もう一度お試しください。"
+flash.import_done: "%count%行を正常にインポートしました。"
+
+import.title: "CSVをインポート"
+import.choose_file: "CSVファイルを選択"
+import.expected_columns: "想定される列"
+import.submit: "インポート"
+import.results: "インポート結果"
+import.success_count: "%count%行をインポートしました"
+import.error_count: "%count%件のエラー"
+import.errors_title: "エラー"
+import.no_errors: "エラーはありません — インポートに成功しました。"
+import.error.line: "%line%行目: %message%"
+import.error.invalid_file: "有効なファイルがアップロードされていません。"
+import.error.invalid_configuration: "ImportActionが正しく設定されていません（列またはハンドラーが不足しています）。"
+import.error.open_file: "アップロードされたファイルを開けませんでした。"
+import.error.batch_flush_failed: "%line%行目でバッチの保存に失敗しました: %message%。インポートを停止しました。"
+import.error.final_flush_failed: "最終保存に失敗しました: %message%。インポートを停止しました。"
+import.error.more_errors: "他に%count%件のエラーは表示されていません。"
+import.dry_run_badge: "ドライラン — データは保存されていません"
+flash.relation_created: "関連項目を作成しました。"
+flash.relation_updated: "関連項目を更新しました。"
+flash.relation_deleted: "関連項目を削除しました。"
+relation.add: "追加"
+relation.empty: "まだ関連項目がありません"
+relation.view_all: "すべて表示"
+global_search.placeholder: "全体検索…"
+global_search.no_results: "「%term%」に一致する結果はありません"
+global_search.max_per_resource: "リソースごとに最大5件表示"
+table_tab.all: すべて
+autocomplete.placeholder: "入力して検索…"
+autocomplete.no_results: "結果はありません"
+autocomplete.remove_label: "__item__を削除"
+inline_create.submit: "作成"
+inline_create.add_new: "新規作成"
+inline_create.title: "新規%label%"
+inline_create.cancel: "キャンセル"
+inline_create.error: "エラーが発生しました。もう一度お試しください。"
+repeater.add: "行を追加"
+repeater.remove: "行を削除"
+repeater.total: "合計"
+repeater.empty: "まだ行がありません"
+media_upload.pick_files: "ファイルを選択"
+media_upload.remove_file: "%filename%を削除"
+media_upload.drag_handle: "ドラッグして並び替え"
+media_upload.files_selected: "%count%件のファイルを選択"
+media_upload.max_files_exceeded: "最大%max%件のファイルまで許可されています"
+boolean.switch_on: "有効"
+boolean.switch_off: "無効"
+field.copy.button: "値をコピー"
+field.copy.success: "コピーしました！"
+field.copy.error: "コピーに失敗しました"
+builder.add_block: "ブロックを追加"
+builder.choose_type: "ブロックの種類を選択"
+builder.remove_block: "ブロックを削除"
+builder.move_up: "上に移動"
+builder.move_down: "下に移動"
+builder.no_blocks: "まだブロックがありません"
+notifications.title: "通知"
+notifications.toggle: "通知を表示"
+notifications.empty: "通知はありません"
+notifications.mark_all_read: "すべて既読にする"
+notifications.clear_all: "すべてクリア"
+
+modal_crud.title: "レコード"
+modal_crud.create_title: "作成"
+modal_crud.edit_title: "編集"
+
+group.label: "グループ化"
+group.none: "グループ化しない"
+group.empty: "（空）"
+group.direction: "グループの並び順"
+group.dir.asc: "A → Z"
+group.dir.desc: "Z → A"
+group.grouped_by: "グループ化: %field%"
