@@ -20,7 +20,7 @@ final class WeatherDashboard extends AbstractDashboard
 
     public function getSubtitle(): string
     {
-        return 'Prévisions sur 7 jours — Powered by Open-Meteo (CC BY 4.0)';
+        return 'dashboard_page.weather.subtitle';
     }
 
     public function configureWidgets(): array

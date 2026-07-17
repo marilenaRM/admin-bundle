@@ -123,7 +123,7 @@ final class DashboardControllerTest extends WebTestCase
         $this->client->request('GET', '/admin/dashboard/hr');
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('h1', 'Ressources Humaines');
+        $this->assertSelectorTextContains('h1', 'Human Resources');
     }
 
     // --- Role-restricted dashboard ---

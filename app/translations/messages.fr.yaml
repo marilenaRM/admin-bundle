@@ -144,6 +144,11 @@ note.field.content: Contenu
 # Dashboard
 dashboard.ecommerce.label: 'E-commerce'
 dashboard.hr.label: 'Ressources humaines'
+dashboard_page.ecommerce.title: E-commerce
+dashboard_page.ecommerce.subtitle: 'Suivi des ventes, commandes et catalogue produit'
+dashboard_page.hr.title: 'Ressources Humaines'
+dashboard_page.hr.subtitle: 'Gestion des collaborateurs, contrats et congés'
+dashboard_page.weather.subtitle: 'Prévisions sur 7 jours — Powered by Open-Meteo (CC BY 4.0)'
 dashboard.widget.departments: Départements
 dashboard.widget.employees: Employés
 dashboard.widget.leave_requests: 'Demandes de congé'

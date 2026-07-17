@@ -46,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Extracted the duplicated ORM-agnostic query construction from the resource-list and export paths into `AbstractResource::buildGenericDataQuery()`, symmetric to `buildFilteredQueryBuilder()` (BKL-268)
 - A resource whose entity class is not Doctrine-mapped (a DTO) now routes through the neutral `GenericDataQuery` path at every decision point (list, count, export, adjacent-record navigation, global search, autocomplete; summary row and tab badges degrade to empty) even when `doctrine/orm` is installed, decided per resource via `ClassMetadataFactory::isTransient()`; the demo Weather domain drops its `setWeatherCriteria()`/empty-QueryBuilder side-channel and executes the neutral query through the promoted evaluator (BKL-275)
 - Promoted the rich stable multi-key in-memory sort into the public `InMemoryCriteriaEvaluator::sort()`; the in-memory fixture provider and the Weather demo provider both delegate to it (BKL-274)
+- Dashboard `getTitle()`/`getSubtitle()` values without a `nav.`/`dashboard.` prefix are now resolved through the app's default `messages` translation domain (page title, breadcrumb and heading); bundle-prefixed keys keep resolving in the bundle domain and plain literals render unchanged via the translator's id fallback — no BC break; the three demo dashboards migrate to localized `dashboard_page.<slug>.*` keys (BKL-276)
 
 ---
 

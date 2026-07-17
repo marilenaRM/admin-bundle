@@ -33,12 +33,12 @@ final class AppDashboard extends AbstractDashboard
 {
     public function getTitle(): string
     {
-        return 'E-commerce';
+        return 'dashboard_page.ecommerce.title';
     }
 
     public function getSubtitle(): string
     {
-        return 'Suivi des ventes, commandes et catalogue produit';
+        return 'dashboard_page.ecommerce.subtitle';
     }
 
     public function configureFilters(): array
