@@ -92,7 +92,7 @@
                             data-action="click->lumine-modal-action#open"
                             data-lumine-modal-action-url-param="{{ path('admin_modal_action_form', {resourceSlug: resource.slug, id: entityId, action: modalAction.name}) }}"
                             data-lumine-modal-action-label-param="{{ modalAction.label|trans|e }}"
-                            {% if modalActionTooltip %}title="{{ modalActionTooltip|e('html_attr') }}" aria-label="{{ modalActionTooltip|e('html_attr') }}"{% endif %}
+                            {% if modalActionTooltip %}title="{{ modalActionTooltip|trans|e('html_attr') }}" aria-label="{{ modalActionTooltip|trans|e('html_attr') }}"{% endif %}
                             {% if modalAction.shortcut is not null %}
                             data-lumine-shortcuts-target="trigger"
                             data-lumine-shortcuts-key="{{ modalAction.shortcut }}"

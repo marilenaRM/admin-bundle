@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sensiolabs\LumineAdminBundle\Tests\Functional;
 
+use App\Entity\Order;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
@@ -13,6 +14,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 /**
  * Functional tests for BKL-246 — demonstrate CreateAction::withShortcut() and
  * ExportAction::withTooltip() on the ProductResource / OrderResource list toolbar.
+ * Also covers BKL-273 — ModalAction::withTooltip() on the OrderResource cancel action.
  */
 final class ActionShortcutTooltipTest extends WebTestCase
 {
@@ -40,6 +42,15 @@ final class ActionShortcutTooltipTest extends WebTestCase
         $this->em->clear();
     }
 
+    private function createOrder(User $customer): Order
+    {
+        $order = (new Order())->setCustomer($customer);
+        $this->em->persist($order);
+        $this->em->flush();
+
+        return $order;
+    }
+
     public function testOrderListCreateActionExposesKeyboardShortcut(): void
     {
         $this->client->loginUser($this->createUser('order-shortcut@test.com'));
@@ -57,6 +68,17 @@ final class ActionShortcutTooltipTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('a[title="Download the filtered order list"]');
+    }
+
+    public function testOrderListCancelModalActionRendersTranslatedTooltip(): void
+    {
+        $admin = $this->createUser('order-modal-tooltip@test.com', ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN']);
+        $this->createOrder($admin);
+        $this->client->loginUser($admin);
+        $this->client->request('GET', '/admin/order');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('button[title="Cancel this order and record the reason"]');
     }
 
     public function testProductListExposesShortcutAndExportTooltipForSuperAdmin(): void

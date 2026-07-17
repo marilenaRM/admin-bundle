@@ -217,7 +217,7 @@
                                                             data-lumine-modal-action-color-param="{{ modalAction.modalColor }}"
                                                             data-lumine-modal-action-heading-param="{{ modalAction.modalHeading }}"
                                                             data-lumine-modal-action-description-param="{{ modalAction.modalDescription }}"
-                                                            {% if modalActionTooltip %}title="{{ modalActionTooltip|e('html_attr') }}" aria-label="{{ modalActionTooltip|e('html_attr') }}"{% endif %}
+                                                            {% if modalActionTooltip %}title="{{ modalActionTooltip|trans|e('html_attr') }}" aria-label="{{ modalActionTooltip|trans|e('html_attr') }}"{% endif %}
                                                             class="rounded-md px-2.5 py-1.5 text-xs font-medium text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/30 hover:text-primary-700 dark:hover:text-primary-300 transition disabled:cursor-not-allowed disabled:opacity-50">
                                                         {{ modalAction.label|trans }}
                                                     </button>
@@ -294,11 +294,11 @@
                                                     {% if group.primaryAction.name in primaryRowActionNames %}
                                                         {% if primaryState.disabled %}
                                                             <button type="button" disabled aria-disabled="true"
-                                                                    {% if primaryTooltip %}title="{{ primaryTooltip|e('html_attr') }}" aria-label="{{ primaryTooltip|e('html_attr') }}"{% endif %}
+                                                                    {% if primaryTooltip %}title="{{ primaryTooltip|trans|e('html_attr') }}" aria-label="{{ primaryTooltip|trans|e('html_attr') }}"{% endif %}
                                                                     class="inline-flex items-center rounded-s-md border border-ink-300 dark:border-ink-600 cursor-not-allowed px-2.5 py-1.5 text-xs font-medium text-ink-400 opacity-60">{{ group.primaryAction.label|trans }}</button>
                                                         {% else %}
                                                             <a href="{{ row.groupItemUrls[group.name][group.primaryAction.name] ?? '#' }}"
-                                                               {% if primaryTooltip %}title="{{ primaryTooltip|e('html_attr') }}" aria-label="{{ primaryTooltip|e('html_attr') }}"{% endif %}
+                                                               {% if primaryTooltip %}title="{{ primaryTooltip|trans|e('html_attr') }}" aria-label="{{ primaryTooltip|trans|e('html_attr') }}"{% endif %}
                                                                class="inline-flex items-center rounded-s-md border border-ink-300 dark:border-ink-600 bg-white dark:bg-ink-800 px-2.5 py-1.5 text-xs font-medium text-ink-700 dark:text-ink-300 hover:bg-ink-50 dark:hover:bg-ink-700 transition">{{ group.primaryAction.label|trans }}</a>
                                                         {% endif %}
                                                     {% else %}
@@ -312,7 +312,7 @@
                                                                 data-lumine-modal-action-color-param="{{ group.primaryAction.modalColor }}"
                                                                 data-lumine-modal-action-heading-param="{{ group.primaryAction.modalHeading }}"
                                                                 data-lumine-modal-action-description-param="{{ group.primaryAction.modalDescription }}"
-                                                                {% if primaryTooltip %}title="{{ primaryTooltip|e('html_attr') }}" aria-label="{{ primaryTooltip|e('html_attr') }}"{% endif %}
+                                                                {% if primaryTooltip %}title="{{ primaryTooltip|trans|e('html_attr') }}" aria-label="{{ primaryTooltip|trans|e('html_attr') }}"{% endif %}
                                                                 class="inline-flex items-center rounded-s-md border border-ink-300 dark:border-ink-600 bg-white dark:bg-ink-800 px-2.5 py-1.5 text-xs font-medium text-ink-700 dark:text-ink-300 hover:bg-ink-50 dark:hover:bg-ink-700 transition disabled:cursor-not-allowed disabled:opacity-50">{{ group.primaryAction.label|trans }}</button>
                                                     {% endif %}
                                                     <div class="relative inline-block text-start" data-controller="lumine-dropdown" data-action="keydown->lumine-dropdown#onKeydown">

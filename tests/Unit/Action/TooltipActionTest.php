@@ -6,6 +6,7 @@ namespace Sensiolabs\LumineAdminBundle\Tests\Unit\Action;
 
 use PHPUnit\Framework\TestCase;
 use Sensiolabs\LumineAdminBundle\Action\EditAction;
+use Sensiolabs\LumineAdminBundle\Action\ModalAction;
 use Sensiolabs\LumineAdminBundle\Action\RowAction;
 use Sensiolabs\LumineAdminBundle\Action\TooltipActionInterface;
 
@@ -44,5 +45,16 @@ final class TooltipActionTest extends TestCase
     {
         $action = RowAction::make('visit_website')->withTooltip('Visit the brand website');
         $this->assertSame('Visit the brand website', $action->getTooltip());
+    }
+
+    public function testModalActionImplementsTooltipInterface(): void
+    {
+        $this->assertInstanceOf(TooltipActionInterface::class, ModalAction::make('test'));
+    }
+
+    public function testModalActionTooltip(): void
+    {
+        $action = ModalAction::make('cancel_order')->withTooltip('Cancel this order');
+        $this->assertSame('Cancel this order', $action->getTooltip());
     }
 }

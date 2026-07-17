@@ -13,6 +13,7 @@ use Sensiolabs\LumineAdminBundle\Action\LifecycleActionInterface;
 use Sensiolabs\LumineAdminBundle\Action\ModalAction;
 use Sensiolabs\LumineAdminBundle\Action\ModalSecondaryAction;
 use Sensiolabs\LumineAdminBundle\Action\ShortcutCapableInterface;
+use Sensiolabs\LumineAdminBundle\Action\TooltipActionInterface;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
 
 final class ModalActionTest extends TestCase
@@ -42,6 +43,26 @@ final class ModalActionTest extends TestCase
         self::assertInstanceOf(ConditionalActionInterface::class, $action);
         self::assertInstanceOf(LifecycleActionInterface::class, $action);
         self::assertInstanceOf(ShortcutCapableInterface::class, $action);
+        self::assertInstanceOf(TooltipActionInterface::class, $action);
+    }
+
+    public function testTooltipIsNullByDefault(): void
+    {
+        self::assertNull(ModalAction::make('approve')->getTooltip());
+    }
+
+    public function testWithTooltipStoresValue(): void
+    {
+        $action = ModalAction::make('approve')->withTooltip('Approve this record');
+
+        self::assertSame('Approve this record', $action->getTooltip());
+    }
+
+    public function testWithTooltipReturnsSameInstance(): void
+    {
+        $action = ModalAction::make('approve');
+
+        self::assertSame($action, $action->withTooltip('Approve this record'));
     }
 
     public function testChecksRecordPermissionByDefault(): void
@@ -281,5 +302,6 @@ final class ModalActionTest extends TestCase
         self::assertSame($action, $action->disabledWhen(static fn () => false));
         self::assertSame($action, $action->requiresConfirmation());
         self::assertSame($action, $action->skipRecordPermissionCheck());
+        self::assertSame($action, $action->withTooltip('Confirm?'));
     }
 }

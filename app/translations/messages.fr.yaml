@@ -59,6 +59,7 @@ order.step.items: Articles
 order.field.date: Date
 order.field.cancel_reason: Raison
 order.action.cancel_order: Annuler la commande
+order.action.cancel_order_tooltip: Annuler cette commande et enregistrer le motif
 order.action.view_invoice: Voir la facture
 order.action.export_tooltip: Télécharger la liste filtrée des commandes
 order.action_group.more: "Plus d'actions"
