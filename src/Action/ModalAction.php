@@ -7,12 +7,13 @@ namespace Sensiolabs\LumineAdminBundle\Action;
 use Sensiolabs\LumineAdminBundle\DataProvider\DataProviderInterface;
 use Sensiolabs\LumineAdminBundle\Field\FieldInterface;
 
-final class ModalAction implements BadgeCapableInterface, ConditionalActionInterface, LifecycleActionInterface, ShortcutCapableInterface
+final class ModalAction implements BadgeCapableInterface, ConditionalActionInterface, LifecycleActionInterface, ShortcutCapableInterface, TooltipActionInterface
 {
     use BadgeCapableTrait;
     use ConditionalActionTrait;
     use LifecycleActionTrait;
     use ShortcutCapableTrait;
+    use TooltipActionTrait;
 
     private string $label = '';
     private string $icon = 'bolt';

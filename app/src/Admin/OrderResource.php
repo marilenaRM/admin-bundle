@@ -217,7 +217,8 @@ final class OrderResource extends AbstractResource
             })
             ->withBadge(fn (): int => $this->countPendingOrders())
             ->withBadgeColor('yellow')
-            ->requireRole('ROLE_SUPER_ADMIN');
+            ->requireRole('ROLE_SUPER_ADMIN')
+            ->withTooltip('order.action.cancel_order_tooltip');
     }
 
     private function countPendingOrders(): int
