@@ -252,6 +252,7 @@ final class ProductResource extends AbstractResource
         return RowActionCollection::make([
             RowAction::make('show_product')
                 ->setLabel('product.action.show_product')
+                ->withTooltip('product.action.show_product_tooltip')
                 ->setRoute('admin_resource_show', fn (object $entity) => [
                     'resourceSlug' => 'product',
                     'id' => $entity->getId(),
@@ -279,8 +280,8 @@ final class ProductResource extends AbstractResource
                 ->form([
                     NumberField::make('percent')
                         ->setLabel('product.field.discount_percent')
-                        ->setMin(1)
-                        ->setMax(100),
+                        ->withMin(1)
+                        ->withMax(100),
                 ])
                 ->validateUsing(static fn (object $record): ?TranslatableMessage => $record instanceof Product && (float) $record->getPrice() <= 0
                     ? new TranslatableMessage('product.action.discount_requires_positive_price')

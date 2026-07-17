@@ -188,15 +188,15 @@
                                                         <a href="{{ rowAction.url|e('html_attr') }}"
                                                            target="{{ rowAction.target|e('html_attr') }}"
                                                            rel="noopener noreferrer"
-                                                           {% if rowActionTooltip %}title="{{ rowActionTooltip|e('html_attr') }}" aria-label="{{ rowActionTooltip|e('html_attr') }}"{% endif %}
+                                                           {% if rowActionTooltip %}title="{{ rowActionTooltip|trans|e('html_attr') }}" aria-label="{{ rowActionTooltip|trans|e('html_attr') }}"{% endif %}
                                                            class="rounded-md px-2.5 py-1.5 text-xs font-medium text-ink-600 dark:text-ink-400 hover:bg-ink-100 dark:hover:bg-ink-700 hover:text-ink-900 dark:hover:text-white transition">{{ rowAction.label|trans }}</a>
                                                     {% elseif rowActionState.disabled %}
                                                         <button type="button" disabled aria-disabled="true"
-                                                                {% if rowActionTooltip %}title="{{ rowActionTooltip|e('html_attr') }}" aria-label="{{ rowActionTooltip|e('html_attr') }}"{% endif %}
+                                                                {% if rowActionTooltip %}title="{{ rowActionTooltip|trans|e('html_attr') }}" aria-label="{{ rowActionTooltip|trans|e('html_attr') }}"{% endif %}
                                                                 class="cursor-not-allowed rounded-md px-2.5 py-1.5 text-xs font-medium text-ink-400 opacity-60">{{ rowAction.label|trans }}</button>
                                                     {% else %}
                                                         <a href="{{ row.rowActionUrls[rowAction.name] ?? '#' }}"
-                                                           {% if rowActionTooltip %}title="{{ rowActionTooltip|e('html_attr') }}" aria-label="{{ rowActionTooltip|e('html_attr') }}"{% endif %}
+                                                           {% if rowActionTooltip %}title="{{ rowActionTooltip|trans|e('html_attr') }}" aria-label="{{ rowActionTooltip|trans|e('html_attr') }}"{% endif %}
                                                            class="rounded-md px-2.5 py-1.5 text-xs font-medium text-ink-600 dark:text-ink-400 hover:bg-ink-100 dark:hover:bg-ink-700 hover:text-ink-900 dark:hover:text-white transition">{{ rowAction.label|trans }}</a>
                                                     {% endif %}
                                                 {% endif %}
@@ -256,11 +256,11 @@
                                                                     <li role="none">
                                                                         {% if groupItemState.disabled %}
                                                                             <button type="button" role="menuitem" tabindex="-1" disabled aria-disabled="true"
-                                                                                    {% if groupItemTooltip %}title="{{ groupItemTooltip|e('html_attr') }}" aria-label="{{ groupItemTooltip|e('html_attr') }}"{% endif %}
+                                                                                    {% if groupItemTooltip %}title="{{ groupItemTooltip|trans|e('html_attr') }}" aria-label="{{ groupItemTooltip|trans|e('html_attr') }}"{% endif %}
                                                                                     class="block w-full cursor-not-allowed px-4 py-2 text-start text-xs text-ink-400 opacity-60">{{ item.label|trans }}</button>
                                                                         {% else %}
                                                                             <a role="menuitem" tabindex="-1" href="{{ row.groupItemUrls[group.name][item.name] ?? '#' }}"
-                                                                               {% if groupItemTooltip %}title="{{ groupItemTooltip|e('html_attr') }}" aria-label="{{ groupItemTooltip|e('html_attr') }}"{% endif %}
+                                                                               {% if groupItemTooltip %}title="{{ groupItemTooltip|trans|e('html_attr') }}" aria-label="{{ groupItemTooltip|trans|e('html_attr') }}"{% endif %}
                                                                                class="block px-4 py-2 text-xs text-ink-700 dark:text-ink-300 hover:bg-ink-100 dark:hover:bg-ink-700">{{ item.label|trans }}</a>
                                                                         {% endif %}
                                                                     </li>
@@ -279,7 +279,7 @@
                                                                                     data-lumine-modal-action-color-param="{{ item.modalColor }}"
                                                                                     data-lumine-modal-action-heading-param="{{ item.modalHeading }}"
                                                                                     data-lumine-modal-action-description-param="{{ item.modalDescription }}"
-                                                                                    {% if groupItemTooltip %}title="{{ groupItemTooltip|e('html_attr') }}" aria-label="{{ groupItemTooltip|e('html_attr') }}"{% endif %}
+                                                                                    {% if groupItemTooltip %}title="{{ groupItemTooltip|trans|e('html_attr') }}" aria-label="{{ groupItemTooltip|trans|e('html_attr') }}"{% endif %}
                                                                                     class="block w-full text-start px-4 py-2 text-xs text-ink-700 dark:text-ink-300 hover:bg-ink-100 dark:hover:bg-ink-700 disabled:cursor-not-allowed disabled:opacity-50">{{ item.label|trans }}</button>
                                                                         </li>
                                                                     {% endif %}
@@ -340,11 +340,11 @@
                                                                         <li role="none">
                                                                             {% if groupItemState.disabled %}
                                                                                 <button type="button" role="menuitem" tabindex="-1" disabled aria-disabled="true"
-                                                                                        {% if groupItemTooltip %}title="{{ groupItemTooltip|e('html_attr') }}" aria-label="{{ groupItemTooltip|e('html_attr') }}"{% endif %}
+                                                                                        {% if groupItemTooltip %}title="{{ groupItemTooltip|trans|e('html_attr') }}" aria-label="{{ groupItemTooltip|trans|e('html_attr') }}"{% endif %}
                                                                                         class="block w-full cursor-not-allowed px-4 py-2 text-start text-xs text-ink-400 opacity-60">{{ item.label|trans }}</button>
                                                                             {% else %}
                                                                                 <a role="menuitem" tabindex="-1" href="{{ row.groupItemUrls[group.name][item.name] ?? '#' }}"
-                                                                                   {% if groupItemTooltip %}title="{{ groupItemTooltip|e('html_attr') }}" aria-label="{{ groupItemTooltip|e('html_attr') }}"{% endif %}
+                                                                                   {% if groupItemTooltip %}title="{{ groupItemTooltip|trans|e('html_attr') }}" aria-label="{{ groupItemTooltip|trans|e('html_attr') }}"{% endif %}
                                                                                    class="block px-4 py-2 text-xs text-ink-700 dark:text-ink-300 hover:bg-ink-100 dark:hover:bg-ink-700">{{ item.label|trans }}</a>
                                                                             {% endif %}
                                                                         </li>
@@ -363,7 +363,7 @@
                                                                                         data-lumine-modal-action-color-param="{{ item.modalColor }}"
                                                                                         data-lumine-modal-action-heading-param="{{ item.modalHeading }}"
                                                                                         data-lumine-modal-action-description-param="{{ item.modalDescription }}"
-                                                                                        {% if groupItemTooltip %}title="{{ groupItemTooltip|e('html_attr') }}" aria-label="{{ groupItemTooltip|e('html_attr') }}"{% endif %}
+                                                                                        {% if groupItemTooltip %}title="{{ groupItemTooltip|trans|e('html_attr') }}" aria-label="{{ groupItemTooltip|trans|e('html_attr') }}"{% endif %}
                                                                                         class="block w-full text-start px-4 py-2 text-xs text-ink-700 dark:text-ink-300 hover:bg-ink-100 dark:hover:bg-ink-700 disabled:cursor-not-allowed disabled:opacity-50">{{ item.label|trans }}</button>
                                                                             </li>
                                                                         {% endif %}

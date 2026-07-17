@@ -243,7 +243,7 @@ final class OrderResource extends AbstractResource
                 ->setLabel('order.action_group.more')
                 ->setIcon('ellipsis-horizontal')
                 ->setOrder(10)
-                ->add(RowAction::make('viewInvoice')->setLabel('order.action.view_invoice')->setIcon('document-text')->setRoute('admin_resource_show', fn (Order $e): array => ['resourceSlug' => 'order', 'id' => $e->getId()]))
+                ->add(RowAction::make('viewInvoice')->setLabel('order.action.view_invoice')->withTooltip('order.action.view_invoice_tooltip')->setIcon('document-text')->setRoute('admin_resource_show', fn (Order $e): array => ['resourceSlug' => 'order', 'id' => $e->getId()]))
                 ->withPrimaryAction($this->cancelOrderAction()),
         ]);
     }

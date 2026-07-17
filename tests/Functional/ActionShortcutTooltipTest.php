@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sensiolabs\LumineAdminBundle\Tests\Functional;
 
 use App\Entity\Order;
+use App\Entity\Product;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
@@ -38,7 +39,7 @@ final class ActionShortcutTooltipTest extends WebTestCase
         parent::setUp();
         $this->client = static::createClient();
         $this->em = static::getContainer()->get(EntityManagerInterface::class);
-        $this->em->getConnection()->executeStatement('TRUNCATE TABLE "user" RESTART IDENTITY CASCADE');
+        $this->em->getConnection()->executeStatement('TRUNCATE TABLE "user", product RESTART IDENTITY CASCADE');
         $this->em->clear();
     }
 
@@ -49,6 +50,18 @@ final class ActionShortcutTooltipTest extends WebTestCase
         $this->em->flush();
 
         return $order;
+    }
+
+    private function createProduct(string $name = 'Tooltip Product', string $price = '9.99'): Product
+    {
+        $product = (new Product())
+            ->setName($name)
+            ->setPrice($price)
+            ->setInStock(true);
+        $this->em->persist($product);
+        $this->em->flush();
+
+        return $product;
     }
 
     public function testOrderListCreateActionExposesKeyboardShortcut(): void
@@ -79,6 +92,29 @@ final class ActionShortcutTooltipTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('button[title="Cancel this order and record the reason"]');
+    }
+
+    public function testOrderListActionGroupItemRendersTranslatedTooltip(): void
+    {
+        $admin = $this->createUser('order-group-tooltip@test.com', ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN']);
+        $this->createOrder($admin);
+        $this->client->loginUser($admin);
+        $this->client->request('GET', '/admin/order');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('a[title="View the invoice for this order"]');
+        $this->assertSelectorNotExists('a[title="order.action.view_invoice_tooltip"]');
+    }
+
+    public function testProductListRowActionRendersTranslatedTooltip(): void
+    {
+        $this->createProduct();
+        $this->client->loginUser($this->createUser('product-row-tooltip@test.com', ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN']));
+        $this->client->request('GET', '/admin/product');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('a[title="Open the product detail page"]');
+        $this->assertSelectorNotExists('a[title="product.action.show_product_tooltip"]');
     }
 
     public function testProductListExposesShortcutAndExportTooltipForSuperAdmin(): void

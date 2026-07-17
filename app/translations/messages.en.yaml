@@ -41,6 +41,7 @@ product.filter.category: 'Category (entity)'
 product.filter.tags: Tags
 product.filter.advanced: Advanced filters
 product.action.show_product: View
+product.action.show_product_tooltip: Open the product detail page
 product.action.apply_discount: Apply discount
 product.action.discount_requires_positive_price: A discount requires a positive product price.
 product.action.export_tooltip: Download the filtered product list
@@ -61,6 +62,7 @@ order.field.cancel_reason: Reason
 order.action.cancel_order: Cancel order
 order.action.cancel_order_tooltip: Cancel this order and record the reason
 order.action.view_invoice: View invoice
+order.action.view_invoice_tooltip: View the invoice for this order
 order.action.export_tooltip: Download the filtered order list
 order.action_group.more: More actions
 order.field.customer: Customer
