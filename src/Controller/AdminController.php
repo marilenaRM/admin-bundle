@@ -53,7 +53,7 @@ use Psr\Container\ContainerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\DependencyInjection\Attribute\TaggedLocator;
+use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -99,7 +99,7 @@ final class AdminController extends AbstractController
         private readonly NavigationResolver $navigationResolver,
         private readonly FormSectionBuilder $formSectionBuilder,
         private readonly InfolistRenderer $infolistRenderer,
-        #[TaggedLocator('lumine_admin.widget')]
+        #[AutowireLocator('lumine_admin.widget')]
         private readonly ContainerInterface $widgetLocator,
         private readonly ?IconRendererInterface $iconRenderer = null,
     ) {}
