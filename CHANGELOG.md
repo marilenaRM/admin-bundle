@@ -37,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Demo app: enriched Weather fixtures (10 cities × 7-day forecast) plus a data-driven Weather dashboard with line/bar/pie charts and aggregate stat cards (BKL-263)
 - `Sensiolabs\LumineAdminBundle\DataProvider\InMemoryCriteriaEvaluator` — public in-memory executor for a `GenericDataQuery` criteria tree (promoted from the test fixtures), reusable by custom in-memory/remote/file data providers; backed-enum record values compare by their backing value (BKL-275)
 - Demo app: the Weather domain now sources its 10-city/7-day forecast from the live Open-Meteo API (CC BY 4.0, no API key) through a dedicated scoped HTTP client, with responses cached for 1h and a deterministic in-memory fallback when the network is unavailable; attribution shown on the Weather dashboard subtitle (BKL-274)
+- 12 additional bundle locales — `ar` (RTL), `cs`, `da`, `el`, `fi`, `hu`, `ja`, `ko`, `ru`, `tr`, `uk`, `zh_CN` — bringing the bundle to 20 locales, each with full key parity against `en` (machine-translated, flagged for native review in `CONTRIBUTING.md`); `ar` is the first shipped RTL locale, exercising the existing `lumine_admin.rtl_locales` support (BKL-272)
+- `ModalAction` implements `TooltipActionInterface` (via `TooltipActionTrait`): `withTooltip()` on a modal action now renders an escaped `title` tooltip (previously a silent no-op) (BKL-273)
 
 ### Changed
 
@@ -47,8 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A resource whose entity class is not Doctrine-mapped (a DTO) now routes through the neutral `GenericDataQuery` path at every decision point (list, count, export, adjacent-record navigation, global search, autocomplete; summary row and tab badges degrade to empty) even when `doctrine/orm` is installed, decided per resource via `ClassMetadataFactory::isTransient()`; the demo Weather domain drops its `setWeatherCriteria()`/empty-QueryBuilder side-channel and executes the neutral query through the promoted evaluator (BKL-275)
 - Promoted the rich stable multi-key in-memory sort into the public `InMemoryCriteriaEvaluator::sort()`; the in-memory fixture provider and the Weather demo provider both delegate to it (BKL-274)
 - Dashboard `getTitle()`/`getSubtitle()` values without a `nav.`/`dashboard.` prefix are now resolved through the app's default `messages` translation domain (page title, breadcrumb and heading); bundle-prefixed keys keep resolving in the bundle domain and plain literals render unchanged via the translator's id fallback — no BC break; the three demo dashboards migrate to localized `dashboard_page.<slug>.*` keys (BKL-276)
-
----
+- Symfony 8 constraints: all `symfony/*` requirements widened to `^6.4|^7.0|^8.0` (root + demo app) while keeping the minimum PHP at `>=8.3` — projects on PHP 8.4 can install the bundle with Symfony 8, PHP 8.3 projects stay on Symfony 7; forward-compat deprecations fixed (`TaggedLocator`→`AutowireLocator`, `Voter::voteOnAttribute` `?Vote` parameter, `property_info`/Doctrine config, routing `errors.php`, Twig `??` precedence); CI gains a PHP-8.4/Symfony-8.0 matrix job. Note: Symfony 8 itself requires PHP ≥ 8.4, so native SF8 runs only on PHP 8.4+ (BKL-271)
 
 ## [0.9.0] — 2026-05-22
 
