@@ -41,6 +41,7 @@ product.filter.category: 'Catégorie (entity)'
 product.filter.tags: Tags
 product.filter.advanced: Filtres avancés
 product.action.show_product: Fiche
+product.action.show_product_tooltip: Ouvrir la fiche du produit
 product.action.apply_discount: Appliquer remise
 product.action.discount_requires_positive_price: Une remise exige un prix produit positif.
 product.action.export_tooltip: Télécharger la liste filtrée des produits
@@ -61,6 +62,7 @@ order.field.cancel_reason: Raison
 order.action.cancel_order: Annuler la commande
 order.action.cancel_order_tooltip: Annuler cette commande et enregistrer le motif
 order.action.view_invoice: Voir la facture
+order.action.view_invoice_tooltip: Voir la facture de cette commande
 order.action.export_tooltip: Télécharger la liste filtrée des commandes
 order.action_group.more: "Plus d'actions"
 order.field.customer: Client
