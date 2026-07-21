@@ -58,6 +58,9 @@
             "bin/phpunit"
         ]
     },
+    "playwright-php/playwright-symfony": {
+        "version": "v0.9.0"
+    },
     "sensiolabs/lumine-admin-bundle": {
         "version": "dev-main"
     },

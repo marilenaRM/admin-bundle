@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f86feca72569c96f9098849f5e60bbf2",
+    "content-hash": "b66dac788e006f98e26e0b9535db68ef",
     "packages": [
         {
             "name": "composer/pcre",
@@ -8554,6 +8554,174 @@
             "time": "2026-02-18T12:37:06+00:00"
         },
         {
+            "name": "playwright-php/playwright",
+            "version": "v1.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/playwright-php/playwright.git",
+                "reference": "4eba6c6515cc69e226778a1bc05ca5a644b11b14"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/playwright-php/playwright/zipball/4eba6c6515cc69e226778a1bc05ca5a644b11b14",
+                "reference": "4eba6c6515cc69e226778a1bc05ca5a644b11b14",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.2",
+                "psr/clock": "^1.0",
+                "psr/log": "^3.0",
+                "symfony/console": "^6.4 || ^7.3 || ^8.0",
+                "symfony/process": "^6.4 || ^7.3 || ^8.0"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.40",
+                "monolog/monolog": "^3.9",
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^11.5",
+                "symfony/var-dumper": "^6.4 || ^7.3 || ^8.0"
+            },
+            "bin": [
+                "bin/playwright-install"
+            ],
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "1.x-dev"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "src/Testing/functions.php"
+                ],
+                "psr-4": {
+                    "Playwright\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Simon André",
+                    "email": "smn.andre@gmail.com",
+                    "homepage": "https://github.com/smnandre"
+                },
+                {
+                    "name": "Playwright PHP Contributors",
+                    "homepage": "https://github.com/playwright-php"
+                }
+            ],
+            "description": "Modern PHP library for Playwright automation: browsing, scraping, screenshots, testing, and more.",
+            "keywords": [
+                "automation",
+                "browser",
+                "chromium",
+                "firefox",
+                "headless",
+                "php",
+                "playwright",
+                "scraping",
+                "screenshots",
+                "test",
+                "testing",
+                "web",
+                "webkit"
+            ],
+            "support": {
+                "issues": "https://github.com/playwright-php/playwright/issues",
+                "source": "https://github.com/playwright-php/playwright/tree/v1.2.0"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/smnandre",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-02-25T18:47:13+00:00"
+        },
+        {
+            "name": "playwright-php/playwright-symfony",
+            "version": "v0.9.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/playwright-php/playwright-symfony.git",
+                "reference": "ca3d3bcdea50cc999b1963d82fcf738418e704a6"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/playwright-php/playwright-symfony/zipball/ca3d3bcdea50cc999b1963d82fcf738418e704a6",
+                "reference": "ca3d3bcdea50cc999b1963d82fcf738418e704a6",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.3",
+                "playwright-php/playwright": "^1.1",
+                "symfony/browser-kit": "^7.0 || ^8.0",
+                "symfony/framework-bundle": "^7.0 || ^8.0",
+                "symfony/http-foundation": "^7.0 || ^8.0",
+                "symfony/http-kernel": "^7.0 || ^8.0"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.40",
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^12.0",
+                "symfony/asset": "^7.3",
+                "symfony/asset-mapper": "^7.0 || ^8.0",
+                "symfony/css-selector": "^7.0 || ^8.0",
+                "symfony/event-dispatcher": "^7.0 || ^8.0",
+                "symfony/mime": "^7.0 || ^8.0",
+                "symfony/phpunit-bridge": "^7.3 || ^8.0",
+                "symfony/profiler-pack": "^1.0",
+                "symfony/security-bundle": "^7.3 || ^8.0"
+            },
+            "type": "symfony-bundle",
+            "autoload": {
+                "psr-4": {
+                    "Playwright\\Symfony\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Simon André",
+                    "email": "smn.andre@gmail.com",
+                    "homepage": "https://github.com/smnandre"
+                },
+                {
+                    "name": "Playwright PHP Contributors",
+                    "homepage": "https://github.com/playwright-php/playwright"
+                }
+            ],
+            "description": "Playwright PHP integration for Symfony BrowserKit, DomCrawler and WebTestCase",
+            "keywords": [
+                "browserkit",
+                "domcrawler",
+                "e2e",
+                "playwright",
+                "symfony",
+                "symfony-bundle",
+                "symfony-e2e",
+                "symfony-test",
+                "test"
+            ],
+            "support": {
+                "issues": "https://github.com/playwright-php/playwright-symfony/issues",
+                "source": "https://github.com/playwright-php/playwright-symfony/tree/v0.9.0"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/smnandre",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-02-20T07:34:26+00:00"
+        },
+        {
             "name": "sebastian/cli-parser",
             "version": "3.0.2",
             "source": {
@@ -9964,5 +10132,5 @@
         "php": ">=8.3"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.9.0"
 }
