@@ -41,3 +41,7 @@ when@test:
         password_hashers:
             App\Entity\User:
                 algorithm: plaintext
+        firewalls:
+            main:
+                custom_authenticators:
+                    - App\Security\E2ECookieAuthenticator
