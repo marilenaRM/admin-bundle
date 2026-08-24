@@ -2,6 +2,24 @@
 
 LumineAdminBundle ships 33 Stimulus controllers located in `assets/controllers/`.
 
+## Coexistence with the application's own controllers
+
+The bundle registers `assets/controllers/` by prepending it to StimulusBundle's `controller_paths`. Because that option has a default value (`%kernel.project_dir%/assets/controllers`) and a config default only applies when *no* source sets the option, prepending a path would drop the application's own directory. The bundle therefore re-states `%kernel.project_dir%/assets/controllers` alongside its own path, so both are registered:
+
+```console
+$ php bin/console debug:config stimulus
+
+stimulus:
+    controller_paths:
+        - /path/to/vendor/sensiolabs/lumine-admin-bundle/assets/controllers
+        - /path/to/project/assets/controllers
+```
+
+Nothing is required on the application side. Two consequences worth knowing:
+
+- If the application configures `controller_paths` itself (to add a directory, or to move its controllers elsewhere), the bundle does not re-state the default — the application's declaration is authoritative and the bundle only appends its own path.
+- The application's directory comes last, so an application controller with the same name as a bundle one (`chart`, typically) wins.
+
 ## Eager vs. Lazy loading
 
 Controllers are split into two loading strategies:

@@ -21,6 +21,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Symfony\UX\StimulusBundle\DependencyInjection\StimulusExtension;
 
 final class LumineAdminBundleTest extends TestCase
 {
@@ -189,6 +190,101 @@ final class LumineAdminBundleTest extends TestCase
     public function testPrependRegistersStimulusIntegrationWhenExtensionIsAvailable(): void
     {
         $container = $this->newContainerWithExtensions('framework', 'twig', 'stimulus');
+
+        $this->bundle()->getContainerExtension()?->prepend($container);
+
+        self::assertSame([
+            [
+                'controller_paths' => [
+                    \dirname(__DIR__, 3) . '/assets/controllers',
+                    '%kernel.project_dir%/assets/controllers',
+                ],
+            ],
+        ], $container->getExtensionConfig('stimulus'));
+    }
+
+    /**
+     * `controller_paths` defaults to `%kernel.project_dir%/assets/controllers`, and that
+     * default is dropped as soon as any source configures the node — so prepending only
+     * our own path would silently unregister the application's own controllers.
+     */
+    public function testPrependKeepsTheApplicationControllersDirectoryAliveNextToTheBundleOne(): void
+    {
+        $container = $this->newContainerWithExtensions('framework', 'twig', 'stimulus');
+        // The kernel pushes an empty config for every registered extension before the
+        // prepend passes run; it must not be mistaken for application configuration.
+        $container->loadFromExtension('stimulus', []);
+
+        $this->bundle()->getContainerExtension()?->prepend($container);
+
+        $paths = array_merge(...array_column($container->getExtensionConfig('stimulus'), 'controller_paths'));
+        self::assertSame([
+            \dirname(__DIR__, 3) . '/assets/controllers',
+            '%kernel.project_dir%/assets/controllers',
+        ], $paths);
+    }
+
+    public function testPrependDoesNotDuplicateTheApplicationControllersDirectoryWhenItIsAlreadyDeclared(): void
+    {
+        $container = $this->newContainerWithExtensions('framework', 'twig', 'stimulus');
+        $container->loadFromExtension('stimulus', [
+            'controller_paths' => ['%kernel.project_dir%/assets/controllers'],
+        ]);
+
+        $this->bundle()->getContainerExtension()?->prepend($container);
+
+        $paths = array_merge(...array_column($container->getExtensionConfig('stimulus'), 'controller_paths'));
+        self::assertSame([
+            '%kernel.project_dir%/assets/controllers',
+            \dirname(__DIR__, 3) . '/assets/controllers',
+        ], $paths);
+    }
+
+    public function testPrependLeavesAnApplicationThatRelocatedItsControllersDirectoryAlone(): void
+    {
+        $container = $this->newContainerWithExtensions('framework', 'twig', 'stimulus');
+        $container->loadFromExtension('stimulus', [
+            'controller_paths' => ['%kernel.project_dir%/assets/js/controllers'],
+        ]);
+
+        $this->bundle()->getContainerExtension()?->prepend($container);
+
+        $paths = array_merge(...array_column($container->getExtensionConfig('stimulus'), 'controller_paths'));
+        self::assertSame([
+            '%kernel.project_dir%/assets/js/controllers',
+            \dirname(__DIR__, 3) . '/assets/controllers',
+        ], $paths);
+    }
+
+    /**
+     * End-to-end guard against the regression itself: what matters is not what we
+     * prepend, but what StimulusBundle ends up with once its own configuration tree
+     * has merged the sources and applied (or dropped) its default value.
+     */
+    public function testStimulusEndsUpWithBothControllerDirectoriesOnceTheConfigurationIsProcessed(): void
+    {
+        if (!class_exists(StimulusExtension::class)) {
+            self::markTestSkipped('symfony/stimulus-bundle is not installed.');
+        }
+
+        $container = $this->newContainerWithExtensions('framework', 'twig');
+        $container->registerExtension($stimulus = new StimulusExtension());
+        $container->loadFromExtension('stimulus', []);
+
+        $this->bundle()->getContainerExtension()?->prepend($container);
+        $stimulus->load($container->getExtensionConfig('stimulus'), $container);
+
+        $generator = $container->findDefinition('stimulus.asset_mapper.controllers_map_generator');
+        self::assertSame([
+            \dirname(__DIR__, 3) . '/assets/controllers',
+            '%kernel.project_dir%/assets/controllers',
+        ], $generator->getArgument(2));
+    }
+
+    public function testPrependSkipsTheApplicationControllersDirectoryWhenItDoesNotExist(): void
+    {
+        $container = $this->newContainerWithExtensions('framework', 'twig', 'stimulus');
+        $container->setParameter('kernel.project_dir', \dirname(__DIR__, 3) . '/app/var');
 
         $this->bundle()->getContainerExtension()?->prepend($container);
 
