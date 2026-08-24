@@ -51,6 +51,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dashboard `getTitle()`/`getSubtitle()` values without a `nav.`/`dashboard.` prefix are now resolved through the app's default `messages` translation domain (page title, breadcrumb and heading); bundle-prefixed keys keep resolving in the bundle domain and plain literals render unchanged via the translator's id fallback — no BC break; the three demo dashboards migrate to localized `dashboard_page.<slug>.*` keys (BKL-276)
 - Symfony 8 constraints: all `symfony/*` requirements widened to `^6.4|^7.0|^8.0` (root + demo app) while keeping the minimum PHP at `>=8.3` — projects on PHP 8.4 can install the bundle with Symfony 8, PHP 8.3 projects stay on Symfony 7; forward-compat deprecations fixed (`TaggedLocator`→`AutowireLocator`, `Voter::voteOnAttribute` `?Vote` parameter, `property_info`/Doctrine config, routing `errors.php`, Twig `??` precedence); CI gains a PHP-8.4/Symfony-8.0 matrix job. Note: Symfony 8 itself requires PHP ≥ 8.4, so native SF8 runs only on PHP 8.4+ (BKL-271)
 
+### Fixed
+
+- Installing the bundle no longer unregisters the application's own Stimulus controllers. Prepending `stimulus.controller_paths` suppressed the option's default value (`%kernel.project_dir%/assets/controllers`), so every controller of the host application silently stopped being registered — pages still rendered and test suites stayed green. The bundle now re-states the application path next to its own, unless the application configures `controller_paths` itself (in which case its declaration is authoritative and nothing is duplicated). Applications that worked around this with a hand-written `config/packages/stimulus.yaml` can drop it
+
 ## [0.9.0] — 2026-05-22
 
 ### Added

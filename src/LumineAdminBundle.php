@@ -120,9 +120,50 @@ class LumineAdminBundle extends AbstractBundle
 
         if ($builder->hasExtension('stimulus')) {
             $container->extension('stimulus', [
-                'controller_paths' => [\dirname(__DIR__) . '/assets/controllers'],
+                'controller_paths' => $this->stimulusControllerPaths($builder),
             ]);
         }
+    }
+
+    /**
+     * StimulusBundle declares `controller_paths` with a default value of
+     * `%kernel.project_dir%/assets/controllers`, and a node default only applies when
+     * *no* configuration source provides a value. Prepending our own path is therefore
+     * enough to make that default disappear: the host application silently loses every
+     * one of its own Stimulus controllers — pages still render, tests stay green.
+     *
+     * The default is not visible in `getExtensionConfig()` either (defaults are applied
+     * later, at processConfiguration time), so it cannot simply be merged: it has to be
+     * re-stated here. We only do so when the application configures no path of its own,
+     * which reproduces exactly what would have happened without this bundle — an
+     * application that declares `controller_paths` replaces the default on purpose, and
+     * would get a duplicate entry (prototyped array nodes concatenate across sources).
+     *
+     * Our own path comes first so that a controller of the same name in the application
+     * wins: the controllers map is built by iterating the paths in order, last one wins.
+     *
+     * @return list<string>
+     */
+    private function stimulusControllerPaths(ContainerBuilder $builder): array
+    {
+        $paths = [\dirname(__DIR__) . '/assets/controllers'];
+
+        foreach ($builder->getExtensionConfig('stimulus') as $config) {
+            if ([] !== ($config['controller_paths'] ?? [])) {
+                return $paths;
+            }
+        }
+
+        // Guard against re-introducing a path that does not exist: StimulusBundle globs
+        // the configured directories eagerly and fails on a missing one.
+        $applicationPath = '%kernel.project_dir%/assets/controllers';
+        if (!$builder->fileExists((string) $builder->getParameterBag()->resolveValue($applicationPath), false)) {
+            return $paths;
+        }
+
+        $paths[] = $applicationPath;
+
+        return $paths;
     }
 
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
